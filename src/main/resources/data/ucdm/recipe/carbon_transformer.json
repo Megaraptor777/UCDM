@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CBC",
+    "UNU",
+    "DPD"
+  ],
+  "key": {
+    "C": {
+      "item": "ucdm:californium_ingot"
+    },
+    "B": {
+      "item": "ucdm:carbon_transformer_blueprint"
+    },
+    "U": {
+      "item": "ucdm:californium_block"
+    },
+    "N": {
+      "item": "ucdm:nuclear_combiner"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "P": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:carbon_transformer",
+    "count": 1
+  }
+}

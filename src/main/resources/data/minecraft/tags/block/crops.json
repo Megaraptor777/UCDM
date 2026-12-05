@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:cabbages",
+    "ucdm:pineapple_bromeliad",
+    "ucdm:strawberries",
+    "ucdm:peppers"
+  ]
+}

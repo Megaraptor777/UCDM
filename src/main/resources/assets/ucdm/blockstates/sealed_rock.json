@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sealed=true": {
+      "model": "ucdm:block/sealed_rock"
+    },
+    "sealed=false": {
+      "model": "ucdm:block/sealed_rock_broken"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ores/meganium",
+    "#c:ores/adamantite",
+    "#c:ores/platinum",
+    "#c:ores/titanium",
+    "#c:ores/cobalt",
+    "#c:ores/uranium"
+  ]
+}

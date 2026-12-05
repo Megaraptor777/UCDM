@@ -1,0 +1,31 @@
+{
+  "parent": "ucdm:field_guide_complete",
+  "display": {
+    "icon": {
+      "id": "ucdm:camera"
+    },
+    "title": {
+      "translate": "advancements.ucdm.field_guide_studied.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.field_guide_studied.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "studied_all": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "studied_all"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

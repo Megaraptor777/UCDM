@@ -1,0 +1,19 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:tungsten_sword"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:californium_sword",
+    "count": 1
+  }
+}

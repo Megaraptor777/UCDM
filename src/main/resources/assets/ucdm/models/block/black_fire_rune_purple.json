@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ucdm:block/black_fire_rune_purple"
+  }
+}

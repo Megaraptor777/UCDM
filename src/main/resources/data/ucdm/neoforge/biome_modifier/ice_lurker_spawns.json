@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:frozen_biomes",
+  "spawners": {
+    "type": "ucdm:ice_lurker",
+    "weight": 12,
+    "minCount": 2,
+    "maxCount": 8
+  }
+}

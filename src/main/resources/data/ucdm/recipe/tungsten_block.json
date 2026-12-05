@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "ucdm:tungsten_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:tungsten_block",
+    "count": 1
+  }
+}

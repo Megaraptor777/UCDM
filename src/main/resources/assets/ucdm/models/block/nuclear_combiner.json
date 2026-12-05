@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "ucdm:block/nuclear_combiner_front",
+    "side": "ucdm:block/nuclear_combiner_side",
+    "top": "ucdm:block/nuclear_combiner_top",
+    "bottom": "ucdm:block/machine_bottom"
+  }
+}

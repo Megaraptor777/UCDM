@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "ucdm:block/mothok_bricks",
+    "top": "ucdm:block/mothok_bricks",
+    "side": "ucdm:block/mothok_bricks"
+  }
+}

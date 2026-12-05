@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "ucdm:carbon_dust"
+  },
+  "result": {
+    "id": "ucdm:carbon_ingot"
+  },
+  "experience": 0.2,
+  "cookingtime": 200
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "ucdm:adamantite_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:adamantite_block",
+    "count": 1
+  }
+}

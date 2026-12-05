@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:abacaxitos_biomes",
+  "spawners": {
+    "type": "ucdm:abacaxitos",
+    "weight": 30,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

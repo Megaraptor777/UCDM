@@ -1,0 +1,34 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:titanium_leggings"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:tungsten_leggings",
+    "count": 1
+  }
+}

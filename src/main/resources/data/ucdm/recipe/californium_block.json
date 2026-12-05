@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:californium_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:californium_block",
+    "count": 1
+  }
+}

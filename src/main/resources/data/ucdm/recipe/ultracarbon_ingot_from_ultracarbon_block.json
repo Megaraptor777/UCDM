@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:ultracarbon_block"
+    }
+  ],
+  "result": {
+    "id": "ucdm:ultracarbon_ingot",
+    "count": 9
+  }
+}

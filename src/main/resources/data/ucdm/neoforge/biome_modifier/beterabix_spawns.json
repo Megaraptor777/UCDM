@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:beterabix_biomes",
+  "spawners": {
+    "type": "ucdm:beterabix",
+    "weight": 30,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:sauron_boots",
+    "ucdm:meganium_boots",
+    "ucdm:adamantite_boots",
+    "ucdm:platinum_boots",
+    "ucdm:titanium_boots",
+    "ucdm:cobalt_boots",
+    "ucdm:tungsten_boots",
+    "ucdm:californium_boots",
+    "ucdm:ultracarbon_boots"
+  ]
+}

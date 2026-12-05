@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:sauron_chestplate",
+    "ucdm:meganium_chestplate",
+    "ucdm:adamantite_chestplate",
+    "ucdm:platinum_chestplate",
+    "ucdm:titanium_chestplate",
+    "ucdm:cobalt_chestplate",
+    "ucdm:tungsten_chestplate",
+    "ucdm:californium_chestplate",
+    "ucdm:ultracarbon_chestplate"
+  ]
+}

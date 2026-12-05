@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ucdm:banana_stem"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "ucdm:blocks/banana_stem"
+}

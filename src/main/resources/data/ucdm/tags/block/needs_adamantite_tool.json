@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:tungsten_block",
+    "ucdm:cobalt_block",
+    "ucdm:cobalt_ore",
+    "ucdm:platinum_ore",
+    "ucdm:platinum_block",
+    "#ucdm:needs_platinum_tool",
+    "ucdm:californium_block",
+    "ucdm:ultracarbon_block"
+  ]
+}

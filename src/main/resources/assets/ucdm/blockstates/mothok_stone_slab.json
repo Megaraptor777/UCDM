@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ucdm:block/mothok_stone_slab"
+    },
+    "type=top": {
+      "model": "ucdm:block/mothok_stone_slab_top"
+    },
+    "type=double": {
+      "model": "ucdm:block/mothok_stone"
+    }
+  }
+}

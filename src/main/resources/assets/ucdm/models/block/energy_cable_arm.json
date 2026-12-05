@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/cable_arm",
+  "textures": {
+    "cable": "ucdm:block/energy_cable"
+  }
+}

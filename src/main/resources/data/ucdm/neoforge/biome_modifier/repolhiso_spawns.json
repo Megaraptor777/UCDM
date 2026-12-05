@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:repolhiso_biomes",
+  "spawners": {
+    "type": "ucdm:repolhiso",
+    "weight": 40,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

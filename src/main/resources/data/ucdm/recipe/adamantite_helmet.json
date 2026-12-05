@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "ucdm:adamantite_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:adamantite_helmet",
+    "count": 1
+  }
+}

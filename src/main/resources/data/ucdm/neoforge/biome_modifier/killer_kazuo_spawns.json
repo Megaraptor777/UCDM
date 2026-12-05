@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:killer_kazuo_biomes",
+  "spawners": {
+    "type": "ucdm:killer_kazuo",
+    "weight": 25,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

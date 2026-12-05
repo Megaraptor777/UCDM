@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "ucdm:block/ucdm_computer"
+    },
+    "facing=north,powered=true": {
+      "model": "ucdm:block/ucdm_computer_on"
+    },
+    "facing=east,powered=false": {
+      "model": "ucdm:block/ucdm_computer",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "ucdm:block/ucdm_computer_on",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "ucdm:block/ucdm_computer",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "ucdm:block/ucdm_computer_on",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "ucdm:block/ucdm_computer",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "ucdm:block/ucdm_computer_on",
+      "y": 270
+    }
+  }
+}

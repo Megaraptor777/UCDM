@@ -1,0 +1,37 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:mace"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    },
+    {
+      "item": "ucdm:anker_club_fragment"
+    }
+  ],
+  "result": {
+    "id": "ucdm:anker_mace",
+    "count": 1
+  }
+}

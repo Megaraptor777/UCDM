@@ -1,0 +1,22 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:tungsten_axe"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:californium_axe",
+    "count": 1
+  }
+}

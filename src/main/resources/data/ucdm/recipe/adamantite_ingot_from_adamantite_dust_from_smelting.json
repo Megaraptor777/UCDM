@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "ucdm:adamantite_dust"
+  },
+  "result": {
+    "id": "ucdm:adamantite_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#ucdm:needs_netherite_tool",
+    "#ucdm:needs_adamantite_tool"
+  ]
+}

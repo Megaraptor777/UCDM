@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:gold_ingot", "minecraft:gold_nugget", "minecraft:raw_gold", "minecraft:gold_block", "minecraft:raw_gold_block",
+    "minecraft:gold_ore", "minecraft:deepslate_gold_ore", "minecraft:nether_gold_ore",
+    "minecraft:golden_apple", "minecraft:enchanted_golden_apple", "minecraft:golden_carrot", "minecraft:glistering_melon_slice",
+    "minecraft:golden_horse_armor", "minecraft:clock", "minecraft:light_weighted_pressure_plate", "minecraft:powered_rail", "minecraft:bell",
+    {"id":"#c:ingots/gold","required":false}, {"id":"#c:nuggets/gold","required":false},
+    {"id":"#c:storage_blocks/gold","required":false}, {"id":"#c:storage_blocks/raw_gold","required":false},
+    {"id":"#c:raw_materials/gold","required":false}, {"id":"#c:ores/gold","required":false}
+  ]
+}

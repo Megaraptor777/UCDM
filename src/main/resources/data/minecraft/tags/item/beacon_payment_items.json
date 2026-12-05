@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:meganium",
+    "ucdm:adamantite_ingot",
+    "ucdm:platinum_ingot",
+    "ucdm:titanium_ingot",
+    "ucdm:cobalt_ingot",
+    "ucdm:tungsten_ingot",
+    "ucdm:californium_ingot",
+    "ucdm:ultracarbon_ingot"
+  ]
+}

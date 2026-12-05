@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "ucdm:mothok_bricks"
+    }
+  },
+  "result": {
+    "id": "ucdm:mothok_brick_wall",
+    "count": 6
+  }
+}

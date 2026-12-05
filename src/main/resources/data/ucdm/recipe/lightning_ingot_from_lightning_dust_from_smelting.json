@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "ucdm:lightning_dust"
+  },
+  "result": {
+    "id": "ucdm:lightning_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

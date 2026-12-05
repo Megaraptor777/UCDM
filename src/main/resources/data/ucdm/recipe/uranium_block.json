@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:uranium_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:uranium_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,129 @@
+package net.megonha.ucdm.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.megonha.ucdm.entity.AerocolossusEntity;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/**
+ * Aerocolossus, the celestial dragon (the author's model, Recursos/aerocolossus/Aerocolossus.bbmodel, turned into Java by
+ * Recursos/aerocolossus/gerar_modelo.py from modelo.java.txt: edit those, not this file). The head (with its jaw and
+ * crest), the body (neck, torso and chest, and a tail of five segments, each carrying its spine), both wings and both
+ * legs. In flight the wings beat slowly and heavily (a quick downstroke that twists and sweeps forward, the body riding
+ * each beat a moment later), glide held wide, sweep back at supersonic speed, fold for the drill and spread flat and still
+ * for the Steel Wings; the tail trails the beat and swings into turns, the legs trail behind. On the ground it stands and
+ * strides on its two legs, the wings folded at its sides.
+ */
+public class AerocolossusModel extends HierarchicalModel<AerocolossusEntity> {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("ucdm", "aerocolossus"), "main");
+    final ModelPart root, bounce, head, jaw, body, wing1, wing2, leg1, leg2;
+    final ModelPart[] tail = new ModelPart[5];
+
+    public AerocolossusModel(ModelPart root) {
+        this.root = root;
+        bounce = root.getChild("bounce");
+        head = bounce.getChild("head"); jaw = head.getChild("jaw");
+        body = bounce.getChild("body");
+        ModelPart parent = body;
+        for (int i = 0; i < tail.length; i++) { tail[i] = parent.getChild("tail" + (i + 1)); parent = tail[i]; }
+        wing1 = bounce.getChild("wing1"); wing2 = bounce.getChild("wing2");
+        leg1 = bounce.getChild("leg1"); leg2 = bounce.getChild("leg2");
+    }
+
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition bounce = partdefinition.addOrReplaceChild("bounce", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+//GEOMETRY
+        return LayerDefinition.create(meshdefinition, WIDTH, HEIGHT);
+    }
+
+    @Override public ModelPart root() { return root; }
+
+    private static float window(float t, float start, float end, float ease) {
+        if (t <= start || t >= end) return 0;
+        return Math.min(1, Math.min((t - start) / ease, (end - t) / ease));
+    }
+
+    @Override public void setupAnim(AerocolossusEntity entity, float swing, float amount, float age, float yaw, float pitch) {
+        root.getAllParts().forEach(ModelPart::resetPose);
+        float partial = age - entity.tickCount;
+        int cast = entity.cast();
+        float t = entity.castTicks() + partial;   // ticks into the cast
+        // every value below is eased on the entity a tick at a time, and the phases only ever advance: no snapping, no shaking
+        float depth = entity.pose(AerocolossusEntity.DEPTH, partial), lift = entity.pose(AerocolossusEntity.LIFT, partial);
+        float sweep = entity.pose(AerocolossusEntity.SWEEP, partial), fold = entity.pose(AerocolossusEntity.FOLD, partial);
+        float tuck = entity.pose(AerocolossusEntity.TUCK, partial), stand = entity.pose(AerocolossusEntity.STAND, partial);
+        float walking = entity.pose(AerocolossusEntity.WALKING, partial), bank = entity.pose(AerocolossusEntity.BANK, partial) * Mth.DEG_TO_RAD;
+        float fast = entity.speedBlend(partial), p = entity.wingPhase(partial), stride = entity.stride(partial);
+        // --- the wingbeat: a quick, powerful downstroke and a slower recovery; the wing twists and sweeps through it ---
+        float open = (1 - fold) * (1 - tuck);
+        float stroke = Mth.sin(p + 0.4F * Mth.sin(p));            // +1 wings up, -1 wings down
+        float travel = Mth.cos(p + 0.4F * Mth.sin(p));            // negative while they come down
+        float beat = depth / 0.5F;                                 // 1 at a full cruising beat
+        float flap = stroke * depth * open;
+        // wing1 spreads toward -x in model space: a positive roll raises it; wing2 mirrors it
+        wing1.zRot = flap + lift * open + 0.15F * fold + 0.5F * tuck;
+        // a positive yaw sweeps wing1 back: forward on the downstroke, back on the way up, folded back along the body
+        wing1.yRot = -sweep * open + 0.1F * travel * beat * open + 1.25F * fold + 1.2F * tuck;
+        wing1.xRot = -0.12F * travel * beat * open + 0.2F * fold + 0.12F * tuck;               // the leading edge bites down, then feathers up
+        wing2.zRot = -wing1.zRot; wing2.yRot = -wing1.yRot; wing2.xRot = wing1.xRot;
+        // folded on the ground the wings rest at its sides, swaying with its gait
+        float sway = Mth.sin(stride) * 0.06F * walking * tuck;
+        wing1.zRot += sway; wing2.zRot += sway;
+        // the body rides each beat a moment after the wings, rising as they come down and pitching slightly with it
+        float airborne = 1 - stand;
+        float bob = Mth.sin(p + 0.4F * Mth.sin(p) - 0.8F) * depth * 2.6F * open * airborne;
+        float rock = Mth.cos(p - 0.8F) * 0.035F * beat * open * airborne;
+        bounce.y += bob; bounce.xRot += rock;
+        // --- on its feet: legs straight under it, striding; the body dips as the legs spread so the planted foot stays put ---
+        float trail = 0.35F + 0.5F * fast + 0.6F * fold;
+        float leg = Mth.sin(stride) * 0.55F * walking;
+        leg1.xRot = Mth.lerp(stand, trail + Mth.sin(p - 1.6F) * 0.06F * beat, leg);
+        leg2.xRot = Mth.lerp(stand, trail + Mth.sin(p - 1.9F) * 0.06F * beat, -leg);
+        bounce.y += stand * 20 * (1 - Mth.cos(leg));
+        bounce.zRot += Mth.sin(stride) * 0.035F * walking * stand;                   // a heavy waddle
+        // --- the head: following its gaze, held steady against the beat, nodding with the stride ---
+        head.yRot = Mth.clamp(yaw, -35, 35) * Mth.DEG_TO_RAD;
+        head.xRot = Mth.clamp(pitch, -30, 30) * Mth.DEG_TO_RAD - rock + Mth.cos(stride * 2) * 0.05F * walking * stand;
+        head.y -= bob * 0.45F;
+        head.y += Mth.sin(age * 0.07F) * 0.6F * stand * (1 - walking);               // breathing, standing still
+        if (cast == AerocolossusEntity.SCREAM) {
+            float gape = Math.min(window(t, 0, AerocolossusEntity.SCREAM_CAST, 6) * 0.35F, 1) + window(t, AerocolossusEntity.SCREAM_AT - 2, AerocolossusEntity.SCREAM_CAST, 5) * 0.55F;
+            jaw.xRot = gape;
+            head.xRot -= 0.25F * window(t, AerocolossusEntity.SCREAM_AT - 2, AerocolossusEntity.SCREAM_CAST, 5);
+            head.yRot += Mth.sin(age * 2.1F) * 0.03F * window(t, AerocolossusEntity.SCREAM_AT, AerocolossusEntity.SCREAM_CAST, 3);
+        } else if (cast == AerocolossusEntity.SOUL_TORNADO) {
+            head.xRot -= 0.5F * window(t, 0, AerocolossusEntity.SOUL_CAST, 8);
+            jaw.xRot = 0.6F * window(t, AerocolossusEntity.SOUL_RAISE - 10, AerocolossusEntity.SOUL_CAST, 6);
+        } else if (cast == AerocolossusEntity.DRILL) {
+            head.xRot *= 1 - fold; head.yRot *= 1 - fold;
+        }
+        float bite = entity.bite(partial);   // the snap of its bite: the neck lunges and the jaw drops
+        jaw.xRot = Math.max(jaw.xRot, 0.6F * bite);
+        head.xRot += 0.3F * bite; head.z -= 5 * bite;
+        // --- the tail undulates and trails the beat, swings out into turns, and is lifted clear of the ground ---
+        float calm = cast == AerocolossusEntity.DRILL || cast == AerocolossusEntity.STEEL_WINGS ? 0.25F : 1;
+        for (int i = 0; i < tail.length; i++) {
+            tail[i].yRot = Mth.sin(age * 0.13F - i * 0.7F) * 0.11F * calm - bank * 0.12F + Mth.sin(stride - i * 0.6F) * 0.07F * walking * stand;
+            tail[i].xRot = Mth.sin(age * 0.11F - i * 0.5F) * 0.05F * calm + 0.03F * fast
+                    + Mth.sin(p - 1.4F - i * 0.55F) * 0.05F * beat * open * airborne + (i == 0 ? 0.12F * stand : 0);
+        }
+        if (entity.isDeadOrDying()) animate(entity.deathAnimation, BossDeathAnimation.DEATH, age);
+    }
+
+    /** Moves the pose to the single eye on its brow, where the ray leaves from. */
+    public void translateToEye(PoseStack pose) {
+        root.translateAndRotate(pose); bounce.translateAndRotate(pose); head.translateAndRotate(pose);
+        pose.translate(0, -6 / 16F, -13.4F / 16F);
+    }
+}

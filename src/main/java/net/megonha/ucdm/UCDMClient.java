@@ -1,0 +1,267 @@
+package net.megonha.ucdm;
+
+import net.megonha.ucdm.client.MadeInSauronModel;
+import net.megonha.ucdm.client.SauronRenderer;
+import net.megonha.ucdm.client.BossBarStyles;
+import net.megonha.ucdm.client.MeteorRenderer;
+import net.megonha.ucdm.client.ZasworderRenderer;
+import net.megonha.ucdm.client.ZasworderModel;
+import net.megonha.ucdm.client.ZasworderClientPayloads;
+import net.megonha.ucdm.client.SlashVisualRenderer;
+import net.megonha.ucdm.client.GaiaRenderer;
+import net.megonha.ucdm.client.FloralBombRenderer;
+import net.megonha.ucdm.client.MaterNaturaGaiaModel;
+import net.megonha.ucdm.client.SolarBeamRenderer;
+import net.megonha.ucdm.client.MonochromaticRenderer;
+import net.megonha.ucdm.client.MonochromaticModel;
+import net.megonha.ucdm.client.StellarMeteorRenderer;
+import net.megonha.ucdm.client.PenasydRenderer;
+import net.megonha.ucdm.client.PenasydModel;
+import net.megonha.ucdm.client.GoldSpearRenderer;
+import net.megonha.ucdm.client.GoldSpearModel;
+import net.megonha.ucdm.client.SandWaveRenderer;
+import net.megonha.ucdm.client.GreedWebRenderer;
+import net.megonha.ucdm.client.KakarekoRenderer;
+import net.megonha.ucdm.client.KakarekoModel;
+import net.megonha.ucdm.client.TerrorTornadoRenderer;
+import net.megonha.ucdm.client.VankyuRenderer;
+import net.megonha.ucdm.client.VankyuModel;
+import net.megonha.ucdm.client.CryogenicBladeModel;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+@Mod(value = UCDM.MODID, dist = Dist.CLIENT)
+public class UCDMClient {
+    public UCDMClient(IEventBus bus) {
+        bus.addListener(this::renderers);
+        bus.addListener(net.megonha.ucdm.client.NecromancyRender::registerShaders);
+        bus.addListener(this::layers);
+        bus.addListener(this::particles);
+        bus.addListener(this::menus);
+        bus.addListener(this::guiLayers);
+        // The grappling hook launcher shows its muzzle empty while the hook is out.
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                net.minecraft.client.renderer.item.ItemProperties.register(net.megonha.ucdm.entity.MonsterUpdate6.GRAPPLING_HOOK.get(),
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "launched"),
+                        (stack, level, entity, seed) -> entity instanceof net.minecraft.world.entity.player.Player player
+                                && (player.getMainHandItem() == stack || player.getOffhandItem() == stack)
+                                && net.megonha.ucdm.entity.GrapplingHookItem.hookOf(player) != null ? 1 : 0)));
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.TerminalHud::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NatureReputationHud::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NatureReputationHud::logout);
+        NeoForge.EVENT_BUS.addListener(ZasworderClientPayloads::tick);
+        NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.CameraShake::camera);
+        NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::render);
+        NeoForge.EVENT_BUS.addListener(SolarBeamRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(SolarBeamRenderer::render);
+        NeoForge.EVENT_BUS.addListener(BossBarStyles::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::render);
+        NeoForge.EVENT_BUS.addListener(BossBarStyles::logout);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RainbowRenderer::follow);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.DryoskelRenderers::tintMinions);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NecromancyRender::render);
+    }
+
+    private void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(UCDM.SAURON.get(), SauronRenderer::new);
+        event.registerEntityRenderer(UCDM.METEOR.get(), MeteorRenderer::new);
+        event.registerEntityRenderer(UCDM.ZASWORDER.get(), ZasworderRenderer::new);
+        event.registerEntityRenderer(UCDM.GAIA.get(), GaiaRenderer::new);
+        event.registerEntityRenderer(UCDM.FLORAL_BOMB.get(), FloralBombRenderer::new);
+        event.registerEntityRenderer(net.megonha.ucdm.ritual.Summons.RAINBOW.get(), net.megonha.ucdm.client.RainbowRenderer::new);
+        event.registerEntityRenderer(UCDM.MONOCHROMATIC.get(), MonochromaticRenderer::new);
+        event.registerEntityRenderer(UCDM.STAR_METEOR.get(), StellarMeteorRenderer::new);
+        event.registerEntityRenderer(UCDM.PENASYD.get(), PenasydRenderer::new);
+        event.registerEntityRenderer(UCDM.GOLD_SPEAR.get(), GoldSpearRenderer::new);
+        event.registerEntityRenderer(UCDM.SAND_WAVE.get(), SandWaveRenderer::new);
+        event.registerEntityRenderer(UCDM.GREED_WEB.get(), GreedWebRenderer::new);
+        event.registerEntityRenderer(UCDM.KAKAREKO.get(), KakarekoRenderer::new);
+        event.registerEntityRenderer(UCDM.TERROR_TORNADO.get(), TerrorTornadoRenderer::new);
+        event.registerEntityRenderer(UCDM.VANKYU.get(), VankyuRenderer::new);
+        event.registerEntityRenderer(UCDM.MOTHOK.get(), net.megonha.ucdm.client.MothokRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.LUSHFIEND.get(), net.megonha.ucdm.client.LushfiendRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.LUSH_HAND.get(), net.megonha.ucdm.client.LushfiendRenderers.Hand::new);
+        event.registerEntityRenderer(UCDM.LUSH_VINE.get(), net.megonha.ucdm.client.LushfiendRenderers.Vine::new);
+        event.registerEntityRenderer(UCDM.LUSH_ROCK.get(), net.megonha.ucdm.client.LushfiendRenderers.Rock::new);
+        event.registerEntityRenderer(UCDM.SCATHRAX.get(), net.megonha.ucdm.client.ScathraxRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.BLOOD_POOL.get(), net.megonha.ucdm.client.ScathraxRenderers.Pool::new);
+        event.registerEntityRenderer(UCDM.BLOOD_SPIKE.get(), net.megonha.ucdm.client.ScathraxRenderers.Spike::new);
+        event.registerEntityRenderer(UCDM.BLOOD_SPEAR.get(), net.megonha.ucdm.client.ScathraxRenderers.Spear::new);
+        event.registerEntityRenderer(UCDM.BLOOD_TENTACLE.get(), net.megonha.ucdm.client.ScathraxRenderers.Tentacle::new);
+        event.registerEntityRenderer(UCDM.ELECTRONITE.get(), net.megonha.ucdm.client.ElectroniteRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.NEXUS_DRAKE.get(), net.megonha.ucdm.client.NexusDrakeRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.NEXUS_DRONE.get(), net.megonha.ucdm.client.NexusDrakeRenderers.Drone::new);
+        event.registerEntityRenderer(UCDM.ELECTRONITE_ORDNANCE.get(), net.megonha.ucdm.client.ElectroniteRenderers.Ordnance::new);
+        event.registerEntityRenderer(UCDM.MOTHOK_SPIKE.get(), net.megonha.ucdm.client.MothokRenderers.Spike::new);
+        event.registerEntityRenderer(UCDM.MOTHOK_THORN.get(), net.megonha.ucdm.client.MothokRenderers.Thorn::new);
+        event.registerEntityRenderer(UCDM.FROZEN_SHURIKEN.get(), net.megonha.ucdm.client.FrozenShurikenRenderer::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL.get(), net.megonha.ucdm.client.DryoskelRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_VINE.get(), net.megonha.ucdm.client.DryoskelRenderers.Vine::new);
+        event.registerEntityRenderer(UCDM.KING_LURKER.get(), net.megonha.ucdm.client.KingLurkerRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.MEGAHORN.get(), net.megonha.ucdm.client.KingLurkerRenderers.Megahorn::new);
+        event.registerEntityRenderer(UCDM.MEGAHORN_MISSILE.get(), net.megonha.ucdm.client.KingLurkerRenderers.Missile::new);
+        event.registerEntityRenderer(UCDM.XALTHURION.get(), net.megonha.ucdm.client.XalthurionRenderer::new);
+        event.registerEntityRenderer(UCDM.LORD_GOLEM.get(), net.megonha.ucdm.client.LordGolemRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.IDEAL_SPIKE.get(), net.megonha.ucdm.client.LordGolemRenderers.Spike::new);
+        event.registerEntityRenderer(UCDM.GOLEM_BOULDER.get(), net.megonha.ucdm.client.LordGolemRenderers.Boulder::new);
+        event.registerEntityRenderer(UCDM.SAUROPHAGANAX.get(), net.megonha.ucdm.client.SaurophaganaxRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.SAUROPHAGANAX_FIREBALL.get(), net.megonha.ucdm.client.SaurophaganaxRenderers.Fireball::new);
+        event.registerEntityRenderer(UCDM.SCORCHING_SUN.get(), net.megonha.ucdm.client.SaurophaganaxRenderers.Sun::new);
+        event.registerEntityRenderer(UCDM.PYROTITAN.get(), net.megonha.ucdm.client.PyrotitanRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.PYROTITAN_PROJECTILE.get(), net.megonha.ucdm.client.PyrotitanRenderers.Projectile::new);
+        event.registerEntityRenderer(UCDM.AEROCOLOSSUS.get(), net.megonha.ucdm.client.AerocolossusRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.AEROCOLOSSUS_TORNADO.get(), net.megonha.ucdm.client.AerocolossusRenderers.Tornado::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.ROCKET_TYRANT.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Boss::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.DOPPELGANGER.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Doppelganger::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.SHADOW_PORTAL.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Portal::new);
+        event.registerEntityRenderer(UCDM.REPOLHISO.get(), net.megonha.ucdm.client.MonsterRenderers.Repolhiso::new);
+        event.registerEntityRenderer(UCDM.ABACAXITOS.get(), net.megonha.ucdm.client.MonsterRenderers.Abacaxitos::new);
+        event.registerEntityRenderer(UCDM.CHUPACABRA.get(), net.megonha.ucdm.client.MonsterRenderers.Chupacabra::new);
+        event.registerEntityRenderer(UCDM.HARKER.get(), net.megonha.ucdm.client.MonsterRenderers.Harker::new);
+        event.registerEntityRenderer(UCDM.GRIM_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.GrimLurker::new);
+        event.registerEntityRenderer(UCDM.POISON_SPIT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(UCDM.BOGARAS.get(), net.megonha.ucdm.client.MonsterRenderers.Bogaras::new);
+        event.registerEntityRenderer(UCDM.KOKO_SEKO.get(), net.megonha.ucdm.client.MonsterRenderers.KokoSeko::new);
+        event.registerEntityRenderer(UCDM.JUMPY_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.JumpyLurker::new);
+        event.registerEntityRenderer(UCDM.PANCAKE_MONSTER.get(), net.megonha.ucdm.client.MonsterRenderers.Pancake::new);
+        event.registerEntityRenderer(UCDM.SUKITO.get(), net.megonha.ucdm.client.MonsterRenderers.Sukito::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arkarnis::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arvoris::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.MM.get(), net.megonha.ucdm.client.Monster3Renderers.Mm::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS.get(), net.megonha.ucdm.client.Monster3Renderers.Bananosaurus::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK.get(), net.megonha.ucdm.client.Monster3Renderers.Terrashark::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER.get(), net.megonha.ucdm.client.Monster3Renderers.Flighter::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE.get(), net.megonha.ucdm.client.Monster4Renderers.Applenite::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX.get(), net.megonha.ucdm.client.Monster4Renderers.Beterabix::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO.get(), net.megonha.ucdm.client.Monster4Renderers.KillerKazuo::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER.get(), net.megonha.ucdm.client.Monster4Renderers.GigaLurker::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON.get(), net.megonha.ucdm.client.Monster4Renderers.Speedon::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT.get(), net.megonha.ucdm.client.Monster5Renderers.Snakarrot::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX.get(), net.megonha.ucdm.client.Monster5Renderers.Pipimentox::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS.get(), net.megonha.ucdm.client.Monster5Renderers.Morangoceratops::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate6.ANKER.get(), net.megonha.ucdm.client.Monster6Renderers.Anker::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE.get(), net.megonha.ucdm.client.Monster6Renderers.Stonestake::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate6.GRAPPLE_HOOK.get(), net.megonha.ucdm.client.Monster6Renderers.GrappleHook::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG.get(), net.megonha.ucdm.client.Monster7Renderers.Berinkong::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG.get(), net.megonha.ucdm.client.Monster7Renderers.Boongalong::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER.get(), net.megonha.ucdm.client.Monster7Renderers.FireLurker::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER.get(), net.megonha.ucdm.client.Monster7Renderers.IceLurker::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR.get(), net.megonha.ucdm.client.Monster7Renderers.Megaloraptor::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX.get(), net.megonha.ucdm.client.Monster8Renderers.Sauronyx::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA.get(), net.megonha.ucdm.client.Monster8Renderers.Shogalla::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS.get(), net.megonha.ucdm.client.Monster8Renderers.Stegas::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS.get(), net.megonha.ucdm.client.Monster8Renderers.Ulliemurus::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_SPIKE.get(), net.megonha.ucdm.client.Monster8Renderers.Spike::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_FIREBALL.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 4.0F, true));
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MOGGER.get(), net.megonha.ucdm.client.Monster7Renderers.Mogger::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_CHUNK.get(), net.megonha.ucdm.client.Monster7Renderers.IceChunk::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.FROST_SNOWBALL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(UCDM.ICE_CUBE.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.3F, false));
+    }
+
+    private void menus(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(net.megonha.ucdm.tech.TechContent.MACHINE_MENU.get(), net.megonha.ucdm.client.MachineScreen::new);
+    }
+
+    /** The terminal's analysis readout sits over the crosshair; the camera flash covers everything. */
+    private void guiLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "terminal_analysis"), net.megonha.ucdm.client.TerminalHud::render);
+        event.registerAboveAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "camera_flash"), net.megonha.ucdm.client.TerminalHud::renderFlash);
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "computer_gps"), net.megonha.ucdm.client.computer.GpsHud::render);
+    }
+
+    private void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(UCDM.SLEEP_Z.get(), net.megonha.ucdm.client.SleepZParticle.Provider::new);
+    }
+
+    private void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(MadeInSauronModel.LAYER_LOCATION, MadeInSauronModel::createBodyLayer);
+        event.registerLayerDefinition(ZasworderModel.LAYER_LOCATION, ZasworderModel::createBodyLayer);
+        event.registerLayerDefinition(MaterNaturaGaiaModel.LAYER_LOCATION, MaterNaturaGaiaModel::createBodyLayer);
+        event.registerLayerDefinition(MonochromaticModel.LAYER_LOCATION, MonochromaticModel::createBodyLayer);
+        event.registerLayerDefinition(PenasydModel.LAYER_LOCATION, PenasydModel::createBodyLayer);
+        event.registerLayerDefinition(GoldSpearModel.LAYER_LOCATION, GoldSpearModel::createBodyLayer);
+        event.registerLayerDefinition(KakarekoModel.LAYER_LOCATION, KakarekoModel::createBodyLayer);
+        event.registerLayerDefinition(VankyuModel.LAYER_LOCATION, VankyuModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MothokModel.LAYER_LOCATION, net.megonha.ucdm.client.MothokModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.LushfiendModel.LAYER_LOCATION, net.megonha.ucdm.client.LushfiendModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.LushfiendRenderers.HandModel.LAYER_LOCATION, net.megonha.ucdm.client.LushfiendRenderers.HandModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.LushfiendRenderers.RockModel.LAYER_LOCATION, net.megonha.ucdm.client.LushfiendRenderers.RockModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteModel.LAYER_LOCATION, net.megonha.ucdm.client.ElectroniteModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.FloralBombModel.LAYER, net.megonha.ucdm.client.FloralBombModel::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ScathraxModel.LAYER_LOCATION, net.megonha.ucdm.client.ScathraxModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.NexusDrakeModel.LAYER_LOCATION, net.megonha.ucdm.client.NexusDrakeModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.NexusDroneModel.LAYER_LOCATION, net.megonha.ucdm.client.NexusDroneModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Turret.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Turret::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.LaserTurret.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.LaserTurret::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.MechArm.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.MechArm::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Hammer.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Hammer::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Saw.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Saw::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Scythe.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Scythe::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.HarpoonGun.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.HarpoonGun::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.HarpoonHead.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.HarpoonHead::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Grenade.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Grenade::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.ShockGrenade.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.ShockGrenade::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Bomb.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Bomb::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Missile.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Missile::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteArsenalModels.Fridge.LAYER, net.megonha.ucdm.client.ElectroniteArsenalModels.Fridge::createLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MothokRenderers.SpikeModel.LAYER_LOCATION, net.megonha.ucdm.client.MothokRenderers.SpikeModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MothokRenderers.ThornModel.LAYER_LOCATION, net.megonha.ucdm.client.MothokRenderers.ThornModel::createBodyLayer);
+        event.registerLayerDefinition(CryogenicBladeModel.LAYER_LOCATION, CryogenicBladeModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.FrozenShurikenModel.LAYER_LOCATION, net.megonha.ucdm.client.FrozenShurikenModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.DryoskelModel.LAYER_LOCATION, net.megonha.ucdm.client.DryoskelModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.KingLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.KingLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MegahornModel.LAYER_LOCATION, net.megonha.ucdm.client.MegahornModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.XalthurionModel.LAYER_LOCATION, net.megonha.ucdm.client.XalthurionModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemRenderers.SpikeModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemRenderers.SpikeModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxModel.LAYER_LOCATION, net.megonha.ucdm.client.SaurophaganaxModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.PyrotitanModel.LAYER_LOCATION, net.megonha.ucdm.client.PyrotitanModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.AerocolossusModel.LAYER_LOCATION, net.megonha.ucdm.client.AerocolossusModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.FIREBALL_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::fireball);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.MAGMA_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::magma);
+        event.registerLayerDefinition(net.megonha.ucdm.client.RepolhisoModel.LAYER_LOCATION, net.megonha.ucdm.client.RepolhisoModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.AbacaxitosModel.LAYER_LOCATION, net.megonha.ucdm.client.AbacaxitosModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ChupacabraModel.LAYER_LOCATION, net.megonha.ucdm.client.ChupacabraModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.HarkerModel.LAYER_LOCATION, net.megonha.ucdm.client.HarkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.GrimLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GrimLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.BogarasModel.LAYER_LOCATION, net.megonha.ucdm.client.BogarasModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.KokoSekoModel.LAYER_LOCATION, net.megonha.ucdm.client.KokoSekoModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.JumpyLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.JumpyLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.PancakeModel.LAYER_LOCATION, net.megonha.ucdm.client.PancakeModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SukitoModel.LAYER_LOCATION, net.megonha.ucdm.client.SukitoModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ArkarnisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArkarnisModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ArvorisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArvorisModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MmModel.LAYER_LOCATION, net.megonha.ucdm.client.MmModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.BananosaurusModel.LAYER_LOCATION, net.megonha.ucdm.client.BananosaurusModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.TerrasharkModel.LAYER_LOCATION, net.megonha.ucdm.client.TerrasharkModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.FlighterModel.LAYER_LOCATION, net.megonha.ucdm.client.FlighterModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.AppleniteModel.LAYER_LOCATION, net.megonha.ucdm.client.AppleniteModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.BeterabixModel.LAYER_LOCATION, net.megonha.ucdm.client.BeterabixModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.KillerKazuoModel.LAYER_LOCATION, net.megonha.ucdm.client.KillerKazuoModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.GigaLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GigaLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SpeedonModel.LAYER_LOCATION, net.megonha.ucdm.client.SpeedonModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SnakarrotModel.LAYER_LOCATION, net.megonha.ucdm.client.SnakarrotModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.PipimentoxModel.LAYER_LOCATION, net.megonha.ucdm.client.PipimentoxModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MorangoceratopsModel.LAYER_LOCATION, net.megonha.ucdm.client.MorangoceratopsModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.AnkerModel.LAYER_LOCATION, net.megonha.ucdm.client.AnkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.StonestakeModel.LAYER_LOCATION, net.megonha.ucdm.client.StonestakeModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.BerinkongModel.LAYER_LOCATION, net.megonha.ucdm.client.BerinkongModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.BoongalongModel.LAYER_LOCATION, net.megonha.ucdm.client.BoongalongModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.FireLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.FireLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.IceLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.IceLurkerModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MegaloraptorModel.LAYER_LOCATION, net.megonha.ucdm.client.MegaloraptorModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.SauronyxModel.LAYER_LOCATION, net.megonha.ucdm.client.SauronyxModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.ShogallaModel.LAYER_LOCATION, net.megonha.ucdm.client.ShogallaModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.StegasModel.LAYER_LOCATION, net.megonha.ucdm.client.StegasModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.UlliemurusModel.LAYER_LOCATION, net.megonha.ucdm.client.UlliemurusModel::createBodyLayer);
+        event.registerLayerDefinition(net.megonha.ucdm.client.MoggerModel.LAYER_LOCATION, net.megonha.ucdm.client.MoggerModel::createBodyLayer);
+    }
+}

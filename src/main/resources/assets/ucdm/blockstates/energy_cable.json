@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "ucdm:block/energy_cable_core"
+      }
+    },
+    {
+      "when": {
+        "north": "connected|extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_arm"
+      }
+    },
+    {
+      "when": {
+        "south": "connected|extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "east": "connected|extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "west": "connected|extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "connected|extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "connected|extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_flange"
+      }
+    },
+    {
+      "when": {
+        "east": "extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_flange",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_flange",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_flange",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_flange",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "extract"
+      },
+      "apply": {
+        "model": "ucdm:block/energy_cable_flange",
+        "x": 90
+      }
+    }
+  ]
+}

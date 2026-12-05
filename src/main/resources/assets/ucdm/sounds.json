@@ -1,0 +1,1494 @@
+{
+  "made_in_sauron_ambient": {
+    "subtitle": "subtitles.ucdm.made_in_sauron_ambient",
+    "sounds": [
+      "ucdm:made_in_sauron_ambient"
+    ]
+  },
+  "zasworder_ambient": {
+    "subtitle": "subtitles.ucdm.zasworder_ambient",
+    "sounds": [
+      "ucdm:zasworder_ambient"
+    ]
+  },
+  "gaia_song": {
+    "subtitle": "subtitles.ucdm.gaia_song",
+    "sounds": [
+      {
+        "name": "ucdm:gaia_song",
+        "stream": true
+      }
+    ]
+  },
+  "zasworder_blade_draw": {
+    "subtitle": "subtitles.ucdm.zasworder_blade_draw",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/return1",
+        "pitch": 0.75,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/return2",
+        "pitch": 0.75,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/return3",
+        "pitch": 0.75,
+        "volume": 0.9
+      }
+    ]
+  },
+  "zasworder_slash": {
+    "subtitle": "subtitles.ucdm.zasworder_slash",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "zasworder_slash_whoosh": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 0.55,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 0.65,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 0.55,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 0.65,
+        "volume": 0.9
+      }
+    ]
+  },
+  "zasworder_blade_ring": {
+    "subtitle": "subtitles.ucdm.zasworder_blade_ring",
+    "sounds": [
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 1.8,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 1.95,
+        "volume": 0.3
+      }
+    ]
+  },
+  "boss_beam": {
+    "subtitle": "subtitles.ucdm.boss_beam",
+    "sounds": [
+      "ucdm:boss_beam"
+    ]
+  },
+  "kakareko_laugh": {
+    "subtitle": "subtitles.ucdm.kakareko_laugh",
+    "sounds": [
+      "ucdm:kakareko_laugh1",
+      "ucdm:kakareko_laugh2",
+      "ucdm:kakareko_laugh3"
+    ]
+  },
+  "kakareko_hurt": {
+    "subtitle": "subtitles.ucdm.kakareko_hurt",
+    "sounds": [
+      "ucdm:kakareko_hurt1",
+      "ucdm:kakareko_hurt2",
+      "ucdm:kakareko_hurt4"
+    ]
+  },
+  "vankyu_ambient": {
+    "subtitle": "subtitles.ucdm.vankyu_ambient",
+    "sounds": [
+      "ucdm:vankyu_ambient1",
+      "ucdm:vankyu_ambient2",
+      "ucdm:vankyu_ambient3"
+    ]
+  },
+  "vankyu_hurt": {
+    "subtitle": "subtitles.ucdm.vankyu_hurt",
+    "sounds": [
+      "ucdm:vankyu_hurt1",
+      "ucdm:vankyu_hurt2",
+      "ucdm:vankyu_hurt3"
+    ]
+  },
+  "mothok_ambient": {
+    "subtitle": "subtitles.ucdm.mothok_ambient",
+    "sounds": [
+      "ucdm:mothok_ambient1",
+      "ucdm:mothok_ambient2",
+      "ucdm:mothok_ambient3"
+    ]
+  },
+  "mothok_hurt": {
+    "subtitle": "subtitles.ucdm.mothok_hurt",
+    "sounds": [
+      "ucdm:mothok_hurt1",
+      "ucdm:mothok_hurt2",
+      "ucdm:mothok_hurt3"
+    ]
+  },
+  "lushfiend_ambient": {
+    "subtitle": "subtitles.ucdm.lushfiend_ambient",
+    "sounds": [
+      "ucdm:lushfiend_ambient1",
+      "ucdm:lushfiend_ambient2",
+      "ucdm:lushfiend_ambient3"
+    ]
+  },
+  "lushfiend_hurt": {
+    "subtitle": "subtitles.ucdm.lushfiend_hurt",
+    "sounds": [
+      "ucdm:lushfiend_hurt1",
+      "ucdm:lushfiend_hurt2",
+      "ucdm:lushfiend_hurt3"
+    ]
+  },
+  "lushfiend_whip": {
+    "subtitle": "subtitles.ucdm.lushfiend_whip",
+    "sounds": [
+      "ucdm:lushfiend_whip1",
+      "ucdm:lushfiend_whip2",
+      "ucdm:lushfiend_whip3"
+    ]
+  },
+  "mothok_snore": {
+    "subtitle": "subtitles.ucdm.mothok_snore",
+    "sounds": [
+      "ucdm:mothok_snore1",
+      "ucdm:mothok_snore2",
+      "ucdm:mothok_snore3"
+    ]
+  },
+  "electronite_ambient": {
+    "subtitle": "subtitles.ucdm.electronite_ambient",
+    "sounds": [
+      "ucdm:electronite_ambient"
+    ]
+  },
+  "electronite_hurt": {
+    "subtitle": "subtitles.ucdm.electronite_hurt",
+    "sounds": [
+      "ucdm:electronite_hurt1",
+      "ucdm:electronite_hurt2",
+      "ucdm:electronite_hurt3",
+      "ucdm:electronite_hurt4"
+    ]
+  },
+  "electronite_summon": {
+    "subtitle": "subtitles.ucdm.electronite_summon",
+    "sounds": [
+      {
+        "name": "ucdm:electronite_summon",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "electronite_zap": {
+    "subtitle": "subtitles.ucdm.electronite_zap",
+    "sounds": [
+      "ucdm:electronite_zap1",
+      "ucdm:electronite_zap2",
+      "ucdm:electronite_zap3"
+    ]
+  },
+  "electronite_gun": {
+    "subtitle": "subtitles.ucdm.electronite_gun",
+    "sounds": [
+      "ucdm:electronite_gun1",
+      "ucdm:electronite_gun2",
+      "ucdm:electronite_gun3"
+    ]
+  },
+  "electronite_laser": {
+    "subtitle": "subtitles.ucdm.electronite_laser",
+    "sounds": [
+      "ucdm:electronite_laser"
+    ]
+  },
+  "electronite_servo": {
+    "subtitle": "subtitles.ucdm.electronite_servo",
+    "sounds": [
+      "ucdm:electronite_servo1",
+      "ucdm:electronite_servo2"
+    ]
+  },
+  "electronite_saw": {
+    "subtitle": "subtitles.ucdm.electronite_saw",
+    "sounds": [
+      "ucdm:electronite_saw"
+    ]
+  },
+  "electronite_missile": {
+    "subtitle": "subtitles.ucdm.electronite_missile",
+    "sounds": [
+      "ucdm:electronite_missile"
+    ]
+  },
+  "electronite_emp_charge": {
+    "subtitle": "subtitles.ucdm.electronite_emp_charge",
+    "sounds": [
+      "ucdm:electronite_emp_charge"
+    ]
+  },
+  "electronite_emp": {
+    "subtitle": "subtitles.ucdm.electronite_emp",
+    "sounds": [
+      "ucdm:electronite_emp"
+    ]
+  },
+  "electronite_charge": {
+    "subtitle": "subtitles.ucdm.electronite_charge",
+    "sounds": [
+      "ucdm:electronite_charge"
+    ]
+  },
+  "electronite_overload": {
+    "subtitle": "subtitles.ucdm.electronite_overload",
+    "sounds": [
+      "ucdm:electronite_overload"
+    ]
+  },
+  "electronite_engine": {
+    "subtitle": "subtitles.ucdm.electronite_engine",
+    "sounds": [
+      "ucdm:electronite_engine"
+    ]
+  },
+  "electronite_taser": {
+    "subtitle": "subtitles.ucdm.electronite_taser",
+    "sounds": [
+      "ucdm:electronite_taser"
+    ]
+  },
+  "electronite_shock": {
+    "subtitle": "subtitles.ucdm.electronite_shock",
+    "sounds": [
+      "ucdm:electronite_shock"
+    ]
+  },
+  "electronite_throw": {
+    "subtitle": "subtitles.ucdm.electronite_throw",
+    "sounds": [
+      "ucdm:electronite_throw"
+    ]
+  },
+  "electronite_step": {
+    "subtitle": "subtitles.ucdm.electronite_step",
+    "sounds": [
+      "ucdm:electronite_step1",
+      "ucdm:electronite_step2",
+      "ucdm:electronite_step3"
+    ]
+  },
+  "electronite_leap": {
+    "subtitle": "subtitles.ucdm.electronite_leap",
+    "sounds": [
+      "ucdm:electronite_leap"
+    ]
+  },
+  "electronite_land": {
+    "subtitle": "subtitles.ucdm.electronite_land",
+    "sounds": [
+      "ucdm:electronite_land"
+    ]
+  },
+  "scathrax_ambient": {
+    "subtitle": "subtitles.ucdm.scathrax_ambient",
+    "sounds": [
+      "ucdm:scathrax_ambient1",
+      "ucdm:scathrax_ambient2",
+      "ucdm:scathrax_ambient3",
+      "ucdm:scathrax_ambient4"
+    ]
+  },
+  "scathrax_hurt": {
+    "subtitle": "subtitles.ucdm.scathrax_hurt",
+    "sounds": [
+      "ucdm:scathrax_hurt1",
+      "ucdm:scathrax_hurt2",
+      "ucdm:scathrax_hurt3",
+      "ucdm:scathrax_hurt4"
+    ]
+  },
+  "scathrax_spike": {
+    "subtitle": "subtitles.ucdm.scathrax_spike",
+    "sounds": [
+      "ucdm:scathrax_spike"
+    ]
+  },
+  "scathrax_jet": {
+    "subtitle": "subtitles.ucdm.scathrax_jet",
+    "sounds": [
+      "ucdm:scathrax_jet"
+    ]
+  },
+  "scathrax_portal": {
+    "subtitle": "subtitles.ucdm.scathrax_portal",
+    "sounds": [
+      "ucdm:scathrax_portal"
+    ]
+  },
+  "scathrax_spear": {
+    "subtitle": "subtitles.ucdm.scathrax_spear",
+    "sounds": [
+      "ucdm:scathrax_spear"
+    ]
+  },
+  "scathrax_tentacle": {
+    "subtitle": "subtitles.ucdm.scathrax_tentacle",
+    "sounds": [
+      "ucdm:scathrax_tentacle"
+    ]
+  },
+  "scathrax_slash": {
+    "subtitle": "subtitles.ucdm.scathrax_slash",
+    "sounds": [
+      "ucdm:scathrax_slash"
+    ]
+  },
+  "scathrax_splash": {
+    "subtitle": "subtitles.ucdm.scathrax_splash",
+    "sounds": [
+      "ucdm:scathrax_splash"
+    ]
+  },
+  "scathrax_summon": {
+    "subtitle": "subtitles.ucdm.scathrax_summon",
+    "sounds": [
+      {
+        "name": "ucdm:scathrax_summon",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "made_in_sauron_death": {
+    "subtitle": "subtitles.ucdm.made_in_sauron_death",
+    "sounds": [
+      {
+        "name": "ucdm:made_in_sauron_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "zasworder_death": {
+    "subtitle": "subtitles.ucdm.zasworder_death",
+    "sounds": [
+      {
+        "name": "ucdm:zasworder_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gaia_death": {
+    "subtitle": "subtitles.ucdm.gaia_death",
+    "sounds": [
+      {
+        "name": "ucdm:gaia_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "monochromatic_death": {
+    "subtitle": "subtitles.ucdm.monochromatic_death",
+    "sounds": [
+      {
+        "name": "ucdm:monochromatic_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "penasyd_death": {
+    "subtitle": "subtitles.ucdm.penasyd_death",
+    "sounds": [
+      {
+        "name": "ucdm:penasyd_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "kakareko_death": {
+    "subtitle": "subtitles.ucdm.kakareko_death",
+    "sounds": [
+      {
+        "name": "ucdm:kakareko_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "vankyu_death": {
+    "subtitle": "subtitles.ucdm.vankyu_death",
+    "sounds": [
+      {
+        "name": "ucdm:vankyu_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "mothok_death": {
+    "subtitle": "subtitles.ucdm.mothok_death",
+    "sounds": [
+      {
+        "name": "ucdm:mothok_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "lushfiend_death": {
+    "subtitle": "subtitles.ucdm.lushfiend_death",
+    "sounds": [
+      {
+        "name": "ucdm:lushfiend_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "electronite_death": {
+    "subtitle": "subtitles.ucdm.electronite_death",
+    "sounds": [
+      {
+        "name": "ucdm:electronite_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "scathrax_death": {
+    "subtitle": "subtitles.ucdm.scathrax_death",
+    "sounds": [
+      {
+        "name": "ucdm:scathrax_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "nexus_drake_death": {
+    "subtitle": "subtitles.ucdm.nexus_drake_death",
+    "sounds": [
+      {
+        "name": "ucdm:nexus_drake_death",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "nexus_drake_ambient": {
+    "subtitle": "subtitles.ucdm.nexus_drake_ambient",
+    "sounds": [
+      "ucdm:nexus_drake_ambient"
+    ]
+  },
+  "nexus_drake_hurt": {
+    "subtitle": "subtitles.ucdm.nexus_drake_hurt",
+    "sounds": [
+      "ucdm:nexus_drake_hurt1",
+      "ucdm:nexus_drake_hurt2",
+      "ucdm:nexus_drake_hurt3",
+      "ucdm:nexus_drake_hurt4"
+    ]
+  },
+  "grim_lurker_ambient": {
+    "subtitle": "subtitles.ucdm.grim_lurker_ambient",
+    "sounds": [
+      "ucdm:grim_lurker_ambient1",
+      "ucdm:grim_lurker_ambient2"
+    ]
+  },
+  "bogaras_growl": {
+    "subtitle": "subtitles.ucdm.bogaras_growl",
+    "sounds": [
+      {
+        "name": "ucdm:bogaras_growl",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "bogaras_roar": {
+    "subtitle": "subtitles.ucdm.bogaras_roar",
+    "sounds": [
+      {
+        "name": "ucdm:bogaras_roar",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "jumpy_lurker_boing": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_boing",
+    "sounds": [
+      "ucdm:jumpy_lurker_boing"
+    ]
+  },
+  "king_lurker_ambient": {
+    "subtitle": "subtitles.ucdm.king_lurker_ambient",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_ambient1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ucdm:king_lurker_ambient2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "king_lurker_hurt": {
+    "subtitle": "subtitles.ucdm.king_lurker_hurt",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:king_lurker_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:king_lurker_hurt3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:king_lurker_hurt4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "king_lurker_roar": {
+    "subtitle": "subtitles.ucdm.king_lurker_roar",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_roar",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "king_lurker_field": {
+    "subtitle": "subtitles.ucdm.king_lurker_field",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_field",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "king_lurker_gamma": {
+    "subtitle": "subtitles.ucdm.king_lurker_gamma",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_gamma",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "king_lurker_leap": {
+    "subtitle": "subtitles.ucdm.king_lurker_leap",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_leap",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "king_lurker_blast": {
+    "subtitle": "subtitles.ucdm.king_lurker_blast",
+    "sounds": [
+      {
+        "name": "ucdm:king_lurker_blast",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "megahorn_ambient": {
+    "subtitle": "subtitles.ucdm.megahorn_ambient",
+    "sounds": [
+      "ucdm:megahorn_ambient1",
+      "ucdm:megahorn_ambient2",
+      "ucdm:megahorn_ambient3"
+    ]
+  },
+  "megahorn_hurt": {
+    "subtitle": "subtitles.ucdm.megahorn_hurt",
+    "sounds": [
+      "ucdm:megahorn_hurt1",
+      "ucdm:megahorn_hurt2",
+      "ucdm:megahorn_hurt3"
+    ]
+  },
+  "megahorn_buzz": {
+    "subtitle": "subtitles.ucdm.megahorn_buzz",
+    "sounds": [
+      "ucdm:megahorn_buzz"
+    ]
+  },
+  "megahorn_missile": {
+    "subtitle": "subtitles.ucdm.megahorn_missile",
+    "sounds": [
+      {
+        "name": "ucdm:megahorn_missile",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "megahorn_spray": {
+    "subtitle": "subtitles.ucdm.megahorn_spray",
+    "sounds": [
+      "ucdm:megahorn_spray"
+    ]
+  },
+  "xalthurion_laugh": {
+    "subtitle": "subtitles.ucdm.xalthurion_laugh",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_laugh",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "xalthurion_hurt": {
+    "subtitle": "subtitles.ucdm.xalthurion_hurt",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:xalthurion_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:xalthurion_hurt3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:xalthurion_hurt4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "xalthurion_death_ray": {
+    "subtitle": "subtitles.ucdm.xalthurion_death_ray",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_death_ray",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "xalthurion_blast": {
+    "subtitle": "subtitles.ucdm.xalthurion_blast",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_blast",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "xalthurion_telekinesis": {
+    "subtitle": "subtitles.ucdm.xalthurion_telekinesis",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_telekinesis",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "xalthurion_pentagon": {
+    "subtitle": "subtitles.ucdm.xalthurion_pentagon",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_pentagon",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "xalthurion_leap": {
+    "subtitle": "subtitles.ucdm.xalthurion_leap",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_leap",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "xalthurion_slash": {
+    "subtitle": "subtitles.ucdm.xalthurion_slash",
+    "sounds": [
+      {
+        "name": "ucdm:xalthurion_slash",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "lord_golem_ambient": {
+    "subtitle": "subtitles.ucdm.lord_golem_ambient",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_ambient1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ucdm:lord_golem_ambient2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ucdm:lord_golem_ambient3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "ucdm:lord_golem_ambient4",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "lord_golem_hurt": {
+    "subtitle": "subtitles.ucdm.lord_golem_hurt",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_hurt1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:lord_golem_hurt2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:lord_golem_hurt3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "ucdm:lord_golem_hurt4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "lord_golem_death": {
+    "subtitle": "subtitles.ucdm.lord_golem_death",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_death",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "lord_golem_laser": {
+    "subtitle": "subtitles.ucdm.lord_golem_laser",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_laser",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "lord_golem_laser_big": {
+    "subtitle": "subtitles.ucdm.lord_golem_laser_big",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_laser_big",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "lord_golem_transform": {
+    "subtitle": "subtitles.ucdm.lord_golem_transform",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_transform",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "lord_golem_roll": {
+    "subtitle": "subtitles.ucdm.lord_golem_roll",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_roll",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "lord_golem_blast": {
+    "subtitle": "subtitles.ucdm.lord_golem_blast",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_blast",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "lord_golem_spikes": {
+    "subtitle": "subtitles.ucdm.lord_golem_spikes",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_spikes",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "lord_golem_rip": {
+    "subtitle": "subtitles.ucdm.lord_golem_rip",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_rip",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "lord_golem_throw": {
+    "subtitle": "subtitles.ucdm.lord_golem_throw",
+    "sounds": [
+      {
+        "name": "ucdm:lord_golem_throw",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "saurophaganax_ambient": {
+    "subtitle": "subtitles.ucdm.saurophaganax_ambient",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_ambient1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ucdm:saurophaganax_ambient2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ucdm:saurophaganax_ambient3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ucdm:saurophaganax_ambient4",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_hurt": {
+    "subtitle": "subtitles.ucdm.saurophaganax_hurt",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_hurt1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ucdm:saurophaganax_hurt2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ucdm:saurophaganax_hurt3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "ucdm:saurophaganax_hurt4",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_death": {
+    "subtitle": "subtitles.ucdm.saurophaganax_death",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_death",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_roar": {
+    "subtitle": "subtitles.ucdm.saurophaganax_roar",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_roar",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "saurophaganax_flamethrower": {
+    "subtitle": "subtitles.ucdm.saurophaganax_flamethrower",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_flamethrower",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_fireball": {
+    "subtitle": "subtitles.ucdm.saurophaganax_fireball",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_fireball",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_magma_impact": {
+    "subtitle": "subtitles.ucdm.saurophaganax_magma_impact",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_magma_impact",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "saurophaganax_magma_fall": {
+    "subtitle": "subtitles.ucdm.saurophaganax_magma_fall",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_magma_fall",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_scorching_fire": {
+    "subtitle": "subtitles.ucdm.saurophaganax_scorching_fire",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_scorching_fire",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "saurophaganax_sun": {
+    "subtitle": "subtitles.ucdm.saurophaganax_sun",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_sun",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "saurophaganax_wind": {
+    "subtitle": "subtitles.ucdm.saurophaganax_wind",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_wind",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_vanish": {
+    "subtitle": "subtitles.ucdm.saurophaganax_vanish",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_vanish",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saurophaganax_dash": {
+    "subtitle": "subtitles.ucdm.saurophaganax_dash",
+    "sounds": [
+      {
+        "name": "ucdm:saurophaganax_dash",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pyrotitan_ambient": {
+    "subtitle": "subtitles.ucdm.pyrotitan_ambient",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pyrotitan_hurt": {
+    "subtitle": "subtitles.ucdm.pyrotitan_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/hit1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/hit2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/hit3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/hit4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pyrotitan_death": {
+    "subtitle": "subtitles.ucdm.pyrotitan_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/end",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pyrotitan_roar": {
+    "subtitle": "subtitles.ucdm.pyrotitan_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pyrotitan_wings": {
+    "subtitle": "subtitles.ucdm.pyrotitan_wings",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings6",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pyrotitan_summon": {
+    "subtitle": "subtitles.ucdm.pyrotitan_summon",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "aerocolossus_ambient": {
+    "subtitle": "subtitles.ucdm.aerocolossus_ambient",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/idle1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/phantom/idle2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/phantom/idle3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "aerocolossus_hurt": {
+    "subtitle": "subtitles.ucdm.aerocolossus_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/hurt1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/phantom/hurt2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/phantom/hurt3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "aerocolossus_death": {
+    "subtitle": "subtitles.ucdm.aerocolossus_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/end",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "aerocolossus_roar": {
+    "subtitle": "subtitles.ucdm.aerocolossus_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 192
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 192
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 192
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "aerocolossus_wings": {
+    "subtitle": "subtitles.ucdm.aerocolossus_wings",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings4",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings6",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "aerocolossus_bite": {
+    "subtitle": "subtitles.ucdm.aerocolossus_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/bite1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/phantom/bite2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "aerocolossus_boom": {
+    "subtitle": "subtitles.ucdm.aerocolossus_boom",
+    "sounds": [
+      {
+        "name": "minecraft:random/explode1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      },
+      {
+        "name": "minecraft:random/explode2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      },
+      {
+        "name": "minecraft:random/explode3",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      },
+      {
+        "name": "minecraft:random/explode4",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      },
+      {
+        "name": "minecraft:ambient/weather/thunder1",
+        "pitch": 1.2,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "aerocolossus_blades": {
+    "subtitle": "subtitles.ucdm.aerocolossus_blades",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "aerocolossus_drill": {
+    "subtitle": "subtitles.ucdm.aerocolossus_drill",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "aerocolossus_scream": {
+    "subtitle": "subtitles.ucdm.aerocolossus_scream",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 1.35,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 1.35,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "aerocolossus_tornado": {
+    "subtitle": "subtitles.ucdm.aerocolossus_tornado",
+    "sounds": [
+      {
+        "name": "minecraft:item/elytra/elytra_loop",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "aerocolossus_soul_tornado": {
+    "subtitle": "subtitles.ucdm.aerocolossus_soul_tornado",
+    "sounds": [
+      {
+        "name": "minecraft:item/elytra/elytra_loop",
+        "pitch": 0.35,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "aerocolossus_summon": {
+    "subtitle": "subtitles.ucdm.aerocolossus_summon",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 256
+      }
+    ]
+  }
+}

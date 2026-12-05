@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:terrashark_biomes",
+  "spawners": {
+    "type": "ucdm:terrashark",
+    "weight": 35,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

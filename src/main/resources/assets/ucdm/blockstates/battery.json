@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "charge=0": {
+      "model": "ucdm:block/battery_0"
+    },
+    "charge=1": {
+      "model": "ucdm:block/battery_1"
+    },
+    "charge=2": {
+      "model": "ucdm:block/battery_2"
+    },
+    "charge=3": {
+      "model": "ucdm:block/battery_3"
+    },
+    "charge=4": {
+      "model": "ucdm:block/battery_4"
+    }
+  }
+}

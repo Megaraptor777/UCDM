@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:sauron_helmet",
+    "ucdm:meganium_helmet",
+    "ucdm:adamantite_helmet",
+    "ucdm:platinum_helmet",
+    "ucdm:titanium_helmet",
+    "ucdm:cobalt_helmet",
+    "ucdm:tungsten_helmet",
+    "ucdm:californium_helmet",
+    "ucdm:ultracarbon_helmet"
+  ]
+}

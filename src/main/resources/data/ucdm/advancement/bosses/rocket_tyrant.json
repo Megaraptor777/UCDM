@@ -1,0 +1,42 @@
+{
+  "parent": "ucdm:bosses/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:seal_fragment"
+    },
+    "title": {
+      "translate": "advancements.ucdm.bosses.rocket_tyrant.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.bosses.rocket_tyrant.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ucdm:rocket_tyrant"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 120
+  }
+}

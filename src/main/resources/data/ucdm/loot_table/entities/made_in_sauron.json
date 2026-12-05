@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    { "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "ucdm:made_in_sauron_eye" }] },
+    { "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "ucdm:made_in_sauron_scale",
+      "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 18, "max": 27 } }]
+    }] }
+  ]
+}

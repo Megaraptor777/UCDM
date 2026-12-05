@@ -1,0 +1,214 @@
+package net.megonha.ucdm;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.megonha.ucdm.entity.*;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+/** Server-authoritative boss settings, generated separately for each world. */
+public final class Config {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final BossSettings SAURON = boss("made_in_sauron", 4000, 300, 40, 2,
+            new Object[]{"flamethrower", 15, "gravity_push", 10, "quake", 200, "devastating_leap", 500,
+                    "thunder", 100, "meteor_impact", 120, "fireball_hit", 6},
+            "heat_absorption", "adaptation");
+    public static final BossSettings ZASWORDER = boss("zasworder", 2000, 180, 16, 2,
+            new Object[]{"rust_slash", 100, "jump_impact", 80, "jump_slash", 20, "primordial_slash", 400}, "oxidation");
+    public static final BossSettings GAIA = boss("mater_natura_gaia", 6000, 500, 50, 20,
+            new Object[]{"solar_beam", 20, "floral_bomb", 400, "song_contact", 2}, "nature_aura", "fire_vulnerability");
+    public static final BossSettings MONOCHROMATIC = boss("monochromatic", 13000, 1100, 80, 60,
+            new Object[]{"chromatic_beam", 100, "solar_explosion", 1500, "stellar_meteor", 2000},
+            "solar_regeneration", "beam_absorption", "supremacy");
+    public static final BossSettings PENASYD = boss("penasyd", 1000, 80, 8, 2,
+            new Object[]{"sandstorm", 50, "gold_spear", 30, "gold_beam", 8, "greed_web", 100},
+            "gold_absorption", "desert_bonus", "midas_touch");
+    public static final BossSettings KAKAREKO = boss("kakareko", 950, 75, 6, 2,
+            new Object[]{"eye_laser", 15, "terror_storm", 100}, "nightmare_fuel");
+    public static final BossSettings VANKYU = boss("vankyu", 1350, 95, 12, 2,
+            new Object[]{"cryo_blade", 100, "mystic_blizzard", 85, "weakness_crush", 60, "frozen_ninja", 75, "glacial_slam", 150}, "temperature_blessing", "temperature_absorption", "frost_walk");
+    public static final BossSettings DRYOSKEL = boss("dryoskel", 1250, 90, 10, 4,
+            new Object[]{"wild_vine", 45, "vine_squeeze", 4, "poison_jet", 11, "absorption_heal", 3},
+            "poison_touch", "plant_absorption", "supernatural_sense", "monstrous_supremacy");
+    public static final BossSettings MOTHOK = boss("mothok", 2000, 200, 20, 4,
+            new Object[]{"territorial_spikes", 150, "thorn_barrage", 50, "blood_valley", 20, "ferocious_leap", 300},
+            "adaptation", "life_steal", "berserk", "carrion_scent");
+    public static final BossSettings LUSHFIEND = boss("lushfiend", 2200, 240, 24, 4,
+            new Object[]{"lush_hands", 250, "hand_crush", 20, "wild_vine", 120, "vine_squeeze", 8, "rock_throw", 300},
+            "solar_absorption", "moss_proliferation");
+    public static final BossSettings ELECTRONITE = boss("electronite", 7800, 650, 75, 15,
+            new Object[]{"brutal_discharge", 65, "turret", 9, "hammer", 500, "saw", 40, "scythe", 200, "harpoon", 13, "laser", 19,
+                    "taser", 1, "shockwave_grenade", 1, "refrigerator", 600, "no_brakes", 750, "leap_impact", 450,
+                    "grenade_power", 2.5, "tnt_power", 4, "bomb_power", 5, "missile_power", 6},
+            "solar_panels", "beam_absorption", "overload");
+    public static final BossSettings SCATHRAX = boss("scathrax", 1100, 85, 10, 6,
+            new Object[]{"blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250, "tentacle_grab", 7, "pool_absorption", 30},
+            "black_blood_absorption", "contamination");
+    public static final BossSettings NEXUS_DRAKE = boss("nexus_drake", 3600, 360, 30, 25,
+            new Object[]{"light_step", 60, "turret", 5, "hammer", 240, "saw", 15, "scythe", 80, "tail_slam", 300, "laser", 25,
+                    "drone_gun", 2, "drone_beam", 4, "drone_self_destruct", 45, "reflect_fraction", 0.5},
+            "beam_absorption", "reflector_shield");
+    public static final BossSettings KING_LURKER = boss("king_lurker", 2400, 260, 16, 10,
+            new Object[]{"gamma_ray", 22, "monstrous_explosion", 300},
+            "supernatural_sense", "advanced_supremacy");
+    public static final BossSettings XALTHURION = boss("xalthurion", 2600, 280, 20, 10,
+            new Object[]{"death_ray", 25, "demonic_explosion", 360, "dissect", 180},
+            "demonic_supremacy");
+    public static final BossSettings LORD_GOLEM = boss("lord_golem", 3000, 300, 32, 14,
+            new Object[]{"eye_laser", 32, "concentrated_laser", 64, "armadillo", 500, "ideal_explosion", 600, "ideal_spikes", 300, "municipal_boulder", 800});
+    public static final BossSettings SAUROPHAGANAX = boss("saurophaganax", 3200, 380, 25, 20,
+            new Object[]{"flamethrower", 18, "fireballs", 35, "magma_rain", 400, "scorching_fire", 150, "mayfly", 200}, "heat_absorption");
+    public static final BossSettings PYROTITAN = boss("pyrotitan", 6500, 550, 60, 20,
+            new Object[]{"flamethrower", 25, "fireballs", 75, "pyrodama", 500, "drag", 500, "drag_path", 240, "nuclear_dive", 800,
+                    "piston_punch", 1100, "piston_block", 80, "seismic_hammer", 450, "mountain", 700, "mountain_fragment", 150,
+                    "supernova", 3000, "supernova_interrupt", 650, "thermal_aura", 40},
+            "heat_absorption", "thermal_aura", "incandescent_touch", "pyrokinesis");
+    public static final ModConfigSpec.DoubleValue PYROTITAN_LAVA_SECONDS;
+    public static final BossSettings AEROCOLOSSUS = boss("aerocolossus", 5000, 430, 50, 20,
+            new Object[]{"steel_wings", 300, "eye_beam", 125, "cyclones", 200, "drill", 40, "soul_tornado", 500, "soul_heal_percent", 40});
+    public static final ModConfigSpec.DoubleValue AEROCOLOSSUS_FLIGHT_SECONDS;
+    /** Rocket Tyrant stands outside the hierarchy (no universal rules); his numbers are configured like any boss's. */
+    public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
+    public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
+    public static final ModConfigSpec.DoubleValue SCATHRAX_VILLAGER_KILLS, SCATHRAX_KILL_WINDOW;
+    public static final ModConfigSpec.DoubleValue LUSHFIEND_AXOLOTL_KILLS;
+    public static final ModConfigSpec.DoubleValue DRYOSKEL_JUNGLE_KILLS, RAINBOW_CHANCE;
+    public static final ModConfigSpec.DoubleValue KAKAREKO_DREAM_CHANCE;
+    public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
+    public static final ModConfigSpec.DoubleValue METEOR_POWER;
+    /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
+    public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[6];
+    public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
+    public static final ModConfigSpec.BooleanValue UNIVERSAL_RULES;
+    public static final ModConfigSpec SPEC;
+    static {
+        BUILDER.push("made_in_sauron").push("explosions");
+        FIREBALL_POWER = BUILDER.comment("Poder da explosao das bolas de fogo; 0 desativa a explosao.").defineInRange("fireball_power", 3.0, 0.0, 16.0);
+        METEOR_POWER = BUILDER.comment("Poder da explosao adicional do meteoro; separado do dano de impacto.").defineInRange("meteor_power", 4.0, 0.0, 16.0);
+        BUILDER.pop(2);
+        BUILDER.push("lushfiend").push("summoning");
+        LUSHFIEND_AXOLOTL_KILLS = BUILDER.comment("Axolotes que um jogador precisa matar para Lushfiend surgir quando ele estiver numa caverna verdejante.")
+                .defineInRange("axolotl_kills", 10.0, 1.0, 1000.0);
+        BUILDER.pop(2);
+        BUILDER.push("dryoskel").push("summoning");
+        DRYOSKEL_JUNGLE_KILLS = BUILDER.comment("Monstros que um jogador precisa matar numa selva para Dryoskel subir da terra.")
+                .defineInRange("jungle_kills", 20.0, 1.0, 1000.0);
+        BUILDER.pop(2);
+        BUILDER.push("monochromatic").push("summoning");
+        RAINBOW_CHANCE = BUILDER.comment("Chance (0 a 1) de um arco-iris aparecer quando a chuva para durante o dia; onde ele toca o chao surge o pedestal de Monochromatic.")
+                .defineInRange("rainbow_chance", 0.3, 0.0, 1.0);
+        BUILDER.pop(2);
+        BUILDER.push("scathrax").push("summoning");
+        SCATHRAX_VILLAGER_KILLS = BUILDER.comment("Aldeoes mortos em sequencia por um jogador para Scathrax emergir do chao perto dele.")
+                .defineInRange("villager_kills", 7.0, 1.0, 1000.0);
+        SCATHRAX_KILL_WINDOW = BUILDER.comment("Segundos maximos entre duas mortes para a sequencia continuar.")
+                .defineInRange("kill_window_seconds", 180.0, 5.0, 86400.0);
+        BUILDER.pop(2);
+        BUILDER.push("electronite").push("summoning");
+        ELECTRONITE_CHANNELING_THROWS = BUILDER.comment("Arremessos de tridente com Canalizacao durante chuva/tempestade para Electronite surgir no horizonte.")
+                .defineInRange("channeling_throws", 10.0, 1.0, 1000.0);
+        BUILDER.pop();
+        ELECTRONITE_OVERLOAD_CHANCE = BUILDER.comment("Chance (0 a 1) de cada Recarga se estender demais e sobrecarregar Electronite.")
+                .defineInRange("overload_chance", 0.12, 0.0, 1.0);
+        BUILDER.pop();
+        BUILDER.push("pyrotitan").push("summoning");
+        PYROTITAN_LAVA_SECONDS = BUILDER.comment("Segundos (somados) que um jogador precisa ficar mergulhado em lava no Nether para Pyrotitan surgir.")
+                .defineInRange("lava_seconds", 30.0, 1.0, 3600.0);
+        BUILDER.pop(2);
+        BUILDER.push("aerocolossus").push("summoning");
+        AEROCOLOSSUS_FLIGHT_SECONDS = BUILDER.comment("Segundos (somados) que um jogador precisa planar de elitro acima da altura 200 durante uma tempestade para Aerocolossus surgir.")
+                .defineInRange("storm_flight_seconds", 30.0, 1.0, 3600.0);
+        BUILDER.pop(2);
+        BUILDER.push("kakareko").push("nightmare");
+        KAKAREKO_DREAM_CHANCE = BUILDER.comment("Chance de Kakareko aparecer num pesadelo quando um jogador dorme a noite toda (0 a 1).")
+                .defineInRange("dream_chance", 0.05, 0.0, 1.0);
+        BUILDER.pop(2);
+        BUILDER.comment("Regras universais dos chefes. Hierarquia: Demonios do Pentagono -> Demonios Primordiais -> Ancioes -> Anomalias",
+                "-> Guardioes Elementares -> Sentinelas Defensores. Um chefe nao aplica o dano percentual a um chefe de nivel acima",
+                "do seu, e o teto de dano nao protege um chefe de golpes de um chefe de nivel acima do seu.").push("universal_rules");
+        UNIVERSAL_RULES = BUILDER.comment("true ativa o dano percentual e o teto de dano.").define("enabled", true);
+        String[] tiers = {"pentagon_demons", "primordial_demons", "elders", "anomalies", "elemental_guardians", "sentinel_defenders"};
+        double[] percents = {1, 1.5, 2, 3, 4, 5};
+        BUILDER.comment("Dano extra, em % da vida maxima do alvo, somado a cada acerto do chefe antes da armadura (a armadura ainda reduz).").push("percent_damage");
+        for (int i = 0; i < tiers.length; i++) PERCENT_DAMAGE[i] = BUILDER.defineInRange(tiers[i], percents[i], 0.0, 100.0);
+        BUILDER.pop();
+        DAMAGE_CAP = BUILDER.comment("Teto de dano que um chefe recebe por golpe, em % da propria vida maxima, depois da armadura. Nao vale contra /kill.")
+                .defineInRange("damage_cap_percent", 3.0, 0.1, 100.0);
+        BUILDER.pop(); SPEC = BUILDER.build();
+    }
+    private Config() { }
+    private static BossSettings boss(String name, double health, double damage, double armor, double regeneration,
+                                     Object[] skills, String... passives) {
+        BUILDER.comment("Atributos e habilidades de " + name + ". Reinicie o mundo/servidor para aplicar todos os ajustes.").push(name);
+        var settings = new BossSettings();
+        settings.health = BUILDER.comment("Vida maxima. Atualizada tambem nos bosses salvos ao carregar, preservando a porcentagem de vida.")
+                .defineInRange("health", health, 1.0, 1000000.0);
+        settings.baseDamage = BUILDER.comment("Dano base corpo a corpo, antes de armadura e bonus.").defineInRange("base_damage", damage, 0.0, 2048.0);
+        settings.armor = BUILDER.comment("Pontos de armadura.").defineInRange("armor", armor, 0.0, 1000.0);
+        settings.regeneration = BUILDER.comment("Vida curada por segundo pela regeneracao passiva.").defineInRange("regeneration_per_second", regeneration, 0.0, 1000000.0);
+        BUILDER.comment("Danos brutos por acerto/pulso. Dano de incendio e pocoes segue as regras normais dos efeitos aplicados.").push("skill_damage");
+        for (int i = 0; i < skills.length; i += 2) settings.skills.put((String) skills[i],
+                BUILDER.defineInRange((String) skills[i], ((Number) skills[i + 1]).doubleValue(), 0.0, 1000000.0));
+        BUILDER.pop();
+        BUILDER.comment("true ativa e false desativa. Imunidades abrangem fogo (quando originalmente imune), pocoes, queda, cactos e dano proprio; explosoes tambem para Monochromatic.").push("passives");
+        settings.passives.put("regeneration", BUILDER.define("regeneration", true));
+        settings.passives.put("immunities", BUILDER.define("immunities", true));
+        for (String passive : passives) settings.passives.put(passive, BUILDER.define(passive, true));
+        BUILDER.pop(2); return settings;
+    }
+    public static final class BossSettings {
+        public ModConfigSpec.DoubleValue health, baseDamage, armor, regeneration;
+        public final Map<String, ModConfigSpec.DoubleValue> skills = new LinkedHashMap<>();
+        public final Map<String, ModConfigSpec.BooleanValue> passives = new LinkedHashMap<>();
+        public float skill(String name) { return number(skills.get(name)); }
+        public boolean passive(String name) {
+            var value = passives.get(name); return SPEC.isLoaded() ? value.get() : value.getDefault();
+        }
+        public float regeneration() { return passive("regeneration") ? number(regeneration) : 0; }
+    }
+    public static float number(ModConfigSpec.DoubleValue value) { return (SPEC.isLoaded() ? value.get() : value.getDefault()).floatValue(); }
+    public static BossSettings settings(LivingEntity entity) {
+        if (entity instanceof MadeInSauronEntity) return SAURON;
+        if (entity instanceof ZasworderEntity) return ZASWORDER;
+        if (entity instanceof MaterNaturaGaiaEntity) return GAIA;
+        if (entity instanceof MonochromaticEntity) return MONOCHROMATIC;
+        if (entity instanceof PenasydEntity) return PENASYD;
+        if (entity instanceof KakarekoEntity) return KAKAREKO;
+        if (entity instanceof VankyuEntity) return VANKYU;
+        if (entity instanceof DryoskelEntity) return DRYOSKEL;
+        if (entity instanceof MothokEntity) return MOTHOK;
+        if (entity instanceof LushfiendEntity) return LUSHFIEND;
+        if (entity instanceof ElectroniteEntity) return ELECTRONITE;
+        if (entity instanceof ScathraxEntity) return SCATHRAX;
+        if (entity instanceof NexusDrakeEntity) return NEXUS_DRAKE;
+        if (entity instanceof KingLurkerEntity) return KING_LURKER;
+        if (entity instanceof XalthurionEntity) return XALTHURION;
+        if (entity instanceof LordGolemEntity) return LORD_GOLEM;
+        if (entity instanceof SaurophaganaxEntity) return SAUROPHAGANAX;
+        if (entity instanceof PyrotitanEntity) return PYROTITAN;
+        if (entity instanceof AerocolossusEntity) return AEROCOLOSSUS;
+        if (entity instanceof RocketTyrantEntity) return ROCKET_TYRANT;
+        return null;
+    }
+    public static void initialize(LivingEntity boss) { apply(boss, true); }
+    private static void apply(LivingEntity boss, boolean fresh) {
+        var settings = settings(boss); if (settings == null || boss.level().isClientSide) return;
+        float percentage = fresh ? 1 : boss.getHealth() / boss.getMaxHealth();
+        boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(number(settings.health));
+        boss.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(number(settings.baseDamage));
+        boss.getAttribute(Attributes.ARMOR).setBaseValue(number(settings.armor));
+        boss.setHealth(boss.getMaxHealth() * percentage);
+    }
+    public static void joined(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof LivingEntity boss) apply(boss, false);
+    }
+    public static void fireballDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().getDirectEntity() instanceof LargeFireball fireball
+                && fireball.getPersistentData().getBoolean("SauronSkill")
+                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) event.setAmount(SAURON.skill("fireball_hit"));
+    }
+}

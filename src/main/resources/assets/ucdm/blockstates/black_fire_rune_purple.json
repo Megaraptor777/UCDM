@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "ucdm:block/black_fire_rune_purple"
+    },
+    "lit=false": {
+      "model": "ucdm:block/black_fire_rune_purple_off"
+    }
+  }
+}

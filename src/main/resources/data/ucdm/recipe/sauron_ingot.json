@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "ucdm:made_in_sauron_scale" }, { "item": "ucdm:made_in_sauron_scale" },
+    { "item": "ucdm:made_in_sauron_scale" }, { "item": "ucdm:made_in_sauron_scale" },
+    { "item": "minecraft:netherite_ingot" }, { "item": "minecraft:netherite_ingot" },
+    { "item": "minecraft:netherite_ingot" }, { "item": "minecraft:netherite_ingot" }
+  ],
+  "result": { "id": "ucdm:sauron_ingot", "count": 1 }
+}

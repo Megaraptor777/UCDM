@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "ucdm:platinum_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:platinum_chestplate",
+    "count": 1
+  }
+}

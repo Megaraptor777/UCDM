@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "H H",
+    " H ",
+    " L "
+  ],
+  "key": {
+    "H": {
+      "item": "ucdm:stonestake_horn_shard"
+    },
+    "L": {
+      "item": "minecraft:lead"
+    }
+  },
+  "result": {
+    "id": "ucdm:grappling_hook",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:californium_axe"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:ultracarbon_axe",
+    "count": 1
+  }
+}

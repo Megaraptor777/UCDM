@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:speedon_biomes",
+  "spawners": {
+    "type": "ucdm:speedon",
+    "weight": 40,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

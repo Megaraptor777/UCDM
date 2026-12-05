@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "#c:dusts/iron",
+    "#c:dusts/gold",
+    "#c:dusts/copper",
+    "#c:dusts/diamond",
+    "#c:dusts/emerald",
+    "#c:dusts/lapis",
+    "#c:dusts/quartz",
+    "#c:dusts/netherite_scrap",
+    "#c:dusts/meganium",
+    "#c:dusts/adamantite",
+    "#c:dusts/coal",
+    "#c:dusts/carbon",
+    "#c:dusts/platinum",
+    "#c:dusts/titanium",
+    "#c:dusts/cobalt",
+    "#c:dusts/lightning",
+    "#c:dusts/uranium"
+  ]
+}

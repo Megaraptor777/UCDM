@@ -1,0 +1,42 @@
+{
+  "parent": "ucdm:bosses/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:dryoskel_seed"
+    },
+    "title": {
+      "translate": "advancements.ucdm.bosses.dryoskel.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.bosses.dryoskel.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ucdm:dryoskel"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 140
+  }
+}

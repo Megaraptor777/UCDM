@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:stegas_biomes",
+  "spawners": {
+    "type": "ucdm:stegas",
+    "weight": 6,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

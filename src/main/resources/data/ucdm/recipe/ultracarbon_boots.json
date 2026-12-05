@@ -1,0 +1,25 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:californium_boots"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:ultracarbon_boots",
+    "count": 1
+  }
+}

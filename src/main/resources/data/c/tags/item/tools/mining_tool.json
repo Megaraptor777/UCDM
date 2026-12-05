@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:meganium_pickaxe",
+    "ucdm:adamantite_pickaxe",
+    "ucdm:platinum_pickaxe",
+    "ucdm:titanium_pickaxe",
+    "ucdm:cobalt_pickaxe",
+    "ucdm:tungsten_pickaxe",
+    "ucdm:californium_pickaxe",
+    "ucdm:ultracarbon_pickaxe"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "parent": "ucdm:bosses/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:chaotic_orb"
+    },
+    "title": {
+      "translate": "advancements.ucdm.bosses.pyrotitan.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.bosses.pyrotitan.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ucdm:pyrotitan"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 400
+  }
+}

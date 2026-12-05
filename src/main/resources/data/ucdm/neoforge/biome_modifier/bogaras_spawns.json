@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:bogaras_biomes",
+  "spawners": {
+    "type": "ucdm:bogaras",
+    "weight": 25,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

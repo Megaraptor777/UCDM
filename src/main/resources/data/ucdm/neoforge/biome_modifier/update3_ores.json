@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": [
+    "ucdm:ore_cobalt"
+  ],
+  "step": "underground_decoration"
+}

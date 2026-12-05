@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ucdm:banana_sapling"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "ucdm:blocks/banana_sapling"
+}

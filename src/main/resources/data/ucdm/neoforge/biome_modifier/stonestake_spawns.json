@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:stonestake_biomes",
+  "spawners": {
+    "type": "ucdm:stonestake",
+    "weight": 5,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

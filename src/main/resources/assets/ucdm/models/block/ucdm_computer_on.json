@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "ucdm:block/ucdm_computer_front_on",
+    "side": "ucdm:block/ucdm_computer_side",
+    "top": "ucdm:block/ucdm_computer_top",
+    "bottom": "ucdm:block/ucdm_computer_top"
+  }
+}

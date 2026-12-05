@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:sauronyx_biomes",
+  "spawners": {
+    "type": "ucdm:sauronyx",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

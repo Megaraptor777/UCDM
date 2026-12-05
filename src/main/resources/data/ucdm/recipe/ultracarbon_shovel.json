@@ -1,0 +1,16 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:californium_shovel"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:ultracarbon_shovel",
+    "count": 1
+  }
+}

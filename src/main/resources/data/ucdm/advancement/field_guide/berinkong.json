@@ -1,0 +1,31 @@
+{
+  "parent": "ucdm:field_guide/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:berinkong_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.ucdm.field_guide.berinkong.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.field_guide.berinkong.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "met": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "met"
+    ]
+  ],
+  "rewards": {
+    "experience": 10
+  }
+}

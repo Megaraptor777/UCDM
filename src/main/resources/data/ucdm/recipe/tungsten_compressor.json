@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "TAT",
+    "PXP",
+    "CBC"
+  ],
+  "key": {
+    "T": {
+      "item": "ucdm:titanium_ingot"
+    },
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "X": {
+      "item": "ucdm:crusher"
+    },
+    "C": {
+      "item": "ucdm:cobalt_ingot"
+    },
+    "B": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "ucdm:tungsten_compressor",
+    "count": 1
+  }
+}

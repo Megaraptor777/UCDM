@@ -1,0 +1,138 @@
+package net.megonha.ucdm.entity;
+
+import net.megonha.ucdm.UCDM;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder(UCDM.MODID)
+@PrefixGameTestTemplate(false)
+public class KakarekoGameTests {
+    private static KakarekoEntity kakareko(GameTestHelper helper, BlockPos pos) {
+        var boss = helper.spawn(UCDM.KAKAREKO.get(), pos); boss.setNoAi(true); return boss;
+    }
+    private static Pig pig(GameTestHelper helper, BlockPos pos) {
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, pos);
+        pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); pig.setHealth(1000); return pig;
+    }
+    private static void floor(GameTestHelper helper) {
+        for (int x = 4; x <= 60; x++) for (int z = 16; z <= 48; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "kakareko_attributes")
+    public static void attributesAndImmunities(GameTestHelper helper) {
+        var boss = kakareko(helper, new BlockPos(32, 2, 32));
+        helper.assertTrue(boss.getMaxHealth() == 950 && boss.getHealth() == 950 && boss.getArmorValue() == 6, "Kakareko requires 950 health and 6 armor");
+        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 75 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.47
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Kakareko attributes");
+        helper.assertTrue(Math.abs(boss.getBbWidth() - 2.4F) < 0.01 && Math.abs(boss.getBbHeight() - 5.75F) < 0.01, "Kakareko must be twice the model size");
+        helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && !boss.hurt(boss.damageSources().cactus(), 100)
+                && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "Kakareko must ignore falls, cacti and potions");
+        helper.assertTrue(boss.eyeEmitter(1).y - boss.getY() > 5.3 && boss.eyeEmitter(1).y - boss.getY() < 5.9, "The eye must sit on top of the head");
+        helper.succeed();
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "kakareko_clones")
+    public static void clonesSplitAroundAndBreakAtTheFirstHit(GameTestHelper helper) {
+        floor(helper);
+        var boss = kakareko(helper, new BlockPos(32, 2, 32));
+        boss.clone(helper.getLevel());
+        helper.runAtTickTime(3, () -> {
+            var all = helper.getLevel().getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(20));
+            long clones = all.stream().filter(KakarekoEntity::isClone).count();
+            helper.assertTrue(clones >= 4 && clones <= 7, "Kakareko must split into four to seven clones, got " + clones);
+            var clone = all.stream().filter(KakarekoEntity::isClone).findFirst().orElseThrow();
+            clone.hurt(helper.getLevel().damageSources().generic(), 1);
+            helper.assertTrue(clone.isRemoved(), "A clone must vanish when it takes any damage");
+            helper.assertTrue(!boss.hurt(helper.getLevel().damageSources().mobAttack(clone), 50), "Clones must not damage Kakareko");
+        });
+        helper.runAtTickTime(6, () -> {
+            boss.discard();
+        });
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(KakarekoEntity.class, helper.getBounds().inflate(20)).isEmpty(), "Clones must vanish with their owner");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "kakareko_fuel")
+    public static void nightmareFuelRestoresHalfHealthOnKill(GameTestHelper helper) {
+        var boss = kakareko(helper, new BlockPos(32, 2, 32)); var victim = pig(helper, new BlockPos(36, 2, 32));
+        boss.setHealth(100); victim.setHealth(1);
+        victim.hurt(helper.getLevel().damageSources().mobAttack(boss), 10);
+        helper.runAtTickTime(2, () -> {
+            helper.assertTrue(!victim.isAlive() && boss.getHealth() >= 100 + 475, "Kakareko must heal 50% of max health after a kill, has " + boss.getHealth());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "kakareko_tornado")
+    public static void tornadoHitsOnceAndThrowsUpward(GameTestHelper helper) {
+        floor(helper);
+        var boss = kakareko(helper, new BlockPos(16, 2, 32)); var victim = pig(helper, new BlockPos(30, 2, 32));
+        var tornado = UCDM.TERROR_TORNADO.get().create(helper.getLevel());
+        tornado.setup(boss, new Vec3(1, 0, 0), 100); tornado.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(24, 2, 32))));
+        helper.getLevel().addFreshEntity(tornado);
+        double ground = helper.absolutePos(new BlockPos(30, 2, 32)).getY();
+        helper.succeedWhen(() -> helper.assertTrue(victim.getHealth() == 900 && victim.getY() > ground + 1,
+                "Tornado must deal exactly 100 damage once and fling the victim upward"));
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "kakareko_false_wall")
+    public static void falseWallBuildsEllipsePortalsAndRestoresThem(GameTestHelper helper) {
+        floor(helper);
+        var boss = kakareko(helper, new BlockPos(8, 2, 32)); var target = pig(helper, new BlockPos(52, 2, 32));
+        boss.setTarget(target); boss.begin(KakarekoEntity.FALSE_WALL, 160);
+        helper.runAtTickTime(15, () -> {
+            int coal = 0, redstone = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(4, 2, 16)), helper.absolutePos(new BlockPos(60, 12, 48)))) {
+                var state = helper.getLevel().getBlockState(pos);
+                if (state.is(Blocks.COAL_BLOCK)) coal++; else if (state.is(Blocks.REDSTONE_BLOCK)) redstone++;
+            }
+            helper.assertTrue(coal > 20 && redstone > 20, "Two coal-rimmed redstone portals must appear, got " + coal + "/" + redstone);
+        });
+        helper.runAtTickTime(80, () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(4, 2, 16)), helper.absolutePos(new BlockPos(60, 12, 48)))) {
+                var state = helper.getLevel().getBlockState(pos);
+                helper.assertTrue(!state.is(Blocks.COAL_BLOCK) && !state.is(Blocks.REDSTONE_BLOCK), "Portal blocks must be restored");
+            }
+            helper.assertTrue(boss.distanceTo(target) < 12 && !boss.isInvisible() && !boss.noPhysics, "Kakareko must come out next to the target with collision restored");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The GameTest server only loads its own test level, not datapack dimensions, so the trip into ucdm:nightmare
+     * itself cannot run here. This covers the arena it builds and the saved-position return used by every exit path.
+     */
+    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "kakareko_nightmare")
+    public static void nightmareArenaAndReturnTrip(GameTestHelper helper) {
+        floor(helper);
+        var level = helper.getLevel(); var boss = kakareko(helper, new BlockPos(32, 2, 32)); var target = pig(helper, new BlockPos(40, 2, 32));
+        Vec3 home = target.position();
+        BlockPos center = NightmareRealm.buildArena(level, boss.getUUID());
+        var floorBlock = level.getBlockState(center.below());
+        helper.assertTrue(floorBlock.is(Blocks.COAL_BLOCK) || floorBlock.is(Blocks.BASALT) || floorBlock.is(Blocks.OBSIDIAN), "Arena floor must be coal, basalt or obsidian");
+        helper.assertTrue(level.getBlockState(center.above(5)).isAir() && !level.getBlockState(center.above(NightmareRealm.HEIGHT)).isAir()
+                && !level.getBlockState(center.offset(NightmareRealm.RADIUS, 3, 0)).isAir(), "Arena must be a closed cave with open interior");
+        NightmareRealm.rememberReturn(target, boss.getUUID());
+        NightmareRealm.send(target, level, Vec3.atBottomCenterOf(center.offset(0, 0, -9)), 0);
+        helper.runAtTickTime(3, () -> {
+            helper.assertTrue(target.position().distanceTo(home) > 100, "Target must have been moved into the arena");
+            NightmareRealm.returnFromNightmare(target);
+        });
+        helper.runAtTickTime(6, () -> {
+            helper.assertTrue(target.position().distanceTo(home) < 0.5 && !target.getPersistentData().contains("UcdmNightmareReturn"), "Target must return to its saved position");
+            helper.succeed();
+        });
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:ulliemurus_biomes",
+  "spawners": {
+    "type": "ucdm:ulliemurus",
+    "weight": 4,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:meganium_block"
+    }
+  ],
+  "result": {
+    "id": "ucdm:meganium",
+    "count": 9
+  }
+}

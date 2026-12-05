@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "ucdm:platinum_dust"
+  },
+  "result": {
+    "id": "ucdm:platinum_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 100
+}

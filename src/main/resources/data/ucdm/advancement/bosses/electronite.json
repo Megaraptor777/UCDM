@@ -1,0 +1,42 @@
+{
+  "parent": "ucdm:bosses/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:electronite_cpu"
+    },
+    "title": {
+      "translate": "advancements.ucdm.bosses.electronite.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.bosses.electronite.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ucdm:electronite"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 800
+  }
+}

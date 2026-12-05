@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "ucdm:block/crusher_front_on",
+    "side": "ucdm:block/crusher_side",
+    "top": "ucdm:block/crusher_top",
+    "bottom": "ucdm:block/machine_bottom"
+  }
+}

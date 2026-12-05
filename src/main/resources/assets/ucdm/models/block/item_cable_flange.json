@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/cable_flange",
+  "textures": {
+    "flange": "ucdm:block/item_cable_extract"
+  }
+}

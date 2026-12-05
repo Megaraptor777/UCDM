@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:mm_biomes",
+  "spawners": {
+    "type": "ucdm:mm",
+    "weight": 35,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

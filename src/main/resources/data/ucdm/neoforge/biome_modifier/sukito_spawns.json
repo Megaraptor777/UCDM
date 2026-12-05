@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:sukito_biomes",
+  "spawners": {
+    "type": "ucdm:sukito",
+    "weight": 45,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

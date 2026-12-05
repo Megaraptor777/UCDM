@@ -1,0 +1,42 @@
+{
+  "parent": "ucdm:bosses/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:xalthurion_horn"
+    },
+    "title": {
+      "translate": "advancements.ucdm.bosses.xalthurion.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.bosses.xalthurion.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "ucdm:xalthurion"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "rewards": {
+    "experience": 240
+  }
+}

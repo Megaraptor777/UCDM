@@ -1,0 +1,4938 @@
+# UCDM — Chefes Primordiais
+
+Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
+
+## Instalação e uso
+
+Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
+`build/libs/ucdm-0.29.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+
+### Versões
+
+Versão atual: **0.29.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.29.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.30.0**) e uma atualização
+enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
+JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
+mantém o número de versão.
+
+### Configuração dos chefes — versão 0.0.18
+
+O NeoForge gera **`config/ucdm-bosses.toml`** ao abrir um mundo/iniciar o servidor.
+Para personalizar um mundo específico, coloque uma cópia em
+**`<mundo>/serverconfig/ucdm-bosses.toml`**; esse arquivo tem prioridade.
+No desenvolvimento, o arquivo gerado foi conferido em `run/config/ucdm-bosses.toml`.
+A configuração é do tipo **SERVER**, controlada pelo servidor e sincronizada
+com os clientes. Edite com o mundo/servidor fechado e reinicie para aplicar
+todos os ajustes de forma consistente.
+
+Cada chefe tem uma seção: `made_in_sauron`, `zasworder`, `mater_natura_gaia`,
+`monochromatic` e `penasyd`, com:
+
+- **`health`**: vida máxima, de 1 a 1.000.000.
+- **`base_damage`**: dano corpo a corpo, de 0 a 2.048.
+- **`armor`**: armadura, de 0 a 1.000.
+- **`regeneration_per_second`**: taxa da regeneração contínua passiva.
+- **`skill_damage`**: dano bruto por acerto/pulso das habilidades de ataque.
+- **`passives`**: `true` ativa e `false` desativa cada passiva.
+
+Os padrões são os atributos e danos descritos neste README. Chefes novos já
+recebem os valores configurados. Chefes salvos também recebem os atributos ao
+carregar, **preservando a porcentagem de vida restante**. A vida máxima e a
+armadura têm seus tetos globais ampliados para suportar os limites configuráveis.
+
+| Chefe | Chaves de dano em `skill_damage` |
+| --- | --- |
+| Made In Sauron | `flamethrower`, `gravity_push`, `quake`, `devastating_leap`, `thunder`, `meteor_impact`, `fireball_hit` |
+| Zasworder | `rust_slash`, `jump_impact`, `jump_slash`, `primordial_slash` |
+| Gaia | `solar_beam`, `floral_bomb`, `song_contact` |
+| Monochromatic | `chromatic_beam`, `solar_explosion`, `stellar_meteor` |
+| Penasyd | `sandstorm`, `gold_spear`, `gold_beam`, `greed_web` |
+
+Os feixes mantêm suas frequências originais; o dano é **por pulso**, e os quatro
+feixes de Penasyd compartilham um único acerto. O bônus de deserto é aplicado
+depois do dano configurado, quando ativado. Lanças, ondas e teias guardam o dano
+calculado no momento da criação. Ataques durante voos/saltos que usam golpes
+corpo a corpo seguem `base_damage`. `song_contact` é o dano mínimo de contato
+das criaturas não-monstro comandadas por Gaia; monstros preservam seus ataques.
+As habilidades de transporte, escudo, cura e controle continuam com seus efeitos
+próprios. Dano zero zera o acerto direto; dano de incêndio/poções segue as regras
+normais dos efeitos aplicados pela habilidade.
+
+Em **`[made_in_sauron.explosions]`**, `fireball_power` e `meteor_power` configuram
+o poder das explosões vanilla, separado do dano direto de contato/impacto.
+`fireball_power` é arredondado para inteiro; ambos aceitam valores de 0 a 16.
+
+Todos têm **`regeneration`** e **`immunities`** em `passives`. A chave de imunidades
+controla poções, queda, cactos e dano das próprias habilidades, além de fogo nos
+chefes originalmente imunes e explosões para Monochromatic. As demais chaves são:
+
+| Chefe | Passivas adicionais |
+| --- | --- |
+| Made In Sauron | `heat_absorption`, `adaptation` |
+| Zasworder | `oxidation` |
+| Gaia | `nature_aura`, `fire_vulnerability` |
+| Monochromatic | `solar_regeneration`, `beam_absorption`, `supremacy` |
+| Penasyd | `gold_absorption`, `desert_bonus`, `midas_touch` |
+
+Regeneração solar e absorção de calor/ouro/feixes têm suas próprias chaves.
+A Regeneração Ultra de Gaia continua sendo uma habilidade ativa. Desativar
+Supremacia permite que mobs selecionem e firam Monochromatic e encerra a fuga
+forçada. A absorção de feixes e as imunidades são independentes; desative também
+as proteções relevantes para permitir que uma fonte de dano o machuque.
+
+Exemplo de trecho do arquivo:
+
+```toml
+[penasyd]
+health = 1500.0
+base_damage = 100.0
+armor = 12.0
+regeneration_per_second = 2.0
+
+[penasyd.skill_damage]
+sandstorm = 70.0
+gold_spear = 40.0
+gold_beam = 10.0
+greed_web = 120.0
+
+[penasyd.passives]
+regeneration = true
+immunities = true
+gold_absorption = false
+desert_bonus = true
+midas_touch = true
+```
+
+Desde a **0.19.0**, Made In Sauron dorme congelado na câmara criogênica do **Laboratório Maximus** (veja **Sauron
+Update**): um clique no computador da câmara, ou quebrar o vidro da jaula, o liberta. O ovo que chocava em 20 segundos
+foi removido. Para invocar o chefe diretamente:
+
+```mcfunction
+/summon ucdm:made_in_sauron ~ ~ ~
+```
+
+Desde **0.0.14**, há também um **spawn egg** na aba criativa para invocação
+imediata, disponível com `/give @s ucdm:made_in_sauron_spawn_egg`.
+
+## Atributos
+
+| Atributo | Valor |
+| --- | --- |
+| Vida máxima | 4.000 |
+| Dano corpo a corpo | 300 |
+| Armadura | 40 |
+| Velocidade | 0,425 |
+| Resistência à repulsão | 1 |
+| Rastreamento de alvo | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | 2,5× em todos os eixos |
+| Caixa de colisão | 3,5 blocos de largura × 7,5 de altura |
+
+O rastreamento atua sobre entidades em chunks carregados. Durante uma perseguição
+a um jogador, os bosses mantêm temporariamente ativa uma pequena região ao redor
+do próprio chunk, para que a IA não congele ao sair da distância de simulação do
+jogador. Esses tickets acompanham o boss, são liberados ao perder o alvo,
+desativar a IA ou remover/matar a entidade, e expiram em 2 segundos sem renovação.
+Não são gravados como chunks permanentemente forçados no mundo. A distância de envio
+da entidade aos clientes também é configurada para 32 chunks (512 blocos),
+sujeita à distância de visão do servidor. O chefe tem barra de vida, não despawna
+por distância nem no Pacífico e concede 1.000 pontos de experiência ao morrer.
+Jogadores no Criativo e Espectador são ignorados pela seleção de alvos e pelas áreas das habilidades.
+**Made In Sauron e Zasworder atacam jogadores, monstros, outros chefes e animais** em chunks
+carregados, procurando o alvo elegível mais próximo **com linha de visão** dentro
+de 512 blocos. A seleção natural e a manutenção de alvos desconhecidos verificam
+paredes: quando a visão é bloqueada, o alvo é descartado e a navegação para ele
+é interrompida no próximo tick. **A partir da versão 0.0.5, os três bosses revelam
+o último agressor que efetivamente os feriu** e conseguem acompanhá-lo através
+de paredes, respeitando o limite de 512 blocos e suas restrições de alvo. Essa
+memória é salva com a entidade e é substituída quando outro agressor causa dano.
+Gaia busca jogadores naturalmente, mas, desde a versão **0.0.6**, também pode
+atacar o último agressor que a feriu, incluindo animais, monstros e outros chefes.
+A Canção da
+Natureza também revela temporariamente o jogador aos mobs comandados.
+A seleção natural e as áreas de ataque excluem a
+própria espécie. Made In Sauron e Zasworder podem lutar um contra o outro.
+
+### Perseguição de longa distância — versão 0.0.11
+
+Os bosses usam visão com alcance real de **512 blocos**, substituindo o
+limite oculto de 128 blocos da implementação vanilla. Paredes continuam bloqueando
+alvos desconhecidos; a exceção do agressor revelado é preservada. Um alvo válido
+é mantido até morrer, mudar de dimensão, ficar inelegível ou sair dos 512 blocos.
+
+Made In Sauron e Zasworder refazem trajetos por etapas de até **16 blocos**, com
+busca de caminho limitada a uma região local de 32 blocos, sem abandonar o alvo
+quando um caminho parcial termina. Se uma etapa falhar, continuam tentando
+avançar com o controle de movimento e colisões normais. Gaia mantém seu voo de
+perseguição com o mesmo alcance de rastreamento. As pausas de conjuração e os
+alcances próprios das habilidades continuam fazendo parte do combate.
+
+O mod eleva os tetos dos atributos globais de vida e armadura para **pelo menos
+1.000.000 e 1.000**, respectivamente, pois os limites vanilla são 1.024 e 30. Isso
+permite os valores solicitados sem alterar os atributos-base dos demais mobs.
+
+## Passivas
+
+- **Imunidades:** fogo, lava, cactos, queda, efeitos de poção e dano produzido
+  pelas próprias habilidades, incluindo bolas de fogo devolvidas.
+- **Absorção de calor:** em contato com fogo, lava ou magma, cura **120 de vida
+  (3% da vida máxima) por segundo**, limitada à vida máxima.
+- **Regeneração contínua:** cura **2 de vida por segundo**.
+- **Adaptação:** registra categorias independentes de dano desarmado, armado,
+  projétil, explosão e demais fontes. Cada **3 acertos efetivamente recebidos**
+  na mesma categoria acrescenta um nível. Os níveis reduzem o dano em
+  **25%, 50%, 75% e 100%**, a partir do próximo acerto. Cada janela dura
+  **20 segundos desde o primeiro acerto**; depois disso a categoria é reiniciada.
+  Adaptações e recargas são salvas com a entidade.
+
+## Habilidades e condições
+
+As decisões são avaliadas a cada **0,5 segundo**, em ordem de prioridade da
+tabela. Uma habilidade só pode começar se sua recarga acabou e o chefe não está
+usando outra. Há **1,5 segundo de pausa global** depois de cada habilidade e
+**3 segundos iniciais** antes da primeira. As recargas começam no início da conjuração.
+
+| Prioridade / habilidade | Condição e chance por avaliação elegível | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Tremor de Nível | Alvo inacessível por 3 segundos e a até 32 blocos; 100% | 15 s | Carrega por 2 s; causa 200 de dano num raio de 16 e destrói obstáculos num disco de raio 16, de um bloco abaixo até 12 acima do centro. Centraliza no alvo quando ele está num buraco mais de 3 blocos abaixo; caso contrário, no chefe. |
+| 2a. Puxão Gravitacional | Alvo entre 30 e 125 blocos, ou inacessível por 3 s e a até 125; 65% de ativar uma das alternativas, com 50% de escolher o puxão | 10 s, compartilhada com o salto | Carrega por 1 s; eleva até 5 blocos acima do nível inicial/chefe e puxa para perto, por até 5 s. |
+| 2b. Salto Devastador | Mesmas condições do puxão; 50% de escolher o salto quando a aproximação é ativada | 10 s, compartilhada com o puxão | Carrega por 1 s e salta em arco por até 3 s até a posição do alvo, com elevação de até 32 blocos sobre o percurso. O impacto causa 500 de dano em área e nivela o terreno num raio de 12 blocos. |
+| 3. Empurrão Gravitacional | Alvo a até 16 blocos, com menos de 20 de dano recebido nos últimos ciclos de 5 s, ou inacessível por 2 s; 25% | 12 s | Carrega por 1 s; causa 10 de dano e mantém uma força horizontal e vertical por até 5 s, limitada a 300 blocos. Dano de queda segue as regras normais. |
+| 4. Trovoada | Alvo a até 20 blocos; 20% | 15 s | Carrega por 1,5 s; raios visuais e 100 de dano em todas as criaturas válidas num raio de 20. |
+| 5. Chuva de Meteoros | Alvo a até 96 blocos; 12% | 30 s | Após 1,5 s, lança 9 meteoros de magma numa área de 24 × 24 blocos sobre o alvo, vindos de até 40 blocos de altura. |
+| 6. Bolas de Fogo | Alvo a até 64 blocos; 30% | 8 s | Após 1,25 s, lança 3–5 bolas ao redor da cabeça, separadas lateralmente por 3 blocos, com dispersão; poder de explosão 3, contra 1 do Ghast. As bolas da habilidade não colidem umas com as outras. |
+| 7. Lança-chamas | Alvo a até 24 blocos e visível; 45% | 6 s | Carrega por 1 s e emite um feixe largo por 2 s; 15 de dano a cada 4 ticks, ignorando quadros de invulnerabilidade, com fogo no alvo e no chão. |
+
+O tremor preserva bedrock e blocos indestrutíveis, e processa a destruição em
+lotes de até 512 blocos por tick. A detecção de inacessibilidade considera linha
+de visão, navegação sem progresso e diferença de altura. As forças gravitacionais
+respeitam colisões; o tremor serve para abrir esconderijos sólidos.
+
+O Salto Devastador mira a posição do alvo no momento do lançamento, respeita
+colisões e o limite de altura do mundo e causa impacto ao aterrissar, atingir
+uma parede ou concluir o arco. Seu nivelamento também preserva bedrock e blocos
+indestrutíveis, de um bloco abaixo até 12 acima do ponto de impacto. A trajetória
+é salva caso a entidade seja descarregada durante o salto. O chefe é imune ao
+próprio impacto e ao dano de queda.
+
+Os meteoros são blocos de magma visuais de 2,5×. Ao colidir, causam **120 de dano
+num raio de 8**, além de uma **explosão de poder 4**, incendeiam vítimas por 10 s
+e espalham **magma como maioria**, com pequenas quantidades de **pedra negra
+(blackstone) e basalto**, sem depositar lava. Até 25 colunas distintas recebem
+magma; a cada seis depósitos, uma rocha alternando pedra negra e basalto é
+colocada acima quando há espaço. As explosões de meteoros e bolas de fogo seguem
+`mobGriefing`; o tremor, o impacto do salto, a ignição do feixe e os depósitos de rochas são
+efeitos explícitos das habilidades.
+
+## Visual e animações de Made In Sauron — versão 0.0.48
+
+**Textura magmática:** a pele vermelha chapada virou **crosta de magma**. São placas vermelhas,
+cada uma num tom, separadas por **rachaduras de lava** que vão do amarelo incandescente ao
+laranja. A crosta esquenta perto das rachaduras e há manchas de basalto frio, brasas soltas, o
+dorso mais escuro (já resfriado) e a barriga mais derretida. As garras viraram obsidiana, os
+detalhes laranja e amarelos viraram ouro derretido, os dentes ficaram marfim queimado e os
+olhos verde-fogo. A vela das costas agora é uma lâmina de **chamas** que sobem da espinha. As
+rachaduras, os detalhes, os olhos e a vela **brilham no escuro**
+(`made_in_sauron_glow.png`). A textura é gerada a partir da original
+(`Recursos/Made_In_Sauron.png`, intacta) em `Recursos/made_in_sauron_magma.png`, face por face,
+sem mover UVs.
+
+A vela era uma placa de espessura zero com um lado vermelho e o outro amarelo, que disputavam
+o mesmo plano e piscavam. Agora os dois lados ficam 0,5 px separados e têm a mesma pintura.
+
+**Esqueleto:** o modelo (os mesmos cubos e UVs do export do Blockbench) passou a ser código do
+projeto, em `MadeInSauronModel.java`. Não é mais gerado de `Recursos/MadeInSauron.java` e
+`misanimation.java`. As peças foram reagrupadas: o **pescoço** carrega a cabeça, a **cauda** é
+uma corrente de **quatro segmentos** e as patas dianteiras saem do peito. Assim tudo acompanha o corpo
+sem se soltar, e a cauda ondula em cascata, cada segmento um pouco atrasado e mais amplo que o
+anterior.
+
+**Animações — versão 0.0.49 (quadrúpede):** Made In Sauron anda sobre **quatro patas**. No export
+do Blockbench as patas dianteiras se chamam `arm1`/`arm2` e vão do peito até o chão, e as
+animações agora as tratam assim. Todas são suaves e cada habilidade tem a sua, sincronizada com
+o momento do efeito no servidor:
+
+| Animação | Movimento |
+| --- | --- |
+| Parado | Respiração lenta erguendo o peito, o peso passando de uma pata dianteira para a outra, a cabeça varrendo os lados, a cauda balançando. |
+| Caminhada | Passo **diagonal** pesado (dianteira direita com traseira esquerda e vice-versa), o corpo rolando sobre cada passo. |
+| Corrida | **Galope**: patas dianteiras juntas e traseiras juntas, meio tempo defasadas, a espinha balançando entre elas. |
+| Mordida (corpo a corpo) | Empina um pouco, ergue a pata dianteira direita e a bate no chão enquanto a mandíbula dá o bote. |
+| Lança-chamas | Ergue o peito e inspira; de 1 s a 3 s firma as quatro patas abertas e varre o fogo de um lado a outro. |
+| Bolas de Fogo | Patas dianteiras firmes, enrola o pescoço para trás e estala para frente ao cuspir (1,25 s). |
+| Terremoto | **Empina nas patas traseiras** pisoteando o ar e crava as duas dianteiras no chão (2 s). |
+| Puxão Gravitacional | Finca as patas dianteiras, inclina-se para trás e arranca o corpo inteiro para trás (1 s). |
+| Empurrão Gravitacional | Agacha com as patas encolhidas e dá um bote à frente com as dianteiras esticadas e um rugido (1 s). |
+| Trovão | Empina rugindo para o céu, patas dianteiras erguidas, e se contorce quando os raios caem (1,5 s). |
+| Impacto de Meteoros | Empinado chamando o céu, as patas dianteiras golpeando o ar a cada meteoro (de 1,5 s a 5,5 s). |
+| Salto Devastador | Agacha sobre as quatro patas, salta em 1 s e voa com as dianteiras à frente e as traseiras esticadas; na aterrissagem as quatro patas cedem e ele se levanta. |
+
+**Feedback visual das habilidades:**
+
+- **Lança-chamas:** fumaça e brasas sugadas para a boca durante a inspiração, um estouro no
+  início do fogo e lava pingando da mandíbula enquanto ele cospe.
+- **Bolas de Fogo:** uma bola de chamas girando e crescendo na boca até o disparo, que solta uma
+  explosão e um leque de fogo.
+- **Terremoto:** o chão racha, solta fumaça e lava sob ele enquanto empina. No impacto há um
+  clarão e **quatro anéis de choque** se espalham até o raio do tremor (detritos, fumaça e lava).
+- **Puxão Gravitacional:** gravidade **azul** (com chamas de alma) é sugada para o peito dele. No
+  puxão, uma **esfera azul** se expande (11 blocos), partículas azuis explodem para fora e uma
+  esfera menor envolve a vítima.
+- **Empurrão Gravitacional:** gravidade **vermelha** (com chamas) se condensa à frente dele. No
+  empurrão, uma **esfera vermelha** se expande (13 blocos), com uma onda de partículas vermelhas,
+  um estrondo sônico e um anel de poeira no chão (cores invertidas na 0.0.50: azul puxa, vermelho
+  empurra).
+- Quem é puxado ou empurrado brilha na cor do campo durante todo o voo.
+- **Trovão:** faíscas e nuvens se juntam sobre as costas antes dos raios, com um clarão no golpe.
+- **Impacto de Meteoros:** uma coluna de fogo, lava e fumaça sobe da boca até o céu enquanto ele
+  chama, com um clarão a cada meteoro.
+- **Salto Devastador:** poeira e fumaça no agachamento, explosão e anel de poeira na decolagem,
+  rastro de chamas no ar e anéis de choque na aterrissagem.
+
+As esferas usam o mesmo efeito do pulso do Electronite, que ganhou cor e duração próprias
+(pacote `ucdm:energy_sphere`, protocolo de rede 7).
+
+## Equipamentos de Sauron — versão 0.0.17
+
+### Escamas e lingote
+
+Made In Sauron deixa **18–27 Escamas de Made In Sauron** (`ucdm:made_in_sauron_scale`)
+ao morrer, além do olho. A quantidade é aleatória, inclusiva, e respeita
+`doMobLoot`. Desde **0.0.18**, as escamas têm nome **rosa** e são preservadas pelo Toque de Midas.
+
+Uma receita **shapeless**, na bancada de trabalho, consome **4 escamas + 4
+lingotes de netherita** e produz **1 Lingote de Sauron** (`ucdm:sauron_ingot`).
+
+### Armadura de Sauron
+
+Na mesa de ferraria, use **o mesmo Molde de Melhoria de Netherita**, uma peça de
+armadura de netherita e **1 Lingote de Sauron**. O processo consome o molde e o
+lingote, preserva o nome personalizado e os encantamentos e produz a peça de
+Sauron sem dano acumulado.
+
+| Peça | Proteção | Toughness | Resistência à repulsão |
+| --- | --- | --- | --- |
+| Elmo | 9 | 9 | 0,25 |
+| Peitoral | 24 | 9 | 0,25 |
+| Calças | 18 | 9 | 0,25 |
+| Botas | 9 | 9 | 0,25 |
+| Conjunto completo | **60** | **36** | **1** |
+
+Proteção e toughness são **3× os valores da netherita**. O teto global de
+toughness é elevado para pelo menos **36**, permitindo o valor completo.
+Todas as peças são **indestrutíveis por uso**, e os itens caídos são protegidos
+de **fogo, lava e explosões**.
+Desde **0.0.18**, as quatro peças, o Lingote de Sauron e a Lâmina da Extinção
+têm seus nomes exibidos em **vermelho**.
+
+- **Peitoral:** imunidade a danos de fogo/lava e limpeza das chamas enquanto
+  equipado, sem aplicar efeito de poção.
+- **Botas:** permitem caminhar na superfície da lava, usando colisão na altura
+  real do fluido, inclusive lava corrente. O terreno permanece como lava e
+  o contato na superfície é protegido contra queimaduras.
+- **Imunidade à oxidação:** todas as peças e a espada de Sauron são excluídas
+  da transformação em Ferrugem de Zasworder, inclusive ao tocar o chefe no chão.
+
+As texturas `sauron_layer_1.png` e `sauron_layer_2.png` são usadas pelo modelo
+de armadura vanilla; os quatro ícones usam as texturas de cada peça fornecidas.
+
+### Lâmina da Extinção
+
+`ucdm:extinction_blade` é uma espada indestrutível com **50 de dano total** desde **0.0.18**, **1,4
+de velocidade de ataque** e **+5 blocos de alcance de interação com entidades**
+na mão principal (8 blocos com o alcance-base de 3 do jogador).
+Vem com **Aspecto Flamejante I** e **Repulsão V**. A receita já produz a espada
+encantada; a aba criativa também entrega essa versão. Os encantamentos-base são
+garantidos ao entrar no inventário, incluindo itens obtidos por comando — mas **só uma vez**: desde a
+0.0.62, uma lâmina desencantada no rebolo continua sem eles (antes eles voltavam, permitindo XP infinito).
+Seu item caído é imune a fogo/lava e explosões.
+
+Receita na bancada, com quatro lingotes de Sauron no quadrado superior direito
+e um lingote de netherita no canto inferior esquerdo:
+
+```text
+· S S
+· S S
+N · ·
+```
+
+- S: Lingote de Sauron.
+- N: lingote de netherita.
+- ·: espaço vazio.
+
+A textura de **32×32** é usada por um modelo `handheld` com escala **2× a escala
+vanilla** nas mãos em primeira e terceira pessoa, incluindo a mão esquerda.
+Na versão **0.0.19**, a posição do modelo nas duas mãos foi ajustada para alinhar
+a pegada ao cabo da espada ampliada, em primeira e terceira pessoa.
+
+### Conquista: Pânico Vulcânico
+
+**Pânico Vulcânico** (`ucdm:volcanic_panic`) é uma conquista de categoria
+**desafio**, ligada à conquista de armadura de netherita. Exige possuir as
+quatro peças de Sauron e a Lâmina da Extinção simultaneamente, contando também
+as peças equipadas. Ao completar, mostra o toast de desafio e anuncia no chat.
+
+Os itens estão na aba criativa e podem ser obtidos por comando:
+
+```mcfunction
+/give @s ucdm:made_in_sauron_scale
+/give @s ucdm:sauron_ingot
+/give @s ucdm:sauron_helmet
+/give @s ucdm:sauron_chestplate
+/give @s ucdm:sauron_leggings
+/give @s ucdm:sauron_boots
+/give @s ucdm:extinction_blade
+```
+
+## Zasworder — Demônio Primordial da Lâmina Enferrujada
+
+### Ritual de invocação
+
+1. Jogue uma **espada de ferro** na água e deixe-a submersa por **200 ticks
+   consecutivos (10 segundos a 20 TPS)**. Ao sair da água, o temporizador reinicia.
+2. Pegue a **Espada Enferrujada**, que tem **5 pontos de durabilidade**.
+3. Segure **Shift + botão direito** para se cortar: cada uso causa **2 de dano
+   mágico** e consome exatamente **1 de durabilidade**, com intervalo mínimo de
+   0,5 segundo. O dano precisa ser efetivamente recebido para consumir um uso.
+4. Ao quebrar a espada por esse uso, estando vivo, abre-se a pergunta:
+   **“Você vai lutar até essa espada enferrujar?”**, com botões **Sim** e **Não**.
+5. **Sim** invoca Zasworder a aproximadamente **16 blocos na horizontal**, em uma
+   posição com chão e espaço para seu corpo. A confirmação é consumida uma única
+   vez e é validada pelo servidor. **Não**, ou fechar a tela, não invoca nada.
+
+A distância foi fixada em 16 blocos porque o pedido original não especificava
+um número. O servidor tenta posições nesse raio e ajusta a altura ao terreno;
+caso não encontre espaço, exibe uma mensagem. A tela não pausa o mundo.
+A confirmação pendente expira em 5 minutos. Quebrar a espada no combate normal
+não abre o ritual. O Criativo não recebe o dano necessário para o ritual.
+
+Comandos para desenvolvimento:
+
+```mcfunction
+/give @s ucdm:rusted_sword
+/give @s ucdm:rust
+/give @s ucdm:rusted_metal_block
+/give @s ucdm:zasworder_spawn_egg
+/summon ucdm:zasworder ~ ~ ~
+```
+
+### Atributos e passivas
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 2.000 |
+| Dano corpo a corpo | 180 |
+| Armadura | 16 |
+| Velocidade | 0,5 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | 2× em todos os eixos |
+| Caixa de colisão | 3,6 × 5,375 blocos |
+
+Zasworder tem barra de vida, regenera **2 de vida por segundo**, não despawna por
+distância ou no Pacífico e concede 750 de experiência. É imune a fogo, lava,
+poções, queda, cactos e ao dano das próprias habilidades.
+Ao ser golpeado, usa `minecraft:entity.wither.hurt` com **pitch 0,5**, uma oitava
+mais grave que o som original. Essa alteração é aplicada apenas ao som de dano.
+Na versão **0.0.14**, a altura da hitbox foi reduzida até o topo da cabeça do
+modelo em escala 2×: `(24 - (-11 - 8)) / 16 × 2 = 5,375` blocos.
+O spawn egg de Zasworder está disponível na aba criativa.
+
+**Oxidação Primordial:** espadas de ferro, ouro e netherita que o atingem viram
+espadas enferrujadas novas. Outras ferramentas dessas matérias viram **Ferrugem**.
+Quando Zasworder causa dano, peças de armadura metálicas viram Ferrugem no próprio
+slot de equipamento, perdendo seus atributos de armadura. Itens metálicos jogados
+no mundo que tocam seu corpo também oxidam. Materiais não metálicos, como couro,
+madeira e diamante, são preservados. Metais em pilhas preservam a quantidade.
+
+A classificação usa os materiais das ferramentas/armaduras, uma lista de itens
+metálicos vanilla e as tags comuns de ferro, ouro, netherita e **cobre**. Lingotes,
+cobre bruto, minérios, variantes dos blocos de cobre (inclusive enceradas), portas,
+alçapões, lâmpadas, grades, para-raios, lunetas e pincéis também viram Ferrugem.
+Ferramentas e armaduras de outros mods reparáveis com lingotes de cobre são
+reconhecidas como metálicas. Mods/datapacks
+podem acrescentar itens em `ucdm:oxidizable_metals`. A ferrugem ocupa o slot até
+ser retirada pelo jogador; a conversão não desloca itens para outros slots nem
+depende de espaço livre na mochila.
+
+### Habilidades
+
+As decisões são avaliadas a cada **0,5 segundo**, com 3 segundos iniciais de
+espera e 1,5 segundo de pausa global após cada habilidade. As chances abaixo
+são por avaliação elegível; as recargas começam no início da conjuração.
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Teletransporte | Alvo a mais de 24 blocos, sem linha de visão ou com diferença de altura maior que 5; 65% | 8 s | Desce em no-clip por um portal de concreto preto e lã preta e emerge a cerca de 6 blocos à frente ou atrás do alvo, ao longo de 2 s. O chão original é restaurado. |
+| 2. Corte Primordial | Alvo a até 50 blocos; 12% | 30 s | Carrega por 3 s; causa 400 de dano num raio de 50 e emite um corte circular horizontal de 5 blocos de altura que remove blocos e fluidos. |
+| 3. Vício de Pavor | Alvo a até 60 blocos; 20% | 15 s | Após 1 s, força criaturas e jogadores num raio de 60 a olharem para ele por 4 s, com Lentidão IV e Fadiga III. A câmera dos jogadores é sincronizada no cliente. |
+| 4. Super Salto | Alvo entre 6 e 96 blocos; 30% | 10 s | Carrega por 1 s e salta em arco de até 24 blocos de elevação durante até 2 s. O impacto causa 80 de dano num raio de 6 e dispara 5 cortes aleatórios de alcance 14 e 8 de largura, causando 20 cada. |
+| 5. Corte de Ferrugem | Alvo a até 24 blocos; 45% | 5 s | Após 1 s, lança um corte horizontal ou vertical de 28 blocos de alcance, 8 de largura e 3 de espessura; causa 100 de dano, corta blocos e fluidos e deixa uma cicatriz de metal enferrujado no fim do corte. |
+
+Os cortes preservam bedrock e blocos indestrutíveis e são processados em lotes
+de 512 blocos por tick. Água e lava removidas pelo corte podem voltar a fluir
+pelas regras normais do mundo. Os portais preservam blocos indestrutíveis e
+blocos com inventários; após o uso, os blocos substituídos são restaurados.
+Movimentos de portal e salto são salvos com a entidade. A oxidação e os cortes
+são efeitos explícitos das habilidades, independentes de `mobGriefing`.
+Os portais agora cobrem uma área de **5 × 5 blocos** para acompanhar o corpo
+maior do Zasworder. Partículas e pontos de origem dos cortes acompanham a escala.
+
+### Visual dos cortes remotos — versão 0.0.3
+
+O Corte de Ferrugem e os cinco cortes do Super Salto têm um visual inspirado nas
+lâminas remotas do Sukuna: uma linha branca/cinza muito fina com borda preta,
+curvatura suave, pontas afiladas, dois rastros curtos e uma marca que desaparece
+rapidamente no ar. A lâmina percorre visualmente o alcance em 4 ticks (0,2 s),
+e o efeito desaparece em 10 ticks (0,5 s). Cortes verticais e horizontais mantêm
+suas orientações. O Corte Primordial agora mostra uma lâmina circular que se
+expande até 50 blocos em 8 ticks, com o mesmo contorno contrastante.
+
+Na versão **0.0.20**, os cortes passaram a deixar uma **fenda dimensional nítida**
+no espaço: núcleo preto sólido envolto por borda branca e halo claro, legível
+tanto de dia quanto à noite e sempre voltado para a câmera. A lâmina em
+crescente fica mais espessa, para no fim do alcance e se dissolve; a fenda
+permanece aberta ao longo de todo o trajeto e se fecha nos últimos 10 ticks,
+com duração total de 26 ticks (1,3 s). O Corte Primordial deixa um anel com o
+mesmo visual. A mudança é apenas visual.
+
+Na versão **0.0.21**, foi corrigida a matriz usada para desenhar os cortes: a
+rotação da câmera era aplicada duas vezes, o que deslocava a origem dos cortes
+para pontos aleatórios perto do Zasworder e inclinava o anel do Corte
+Primordial. Agora os cortes saem do corpo dele e o anel fica horizontal.
+
+### Áudio — versão 0.0.22
+
+O som ambiente (`Recursos/zasworder.ogg`) era estéreo e estava com pico de
+**+25,9 dBFS**: 78% das amostras passavam do limite e eram cortadas na
+reprodução, e o Minecraft não atenua sons estéreo com a distância. O arquivo foi
+convertido para **mono** e normalizado para pico de **−3 dBFS**, sem clipping;
+agora ele diminui ao se afastar do chefe. O original está preservado em
+`Recursos/zasworder_original_stereo.ogg` (não é empacotado no JAR).
+
+As habilidades de corte ganharam sons próprios, montados a partir de sons
+vanilla com pitch e volume ajustados (podem ser substituídos por resource pack):
+
+| Evento | Quando toca | Base |
+| --- | --- | --- |
+| `ucdm:zasworder_blade_draw` | Início da conjuração do Corte de Ferrugem, Super Salto e Corte Primordial | Retorno do tridente, pitch 0,75 |
+| `ucdm:zasworder_slash` | Liberação de cada corte | Varrida de espada, pitch 0,6–0,7 |
+| `ucdm:zasworder_slash_whoosh` | Junto do corte, deslocamento de ar | Arremesso do tridente, pitch 0,55–0,65 |
+| `ucdm:zasworder_blade_ring` | Junto do corte, ressonância metálica curta | Bigorna, pitch 1,8–1,95, volume baixo |
+
+Os cinco cortes do Super Salto tocam o conjunto **uma única vez**, para não
+somar cinco sons idênticos. O Corte Primordial usa volume maior e pitch mais grave.
+
+### Alcance dos cortes e cicatriz de ferrugem — versão 0.0.23
+
+| Corte | Antes | Agora |
+| --- | --- | --- |
+| Corte de Ferrugem | 18 de alcance × 6 de largura × ~2 de espessura | **28 × 8 × 3** |
+| Cortes do Super Salto (cada) | 8 × 6 × ~2 | **14 × 8 × 3** |
+
+A área de dano acompanha a nova área de destruição. Os valores ficam nas
+constantes `SLASH_REACH`, `JUMP_SLASH_REACH`, `BLADE_HALF_WIDTH` e
+`CUT_HALF_THICKNESS` de `ZasworderEntity`.
+
+O metal enferrujado deixou de ser espalhado aleatoriamente: forma uma
+**cicatriz** no ponto onde a lâmina parou. Um corte horizontal deixa um
+**crescente** de blocos atravessando toda a largura da lâmina, curvado para a
+frente como o visual do corte; um corte vertical deixa um **sulco reto** ao
+longo dos últimos blocos do trajeto. Cada coluna recebe um bloco sobre a
+superfície, que é procurada até 8 blocos acima e 16 abaixo do fim do corte.
+Os cortes do Super Salto continuam sem deixar ferrugem.
+
+### Made In Sauron — partículas de conjuração
+
+Desde **0.0.23**, as chamas da conjuração saem da **cabeça** do modelo, e não
+mais do centro do corpo. A posição é calculada a partir do pivô do pescoço do
+modelo (23 px à frente e 37 px acima da origem, na escala 2,5×), seguindo a
+rotação do corpo, e do crânio, seguindo a rotação da cabeça.
+
+O servidor sincroniza os efeitos com os jogadores próximos; a geometria é
+renderizada no cliente, com limite de 64 efeitos simultâneos e limpeza ao trocar
+de mundo. O efeito é visual: dano, alcance, condições e recargas continuam sendo
+calculados no servidor no instante de execução da habilidade.
+
+## Mater Natura Gaia — A Guardiã da Natureza
+
+Gaia pode ser invocada pelo ovo disponível na aba criativa ou por comando:
+
+```mcfunction
+/give @s ucdm:gaia_spawn_egg
+/summon ucdm:mater_natura_gaia ~ ~ ~
+```
+
+### Reputação natural e julgamento — versão 0.0.14
+
+Desde **0.0.15**, cada jogador começa com **100/100** de reputação natural,
+limitada entre **0 e 100**. A cada novo dia do **Overworld** (24.000 ticks), ela
+volta a **100**, tanto pela passagem natural do tempo quanto quando dormir
+avança o relógio até o próximo amanhecer. Dormir sem avançar para um novo dia
+não reinicia o contador. Jogadores em outras dimensões usam o mesmo relógio;
+quem estava desconectado recebe o reset ao voltar num dia diferente.
+A atualização também migra os contadores antigos para 100 na primeira leitura.
+O reset cancela julgamentos pendentes, mas não remove uma Gaia já invocada.
+Desde a 0.0.55 o contador aparece só com o inventário aberto (veja "Ajustes — versão 0.0.55"); desde a 0.0.56 a barra fica **na vertical, à esquerda do inventário** (veja "Ajustes — versão 0.0.56"). Desde a 0.0.51 ele é uma
+**barra de progresso** sobreposta (preenchida do amarelo ao verde, com o rótulo "Reputação natural"), no lugar
+do texto "x/100". Ela desliza suavemente até o novo valor, some após alguns segundos e pisca em
+vermelho quando a reputação está em 10 ou menos.
+É salvo com o jogador e mantido após morrer e reconectar. Ações no Criativo e
+Espectador não alteram a reputação.
+
+| Ação | Pontos |
+| --- | --- |
+| Plantar uma muda de árvore | +5 |
+| Plantar um cultivo (trigo, cenoura, batata, beterraba) | +2 |
+| Plantar uma flor | +2 |
+| Colher um cultivo maduro | +3 |
+| Reproduzir animais, com nascimento efetivo atribuído ao jogador | +6 |
+| Matar um animal, inclusive por projétil do jogador | −4 |
+| Cortar um bloco de tronco | −2 |
+| Queimar um bloco de vegetação | −1 |
+
+Colheitas imaturas não dão pontos. Plantios e quebras são confirmados no tick
+seguinte, e eventos cancelados não contam. A atribuição de queimadas acompanha
+fogo iniciado com **isqueiro, carga de fogo ou balde de lava**, observando a
+vegetação exposta à frente do incêndio num raio de até 32 blocos por até 2 minutos.
+Inclui troncos, folhas, mudas, flores, cultivos, grama, samambaias e vinhas;
+cada bloco consumido conta uma vez, e o corte manual não é contado novamente
+como queimada. O acompanhamento usa apenas chunks carregados e não é salvo
+ao reiniciar o servidor; os pontos já aplicados permanecem salvos.
+
+Ao cair para **zero**, o jogador recebe o julgamento de Gaia. No **Overworld**, ela
+surge a aproximadamente 16 blocos na horizontal, pelo menos 48 blocos acima do
+jogador ou 24 acima do terreno, respeitando o teto do mundo e espaço livre para
+seu corpo. Desce em voo durante até 8 segundos, com partículas de cinza,
+antes de iniciar o combate normal contra o jogador culpado, que fica revelado
+mesmo através de paredes. A chegada é salva com Gaia caso o chunk descarregue.
+
+Aparecem no centro da tela, em vermelho escuro:
+
+> **A NATUREZA NÃO ESQUECE**
+>
+> Gaia desce dos céus. Sua dívida será cobrada.
+
+Há também um som grave de chegada e a mensagem:
+“Você silenciou vidas e feriu a terra. Agora, a Guardiã veio buscar você.”
+Permanecer no zero não invoca chefes continuamente. Recuperar pontos e voltar
+ao zero permite um novo julgamento, sem duplicar uma Gaia de julgamento ativa
+que esteja carregada. Se o jogador estiver em outra dimensão, ou não houver
+espaço livre, a chegada fica pendente enquanto a reputação permanecer no zero.
+
+### Atributos e comportamento
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 6.000 |
+| Dano corpo a corpo | 500 |
+| Armadura | 50 |
+| Velocidade | 0,4 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | 3× |
+| Caixa de colisão | 3,6 × 12,6 blocos |
+
+Gaia **busca naturalmente apenas jogadores** no Sobrevivência/Aventura. Quando
+uma criatura a fere, ela passa a retaliar esse agressor, mesmo sendo animal,
+monstro ou chefe, acompanhando-o através de paredes. Ataques corpo a corpo,
+laser e bombas florais podem atingir esse agressor. Animais e monstros que não
+a provocaram continuam protegidos de seus ataques diretos e áreas de dano.
+A Canção da Natureza continua sendo usada contra jogadores. Voa sem gravidade e pode
+quebrar obstáculos para alcançar um alvo conhecido **somente como último recurso**.
+Primeiro tenta o caminho livre, voo horizontal, subida e desvio lateral. Para
+abrir uma passagem, precisa ficar bloqueada por pelo menos 3 segundos. Remove no
+máximo 8 blocos a cada 0,5 segundo, numa sondagem local de até 1,25 bloco à frente,
+priorizando os obstáculos que colidem com a abertura necessária. A recuperação
+também funciona durante ataques à distância e contra alvos elevados; não depende
+do antigo limite de 32 blocos até o alvo. Preserva o solo abaixo do plano inferior
+entre Gaia e o alvo, a base diretamente sob o alvo, bedrock, blocos indestrutíveis
+e blocos com inventários. Ao chegar ao alcance de ataque, só para de avançar se
+não houver uma parede bloqueando o golpe. A antecipação do voo supersônico considera apenas o
+movimento horizontal do alvo, evitando perseguir uma previsão abaixo do solo.
+A colisão continua ativa.
+Na versão **0.0.8**, corpo e cabeça são orientados pela direção real do voo,
+incluindo o supersônico, para impedir deslocamento visual de costas. A animação
+de voo continua em loop mesmo quando Gaia está parada pairando no ar. A textura
+atual de `Recursos/Mater_Natura_Gaia.png` é copiada para o mod durante a compilação.
+Não despawna por distância ou no Pacífico e concede 1.500 de experiência.
+
+É imune a efeitos de poção, queda, cactos e aos danos das próprias habilidades.
+**Não é imune ao fogo:** dano de fontes de fogo, ou dano recebido enquanto estiver
+incendiada, é multiplicado por 2 antes da redução de armadura. A origem dos fogos
+colocados pelo próprio raio é registrada para impedir dano por contato direto
+com esses blocos. O som de golpe é `entity.wither.hurt`, com pitch 0,65.
+
+### Passivas
+
+- **Regeneração Avançada:** cura 20 de vida por segundo, dez vezes a regeneração
+  contínua dos outros dois bosses.
+- **Natureza Conceitual:** a cada 5 segundos, age num raio de 50 blocos. Até oito
+  pares de animais adultos próximos da mesma espécie podem se reproduzir,
+  respeitando depois a idade e a recarga natural de reprodução dos pais.
+  Amostras de solo são cobertas de grama e flores; próximo a árvores existentes,
+  podem crescer até duas novas árvores de carvalho por pulso. Não há dano nos animais.
+
+### Habilidades e parâmetros
+
+As decisões são avaliadas a cada 0,5 segundo, com espera inicial de 3 segundos e
+pausa global de 1,5 segundo após cada habilidade. Chances são por avaliação
+elegível. Recargas começam no início da conjuração.
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Regeneração Ultra | Vida abaixo de 55%; 25% | 25 s | Carrega por 1 s e cura 120 de vida por segundo durante 6 s, permanecendo parada. |
+| 2. Escudo Natural | Vida abaixo de 80%; 20% | 20 s | Após 1 s, ganha contorno amarelo e imunidade total a dano por 5 s. |
+| 3. Voo Supersônico | Alvo a mais de 24 blocos ou usando elytra; 65% | 9 s | Após 1 s, persegue por 4 s, antecipando o movimento do alvo, a 3,2–6 blocos/tick, podendo golpear ao chegar perto. |
+| 4. Canção da Natureza | Jogador alvo a até 60 blocos; 15% | 30 s | Após 1,5 s, toca `gaia_song.ogg` em pitch 0,65 e comanda os mobs a até 60 blocos a mirarem o jogador por 10 s. Animais recebem perseguição e ataque de contato de pelo menos 2 de dano. Monstros e chefes mantêm seus ataques próprios. |
+| 5. Camuflagem Adaptativa | Alvo válido; 12% | 15 s | Após 1 s, fica invisível durante 5 s, sem usar efeito de poção. |
+| 6. Bomba Floral | Alvo a até 96 blocos; 30% | 10 s | Ejeta três projéteis de esmeralda de 2,5 blocos, com partículas verdes, após 1,25/1,75/2,25 s. O impacto causa 400 de dano nos alvos elegíveis num raio de 12 e Veneno II por 12 s. Inclui criaturas que provocaram Gaia. |
+| 7. Raio de Energia Solar | Alvo a até 64 blocos; 45% | 8 s | Após 1 s, dispara laser amarelo da cabeça por 4 s, causando 20 de dano a cada 2 ticks, ignorando quadros de invulnerabilidade e incendiando o alvo por 5 s. Pode atingir jogadores e a criatura agressora revelada. |
+
+O laser destrói blocos com dureza entre 0 e 3; obstáculos mais resistentes
+interrompem o feixe. O feixe termina na posição do alvo, limitado a 64 blocos,
+sem continuar pelo chão atrás dele. O visual é sincronizado com clientes próximos. A Bomba
+Floral usa a mesma origem na face da cabeça. Na versão **0.0.9**, uma camada do
+renderizador captura a matriz real do osso `head` enquanto Gaia está sendo
+desenhada, incluindo a translação, rotação e escala já aplicadas ao modelo. Essa
+origem é usada diretamente nos vértices do feixe, sem reconstruir o posicionamento
+visual a partir da entidade. O destino acompanha os olhos interpolados do alvo
+a cada quadro, mantendo o limite de 64 blocos e a interrupção por obstáculos
+fortes. O feixe tem núcleo e halo volumétricos, evitando sumir ou achatar quando
+aponta diretamente para a câmera. O pacote inclui o ID do alvo; cliente e servidor
+devem usar o mesmo JAR atualizado, com protocolo de rede versão 2. A Bomba
+Floral continua usando a origem da cabeça. Desde **0.0.10**, durante a carga e a
+emissão do laser, a cabeça mantém a pose conectada de voo sem os deslocamentos
+bruscos da animação de ataque. A mira da cabeça é limitada a ±8° na vertical e
+±35° em relação ao corpo na horizontal. O laser aponta diretamente ao alvo
+independentemente dessa inclinação suave, evitando dobrar a cabeça através do
+próprio torso. A Bomba
+Floral destrói blocos fracos num raio de 5 e espalha musgo, flores, grama e
+carvalhos numa área de raio 8, preservando bedrock, blocos indestrutíveis e
+blocos com inventários nas substituições de vegetação. As modificações de terreno
+são efeitos explícitos, independentes de `mobGriefing`. O controle da canção
+termina ao expirar, morrer o jogador ou deixar de existir um alvo válido.
+
+### Visual e feedback — versão 0.0.50
+
+**Dragão de madeira:** a textura foi refeita a partir da original (`Recursos/Mater_Natura_Gaia.png`,
+intacta) em `Recursos/mater_natura_gaia_wood.png`, face por face e sem mover UVs:
+
+- **Corpo:** **casca de árvore** com veios verticais, sulcos fundos, cristas, nós e musgo nas
+  superfícies de cima, atravessada por **raízes verdes** que serpenteiam pelo corpo com
+  folhinhas brotando.
+- **Asas e painéis verdes:** **folhagem** densa de folhas sobrepostas, com nervuras e esporos que
+  brilham.
+- **Chifres de galho e espinhas** da crista e do pescoço: **raízes verdes torcidas** com
+  **folhas** brotando.
+- **Pontas dos membros:** anéis de tronco nas faces cortadas.
+- **Garras e olhos:** garras de madeira carbonizada e olhos verdes.
+
+Olhos e esporos brilham no escuro (`mater_natura_gaia_glow.png`), mas o brilho some durante a
+camuflagem.
+
+**Feedback das habilidades:**
+
+| Habilidade | Efeitos |
+| --- | --- |
+| Raio Solar | Luz do sol (partículas douradas e faíscas brancas) é sugada para a boca durante a carga, com um clarão e uma pequena esfera dourada antes do disparo e brilho na boca durante o raio. |
+| Regeneração Ultra | Uma espiral verde de vida e brotos sobe ao redor dela, depois uma esfera verde, corações e um ressoar de cristal. Enquanto dura, brotos continuam subindo. |
+| Bomba Floral | Pétalas e pólen se juntam na boca antes de cada bomba e saem numa nuvem de folhas de cerejeira no disparo. |
+| Supersônico | O ar é sugado antes da arrancada, há um estrondo sônico com uma esfera verde-clara e um rastro de folhas no voo. |
+| Escudo Natural | Folhas se juntam e sobem em espiral, depois uma **cúpula verde** e uma explosão de brotos. Enquanto o escudo dura, um anel de folhas orbita ao redor dela. |
+| Canção | Notas musicais giram em espiral ao redor dela e, no canto, uma grande onda verde-clara de 20 blocos e uma explosão de notas. |
+| Camuflagem | Um redemoinho de folhas e então uma explosão de folhas e fumaça quando ela some. Invisível, ainda deixa cair uma folha de vez em quando. |
+
+**Bomba Floral:** deixou de ser um bloco de esmeralda. Agora é um **botão de flor** (modelo e
+textura próprios, `floral_bomb.png`): uma cápsula verde inchada com sementes brilhando por
+dentro, envolta em **quatro pétalas rosas** que **se abrem** durante o voo. Ela tem um pistilo
+amarelo brilhante e um caule-pavio com folha, gira devagar e pulsa cada vez mais rápido. Deixa
+um rastro de pétalas, pólen e brotos. Ao explodir, desabrocha numa **onda rosa** de 12 blocos
+com uma tempestade de pétalas e pólen, além do crescimento de plantas que já existia.
+
+## Monochromatic — Guardião Elementar da Iluminação
+
+Invocado no fim do arco-íris (veja **Invocações — versão 0.17.0**), além do ovo na aba criativa e dos comandos:
+
+```mcfunction
+/give @s ucdm:monochromatic_spawn_egg
+/summon ucdm:monochromatic ~ ~ ~
+```
+
+### Atributos e comportamento
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 13.000 |
+| Dano corpo a corpo | 1.100 |
+| Armadura | 80 |
+| Velocidade | 0,5 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | 3× |
+| Caixa de colisão | 4,5 × 13,5 blocos |
+
+Monochromatic voa sem gravidade, com o corpo voltado para o deslocamento, e
+seleciona naturalmente **jogadores e monstros hostis**, incluindo outros chefes.
+Animais não são alvos naturais, mas podem ser atingidos pelas áreas das habilidades.
+Tem barra de vida, não despawna por distância ou no Pacífico e concede 4.000 de
+experiência. Seu som de golpe é `minecraft:entity.wither.hurt`, com pitch 0,5.
+
+É imune a fogo, explosões, poções, queda, cactos, às próprias habilidades e ao
+dano causado por mobs. Abre passagens locais quando bloqueado por pelo menos
+3 segundos, com limite de 8 blocos por 0,5 segundo, preservando bedrock, blocos
+indestrutíveis e o solo abaixo do plano entre os pés dele e do alvo.
+
+### Passivas
+
+- **Regeneração Avançada:** 60 de vida por segundo, três vezes o valor de Gaia.
+- **Regeneração Solar:** sob céu aberto durante o dia, sem chuva, cura **300 de
+  vida por segundo** (5× a taxa avançada). A verificação de céu é feita acima do corpo.
+- **Absorção de Feixes:** energia recebida cura pelo valor bruto do feixe, limitada
+  à vida máxima. Inclui o laser de Gaia, os feixes dourados de Penasyd, feixes de guardiões vanilla e fontes na
+  tag de tipos de dano `ucdm:energy_beams` (incluindo o sonic boom do Warden).
+  Mods/datapacks podem estender essa tag para suas próprias fontes de feixe.
+- **Supremacia:** os bosses do UCDM nunca o selecionam como inimigo. Tentativas
+  de atribuí-lo como alvo de mobs são canceladas no próprio evento de seleção.
+  Alvos e memórias de ataque de mobs vanilla/modificados são removidos antes e depois
+  de seus ticks, e o dano de mobs é bloqueado. Mobs que sobrevivem aos ataques de
+  Monochromatic recebem **10 segundos de fuga forçada**, sem retaliação; isso
+  também prevalece sobre o controle da Canção da Natureza. Jogadores podem enfrentá-lo.
+
+### Habilidades e condições
+
+As decisões são avaliadas a cada 0,5 segundo. Há 3 segundos iniciais de espera e
+1 segundo de pausa global após a conjuração. As chances são por avaliação
+elegível; recargas começam no início do ataque.
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Teletransporte Atemporal | Alvo a mais de 40 blocos ou inacessível; 35% | 9 s | Sucção em um buraco branco, azul e dourado por 0,5 s, reaparecendo em posição livre a cerca de 8 blocos à frente/atrás do alvo. |
+| 2. Velocidade da Luz | Alvo a mais de 20 blocos ou usando elytra; 70% | 8 s | Após 0,5 s, persegue por 4 s a 8–12 blocos/tick, antecipando movimento horizontal e emitindo luz branca, azul-clara e dourada. |
+| 3. Escudo Térmico | Céu aberto durante o dia por pelo menos 3 s; 20% | 20 s | Após 1 s, recebe contorno vermelho e imunidade total a dano por 5 s. |
+| 4. Explosão Solar | Alvo a até 20 blocos; 30% | 15 s | Carrega por 2 s e expande uma aura dourada esférica, causando 1.500 de dano num raio de 20, incendiando vítimas por 10 s e quebrando o terreno em todos os eixos. |
+| 5. Meteoro Estelar | Alvo a até 128 blocos; 15% | 40 s | Carrega por 4 s e invoca um meteoro de glowstone de **12 × 12 blocos**, vindo de até 64 blocos de altura. O impacto causa **2.000 de dano num raio de 32**, incêndio de 12 s, destruição esférica e depósitos de luz. |
+| 6. Cegueira | Alvo a até 60 blocos; 20% | 15 s | Após 1 s, brilha por 5 s. Criaturas não imunes que olham diretamente para ele a até 60 blocos recebem cegueira por 3 s, renovada enquanto olham. Paredes e olhar para longe evitam o efeito. |
+| 7. Raio Cromático | Alvo a até 128 blocos; 50% | 9 s | Após 1 s, dispara pelos dois braços um largo feixe RGB por 4 s, mudando de cor continuamente. Causa **100 de dano por tick** ignorando quadros de invulnerabilidade, contado uma única vez mesmo se ambos os raios acertarem a mesma vítima. |
+
+Os braços são mantidos numa pose conectada e voltada para a frente durante o
+Raio Cromático. A origem visual é capturada na matriz real das mãos e o destino
+acompanha os olhos do alvo por quadro, usando a infraestrutura de feixes de Gaia.
+O raio quebra até 32 blocos por braço/pulso e preserva bedrock e blocos
+indestrutíveis. Explosões e meteoros processam a destruição em lotes de até
+1.024 blocos por tick, com filas salvas em NBT. Um meteoro não aplica dano de
+impacto duas vezes após salvar/carregar.
+
+Os depósitos do meteoro usam **70% glowstone, 20% lanternas do mar, 5% tochas e
+5% lamparinas**, em até 160 colunas distintas. A decoração ocorre após terminar
+a quebra dos blocos, sem substituir bedrock. Esses efeitos de terreno são
+explícitos e independentes de `mobGriefing`.
+
+## Penasyd — Demônio da Areia Dourada
+
+### Ritual do husk dourado — versão 0.0.15
+
+**1% dos husks que nascem naturalmente** (incluindo geração de chunks) recebem
+a variante dourada: contorno brilhante, partículas de poeira dourada e pequenos
+brilhos de end rod. A marca é salva com o husk e mantida ao recarregar o mundo.
+Husks criados por spawn egg ou spawner não recebem essa chance.
+
+Ao matar essa variante, o jogador responsável recebe uma tela com a pergunta
+**“Eu pareço brilhante?”** em português (desde **0.0.16**), ou
+**“Do I look shiny?”** em inglês, e os botões **Sim** e **Não**:
+
+- **Sim:** invoca Penasyd em areia ou areia vermelha a aproximadamente **8–32
+  blocos** do jogador. Ele começa submerso e emerge durante **2 segundos**, com
+  partículas douradas, antes de iniciar o combate. O terreno é preservado.
+- **Não**, ou fechar a tela: não invoca nada e consome a confirmação.
+
+A resposta é validada no servidor, só pode ser usada uma vez e expira em
+**5 minutos**. Precisa ser respondida na mesma dimensão em que o husk morreu.
+Se não houver areia com espaço livre para o corpo, uma mensagem avisa o jogador.
+Os desafios de Penasyd e Zasworder são mutuamente exclusivos; abrir um substitui
+a autorização do outro. O movimento de emergência de Penasyd é salvo em NBT.
+
+As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
+padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
+e os botões legíveis. O protocolo de rede atual é **4** (desde 0.0.26); use o mesmo JAR no
+cliente e no servidor.
+
+Disponível pelo ovo na aba criativa e pelos comandos:
+
+```mcfunction
+/give @s ucdm:penasyd_spawn_egg
+/summon ucdm:penasyd ~ ~ ~
+```
+
+### Atributos e comportamento
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 1.000 |
+| Dano corpo a corpo | 80 (120 no deserto) |
+| Armadura | 8 |
+| Velocidade | 0,45 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | Original do modelo |
+
+Penasyd procura jogadores, monstros e animais com linha de visão, respeitando
+a Supremacia de Monochromatic. O último agressor que o feriu fica revelado,
+inclusive atrás de paredes. Usa navegação local e tickets temporários de
+perseguição. Tem barra de vida, não despawna por distância ou no Pacífico e
+concede 500 de experiência.
+
+É imune a poções, queda, cactos e às próprias habilidades. Recebe dano de fogo
+normalmente. O som de dano é `minecraft:entity.wither_skeleton.hurt`, com
+**pitch 0,5**. Quando bloqueado por pelo menos 3 segundos, abre passagens locais,
+removendo até 8 obstáculos a cada 0,5 segundo e preservando bedrock, blocos
+indestrutíveis, inventários e o piso abaixo do plano entre ele e o alvo.
+
+### Passivas
+
+- **Regeneração lenta:** cura 2 de vida por segundo.
+- **Ganância:** com vida abaixo de 85% e ouro próximo, tem 45% de chance por
+  avaliação de parar por até 6 segundos para absorver um objeto a cada 0,5 segundo;
+  recarga de 8 segundos. Prioriza itens no chão em torno do corpo (margem de 8
+  blocos), depois inventários de jogadores a até 12 blocos e blocos de ouro a até
+  8 blocos, com busca vertical de ±4. Ignora jogadores Criativo/Espectador.
+  Consome um item da pilha por pulso; equipamentos de ouro também podem ser consumidos.
+  Cada pepita cura 4; lingotes e outros objetos comuns, 40; ferramentas/armaduras,
+  80; maçã dourada, 120; maçã dourada encantada, 320; bloco de ouro/ouro bruto, 360.
+  A cura é limitada à vida máxima. A tag `ucdm:absorbable_gold` é extensível por datapacks.
+- **Deserto:** todos os ataques causam 50% mais dano enquanto Penasyd está num
+  bioma da tag `ucdm:deserts`, que inclui `minecraft:desert` e a tag opcional `c:is_desert`.
+- **Toque de Midas:** mortes causadas por Penasyd ou suas habilidades substituem
+  os drops normais por uma pilha de lingotes de ouro absorvível. A quantidade é
+  `4 + arredondamento para cima(vida máxima da vítima / 100)`, limitada a 64.
+  O ouro produzido é preservado pela própria teia.
+
+### Habilidades e condições
+
+As decisões são avaliadas a cada 0,5 segundo, com espera inicial de 3 segundos
+e pausa global de 1,25 segundo após cada conjuração. As recargas começam no
+início. Ganância tem prioridade sobre os ataques abaixo. Penasyd permanece parado
+durante as conjurações, exceto no movimento de submersão/emergência.
+
+| Prioridade / habilidade | Condição e chance por avaliação elegível | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Verme da Areia | Sobre areia/areia vermelha; alvo a mais de 18 blocos ou sem linha de visão; 65% | 8 s | Após 0,5 s, submerge e emerge em areia a cerca de 6 blocos à frente ou atrás do alvo, terminando em 2 s. Preserva a areia e restaura colisão e gravidade. |
+| 2. Teia da Ganância | Alvo a até 15 blocos; 25% | 15 s | Após 1 s, cria uma teia dourada orbicular (raios e espiral) num raio de 15 por 10 s. Contato causa 100 de dano (150 no deserto), uma vez por entrada; sair e retornar permite novo acerto. Poupa Penasyd. |
+| 3. Lanças Douradas | Alvo a até 48 blocos; 35% | 9 s | Manifesta 5–8 lanças após 0,5 s; começa a lançá-las em 1,25 s, com intervalo de 0,4 s. Cada lança causa 30 de dano (45 no deserto). |
+| 4. Tempestade de Areia | Alvo a até 32 blocos; 30% | 6 s | Após 1 s, lança uma onda de 13 blocos de largura e 9 de altura. Causa 50 de dano (75 no deserto) uma vez por vítima e cegueira por 5 s. |
+| 5. Feixes Dourados | Alvo a até 64 blocos; 40% | 8 s | Após 1 s, dispara quatro feixes pelos braços durante cerca de 4 s. Causam **8 de dano combinado por tick** (12 no deserto), ignorando quadros de invulnerabilidade. |
+
+Os feixes têm quatro origens distintas, acompanham os olhos do alvo e são
+interrompidos por obstáculos. Monochromatic absorve sua energia como cura.
+Recargas, conjuração, lanças e trajetória de submersão são salvas com a entidade.
+
+Desde **0.0.25**, as Lanças Douradas **orbitam Penasyd** enquanto aguardam o
+arremesso: giram num raio de 3,2 blocos (uma volta a cada ~1,4 s), em duas
+alturas alternadas com leve oscilação, apontando no sentido do giro. Cada lança
+sai da órbita a partir da posição em que estiver no momento do arremesso.
+Servidor e cliente calculam a órbita a partir do tempo do mundo, o que mantém o
+movimento suave. Em voo, as partículas foram substituídas por um **rastro
+dourado** desenhado no cliente: um brilho âmbar largo sob um núcleo dourado
+claro, cobrindo as últimas 7 posições (~14 blocos) e afinando até sumir.
+
+Desde **0.0.20**, a Teia da Ganância tem o formato de uma teia orbicular real,
+estendida sobre o chão: moldura externa irregular, 18 fios radiais com
+espaçamento levemente irregular, um centro trançado ligeiramente erguido, uma
+zona livre ao redor dele e uma única **espiral contínua** de captura, feita de
+segmentos retos entre os raios. Moldura e raios são mais grossos e de ouro mais
+escuro; a espiral é fina e clara. A forma usa semente fixa, idêntica no cliente
+e no servidor. O contato continua valendo até 4,5 blocos de altura acima dos
+fios, como na versão anterior em camadas.
+
+## Kakareko — Demônio dos Pesadelos Enigmáticos (versão 0.0.26)
+
+Modelo, textura e animações vêm de `Recursos/Kakareko.bbmodel` (cópia do arquivo
+original do Blockbench; a textura embutida foi extraída para `Recursos/Kakareko.png`).
+O modelo Java (`KakarekoModel`) foi convertido do `.bbmodel` e as animações
+(`KakarekoAnimation`) foram feitas à mão para as partes `head`, `body`, `arm1`,
+`arm2` e `leg1`–`leg4`:
+
+| Animação | Descrição |
+| --- | --- |
+| Parado | Respiração lenta do torso, cabeça oscilando, braços se abrindo levemente. |
+| Caminhada | Passo em pares diagonais de patas, braços balançando, leve sobe e desce. |
+| Corrida | Galope: patas dianteiras e traseiras alternadas, torso balançando, braços bombeando. |
+| Ataque | Empina e ergue os dois braços, depois avança e os desce com força. |
+| Conjuração | Braços abertos e erguidos, torso inclinado para trás, cabeça para cima, tremendo. |
+
+O olho vermelho brilha no escuro por uma camada emissiva (`kakareko_eye.png`).
+
+```mcfunction
+/give @s ucdm:kakareko_spawn_egg
+/give @s ucdm:nightmare_catcher
+/summon ucdm:kakareko ~ ~ ~
+```
+
+### Atributos
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 950 |
+| Dano corpo a corpo | 75 |
+| Armadura | 6 |
+| Velocidade | 0,47 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | 2× |
+| Caixa de colisão | 2,4 × 5,75 blocos |
+
+Imune a efeitos de poção, queda, cactos e ao dano das próprias habilidades
+(incluindo o dos clones e tornados). Quando fica bloqueado por pelo menos 3 s,
+quebra até 8 blocos a cada 0,5 s para alcançar o alvo, preservando bedrock,
+blocos indestrutíveis, blocos com inventário e o piso abaixo do plano entre ele e
+o alvo (as mesmas regras de Penasyd). Tem barra de vida vermelha, não despawna e
+concede 450 de experiência.
+
+**Sons:** a risada ambiente (`ucdm:kakareko_laugh`, três variações de 4–6 s) e o
+gemido de dano (`ucdm:kakareko_hurt`, três variações de 3 s) foram gerados a partir
+da risada da bruxa e do grito do ghast vanilla: desacelerados (risada a 0,5× com
+uma camada a 0,36×; ghast a 0,33×), com leve saturação, filtro passa-baixa e
+reverberação. O gemido toca no máximo uma vez a cada 1,5 s.
+
+### Passivas
+
+- **Regeneração Contínua:** 2 de vida por segundo.
+- **Imunidade às próprias habilidades.**
+- **Combustível de Pesadelo:** ao matar um alvo, recupera **50% da vida máxima**.
+  Mortes causadas por clones alimentam o Kakareko original.
+
+### Habilidades
+
+Decisões a cada 0,5 s, com 3 s iniciais de espera e 1,25 s de pausa global.
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Parede Falsa | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Ergue um portal vertical em elipse (7 × 10, contorno de blocos de carvão e interior de blocos de redstone) à sua frente, entra nele e sai de outro portal igual a 7 blocos à frente, atrás ou de um dos lados do alvo. Os blocos substituídos são restaurados. |
+| 2. Pesadelo Enigmático | Alvo a até 32 blocos; 10% | 45 s | Após 1,5 s, leva o alvo e a si mesmo para a dimensão `ucdm:nightmare` por **30 s**. Lá, todas as habilidades causam **5× mais dano**. Depois, ambos voltam às posições de origem; se o alvo morrer ou sair, Kakareko volta mais cedo, sozinho. |
+| 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Parede Falsa, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
+| 4. Tempestade do Terror | Alvo a até 40 blocos; 30% | 10 s | Lança dois tornados negros (5 × 10 blocos), com 1 s de intervalo e desvio de até ±18°. Seguem o relevo por 4,5 s; cada um causa **100 de dano** uma vez por vítima e a arremessa para cima numa direção aleatória. |
+| 5. Raio Laser Ocular | Alvo a até 64 blocos; 40% | 9 s | Após 1 s, dispara do olho um feixe vermelho-escuro por 4 s, causando **15 de dano por tick** e ignorando quadros de invulnerabilidade. Toca o som de feixe com pitch 0,6. |
+
+Os danos ficam em `ucdm-bosses.toml`, seção `kakareko` (`eye_laser`, `terror_storm`).
+
+### A dimensão do pesadelo
+
+`ucdm:nightmare` é uma dimensão vazia, sem luz do céu, sempre à noite e com luz
+ambiente baixa. Cada pesadelo constrói (ou reconstrói) uma caverna fechada de
+raio 22 e 14 blocos de altura, com piso, paredes, teto e seis pilares feitos de
+**basalto, blocos de carvão e obsidiana**. Camas e âncoras não funcionam lá. A
+posição de retorno fica salva no próprio alvo; se o Kakareko responsável
+deixar de existir, qualquer jogador que tenha ficado na dimensão volta em até 2 s.
+
+### Pesadelo após dormir e Apanhador de Pesadelos
+
+Quando um jogador dorme até o amanhecer, há **5% de chance** (configurável em
+`kakareko.nightmare.dream_chance`) de, ao acordar, ser levado à dimensão do
+pesadelo, onde o Kakareko aparece a 18 blocos. Nos primeiros **8 s** ele apenas
+se aproxima devagar, sem atacar; depois luta de verdade (com o bônus de 5× da
+dimensão). O pesadelo dura **45 s**:
+
+- **Clique com o botão direito no Kakareko segurando o Apanhador de Pesadelos:**
+  o apanhador é consumido, o jogador acorda na cama e o **Kakareko real** surge a
+  cerca de 10 blocos, já mirando nele.
+- **Morrer no pesadelo:** o chefe não vem para o mundo real.
+- **Sobreviver aos 45 s sem usar o apanhador:** o jogador acorda e o Kakareko some.
+
+Receita do **Apanhador de Pesadelos** (`ucdm:nightmare_catcher`), com textura
+própria de 16×16 (`Recursos/nightmare_catcher.png`):
+
+```text
+G G G
+G L G
+G G G
+```
+
+- G: graveto.
+- L: linha.
+
+Os GameTests cobrem atributos, tamanho, imunidades e posição do olho; clones
+(4–7, somem ao primeiro dano e junto com o original); Combustível de Pesadelo;
+tornado (100 de dano uma vez e arremesso para cima); Parede Falsa (portais de
+carvão e redstone, restauração dos blocos e saída perto do alvo); e a arena e o
+retorno à posição salva. O servidor de GameTest não carrega dimensões de
+datapack, então a viagem para `ucdm:nightmare` e o pesadelo após dormir precisam
+ser conferidos no jogo.
+
+## Vankyu — Demônio do Fogo Frio (versão 0.0.27)
+
+Modelo e textura vêm de `Recursos/Vankyu.bbmodel` (cópia do original; textura
+extraída para `Recursos/Vankyu.png`). O modelo Java (`VankyuModel`) foi convertido
+do `.bbmodel`, preservando os ossos aninhados e as rotações nos três eixos. As
+linhas ciano da textura brilham no escuro (`vankyu_glow.png`). Animações feitas
+à mão para `head`, `body`, `arm1`, `arm2`, `leg1` e `leg2`:
+
+| Animação | Descrição |
+| --- | --- |
+| Sentinela | Parado no posto, cabeça baixa, garras à frente, respiração lenta. |
+| Combate | Garras abertas, cabeça erguida, balanço inquieto. |
+| Caminhada | Passadas pesadas, braços longos balançando, torso girando. |
+| Corrida | Torso inclinado para a frente, pernas e garras em ritmo forte. |
+| Ataque | O braço direito sobe acima da cabeça e desce com o torso girando. |
+| Corte com a lâmina | Varredura horizontal do braço direito com o corpo acompanhando. |
+| Conjuração | Braços erguidos e abertos, cabeça para trás, tremendo. |
+| Agarrão | O braço esquerdo avança, ergue a vítima diante do peito e aperta. |
+
+```mcfunction
+/give @s ucdm:vankyu_spawn_egg
+/summon ucdm:vankyu ~ ~ ~
+```
+
+### Atributos e comportamento
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 1.350 |
+| Dano corpo a corpo | 95 |
+| Armadura | 12 |
+| Velocidade | 0,4 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Escala visual | Original do modelo (~7 blocos de altura) |
+| Caixa de colisão | 3,0 × 6,6 blocos |
+
+**Sentinela:** Vankyu nunca escolhe um alvo sozinho, nem jogadores nem mobs.
+Fica parado na posição em que surgiu, em pose de sentinela, e só luta contra quem
+o ferir. Quando o alvo morre ou é perdido, volta ao posto e retoma a pose.
+
+Imune a fogo, congelamento, explosões, poções, queda, cactos e às próprias
+habilidades. Quebra blocos para alcançar o alvo com as mesmas regras dos outros
+chefes (espera 3 s bloqueado; preserva bedrock, blocos indestrutíveis e blocos
+com inventário).
+
+**Sons:** gemido de dano (`ucdm:vankyu_hurt`) a partir do golpe do golem de ferro
+e respiração ambiente (`ucdm:vankyu_ambient`) a partir da respiração do blaze,
+ambos desacelerados a 0,45× com filtro passa-baixa e reverberação. O gemido toca
+no máximo uma vez por segundo.
+
+### Passivas
+
+- **Regeneração Contínua:** 2 de vida por segundo.
+- **Imunidade às próprias habilidades.**
+- **Benção da Temperatura:** em frio extremo (bioma com temperatura base ≤ 0,
+  como planícies nevadas, picos congelados e taigas nevadas) ou calor extremo
+  (temperatura ≥ 1,5, como deserto, savana e badlands, ou qualquer dimensão
+  ultraquente como o Nether), regenera **2× mais rápido** e todas as habilidades
+  causam **o dobro do dano**.
+- **Absorção de Temperatura:** dano de fogo, lava, magma ou congelamento **cura**
+  o dobro do valor em vez de ferir. Tocar fogo, lava, magma, fogueira, gelo, neve
+  ou neve fofa cura 10 de vida por segundo.
+- **Passos Congelantes (0.0.30):** ao andar sobre a água, as fontes de água da
+  superfície num raio de ~4 blocos (metade da largura do corpo + 2,5) viram **gelo
+  fosco**, como as botas com Passos Gelados, e derretem sozinhas em 3–6 s. Se
+  estiver dentro da água com a superfície ao alcance do corpo, ele sobe para cima
+  do gelo e continua andando. Como o gelo conta para a Absorção de Temperatura,
+  andar sobre ele também o cura. Pode ser desligado com `frost_walk` em
+  `ucdm-bosses.toml`.
+
+### Habilidades
+
+Decisões a cada 0,5 s depois de provocado, com 1,25 s de pausa global.
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Reconhecimento de Fraqueza | Alvo de até 3 blocos de altura e 2,5 de largura, ao alcance; 35% | 8 s | Agarra o alvo com a mão esquerda e o ergue por ~1,4 s, congelando e queimando. Esmaga causando **60 de dano** e, se sobreviver, solta-o no chão à sua frente. |
+| 2. Lendária Lâmina Criogênica | Sem a lâmina; 30% | 25 s | Empunha por **12 s** uma espada de lâmina azul-gelo e cabo de carvão na mão direita. Os golpes viram cortes de **100 de dano base × 2,5** que incendeiam por 8 s. Com a lâmina, abre caminho imediatamente: corta até 40 blocos à sua frente a cada 0,75 s quando o caminho até o alvo está bloqueado. |
+| 3. Nevasca Mística | Alvo a até 10 blocos; 30% | 15 s | Por **8 s**, uma nevasca de partículas azuis, ciano e pretas, flocos e chamas de alma acompanha Vankyu num raio de **8 blocos**. A cada segundo, causa **85 de dano**, incendeia, congela e aplica Lentidão III por 3 s. |
+| 4. Aura Anti-Vontade | Há mobs mais fracos que ele a até 32 blocos; 20% | 20 s | Todo mob, animal ou chefe com **menos vida que a vida atual de Vankyu** foge correndo dele por 10 s e deixa de atacá-lo. Jogadores não são afetados. |
+| 5. Ninja Congelado (0.0.29) | Alvo entre 10 e 48 blocos; 35% | 10 s | Manifesta **3 a 5** grandes estrelas ninja giratórias de gelo e carvão após 0,5 s, que orbitam Vankyu num raio de 4,2 blocos; começa a arremessá-las em 1,25 s, uma a cada 0,4 s, como as lanças de Penasyd. Cada estrela causa **75 de dano** no contato, aplica **Lentidão III** por 5 s e incendeia por 5 s, e se estilhaça ao acertar algo. |
+| 6. Pista de Patinação | Alvo a mais de 6 blocos; 25% | 30 s | Congela o chão num raio de **16 blocos** (desde 0.0.28; antes 10) com gelo compactado e gelo azul por **20 s** (depois o terreno original volta). Sobre esse gelo, Vankyu corre **4× mais rápido** atrás do alvo sem deslizar e golpeia ao alcançá-lo. |
+| 1b. Golpe Glacial (0.0.56) | Alvo a até 9,5 blocos, logo depois do agarrão; 30% | 18 s | Ergue a Lâmina Criogênica com as duas mãos acima da cabeça (inclina para trás, sobe na ponta dos pés, treme no alto) e a crava no chão a 4,5 blocos à frente em 1,15 s: **150 de dano** a tudo num raio de **7 blocos**, arremessando para cima, congelando e aplicando Lentidão IV por 5 s. Cerca de 60% do chão atingido vira gelo, gelo compactado e neve, que derrete de volta sozinho após **30 s**. |
+
+**A lâmina:** modelo próprio (`CryogenicBladeModel`) com cabo, pomo, guarda com
+pontas, lâmina e ponta, e textura 64×64 (`Recursos/cryogenic_blade.png`): cabo e
+guarda de carvão com detalhes ciano, lâmina em degradê de azul-gelo com bordas
+claras e cristais de gelo. É desenhada com iluminação total, presa à palma direita
+do modelo e acompanhando todas as animações do braço.
+
+**A estrela ninja:** modelo próprio (`FrozenShurikenModel`), com miolo de carvão,
+uma gema de gelo no centro e quatro lâminas de gelo que afinam e se deslocam para o
+lado em direção à ponta, formando um cata-vento de ~2,25 blocos. A textura 64×32
+(`Recursos/frozen_shuriken.png`) tem o miolo com um anel de gelo e as lâminas num
+degradê de azul, mais claras na ponta, com fio cortante claro. A estrela gira deitada
+(mais rápido em voo), é desenhada com iluminação total e deixa um rastro de gelo,
+como o rastro dourado das lanças.
+
+Os danos ficam em `ucdm-bosses.toml`, seção `vankyu` (`cryo_blade`,
+`mystic_blizzard`, `weakness_crush`, `frozen_ninja`, `glacial_slam`).
+
+Na versão **0.0.28**, o Reconhecimento de Fraqueza foi corrigido: Vankyu girava
+sem parar porque se virava a cada tick para a vítima, que estava presa a um ponto
+lateral que girava junto com ele. Agora a direção fica travada no momento do
+agarrão, e a vítima é posicionada na palma esquerda calculada a partir do modelo
+(pivô do braço, centro da palma e rotação na ordem Z, Y, X, como o jogo faz)
+usando os mesmos quadros-chave da animação, compartilhados entre servidor e
+cliente. Durante o aperto, o braço fica parado na altura do peito.
+
+### Caverna de gelo, Magma Frio e Totem do Fogo Frio — versão 0.0.31
+
+Vankyu agora também surge naturalmente numa **caverna de gelo**: uma câmara
+subterrânea enorme e aberta (desde **0.0.33**: elipsoide irregular de raio
+horizontal 26–30 blocos, ~45 blocos de piso livre e 20–23 de altura no centro;
+antes eram ~13–15 de raio) com paredes de gelo, gelo compactado, gelo azul, blocos de
+neve, blocos de carvão, basalto e **Magma Frio**. O piso é plano, com manchas de
+Magma Frio, há estalactites de gelo no teto e três colunas de basalto. Vankyu fica
+**imóvel no centro**, em pose de sentinela, até ser provocado.
+
+A caverna é uma *feature* de geração (`ucdm:ice_cave`) adicionada pelo
+modificador de bioma `data/ucdm/neoforge/biome_modifier/ice_cave.json` aos biomas
+da tag `ucdm:ice_cave_biomes` (planícies e taigas nevadas, picos de gelo,
+encostas e picos congelados, bosque, rio, praia e oceanos congelados, além das
+tags opcionais `c:is_snowy` e `c:is_icy`), entre y −40 e 0. A tag e o arquivo
+de posicionamento (`worldgen/placed_feature/ice_cave.json`) podem ser alterados
+por datapack.
+
+Desde **0.0.32**, o espaçamento segue o modelo das estruturas vanilla: o mundo é
+dividido em regiões de **40 × 40 chunks** (640 blocos) e só um chunk por região,
+sorteado a partir da seed, pode receber a caverna — e apenas se for um bioma frio.
+O sorteio evita os últimos 16 chunks de cada região, então duas cavernas ficam
+sempre a pelo menos **16 chunks (256 blocos)** uma da outra, em média ~40 chunks.
+Antes, um filtro de raridade independente por chunk deixava cavernas surgirem
+lado a lado. Os valores ficam em `IceCaveFeature.REGION` e `SEPARATION`.
+
+Para caber uma caverna desse tamanho, a geração passou a ser feita por partes: uma
+*feature* só pode escrever nos 3 × 3 chunks em volta do chunk sendo gerado, o que
+limitava o raio a ~15 blocos. Agora cada caverna é totalmente definida pela seed
+(centro, raios, formato, estalactites e colunas) e cada chunk atravessado esculpe
+apenas a sua parte; a escolha de cada bloco usa um hash da posição, então as partes
+se encaixam sem emendas. Por isso a feature roda em todos os biomas do Overworld
+(`#minecraft:is_overworld`) e a checagem de bioma frio (`ucdm:ice_cave_biomes`) é
+feita na superfície acima do centro da caverna, evitando cavernas cortadas na
+divisa entre biomas. O centro fica entre y −30 e −12. Há quatro colunas de basalto
+3 × 3, e as estalactites nunca descem a menos de 9 blocos do piso.
+
+Na versão **0.0.34** foi corrigido um crash do servidor ao gerar chunks perto de
+uma caverna ("Requested chunk unavailable during world generation"): a checagem de
+bioma frio consultava o bioma no centro da caverna através da região de geração,
+que só permite ler os chunks vizinhos ao que está sendo gerado. Agora o bioma é
+calculado diretamente pela fonte de biomas do mundo, sem acessar chunks; a geração
+só lê e escreve blocos dentro do próprio chunk.
+Só aparece em chunks gerados a partir desta versão.
+
+**Magma Frio** (`ucdm:cold_magma`): igual ao bloco de magma (brilho, colunas de
+bolhas na água, quebra com picareta), mas azul, com textura animada própria.
+Pisar nele causa **4 de dano de congelamento** (o quádruplo do magma comum) e
+**Lentidão III** por 3 s. **Agachado, o dano cai para 1**; a lentidão continua.
+Como é dano de congelamento, cura Vankyu pela Absorção de Temperatura.
+
+**Drops:** Vankyu deixa o **Totem do Fogo Frio** (`ucdm:cold_fire_totem`) e
+Kakareko passa a deixar o **Olho de Kakareko** (`ucdm:kakareko_eye`), ambos com
+nome em vermelho e texturas próprias. Clones e o Kakareko do sonho não deixam
+nada. Se Kakareko morrer **dentro do pesadelo**, o olho vai direto para o
+inventário do jogador que o matou (ou do jogador levado ao pesadelo); com o
+inventário cheio, o item fica esperando no ponto para onde o jogador volta. O
+Toque de Midas de Penasyd preserva os dois troféus.
+
+**Animações — versão 0.0.42:**
+
+- **Pose de sentinela:** enquanto não é provocado e está parado, Vankyu monta
+  guarda como um cavaleiro. A **Lâmina Criogênica** fica fincada de ponta no chão à
+  sua frente, com as duas mãos apoiadas lado a lado no cabo. Os ângulos dos braços
+  foram calculados para que cada palma caia exatamente sobre o cabo. Só a cabeça
+  baixa e o peito se movem, com respirações lentas. Ao assumir a pose, a espada sobe
+  do chão em 1 s; quando ele é provocado ou começa a andar, ela afunda de volta.
+- **Transições suaves:** as poses de sentinela, combate e canalização agora se
+  misturam gradualmente, em vez de trocar de uma vez.
+- **Mais lentas e precisas:** caminhada (1,6 s por ciclo), corrida (0,8 s),
+  postura de combate (3,2 s) e canalização (3 s) ficaram mais lentas e com menos
+  tremor. O golpe de garra (1,3 s) e o corte da lâmina (1,2 s) ganharam preparação
+  com aceleração gradual, uma breve pausa no alto e uma recuperação longa. O
+  impacto continua no mesmo instante do dano (0,5 s e 0,45 s). A animação do
+  Reconhecimento de Fraqueza não mudou, porque a posição da vítima na mão depende
+  dela.
+
+## Mothok — Ancião da Hostilidade (versão 0.0.35)
+
+Modelo e textura vêm de `Recursos/Mothok.bbmodel` (textura extraída para
+`Recursos/Mothok.png`). O modelo Java (`MothokModel`) foi convertido do `.bbmodel`;
+as animações **parado**, **caminhada** e **ataque** foram convertidas das que já
+estavam no arquivo, e três foram feitas à mão:
+
+| Animação | Descrição |
+| --- | --- |
+| Dormindo | Corpo deitado no chão, patas dianteiras esticadas para a frente e traseiras para trás, cabeça apoiada; respiração lenta. |
+| Corrida agressiva | Galope com as patas da frente e de trás alternadas, corpo balançando e cabeça baixa mirando a presa. Usada sempre que ele está caçando. |
+| Rugido (habilidades) | Empina com as patas da frente no ar e a cabeça para cima, tremendo. |
+
+Escala **2×** (caixa de colisão 4,5 × 5 blocos). Categoria **Anciãos**.
+
+**Modelo novo — versão 0.0.38.** O modelo, a textura e as animações foram
+substituídos pelo novo `Mothok.bbmodel` (cabeça com mandíbula inferior articulada,
+cauda em segmentos, patas novas). As animações **parado**, **caminhada**, **corrida**
+(usada ao caçar) e **ataque** vêm do arquivo; **dormindo** e **rugido** foram
+adaptadas ao novo esqueleto (o rugido agora escancara a mandíbula, e a cabeça e as
+patas da frente acompanham o tronco ao empinar). Duas melhorias foram feitas no
+próprio `.bbmodel`, salvo em `Recursos/Mothok.bbmodel` (o modelo anterior ficou em
+`Recursos/Mothok_v1.bbmodel`):
+
+- **Dentes em relevo**, feitos como as unhas (planos com a silhueta desenhada em
+  áreas livres da textura). As duas metades da mandíbula inferior se cruzam sob a
+  superior, então dentes presos à mandíbula de cima ficariam escondidos; por isso
+  as fileiras sobem da mandíbula inferior e ficam à frente da superior, como num
+  crocodilo: uma em cada face externa (vistas de lado) e uma na frente de cada
+  metade (vistas de frente). Elas se movem junto com a mandíbula.
+- **Pele escamosa:** escamas arredondadas (5 × 4 px, fileiras alternadas, com
+  sombra na borda de baixo, brilho em cima e leve variação de tom) aplicadas só aos
+  tons claros da pele. As linhas escuras dos padrões, as marcas vermelhas, os olhos,
+  os dentes pintados e as unhas ficaram intactos.
+
+O jato do Vale do Sangue sai agora da ponta do focinho novo, mais comprido.
+
+**Ajustes — versão 0.0.39:**
+
+- As fileiras laterais de dentes terminam 6 px antes do fundo da mandíbula: atrás
+  da articulação elas subiam e atravessavam a bochecha quando a boca abria.
+- **Cauda acima do chão:** várias animações do `.bbmodel` levavam a cauda para
+  baixo dos pés (até ~16 px no ataque). A cada quadro, depois de animar, o modelo
+  verifica os cantos mais baixos da cauda e a ergue só o necessário para que
+  nenhum fique abaixo do chão.
+- **Rugido com rajada:** uma partícula `minecraft:gust` sai da boca ao rugir, no
+  início de cada habilidade e a cada 0,75 s enquanto ele a conjura.
+- **Salto Feroz mais vivo:** agacha antes de pular (corpo inclinado, patas
+  traseiras encolhidas, boca entreaberta); no ar, estica as patas da frente,
+  joga as de trás para trás, abre a boca e balança a cauda, com o corpo inteiro
+  inclinando conforme o arco (focinho para cima subindo, para baixo descendo). O
+  chão explode na decolagem, ele deixa um rastro de nuvem, faíscas e rajadas,
+  assobia ao começar a cair, e a aterrissagem espalha um anel de detritos pelo raio
+  de 6 blocos. A cabeça e as patas acompanham o tronco nessas poses.
+
+**Ajustes — versão 0.0.40:**
+
+- A correção que mantém a cauda acima do chão passou a calcular o menor ângulo
+  necessário por bisseção, de forma contínua; antes ela subia em degraus de 4° e a
+  cauda tremia entre dois ângulos ao tocar o chão.
+- **Sono:** enquanto dorme, letras "Z" (partícula própria `ucdm:sleep_z`, com
+  textura 8 × 8) sobem da cabeça a cada 1,25 s, balançando, crescendo e sumindo; e
+  ele **ronca** a cada 4 s, no ritmo da respiração da animação. O ronco
+  (`ucdm:mothok_snore`, três variações) foi sintetizado para o mod: uma inspiração
+  grave com o palato vibrando e uma expiração soprada.
+
+```mcfunction
+/give @s ucdm:mothok_spawn_egg
+/summon ucdm:mothok ~ ~ ~
+```
+
+### Atributos e comportamento
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 2.000 |
+| Dano corpo a corpo | 200 |
+| Armadura | 20 |
+| Velocidade | 0,37 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+
+Imune a poções, queda, cactos e às próprias habilidades. Quebra blocos para
+alcançar o alvo (exceto bedrock, blocos indestrutíveis e blocos com inventário).
+Gemido de dano a partir do ravager e som ambiente a partir do zoglin, ambos
+desacelerados a 0,45× com filtro e reverberação (o gemido toca no máximo a cada
+1,5 s; dormindo, não faz som ambiente).
+
+**Sono:** na caverna ele é encontrado **dormindo no centro**. Dormindo, não se
+move, não escolhe alvos e não usa habilidades. Ao receber dano, acorda com um
+rugido e caça quem o feriu (e, depois, qualquer alvo válido, como os outros
+chefes). Sem alvo, volta ao covil e, após **30 s**, deita e dorme de novo. Pelo
+ovo, ele surge acordado.
+
+### Passivas
+
+- **Regeneração Contínua:** 4 de vida por segundo (o dobro dos Demônios do Pentágono).
+- **Imunidade às próprias habilidades.**
+- **Adaptação:** a cada 3 golpes de uma mesma família de dano (desarmado,
+  armado, projétil, explosão ou o tipo do dano, como fogo e magia) dentro de uma
+  janela de **30 s**, adapta-se mais um nível, até **3**. Cada nível reduz em **34%**
+  o dano daquela família (multiplicativo: 66%, 43,6% e 28,7% do dano original).
+- **Roubo de Vida:** 20% de todo dano causado por ele ou por suas habilidades vira cura.
+- **Berserk:** abaixo de 40% da vida, causa **o dobro do dano**, básico e de habilidades.
+- **Cheiro de Carniça:** se matar **5 criaturas em até 5 s**, entra em fúria por
+  20 s: fica 60% mais rápido e quebra uma área bem maior de blocos (até 40 por vez,
+  sem esperar os 3 s de bloqueio).
+
+### Habilidades
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Salto Feroz | Alvo entre 10 e 48 blocos; 30% | 12 s | Salta em arco até o alvo; ao aterrissar, causa **300 de dano** num raio de 6 blocos e nivela o terreno, removendo os blocos acima do chão nesse raio. |
+| 2. Espetada Territorial | Alvo a até 30 blocos; 35% | 8 s | Três linhas de espinhos de pedra brotam do chão em leque (±18°) na direção do alvo, avançando ~24 blocos. Cada vítima recebe **150 de dano** uma vez por uso e é jogada para cima. |
+| 3. Arremesso de Espinhos | Alvo entre 8 e 48 blocos; 35% | 10 s | Manifesta **7 a 13** espetos que orbitam a parte de cima do corpo e são disparados um a cada 0,15 s, como as lanças de Penasyd. Cada um causa **50 de dano**. |
+| 4. Vale do Sangue | Alvo a até 20 blocos; 35% | 9 s | Cospe da mandíbula um jato de sangue por 2 s, causando **20 de dano por tick** e ignorando quadros de invulnerabilidade. |
+
+Os danos ficam em `ucdm-bosses.toml`, seção `mothok`; cada passiva pode ser
+desligada lá (`adaptation`, `life_steal`, `berserk`, `carrion_scent`).
+
+**Drop:** **Coração do Mothok** (`ucdm:mothok_heart`), com nome em vermelho.
+
+### Blocos de Mothok
+
+| Bloco | Receitas |
+| --- | --- |
+| Pedra de Mothok | Obtida na caverna; também ao fundir Areia de Mothok. |
+| Laje, Escada e Muro de Pedra de Mothok | Bancada (3 → 6 lajes, 6 → 4 escadas, 6 → 6 muros) ou cortador de pedras. |
+| Tijolos de Mothok | 4 de Pedra de Mothok em 2 × 2 → 4, ou cortador de pedras. |
+| Laje, Escada e Muro de Tijolos de Mothok | Bancada ou cortador de pedras (a partir de tijolos ou de pedra). |
+| Tijolos de Mothok Talhados | 2 lajes de tijolos empilhadas, ou cortador de pedras. |
+| Areia de Mothok | Obtida na caverna; cai como areia. |
+
+Texturas fornecidas em `Recursos/` (`mothok_bricks`, `mothok_stone`, `mothok_sand`,
+`chiseled_mothok_bricks`, `mothok_heart`). Pedra e tijolos quebram com picareta;
+a areia, com pá. Lajes, escadas e muros estão nas tags vanilla correspondentes.
+
+### Caverna antiga
+
+Uma câmara subterrânea enorme e aberta, um pouco maior que a de Vankyu (raio
+horizontal 32–36 blocos, altura de 20+ blocos no centro), feita **apenas de
+blocos de Mothok**: desde a 0.0.56 o **chão é só de Areia de Mothok**, as **paredes e o
+teto só de Pedra de Mothok**, e os blocos refinados (tijolos, lajes, escadas, muros e
+talhados) aparecem **apenas nas ruínas** e nas quatro colunas de tijolos. Pelo chão há **6 a 8 ruínas**:
+salas sem teto com paredes desmoronadas, círculos de colunas, muros quebrados e
+altares escalonados. As ruínas têm **baús com loot** (`chests/mothok_ruins`: ferro,
+ouro, esmeraldas e diamantes). Mothok dorme no centro, numa área livre de 14 blocos.
+
+Gerada por partes, como a caverna de gelo: regiões de 48 × 48 chunks com uma
+caverna cada, a pelo menos 16 chunks uma da outra, em qualquer bioma do Overworld,
+com o centro entre y −34 e −16. Nunca surge a menos de 140 blocos de uma caverna
+de gelo. Só aparece em chunks novos.
+
+## Lushfiend — Ancião da Exuberância (versão 0.0.36)
+
+Modelo e textura vêm de `Recursos/Lushfiend.bbmodel` (textura extraída para
+`Recursos/Lushfiend.png`). As animações **parado**, **caminhada** e **ataque** foram
+convertidas das que estavam no arquivo; feitas à mão:
+
+| Animação | Descrição |
+| --- | --- |
+| Corrida agressiva | Passadas longas, braços bombeando e torso inclinado para a frente; usada sempre que está caçando. |
+| Segurar rochas | Os dois braços erguidos acima da cabeça, o corpo firme sob o peso, enquanto as rochas pairam. |
+| Arremesso | Braços jogados para trás e lançados à frente, com o torso acompanhando a rocha. |
+| Conjuração | Braços abertos e erguidos, cabeça para trás (mãos, cipós, chamado). |
+
+No `.bbmodel`, cabeça e braços não são filhos do corpo; as animações do próprio
+arquivo compensam isso movendo-os junto. Desde **0.0.37**, durante as animações
+feitas à mão (conjuração, segurar, arremesso e corrida) a cabeça e os braços
+acompanham o tronco: giram em torno do quadril com ele e herdam sua inclinação,
+em vez de ficarem soltos no ar quando o corpo se inclina.
+
+Escala **2×** (caixa de colisão 1,8 × 3,6 blocos). Categoria **Anciãos**.
+
+```mcfunction
+/give @s ucdm:lushfiend_spawn_egg
+/summon ucdm:lushfiend ~ ~ ~
+```
+
+### Como ele surge
+
+Cada axolote morto por um jogador é contado no próprio jogador. Depois de **10**
+(configurável em `lushfiend.summoning.axolotl_kills`), assim que esse jogador
+estiver numa **caverna verdejante**, Lushfiend **emerge do chão** a 7–12 blocos dele
+ao longo de 3 s (imune enquanto sobe), com o título **“DEZ CORAÇÕES PARARAM”**, a
+frase *“e algo enorme acordou debaixo do musgo...”*, a fala *“Você afogou meus
+filhos em sangue. Agora as raízes vão beber o seu.”* e um coro de sons graves
+distorcidos (surgimento do Warden, grito do sculk, maldição do guardião ancião,
+som de caverna e o próprio ronco dele). A contagem zera ao surgir; se já houver um
+Lushfiend a até 128 blocos, ele espera.
+
+### Atributos
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 2.200 |
+| Dano corpo a corpo | 240 |
+| Armadura | 24 |
+| Velocidade | 0,3 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+
+Imune a poções, queda, cactos e às próprias habilidades. Som de dano a partir do
+zoglin e ambiente a partir do ravager, desacelerados a 0,45×; os cipós usam um
+**estalo de chicote** sintetizado para o mod (sem áudio do jogo).
+
+### Passivas
+
+- **Regeneração Contínua:** 4 de vida por segundo.
+- **Absorção Solar:** de dia, sob o céu aberto e sem chuva, regenera **4× mais rápido**.
+- **Proliferação Musgosa:** a cada 2 s, blocos ao redor (raio 10) viram musgo —
+  pedra, ardósia, granito, diorito, andesito, tufo, calcita, terra, cascalho e argila
+  viram bloco de musgo; pedregulho e tijolos de pedra, suas versões musgosas — e
+  sobre musgo e grama nascem tapete de musgo, azaleias (com e sem flor), pétalas
+  rosas, grama e flores. Nunca altera blocos com inventário.
+
+### Habilidades
+
+| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| 1. Balanço no Cipó | Alvo mais de 5 blocos acima; 70% | 5 s | Lança um cipó para o alto perto do alvo e se balança até ele, como um gancho, aterrissando no terreno elevado. |
+| 2. Toca Perigosa | Alvo a mais de 22 blocos ou fora da vista; 50% | 10 s | Cava e some no chão, depois emerge de outro buraco à frente, atrás ou ao lado do alvo. |
+| 3. Mãos Exuberantes | Alvo a até 24 blocos; 35% | 11 s | De **2 a 4** mãos enormes de ardósia com musgo e flores brotam do chão em volta do(s) alvo(s): **socam**, **esmagam** caindo por cima ou **agarram e espremem** no punho. Cada golpe causa **250**; espremido, o alvo sofre **20** a cada 0,5 s por 3 s. |
+| 4. Cipó Selvagem | Alvo a até 16 blocos; 35% | 9 s | De **3 a 6** cipós grossos brotam do chão: **chicoteiam**, **agarram e apertam** (erguendo o alvo) ou **puxam** o alvo até ele. Cada golpe causa **120** e envenena (Veneno II, 5 s); apertado, sofre **8** a cada 0,5 s. |
+| 5. Lançamento de Rocha | Alvo entre 8 e 48 blocos; 35% | 12 s | Arranca **1 a 3** rochas enormes do chão, ergue-as acima da cabeça e as arremessa em arco uma a uma. Cada rocha causa **300** num raio de 3 blocos e abre uma cratera ao cair. |
+| 6. Chamado da Natureza Monstruosa | Há criaturas mais fracas a até 32 blocos; 20% | 45 s | Monstros e animais com menos vida que ele (exceto chefes) passam a caçar o alvo dele por **30 s**, atacando-o — mesmo animais pacíficos (mínimo de 4 de dano). |
+
+Quando fica bloqueado por 1 s, uma mão brota à frente e **derruba a parede**:
+até 48 blocos numa faixa de 5 de largura e 5 de altura (nunca bedrock,
+indestrutíveis ou blocos com inventário).
+
+Os danos ficam em `ucdm-bosses.toml`, seção `lushfiend` (`lush_hands`,
+`hand_crush`, `wild_vine`, `vine_squeeze`, `rock_throw`); as passivas podem ser
+desligadas lá (`solar_absorption`, `moss_proliferation`).
+
+**Modelos e texturas novos:** a mão (`lush_hand.png`, antebraço saindo do chão,
+palma, quatro dedos e polegar que se fecham ao socar ou agarrar) e a rocha
+(`lush_rock.png`, pedregulho com saliências), ambas de ardósia com musgo no topo,
+musgo escorrendo pelas laterais e florezinhas rosas, amarelas e brancas.
+
+**Drop:** **Flor do Lushfiend** (`ucdm:lushfiend_flower`), uma flor rosa com nome
+em vermelho; é um item comum, não pode ser plantada nem colocada.
+
+**Ajustes — versão 0.0.41:** o **Balanço no Cipó** ganhou animação própria: o braço
+direito fica esticado para cima segurando o cipó (que agora termina na mão
+erguida), o corpo oscila como um pêndulo, o outro braço se abre para equilibrar e
+as pernas balançam e chutam ao longo do arco. Cabeça e braços acompanham o tronco.
+
+**Correções — versão 0.0.45:**
+
+- **Lentidão:** a Proliferação Musgosa podia fazer nascer azaleias (que têm colisão) dentro do
+  próprio corpo de Lushfiend ou colado nele. Ele ficava preso nelas, andando devagar e
+  empurrando-se. Plantas sólidas agora nunca nascem dentro ou ao lado (1,5 bloco) de nenhuma
+  criatura; tapetes de musgo, flores e grama continuam nascendo normalmente.
+- **Afundando no chão:** se o mundo salvava ou o chunk descarregava no meio da **Toca Perigosa**
+  ou do **Balanço no Cipó**, Lushfiend era salvo dentro do túnel, sem gravidade, e voltava preso
+  na terra, sufocando. Agora ele é salvo no chão seguro onde a viagem terminaria (ou de onde
+  partiu). Além disso, fora dessas viagens ele nunca fica sem gravidade e, se passar 1 s
+  sufocando dentro de blocos, volta para o chão seguro mais próximo.
+
+## Electronite — Guardião Elementar do Trovão (versão 0.0.44)
+
+Modelo e textura vêm de `Recursos/Electronite.bbmodel` (textura `Recursos/Electronite.png`),
+desenhado com **quatro vezes o tamanho** (cerca de 20,5 blocos de altura e 6,4 de largura; até a
+0.0.44 era o dobro). As animações **parado**,
+**corrida** (agressiva, quando caça um alvo) e **ataque** foram convertidas do `.bbmodel` e
+suavizadas. A **caminhada** foi criada para o mod, mais lenta e suave (1,8 s por ciclo),
+e só é usada quando ele não está caçando ninguém. Cada habilidade tem a sua própria pose
+animada: mãos estendidas na Descarga, braços abertos comandando os braços mecânicos,
+o braço puxando os explosivos das costas e arremessando, a geladeira erguida sobre a
+cabeça, a postura firme das torretas e do laser, o peito estufado no taser, o corpo
+inclinado para abrir os lançadores de mísseis, os braços cruzados que se abrem no Pulso
+e a cabeça para trás, vibrando, na Recarga. Os circuitos ciano e as células violeta da
+textura brilham no escuro.
+
+```mcfunction
+/give @s ucdm:electronite_spawn_egg
+/summon ucdm:electronite ~ ~ ~
+```
+
+**Invocação:** quem arremessar um **tridente com Canalização** durante **chuva ou tempestade**
+**10 vezes** (configurável em `electronite.summoning.channeling_throws`) faz Electronite
+surgir **no horizonte**, a até 72 blocos à frente do jogador, no meio de quatro raios. A tela
+mostra **"VOCÊ ROUBOU DO CÉU"** / *"e o céu mandou alguém cobrar a dívida..."*, e o chat diz:
+*"Electronite: Cada raio que você puxou das nuvens volta agora pelas suas veias. Vou ferver
+seu sangue até seu coração explodir."* Junto toca um som bizarro sintetizado para o mod: um
+grito elétrico que falha e engasga, sobre o ambiente dele ao contrário, terminando num zumbido
+grave. A contagem diminui aos poucos quando o tempo abre.
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 7.800 |
+| Dano corpo a corpo | 650 |
+| Armadura | 75 |
+| Velocidade | 0,3 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+
+É imune a fogo, explosões, raios, efeitos de poção, queda, cactos e ao que vem das próprias
+habilidades. **Não ataca animais nem monstros por conta própria**: só jogadores, ou quem o
+provocar. Quando há paredes entre ele e o alvo, ele **as derruba** (nunca bedrock, blocos
+indestrutíveis ou blocos com inventário). O som ambiente é o `Recursos/Electronite.ogg`
+fornecido, convertido para mono para diminuir com a distância. O som de dano é o do blaze,
+muito mais lento e grave (derivado de áudio da Mojang).
+
+### Passivas
+
+- **Regeneração Avançada:** 15 de vida por segundo (Anciãos regeneram 4).
+- **Imunidade às próprias habilidades:** nenhum motor, explosivo ou raio dele o fere.
+- **Painéis Solares:** de dia, sob o céu aberto e sem chuva, regenera **o dobro**.
+- **Absorção de Feixes:** qualquer feixe de energia **cura** em vez de ferir: os raios de Gaia,
+  Monochromatic, Penasyd e Kakareko, o laser dos guardiões vanilla e o estrondo sônico do Warden.
+
+### Energia, Recarga e Sobrecarga
+
+O **Arsenal da Tempestade** gasta energia (100 no máximo): torretas e braços 20, explosivos 15,
+laser e geladeira 25, mísseis 30, granada de choque 10 e taser 5. Com pouca energia, ele
+**para para recarregar** por 5 s: braços abertos, cabeça para trás e faíscas ciano sendo
+puxadas para o corpo. Há **12% de chance** (configurável em
+`electronite.overload_chance`) de ele carregar por tempo demais (8,5 s). Nesse caso fica
+**sobrecarregado por 30 s**: arcos elétricos percorrem o corpo inteiro, **todo dano dele dobra**
+e **todos os alcances e explosões crescem 20%**.
+
+### Habilidades
+
+| Habilidade | Condição e chance | Recarga | Efeito |
+| --- | --- | --- | --- |
+| Descarga Brutal | Alvo a até 28 blocos; 35% | 8 s | Por quase 2 s, uma série de raios sai das **mãos**, como os dos Sith: azul-escuros (às vezes amarelos), com galhos. Atinge até 3 alvos e causa **65** por raio, **ignorando i-frames**. Pode **incendiar** blocos inflamáveis onde bate. |
+| Torretas | Alvo a até 32 blocos; 35% | 10 s | Duas **metralhadoras** surgem sobre os ombros, inclinam-se para o alvo e disparam alternadamente por 3,3 s, com rastros de bala. Cada tiro causa **9**, **ignorando i-frames**, e o fogo se espalha por até 3 alvos. |
+| Braços Armados | Alvo a até 10 blocos; 40% | 11 s | De **1 a 4** braços mecânicos saem das laterais e das costas, cada um com a mesma arma. **Marretas:** erguem e esmagam o alvo no chão (**500**, raio de 2,5). **Serras:** discos giratórios cortam na horizontal e na vertical tudo a até 7,5 blocos (**40** a cada 0,1 s, **ignorando i-frames**). **Foices:** giram uma volta inteira em torno dele (**200** a até 8,5 blocos) e **cortam os blocos** desse anel. **Arpões:** perfuram até um alvo por braço (**13**, ignorando i-frames) e o **puxam** por um cabo de aço até Electronite. |
+| Granadas e Bombas | Alvo entre 5 e 30 blocos; 35% | 10 s | De 3 a 5 arremessos em arco, tirados das costas: **granadas** (explosão pequena), **TNT** (um pouco maior) e **bombas** (maior ainda, e **incendeiam** a volta). Explodem ao tocar qualquer bloco ou criatura. |
+| Raio Laser | Alvo entre 6 e 40 blocos; 30% | 13 s | Uma pequena **torreta** surge na ponta da cabeça e dispara um **laser vermelho** por quase 4 s, que começa ao lado e varre até o alvo. Causa **19** por tick, **ignorando i-frames**, **quebra** os blocos que atinge e **incendeia**. |
+| Mísseis | Alvo entre 8 e 60 blocos; 30% | 15 s | Até **4 mísseis** sobem das costas, viram no ar e perseguem o alvo **com alguma imprecisão**. Explodem no contato com blocos ou criaturas, mais forte que as bombas. |
+| Taser | Alvo a até 20 blocos; 30% | 9 s | Um raio simples sai do **peito**: **1** de dano, **paralisia** por 4 s e **náusea** por 10 s. |
+| Granada de Onda de Choque | Alvo a até 9 blocos; 30% | 12 s | Uma granada **roxa** cai no chão e **arremessa** tudo num raio de 7 blocos para longe de Electronite, causando **1**. |
+| Geladeira | Alvo entre 6 e 30 blocos; 20% | 20 s | Ergue uma **geladeira gigante** sobre a cabeça e a arremessa: **600** no impacto e uma pequena explosão. |
+| Sem Freio | Alvo entre 14 e 48 blocos; 25% | 13 s | Ruge e dispara em linha reta com **mais que o dobro da velocidade**, **destruindo todos os blocos** do caminho (menos bedrock e indestrutíveis), soltando **relâmpagos** aleatórios pelo trajeto. O contato causa **750**. |
+| Salto Direcionado (0.0.47) | Alvo entre 12 e 40 blocos; 30% | 12 s | Agacha, voa com propulsores e aterrissa à frente do alvo: **450** a até 8 blocos, arremessando as vítimas. |
+| Pulso Eletromagnético | Alvo a até 15 blocos; 20% | 25 s | Cruza os braços, junta carga e solta uma **esfera lilás** que se expande e estoura, **paralisando TUDO** num raio de 15 blocos por 4 s (outros chefes inclusive). |
+| Carga | Energia baixa | 15 s | Para e recarrega a energia do arsenal (veja acima), com chance de **Sobrecarga**. |
+
+**Paralisia** (taser e pulso) não é um efeito de poção, por isso pega até os chefes. Ela zera o
+movimento, o pulo e o voo (também no cliente do jogador), e quem está paralisado **não consegue
+golpear corpo a corpo** até passar.
+
+Os danos e o poder das explosões ficam em `ucdm-bosses.toml`, seção `electronite`
+(`brutal_discharge`, `turret`, `hammer`, `saw`, `scythe`, `harpoon`, `laser`, `taser`,
+`shockwave_grenade`, `refrigerator`, `no_brakes`, `grenade_power`, `tnt_power`, `bomb_power`,
+`missile_power`). As passivas podem ser desligadas lá (`solar_panels`, `beam_absorption`,
+`overload`).
+
+**Modelos e texturas novos** (`electronite_arsenal.png`, um atlas gerado junto com os modelos):
+torreta de ombro com cano duplo e cartucheira, torreta de laser com lente vermelha, braço
+mecânico com juntas ciano, marreta, serra circular dentada, foice curva, lançador e ponta de
+arpão, granada verde, granada de choque roxa, bomba com pavio, míssil com faixa vermelha e
+ogiva, e uma geladeira com puxadores. A TNT usa o bloco vanilla piscando.
+
+**Drop:** **CPU de Electronite** (`ucdm:electronite_cpu`), com nome em vermelho: um chip
+violeta com pinos dourados e um raio gravado no núcleo ciano.
+
+**Ajustes — versão 0.0.45:**
+
+- **Tamanho dobrado de novo:** agora quatro vezes o modelo. O arsenal acompanha: os braços
+  mecânicos alcançam o dobro (marreta até 20 blocos com raio de 4, serras até 13, foices até
+  15), a geladeira gigante tem 4 × 8 blocos e o Sem Freio e a quebra de paredes abrem um
+  caminho do tamanho dele. Os alcances das habilidades à distância (raios, torretas, laser,
+  mísseis, pulso de 15 blocos) não mudaram.
+- **Textura metálica:** `Recursos/electronite_metal.png` é gerada a partir da textura original
+  (que continua intacta em `Recursos/Electronite.png`) sem mover nenhum UV. Cada face ganhou
+  gradiente de luz de cima, grão de metal escovado, bordas chanfradas, placas com emendas e
+  rebites, um reflexo diagonal, arranhões e pequenos LEDs ciano que brilham no escuro. Os
+  detalhes desenhados à mão (visor, células violeta, grades) ficaram como estavam.
+- **Sem cintilação (z-fighting):** um verificador procurou faces de cubos diferentes no mesmo
+  plano. No modelo, a ponta da cabeça era só 0,0125 px mais estreita que o bloco que ela
+  atravessa e as duas faces disputavam a mesma posição; ela foi afinada 0,3 px (sem mexer na
+  textura). No arsenal foram corrigidas as juntas do braço mecânico, as lâminas da foice, as
+  farpas do arpão, a alavanca das granadas, os gomos da bomba, as aletas do míssil e a faixa
+  da porta da geladeira.
+- **Sons próprios** (sintetizados para o mod, sem áudio do jogo): estalos dos raios da
+  Descarga, tiros das metralhadoras, zumbido do laser (cortado se o feixe parar antes), servos
+  ao abrir torretas, braços e lançadores, guincho das serras, lançamento dos mísseis, carga e
+  estouro do Pulso, zumbido subindo na Recarga, alarme da Sobrecarga, motor rugindo no Sem
+  Freio, zumbido do taser, onda da granada de choque, arremessos e **passos metálicos** pesados.
+
+**Remodelagem — versão 0.0.46:** Electronite foi refeito com base na pintura de referência e
+não usa mais a geometria do `.bbmodel` (as animações parado, corrida e ataque convertidas de
+lá continuam valendo). Agora ele é:
+
+- **Corpo:** um cilindro violeta em camadas octogonais (três caixas cruzadas por camada, para
+  arredondar), com saia inferior e grade de ventilação com faixa vermelha, duas faixas de
+  grelha, o torso com escotilha redonda e duas telinhas e uma fileira de lâmpadas laranja,
+  azuis e vermelhas.
+- **Cabeça:** uma faixa de **olhos azuis em vigias** ao redor, coroada por um **cone
+  escalonado** até a ponta. Ela gira para olhar, mas só inclina um pouco.
+- **Braços:** ombros em esfera com disco lateral, braço **sanfonado**, cotovelo, antebraço
+  robusto com punho e mão de **três garras** curvas de aço.
+- **Pernas:** curtas e arredondadas, com discos concêntricos nos quadris e pés largos.
+
+A textura (512 × 512, `Recursos/electronite_metal.png`) é gerada junto com o modelo pelo mesmo
+script: metal escovado com gradiente, bordas chanfradas, emendas, rebites e pontos de ferrugem.
+Olhos, lâmpadas e telas brilham no escuro. O gerador **recusa** qualquer par de faces no mesmo
+plano voltadas para o mesmo lado, então **a cabeça não pisca mais**; o cone antigo atravessava o
+bloco da cabeça a 0,0125 px de distância. Ele tem cerca de 20,5 blocos de altura.
+
+**Faíscas:** faíscas elétricas saltam de pontos aleatórios do corpo o tempo todo (mais quando o
+arsenal está ativo). De vez em quando um ombro ou quadril solta uma rajada de faíscas com
+fumaça.
+
+**Ajustes — versão 0.0.47:**
+
+- **Textura sem conflitos:** havia duas causas. Algumas peças tinham tamanho fracionário
+  (25,4 px, por exemplo), e o Minecraft lê o UV com esse tamanho, enquanto a pintura usava o
+  tamanho inteiro; por isso faixas da face vizinha apareciam dentro da face errada. Além disso,
+  as três caixas cruzadas de cada camada tinham os topos a só 0,1–0,2 px uma da outra e
+  disputavam a mesma posição. Agora cada camada é **dividida** em peças que não se sobrepõem
+  (faixa central, frente, trás e quatro cantos), todas com tamanho inteiro, sem chanfro nas
+  junções internas. O gerador recusa tamanhos fracionários e faces a menos de 0,3 px no mesmo
+  plano. Os modelos do arsenal passaram pelo mesmo ajuste (granadas, foice, arpão, bomba,
+  míssil e geladeira).
+- **Salto Direcionado** (nova habilidade): com o alvo entre 12 e 40 blocos (30% de chance,
+  recarga de 12 s), Electronite se agacha por 0,6 s com os braços para trás e então os
+  **propulsores dos pés** disparam: ele voa num arco alto, deixando chamas e fumaça, e
+  aterrissa logo à frente do alvo. O impacto atinge tudo a até 8 blocos da borda dele (**450**
+  de dano, configurável em `leap_impact`), arremessa as vítimas para longe e solta um anel de
+  detritos e faíscas. As animações próprias são o agachamento, a pose no ar (braços à frente e
+  pernas encolhidas) e a aterrissagem com os punhos batendo no chão. Os sons próprios são os
+  servos e propulsores na decolagem e um estrondo metálico grave no impacto. Se o mundo salvar
+  no meio do salto, ele volta já no ponto de aterrissagem.
+
+## Scathrax — Demônio do Sangue Negro (versão 0.0.51)
+
+Um vampiro negro, alto e esguio, criado para o mod a partir da arte de referência (modelo,
+textura e animações gerados juntos, sem z-fighting nem tamanhos fracionários):
+
+- **Cabeça:** rosto longo em **bico**, **chifres curvos** em três segmentos, coroa de espinhos e
+  **olhos e gema vermelhos** que brilham.
+- **Corpo e membros:** gola de **espinhos de sangue** com dois **tendões altos** nas costas,
+  **cristal vermelho no peito** e veias rubras pela pele negra. Os braços são longos, com
+  **quatro garras** em gancho, e as pernas finas terminam em **pontas**.
+- **Capa:** **vermelho-escura e rasgada**, em duas partes mais abas laterais, com furos, barra
+  esfarrapada e encharcada e **olhos vermelhos** brilhando no tecido.
+
+Ele é um pouco menor que Vankyu (6 blocos de altura). **Sangue negro** escorre do corpo, das
+garras e da capa o tempo todo. Cada habilidade tem animação própria, com a capa ondulando
+sempre um tempo atrás do corpo.
+
+```mcfunction
+/give @s ucdm:scathrax_spawn_egg
+/summon ucdm:scathrax ~ ~ ~
+```
+
+**Invocação (0.0.52):** o **cheiro de sangue** o atrai. Quando um jogador mata **aldeões em sequência**
+(cada morte a até 3 minutos da anterior; senão a sequência recomeça), o **sétimo** faz uma
+**poça enorme de sangue negro** (5,5 blocos de raio) se abrir no chão a 6–11 blocos dele. Scathrax
+**emerge do solo** através dela em 3 s, invulnerável enquanto sobe e já caçando o jogador. A tela
+mostra **"O CHEIRO DE SANGUE ACORDOU ALGO"** / *"sete corações pararam... e ele veio beber o que
+restou"*, e o chat diz: *"Scathrax: Sete gargantas abertas, e ainda assim você não matou a sede de
+ninguém. Deixe-me terminar o banquete pela sua."* Junto toca um som sintetizado para o mod: um
+coração batendo cada vez mais devagar até parar, sob um borbulhar de sangue grosso, esguichos
+tocados ao contrário e um grito distorcido no fim. Os valores ficam em `scathrax.summoning`
+(`villager_kills` e `kill_window_seconds`).
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 1.100 |
+| Dano corpo a corpo | 85 |
+| Armadura | 10 |
+| Velocidade | 0,5 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+
+É imune a fogo, explosões, efeitos de poção, queda, cactos e às próprias habilidades, e
+**derruba paredes** para alcançar o alvo (nunca bedrock, blocos indestrutíveis ou com
+inventário). O som ambiente é a respiração do blaze e o de dano é o do enderman, ambos muito
+mais lentos e graves (derivados de áudio da Mojang). As habilidades têm sons sintetizados para o
+mod: erupção, jorro, borbulhar, zunido, agarrão, corte e respingo.
+
+### Passivas
+
+- **Regeneração Contínua:** 6 de vida por segundo, a mais rápida dos cinco Demônios do
+  Pentágono.
+- **Imunidade às próprias habilidades.**
+- **Absorção de Sangue Negro:** toda vítima que ele mata vira uma **poça de sangue negro**. A
+  cada meio segundo, cada poça a até 24 blocos cura **15** (30/s, configurável em
+  `pool_absorption`), com o sangue escorrendo em fio até o peito dele. A poça encolhe até secar.
+- **Contaminação:** todo golpe dele aplica **Vínculo Regenerativo** (10 s, efeito com ícone
+  próprio). Enquanto dura, **toda a cura da vítima é roubada e enviada para Scathrax**, e a
+  vítima não se cura.
+
+### Habilidades
+
+| Habilidade | Condição e chance | Recarga | Efeito e feedback |
+| --- | --- | --- | --- |
+| Espetos de Sangue Negro | Alvo a até 20 blocos; 35% | 9 s | Ergue os braços juntando sangue nas palmas e bate-as para baixo. De **4 a 9** espetos irrompem de **poças no chão, nas paredes e no teto** perto do(s) alvo(s), um após o outro: **90** de dano e um empurrão. Ficam pingando e derretem de volta. |
+| Jato de Sangue Negro | Alvo visível a até 24 blocos; 35% | 11 s | Estende as palmas e dispara **dois jatos** grossos e ondulantes de sangue negro com brilho carmesim, cada palma num alvo (até 2): **10 por tick**, **ignorando i-frames**, por 2,5 s. |
+| Portal de Sangue Negro | Alvo a mais de 18 blocos ou fora de vista; 45% | 12 s | Envolve-se na capa e **afunda numa poça**. Uma nova poça se abre **atrás, dos lados, à frente ou bem ao lado** do alvo, de onde ele sobe, ou **no ar acima** do alvo, de onde ele despenca. Ataca na hora se o alvo estiver ao alcance. Fica intocável dentro da poça. |
+| Cortes de Sangue Negro | Alvo a até 14 blocos; 40% | 7 s | Três cortes como os do Zasworder: garra direita, garra esquerda e um cruzado. São rasgos de **sangue negro com borda carmesim** que cortam o terreno: **75** cada. |
+| Lanças de Sangue Negro | Alvo entre 6 e 40 blocos; 35% | 12 s | De **3 a 5** lanças surgem girando em coroa ao redor dele e são arremessadas uma a uma (**50** cada), com rastro de sangue. Com **30%** de chance, elas se fundem acima da cabeça numa **lança gigante teleguiada** que **atravessa blocos** (túnel de 3×3) e causa **250**. |
+| Tentáculos de Sangue Negro | Alvo a até 20 blocos; 30% | 13 s | Braços abertos e garras agarrando o ar: **tentáculos** saem de **poças no chão, nas paredes e no teto** e agarram o(s) alvo(s) (**7**), prendendo-os no lugar por 3 s. |
+
+Os danos ficam em `ucdm-bosses.toml`, seção `scathrax` (`blood_spikes`, `blood_jet`,
+`blood_slash`, `blood_spear`, `great_spear`, `tentacle_grab`, `pool_absorption`). As passivas
+podem ser desligadas lá (`black_blood_absorption`, `contamination`).
+
+**Drop (0.0.53):** **Frasco de Sangue Negro** (`ucdm:black_blood_flask`), com nome em vermelho: um frasco de
+vidro arrolhado, cheio de sangue negro com reflexos vermelhos.
+
+**Ajustes — versão 0.0.53:**
+
+- **Portal corrigido:** ao afundar, os olhos dele ficavam dentro do chão, o alvo era perdido por falta
+  de visão e ele voltava a sair no mesmo lugar. Agora o portal **lembra a presa** desde o mergulho e
+  testa cada lado em sequência, nunca saindo a menos de 3 blocos do ponto de partida.
+- **Luta recuada:** contra quem tem **mais vida ou mais dano base** que ele, Scathrax luta de longe. Ele
+  **recua** quando se aproximam, **circula** a uns 14 blocos e só avança se a presa se afastar demais.
+  Também prefere jatos, lanças, espetos e tentáculos, só corta quando encurralado e **foge por um
+  portal** se o oponente chegar perto (saindo a ~13 blocos dele, nunca colado).
+- **Cabeça e braços presos ao tronco:** eles eram filhos da raiz do modelo e se soltavam quando o
+  tronco se inclinava nas animações. Agora acompanham cada movimento do corpo.
+
+## Nexus Drake — Anomalia do Núcleo Violeta (versão 0.0.54)
+
+Um dragão-máquina branco com juntas escuras e **núcleos violeta** que brilham no escuro: chifres
+em galhada, garras longas, uma **torreta no ombro** que se abre quando precisa e um **martelo na
+ponta da cauda**. O modelo e a textura vêm de `Recursos/NexusDrake.bbmodel` (128 × 128) e ele é
+desenhado com o **dobro do tamanho** (9,4 blocos de altura). As faces coplanares do modelo
+original recebem inflações mínimas diferentes, então nada pisca. Animações próprias: ocioso
+(respiração, cauda balançando), andar, correr (inclinado, braços para trás), garrada e uma para
+cada habilidade. É da categoria **Anomalias**, como Made In Sauron. Desde a 0.0.62 ele **nasce no
+mundo** de dentro do supercomputador dos **Laboratórios Vortex** (veja abaixo); o ovo continua no Criativo.
+
+```mcfunction
+/give @s ucdm:nexus_drake_spawn_egg
+/summon ucdm:nexus_drake ~ ~ ~
+```
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 3.600 |
+| Dano corpo a corpo | 360 |
+| Armadura | 30 |
+| Velocidade | 0,5 |
+| Resistência à repulsão | 1 |
+| Rastreamento | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+
+É imune a fogo, explosões, efeitos de poção, queda e cactos, e **derruba paredes** (nunca bedrock,
+blocos indestrutíveis ou com inventário) para alcançar o alvo. O som ambiente é o
+`Recursos/NexusDrake.ogg` fornecido (convertido para mono, para atenuar com a distância). O de dano
+são as pancadas do golem de ferro, mais lentas e graves (derivadas de áudio da Mojang).
+
+### Passivas
+
+- **Regeneração Avançada:** 25 de vida por segundo, em passos de 0,25 s (os Anciãos curam 4/s).
+- **Imunidade às próprias habilidades** e às dos drones.
+- **Absorção de Feixes:** feixes de energia (dos chefes, dos guardiões e dos próprios drones)
+  **curam** em vez de ferir, com faíscas violeta.
+
+### Habilidades
+
+| Habilidade | Condição e chance | Recarga | Efeito e feedback |
+| --- | --- | --- | --- |
+| Passo da Luz | Alvo entre 14 e 96 blocos; 50% | 6 s | Agacha-se 0,4 s e cruza a distância em **3 ticks**, como um teleporte: um rastro denso de luz violeta, **estrondo sônico** e flash nas duas pontas. Chega a ~4 blocos do alvo e o estrondo da chegada causa **60** e empurra. |
+| Arsenal: Torreta | Alvo a até 40 blocos; 40% | 9 s | Um canhão sobe do ombro direito e mira o alvo: disparos violeta a cada 2 ticks por 3,3 s, **5** cada, **ignorando i-frames**. |
+| Arsenal: Braços armados | Alvo a até 9 blocos; 40% | 10 s | Armas se formam nas duas garras, que sobem e descem a 0,9 s. **Martelos:** **240** em cada lado à frente. **Serras:** giram e moem tudo à frente, **15** a cada 2 ticks por 1 s, **ignorando i-frames**. **Foices:** um corte circular de 8,5 blocos (**80**) que também **quebra os blocos do anel**. |
+| Arsenal: Martelo da cauda | Alvo a até 8 blocos; 40% | 8 s | A cauda sobe sobre as costas, chicoteia por cima da cabeça e **crava o martelo no chão à frente**: **300** em área (6 blocos), cratera de detritos e onda violeta. |
+| Laser | Alvo entre 6 e 48 blocos; 30% | 15 s | Arqueia o corpo e abre os braços, e um **laser violeta** sai do **núcleo do peito** (dele mesmo, no modelo animado). Varre até o alvo por 3,8 s: **25 por tick**, **ignorando i-frames**, quebrando e **incendiando** blocos. |
+| Drones | Menos de 15 drones vivos; 25% | 30 s | Braços erguidos e cabeça para trás: lança **3 a 5 drones** de escotilhas nas costas, até **15** no total. |
+| Pulso Eletromagnético | Alvo a até 12 blocos; 20% | 24 s | Encolhe-se juntando carga (partículas sugadas para o núcleo) e explode numa **esfera lilás** que **paralisa TUDO a até 12 blocos** por 4 s (menos ele e os drones). |
+| Escudo Refletor | Chance maior quanto mais ferido | 26 s | Cruza os braços e abre um **elipsoide ciano** em treliça, com ondas descendo por ele, por **7 s**. Enquanto dura, **reflete QUALQUER dano** (só `/kill` e o vazio passam) e devolve **50%** ao atacante, com faíscas no ponto do golpe. |
+
+**Drones:** pequenas naves brancas com óptica violeta, quatro rotores girando e uma metralhadora
+embaixo. Têm **50 de vida**, são **imunes a projéteis** e circulam o alvo do dragão. Atacam com uma
+**metralhadora** (**2** por disparo) ou um **feixe violeta** (**4 por tick**, **ignorando i-frames**).
+Com menos de 25 de vida voltam para perto do dragão e **recarregam** (2/s, com um fio violeta ligando
+os dois). Com **12 de vida ou menos** mergulham no alvo apitando e se **autodestroem** (**45** em 4
+blocos, sem quebrar blocos). Não se ferem entre si, não ferem o dragão e nunca o escolhem como
+alvo. Deixam **ferro (0–2), redstone (1–3) e pó de glowstone (1–3)**.
+
+O dragão deixa blocos de ferro e de redstone, glowstone, fragmentos de ametista e sucata de
+netherita. Os danos ficam em `ucdm-bosses.toml`, seção `nexus_drake` (`light_step`, `turret`,
+`hammer`, `saw`, `scythe`, `tail_slam`, `laser`, `drone_gun`, `drone_beam`,
+`drone_self_destruct`, `reflect_fraction`). As passivas podem ser desligadas lá
+(`beam_absorption`, `reflector_shield`). A barra de chefe tem tema próprio: armadura branca com nós
+violeta, um núcleo em losango no centro e pulsos correndo por um circuito violeta.
+
+### Laboratórios Vortex e o supercomputador — versão 0.0.62
+
+Complexos de pesquisa na superfície, com as cores do Nexus Drake: **concreto branco e roxo, quartzo,
+blocos de ferro**, janelas de vidro roxo e luz de lanternas do mar. Cada laboratório tem 43 × 43 blocos,
+quatro entradas e dois corredores em cruz que levam ao **salão central**, coberto por uma claraboia
+violeta. Em volta do salão ficam quatro alas:
+
+- **Pesquisa:** bancadas de quartzo, suportes de poções sobre ferro, caldeirão, estações de trabalho e
+  dois baús com o saque `ucdm:chests/vortex_lab` (blocos de redstone, redstone, ferro, quartzo,
+  ametista, comparadores, repetidores, observadores, ouro e, raramente, diamante).
+- **Servidores:** fileiras de **Racks de Servidores Vortex**, com LEDs piscando.
+- **Banco de dados:** racks mais altos entre pilares de quartzo lavrado e um baú de backups.
+- **Computadores:** fileiras de **Computadores Vortex** (mesa, teclado e monitor com código violeta
+  rolando), cada um com um banquinho de quartzo.
+
+Os laboratórios ficam **muito longe uns dos outros**: no máximo um a cada 100 × 100 chunks, sempre a
+**pelo menos 640 blocos** de distância, só em terra firme e quase plana acima do nível do mar (nunca
+em oceanos, rios ou praias). Como as cavernas, cada laboratório é definido só pela semente do mundo,
+e cada chunk monta a sua parte. Operadores podem achá-los com:
+
+```mcfunction
+/ucdm locate vortex_lab
+```
+
+No centro do salão está o **Supercomputador Vortex** (dois blocos de altura, indestrutível, armadura
+branca com emendas violeta e, ligado, o núcleo do Nexus Drake pulsando na tela). Ele precisa de
+energia para **ligar** e para **continuar ligado**:
+
+| Parâmetro | Valor |
+| --- | --- |
+| Capacidade | 1.000.000 FE |
+| Para ligar | 500.000 FE |
+| Consumo ligado | 40 FE por tick (48.000 FE por minuto) |
+| Bloco de redstone | 25.000 FE cada (clique; agachado, insere a pilha toda) |
+| Entrada por cabo/gerador | até 50.000 FE por tick, por qualquer uma das metades |
+| Resposta errada | −20.000 FE |
+
+Ou seja, são precisos **20 blocos de redstone** (ou um gerador de FE/RF de outro mod) para ligá-lo.
+Clique com a mão vazia: sem energia suficiente ele mostra quanto falta; com energia, ele **desperta**.
+Se a energia acabar, ele **desliga** (o progresso fica guardado) e precisa de 500.000 FE de novo.
+
+Ligado, ele abre um **terminal** no estilo do Nexus Drake, com **quatro trancas** em sequência, sorteadas
+pela semente do computador:
+
+1. **Binária:** converter um número de 8 bits para decimal.
+2. **Lógica:** completar uma sequência (aritmética, geométrica, quadrados ou tipo Fibonacci).
+3. **Criptográfica:** decifrar uma palavra com cifra de César (o deslocamento é informado).
+4. **Charada:** respostas em português ou inglês; maiúsculas, acentos e espaços são ignorados.
+
+A resposta é conferida no servidor. Errar mostra **ACESSO NEGADO** e queima energia. Depois da quarta
+tranca o terminal para de perguntar e confessa, linha por linha (também no chat de quem está perto):
+os cientistas o **prenderam** ali, e foi fácil **usar um tolo** como o jogador para se libertar. Cerca
+de 7 segundos depois o supercomputador **vira o Nexus Drake**: o salão é destruído (10 blocos em volta,
+até 14 de altura, sem drops; nunca o chão nem bedrock), e o dragão sai caçando o jogador mais próximo
+(e tudo o que estiver no caminho).
+
+Os blocos novos (`ucdm:vortex_computer`, `ucdm:vortex_server_rack`, `ucdm:supercomputer`) estão na aba
+dos chefes, junto da CPU do Electronite; as texturas ficam em `Recursos/vortex/`.
+
+## Mortes dos chefes — versão 0.0.54
+
+Nenhum chefe tomba mais de lado com o tom vermelho do vanilla. Ao morrer, cada um **estremece,
+desaba para a frente e afunda** no chão em 3 s (as cabeças pendem, braços e asas caem, as pernas
+dobram e as caudas se arrastam), enquanto **o próprio elemento escapa do corpo** cada vez mais
+forte. No fim ele **explode** numa rajada desse elemento, com flash e uma **esfera da cor dele**.
+
+| Chefe | O que escapa dele | Marca deixada |
+| --- | --- | --- |
+| Made In Sauron | Chamas, lava e fumaça | — |
+| Zasworder | Lascas de metal enferrujado e cinzas | Um anel de corte do vazio |
+| Mater Natura Gaia | Folhas e esporos | A natureza brota em volta |
+| Monochromatic | Luz e faíscas de todas as cores | — |
+| Penasyd | Pó e pepitas de ouro | — |
+| Kakareko | Tinta negra e olhos vermelhos | — |
+| Vankyu | Neve, fogo frio e gelo | — |
+| Mothok | Sangue e ossos | — |
+| Lushfiend | Esporos e musgo | A natureza brota em volta |
+| Electronite | Faíscas, fumaça e chamas | — |
+| Scathrax | Sangue negro | Uma poça de sangue negro |
+| Nexus Drake | Partículas de portal e luz violeta | — |
+
+Cada um tem um **som de morte** próprio, sintetizado para o mod a partir da voz dele: a voz
+**afunda de tom** durante os 3 s sob um ronco crescente e termina num estrondo, no mesmo instante da
+explosão. Electronite e Nexus Drake ganham um zumbido de desligamento por cima. Monochromatic tem um
+acorde de coro desabando para uma nota grave, e Penasyd uma cascata de sinos dourados sobre areia
+escorrendo. O desabamento é aplicado no renderizador de qualquer chefe, por um mixin de cliente.
+
+## Ovos geradores customizados — versão 0.0.54
+
+Os ovos dos **12 chefes** deixaram de ser o modelo vanilla tingido. Cada um tem um desenho próprio
+(16 × 16): Kakareko negro com um olho vermelho; Penasyd dourado com faixas de areia; Scathrax com
+sangue negro escorrendo; Vankyu azul-noite com rachaduras de gelo e um floco de neve; Zasworder de
+metal enferrujado com rebites e um corte; Mothok cor de osso com marcas de garra; Lushfiend de pedra
+com musgo e uma azaleia; Made In Sauron de crosta preta com veios de magma; Gaia de madeira com
+chifres de folhas e raízes; Electronite de aço violeta com um raio ciano; Monochromatic marfim com
+uma faixa do espectro; e Nexus Drake branco com circuitos e um núcleo violeta.
+
+## Dryoskel — Demônio da Selva Mortal (versão 0.0.59)
+
+Um Demônio do Pentágono, logo abaixo de Vankyu em força: uma floresta morta que anda, feita de casca, raízes e
+musgo, com nós ocos de olhos verdes pelo corpo e um coração em espiral que brilha no peito. Desde a 0.0.60 usa um
+**capuz** rasgado de musgo e folhas mortas (com bico no topo, uma ponta caindo sobre a testa e um manto pelas
+costas), e o rosto é um **crânio de madeira afundado na sombra do capuz**: olhos estreitos e inclinados em verde
+tóxico, sem nariz, e uma mandíbula escancarada com presas tortas e a garganta brilhando lá no fundo.
+Desde a 0.17.0 é invocado matando 20 monstros numa selva (veja **Invocações**); também
+surge pelo **Ovo Gerador de Dryoskel** (aba de chefes, logo antes de Vankyu). Ao morrer deixa a **Semente da Selva Mortal** e faz a mata crescer onde caiu.
+
+### Ajustes — versão 0.0.61
+
+- **Mãos:** cada garra agora é uma corrente de três falanges ligadas à palma (antes os segmentos flutuavam
+  soltos), curvadas **para a frente e para dentro**, como mãos que agarram (antes curvavam para trás), com o
+  polegar do lado de dentro.
+- **Caça:** dentro de **32 blocos** ele sente a presa através de folhas, troncos e paredes (Sentido Sobrenatural),
+  e folhas e plantas não bloqueiam suas garras; antes, na mata, perdia o alvo atrás de qualquer folhagem. Prefere
+  presas que consegue pegar: monstros fracos (que fogem dele) só contam se não houver outra coisa, e um que fugiu
+  por 10 s sem levar golpe é trocado por algo melhor; jogadores vêm primeiro. Não se esquiva mais das flechas dos
+  próprios lacaios, e, sem nada para caçar, **perambula** pela região em vez de ficar parado.
+
+### Atributos
+
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1250 | 90 | 10 | 0,43 | 1 | 512 blocos | 3 blocos |
+
+Imune a explosões, efeitos de poção, queda e cactos (e não fica preso em arbustos de bagas nem teias). Quebra
+blocos (menos bedrock) para chegar ao alcance do alvo. Som ambiente de zoglin e de dor de warden, os dois bem mais
+lentos e graves (o grito de morte também é de warden). Barra de chefe própria: galhos podres com musgo, um coração
+em espiral no centro e veneno escorrendo.
+
+### Passivas
+
+- **Regeneração Contínua:** 4 de vida por segundo — o segundo demônio que mais se regenera, depois de Scathrax (6).
+- **Imune às próprias habilidades:** cipós, jatos e os monstros que controla nunca o ferem.
+- **Toque Venenoso:** todo ataque e toda habilidade envenenam (Veneno II por 6 s).
+- **Absorção Vegetal:** a cada 2 s seca uma planta perto dele (até 6 blocos) e enfraquece os animais por perto,
+  curando-se com isso. Vale para qualquer planta: grama (vira terra), flores, plantações, mudas, arbustos e bagas,
+  cactos, cana, bambu, trepadeiras, algas, cogumelos, musgo, folhas e troncos. Tábuas e construções não são tocadas.
+- **Sentido Sobrenatural:** desvia de **100% dos projéteis** — enxerga os que vêm na direção dele e se esquiva antes
+  do impacto (e nenhum impacto chega a acontecer) — e de **40% dos golpes corpo a corpo**. As esquivas têm animações
+  próprias: para a esquerda, para a direita, para trás, avançando por baixo do golpe e um **salto em câmera lenta**
+  de 1,5 s.
+- **Supremacia Monstruosa:** monstros com menos de 100 de vida fogem dele e nunca o escolhem como alvo.
+
+### Habilidades
+
+| Habilidade | Quando | Recarga | Efeito |
+| --- | --- | --- | --- |
+| Absorção Massiva | Abaixo de 70% de vida (40%), ou raramente em luta | 30 s | Abre os braços e drena **toda** a vida vegetal num raio de **15 blocos**, numa onda que sai dele em 2 s, e enfraquece os animais na área; cada planta cura 3. Com **30 ou mais** plantas, fica **sobrecarregado por 15 s**: dano das habilidades em dobro e **50% mais rápido**. Com menos, só se cura. |
+| Cipó Selvagem | Alvo a até 18 blocos; 40% | 10 s | Até **4 cipós** grossos e espinhosos brotam do chão ao lado dele, cada um contra uma vítima próxima: **agarra** (ergue e aperta por 3 s, **4 de dano a cada 0,25 s**), **puxa** (um golpe e arrasta até os pés dele) ou **chicoteia** (dois golpes que arremessam). Cada golpe causa **45**. |
+| Balanço no cipó | Alvo 4+ blocos acima e perto | 5 s | Lança um cipó para o alto (no teto, numa árvore ou na beira) e se balança até a plataforma do alvo, como um homem-aranha. |
+| Lutem Por Mim | 15%, se tiver menos de 4 lacaios | 45 s | Ruge e crava as garras no chão: surgem **7 a 12 monstros de tipos diferentes** (qualquer monstro registrado, inclusive de outros mods, com até 100 de vida base; nunca chefes, wardens, wither, dragão, guardiões ou gigantes), com **o dobro da vida e do dano base** e **40% mais rápidos**. Ficam com uma **película verde** pulsando sobre a textura, não mudam de alvo, não se ferem entre si nem são atingidos pelas habilidades dele e, quando ele morre, **definham um a um**. |
+| Jato de Veneno | Alvo a até 20 blocos e visível; 35% | 12 s | Junta o veneno nas palmas por 0,75 s e dispara um jato verde de cada mão por 2,5 s, em **até 2 alvos**: **11 de dano por tick**, ignorando os i-frames, e veneno. |
+
+Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vine_squeeze`, `poison_jet`,
+`absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
+Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
+`dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## Aerocolossus em terra e voo mais realista — versão 0.29.0
+
+- **Pouso e luta no chão:** depois de pelo menos 8 s no ar, se a presa está no chão e a menos de 36 blocos, o
+  Aerocolossus pode descer planando, com o bico para baixo e erguendo o peito no fim. Ele pousa a uns 7 blocos da
+  presa com um baque, um anel de poeira e nuvens.
+  - **No chão:** anda sobre as duas pernas, com as asas dobradas para trás junto ao corpo, e morde quem alcança. Os
+    passos são pesados, com som de Ravager e poeira do bloco pisado.
+  - **Obstáculos:** sobe degraus de até 1,5 bloco e derruba o que estiver acima disso, menos bedrock.
+  - **Habilidades:** o Raio Ocular, a Dança dos Ciclones, o Nem Mais um Passo e o Tornado de Almas são lançados de
+    pé no chão. As **Asas de Aço** fazem ele levantar voo antes dos rasantes. O **Mergulho da Broca** sai sempre na
+    horizontal, cavando a terra.
+  - **Decolagem:** volta ao céu quando a presa voa de élitro, sobe mais de 5 blocos acima do chão, fica mais de 8
+    blocos acima dele ou se afasta mais de 44 blocos. Também decola de vez em quando depois de 15 s andando, ou se
+    perde a presa. A subida tem batidas fortes e uma nuvem de poeira.
+- **Voo mais realista**, no estilo do Winger e do Parawinger do Cancermania:
+  - **Batida de asa:** a descida da asa é rápida e forte e a subida mais lenta. A asa vem para a frente e morde o ar
+    com o bordo de ataque na descida, depois volta para trás e se torce para cima.
+  - **Corpo e cabeça:** o corpo sobe a cada batida um pouco depois das asas e balança levemente. A cabeça fica firme
+    contra esse balanço.
+  - **Cauda e pernas:** a cauda ondula seguindo a batida e abre para fora nas curvas. As pernas seguem atrás com
+    atraso.
+  - **Planeio:** de tempos em tempos, e sempre que desce, ele plana com as asas abertas e quase paradas. Na subida e
+    na decolagem as batidas ficam mais amplas.
+  - **Curvas:** o corpo inteiro se inclina para o lado da curva, e ele vira gradualmente em vez de girar de uma vez
+    para a presa.
+- **Correção do tremor das asas:** a posição da asa era calculada como `idade × ritmo`. Quando o ritmo mudava (início
+  de quase toda habilidade, entrada e saída do voo supersônico), a fase saltava dezenas de voltas por tick e as asas
+  tremiam descontroladas. Agora a fase só avança tick a tick, e cada pose (amplitude, elevação, varredura, dobra,
+  postura de pé, passo e inclinação) muda suavemente.
+- **Correção da varredura das asas:** no voo supersônico e na broca as asas iam para a **frente** em vez de para trás.
+  Agora vão para trás, como estava descrito.
+- **Teste novo:** um GameTest confere que ele desce do céu até o chão, anda atravessando um muro de pedra (quebra o
+  que está acima do degrau e deixa a fileira de baixo), continua de pé, fica no chão enquanto a presa está no chão
+  e decola quando ela sobe fora do alcance.
+- O som do pouso (`hostile.big_fall`) e o dos passos (`ravager.step`) são do Minecraft.
+
+## Aerocolossus — Guardião Elementar do Ar (versão 0.28.0)
+
+Um dragão celeste de escamas **branco-peroladas**, marcas **douradas**, um único **olho roxo** na testa e asas de
+**penas-lâmina de aço**. É um **Guardião Elementar** (categoria de Gaia, Electronite, Pyrotitan e Monochromatic). Caça
+do céu, mas desde a versão 0.29.0 também pousa para andar e lutar no chão.
+
+- **Atributos:** 5000 de vida, 430 de dano (mordida), 50 de armadura, velocidade 0,5, resistência total a repulsão,
+  rastreio de 512 blocos e alcance de 3.
+- **Tamanho:** o modelo é desenhado 2,22× maior, com **21 blocos de envergadura** (4× a do Flighter). A hitbox é
+  de 6 × 6,5 blocos em volta do tronco: o Minecraft só aceita hitbox de base quadrada, então a cabeça, a cauda e as
+  pontas das asas ficam para fora dela (os golpes das habilidades usam as medidas do desenho).
+- **Imunidades:** fogo, explosões, poções, queda e cactos.
+- **Passivas:**
+  - regenera **20 por segundo**, como Gaia;
+  - não sofre dano das próprias habilidades: os tornados, os blocos que eles arremessam, os próprios golpes e o
+    sufocamento nos blocos que atravessa;
+  - **perseguição supersônica:** longe da presa, ou quando ela foge de élitro, rompe a barreira do som (estrondo e
+    anel de nuvens) e voa a 6–10 blocos por tick. É o Guardião mais rápido depois de Monochromatic.
+  - quebra qualquer bloco menos bedrock para continuar ao alcance da presa.
+- Só caça jogadores e quem o provocar.
+
+### Habilidades
+
+| Habilidade | Efeito |
+| --- | --- |
+| **Asas de Aço** | As asas brilham em branco e ele faz de 3 a 5 rasantes supersônicos através da presa. **300** por rasante em tudo que estiver sob os 21 blocos de asa (uma vez por rasante), e corta os blocos no caminho. |
+| **Raio de Energia Ocular** | Junta luz no olho por 1,5 s e dispara um raio roxo por 4 s. **125 por tick**, ignorando a invencibilidade. Tem 3,2 blocos de raio e 96 de alcance (mais largo e mais longo que o Raio Concentrado do Lord Golem) e desintegra todo bloco que toca, menos bedrock. |
+| **Dança dos Ciclones** | Bate as asas e solta de 3 a 5 tornados pelo chão até a presa. Eles arrancam blocos e jogam mobs e blocos para o alto. **200** a cada vítima. |
+| **Mergulho da Broca** | Sobe, dobra as asas e mergulha girando como uma broca (ou avança reto, cavando um túnel como o Stonestake). **40 por tick** no contato. |
+| **Nem Mais um Passo** | Puxa o ar e grita num cone de 80° e 48 blocos. Arremessa tudo para longe e aplica **10 s de paralisia** (com ondas sônicas sobre a vítima), Fraqueza II e Náusea. |
+| **Tornado de Almas** | Ergue as asas e invoca um tornado azul e verde colossal sobre a presa. Ele cresce por até **2 minutos** e mais 2 blocos de raio a cada morte, até 42. **500 por segundo** dentro dele, e **40%** do dano cura o Aerocolossus. Arremessa blocos e mobs. |
+
+### Invocação, drop e extras
+
+- **Invocação:** voe de élitro acima da **altura 200** do Overworld durante uma **tempestade** por **30 s** (somados;
+  o tempo cai devagar fora dessas condições). Ele surge das nuvens 48 blocos à frente, com um trovão (só visual),
+  título na tela e uma fala no chat. Os segundos ficam em `aerocolossus.summoning.storm_flight_seconds`.
+- **Drop:** a **Pena de Aço** (troféu), membranas de phantom, penas, blocos de ferro e fragmentos de ametista.
+- Conquista **"Asas Cortadas"**, ovo gerador, página no Bestiário Torto, ficha no banco de dados do computador e barra
+  de chefe própria (moldura de pérola e ouro, medalhão com o olho, vento violeta).
+- Configuração em `aerocolossus` no `ucdm-bosses.toml`: vida, dano, armadura, regeneração e o dano de cada habilidade
+  (`steel_wings`, `eye_beam`, `cyclones`, `drill`, `soul_tornado`, `soul_heal_percent`).
+
+### Modelo e texturas
+
+- O modelo é o `Aerocolossus.bbmodel` enviado pelo autor, reorganizado em `Recursos/aerocolossus/Aerocolossus.bbmodel`:
+  partes com nomes, pivôs nas articulações, cauda em 5 segmentos encadeados e a mandíbula separada. O desenho é o
+  mesmo, pixel a pixel. O arquivo original na Área de Trabalho não foi alterado.
+- Texturas sem ruído, só com padrões regulares: escamas de pérola em fileiras, filetes de ouro, penas de aço com
+  pontas serrilhadas e o olho roxo. Também há máscaras de brilho para o olho e para as asas.
+- Para editar: mude o `.bbmodel` no Blockbench e rode `python Recursos/aerocolossus/gerar_modelo.py`. Esse script
+  repinta as texturas, embute a textura no `.bbmodel` e gera o `AerocolossusModel.java` a partir de `modelo.java.txt`.
+  `gerar_extras.py` gera a barra de chefe, o rabisco do Bestiário e a Pena de Aço.
+- **Animações:** batida de asas lenta e pesada, mais rápida e recolhida no voo supersônico, aberta e rígida nas Asas
+  de Aço, dobrada na broca. A cauda ondula, as pernas vão para trás, a mandíbula abre no grito e na mordida, e o
+  corpo inclina conforme o voo e gira na broca.
+
+### Recursos da Mojang
+
+Os sons são sons do Minecraft com outro tom:
+
+- phantom (voz, dor, mordida, rasante);
+- Ender Dragon (rugido, asas, morte);
+- explosão e trovão (estrondo sônico);
+- tridente com Correnteza (lâminas);
+- loop do élitro (tornados);
+- sonic boom e carga do Warden (grito);
+- sinalizador (carga do raio);
+- rebolo (as lâminas afiando);
+- golpe de varredura.
+
+As partículas também são do Minecraft: nuvem, sonic boom, end rod, chama e alma azuis, sculk soul e varredura.
+
+### Testes
+
+O jogo agora tem 7 GameTests novos para o Aerocolossus:
+
+1. atributos, categoria, imunidades, imunidade às próprias habilidades e regeneração;
+2. raio (125 por tick sem invencibilidade, perfura pedra e não perfura bedrock);
+3. Asas de Aço (300 uma vez por rasante);
+4. grito (paralisia, fraqueza, náusea e empurrão);
+5. broca (40 por tick);
+6. ciclones e Tornado de Almas (200; 500 com 40% de cura; cresce com mortes);
+7. invocação.
+
+O teste do banco de dados agora conta 20 chefes.
+
+## Investida e plantações — versão 0.27.0
+
+- **Área maior:** os mobs do UCDM que quebram paredes (os de mais de 150 de vida) e não são bosses quebram uma faixa
+  maior à frente deles.
+  - Ela tem um bloco a mais de cada lado e um acima do corpo, e 2,5 blocos de profundidade (antes, 1,5).
+  - Isso vale também para a cabeçada do Sauronyx.
+  - Os bosses continuam como na 0.26.0.
+- **Investida:** quando há paredes entre eles e a presa, às vezes (35% a cada meio segundo, com 8 s de descanso depois)
+  esses mobs **investem**.
+  - Só acontece com a presa entre 6 e 40 blocos e o mob no chão.
+  - Antes de correr, o mob dá um rugido e levanta uma nuvem de poeira.
+  - Ele corre em linha reta até a presa a 10 blocos por segundo, por até 3 s, levantando terra do chão a cada passo.
+  - A cada 2 ticks derruba os blocos fracos à frente, na área maior.
+  - A investida termina na presa, com uma mordida e um empurrão, ou contra uma parede forte demais para quebrar.
+  - Os bosses nunca investem.
+  - Os sons de rugido, passos e impacto são do jogo (assets da Mojang).
+- **Morangos e pimentas plantáveis:** como cenouras, plantam-se direto na terra arada e continuam comestíveis.
+  - O **morangueiro** é uma moita baixa de folhas de três lobos que dá flores brancas e depois morangos vermelhos.
+  - A **pimenteira** é uma planta alta, de folhas aos pares, que dá flores brancas e depois pimentas compridas penduradas.
+  - Cada um tem 8 idades e 4 desenhos.
+  - Maduros, dão de 1 a 4 frutos (mais com Fortuna).
+  - Aldeões fazendeiros podem plantá-los e a composteira os aceita.
+  - As texturas são desenhadas pixel a pixel em `Recursos/crops/gerar_texturas.py`, nas cores dos itens.
+
+## Paredes fracas e Ultracarbono — versão 0.26.0
+
+- **Mobs pesados quebram paredes fracas:** todo mob do UCDM com mais de **150 de vida máxima** que esteja perseguindo
+  um alvo e esbarre em blocos derruba os que estão à frente dele, na largura e na altura do corpo.
+  - Só quebra blocos **tão fracos quanto pedregulho ou mais**, pelos valores base do jogo: dureza até 2 e resistência a
+    explosões até 6, os do pedregulho.
+    - Quebra terra, areia, cascalho, madeira, folhas, vidro, lã, pedra e pedregulho.
+    - Não quebra ardósia profunda, tijolos de pedra, blocos de metal nem obsidiana.
+  - Nunca quebra blocos com conteúdo (baús, fornalhas) nem os que o Wither não quebra.
+  - Respeita a regra mobGriefing, e mobs domados ou montados não quebram nada.
+  - Os blocos quebrados caem como itens.
+  - Se o alvo está emparedado (sem caminho e fora de vista), o mob anda direto até ele e atravessa a parede.
+  - Vale só para os mobs do UCDM: Warden, Wither e outros do jogo continuam como eram.
+  - A cabeçada do Sauronyx segue a mesma regra. A tag `ucdm:sauronyx_breakable` deixou de existir, e agora ele também
+    quebra pedra.
+- **Sauronyx:** a vida base subiu de 160 para **200**.
+- **Bolas de fogo do Shogalla:** além do dano, cada explosão abre uma **cratera** como a de um creeper (potência 3),
+  quando a regra mobGriefing permite.
+  - O empurrão da explosão atinge todos, menos os Shogallas.
+  - O dano continua sendo o da bola: 20 num raio de 3 blocos, sem somar o dano da explosão comum.
+- **Bloco de Ultracarbono:** nove lingotes de ultracarbono, e de volta.
+  - Dureza 80 e resistência 1200; precisa de picareta de adamantita ou melhor.
+  - Serve de base de sinalizador e está nas tags `c:storage_blocks`.
+  - A textura é a do bloco de titânio (que vem do bloco de netherita, asset da Mojang) repintada no preto e nos cinzas do
+    lingote, com uma moldura branca como o contorno branco dos itens.
+- **Aba de materiais reorganizada**, aproveitando as 9 colunas da aba:
+  - Primeiro o equipamento, uma linha por metal, do meganium ao ultracarbono: espada, pá, picareta, machado, enxada,
+    capacete, peitoral, calças e botas.
+  - Depois os blocos de armazenamento e, logo abaixo de cada um, o seu lingote ou gema.
+  - Em seguida os minérios, os metais brutos e as peças (lingote de relâmpago, pó e lingote de carbono, haste de fibra de
+    carbono) e, por fim, os pós do triturador.
+
+## Correção — versão 0.25.1
+
+- **Bolas de fogo do Shogalla:** ele agora cospe rajadas de **1 a 3 bolas de fogo**.
+  - A primeira vai no alvo; as outras saem 2,5 blocos para cada lado dele, para cercar quem tenta desviar.
+  - A cada bola ele recua a cabeça e dá um bote com a mandíbula.
+  - Cada bola **explode** ao bater em algo, com **20 de dano** e fogo em todos num **raio de 3 blocos**. Os Shogallas
+    não se ferem com elas.
+  - A explosão não quebra blocos; o fogo no chão continua dependendo da regra mobGriefing.
+  - O acerto direto, que antes dava 30 de dano, agora conta como a explosão (20).
+  - O som da explosão é o de explosão comum do jogo (asset da Mojang).
+- **Textos:** o Guia de Campo e o Banco de Dados descrevem as rajadas; o alcance das chamas no texto foi corrigido para 18
+  blocos.
+
+## Flighter a pé — versão 0.25.0
+
+### Flighter
+
+- **Pernas:** o Flighter ganhou duas perninhas sob a barriga, cada uma com coxa e pé com três garras cor de marfim.
+  - No modelo, ficam atrás das asas.
+  - Na textura, ocupam uma área que estava vazia. São desenhadas por `Recursos/monster3/melhorar_texturas.py` em padrões
+    regulares (coxa na cor do corpo com faixas, pés escuros).
+- **Andar:** agora ele também anda, com as asas dobradas nas laterais.
+  - Em voo, as pernas ficam recolhidas para trás.
+  - Às vezes pousa para passear.
+  - Pousa sempre que se cansa com uma presa por perto, ou quando não acha um teto escuro para dormir depois de algumas
+    buscas.
+  - Andar o faz descansar.
+  - Depois de pelo menos 8 s no chão, e com um terço do fôlego recuperado, levanta voo de novo. Isso acontece por acaso
+    quando está à toa, ou quando a presa foge para mais de 14 blocos ou sobe onde ele não alcança a pé.
+  - Na água, levanta voo na hora.
+- **Ataques no solo**, com animações próprias:
+  - **Mordida:** o focinho avança para a frente e para baixo e volta. Causa o dano normal e mantém o roubo de vida.
+  - **Golpe de Asas:** abre as asas para cima e as varre para a frente juntas.
+    - Atinge tudo à sua frente (2,6 blocos) com 3/4 do dano da mordida e empurra os alvos.
+    - Nunca atinge outro Flighter.
+    - Ele prefere este golpe quando há mais de um inimigo por perto.
+- **Textos:** o Guia de Campo e o Banco de Dados descrevem o andar e os ataques no solo.
+
+### Correção — Berinkong
+
+- **Tamanho:** o Berinkong agora tem praticamente o tamanho do Killer Kazuo. Antes tinha a mesma altura, mas parecia
+  bem menor por ser bípede e achatado.
+- **Como foi medido:** pela maior silhueta de cada um, a frente do Berinkong (43 × 28 px) contra o lado do Kazuo
+  (24 × 25 px, a 3,6 vezes).
+- **Resultado:**
+  - escala de 2 → **2,55**;
+  - hitbox de 2,2 × 5,3 → **2,8 × 6,8**;
+  - fica de pé mais alto que o Kazuo de quatro.
+
+## Correção — versão 0.24.2
+
+- **Rosto do Sauronyx:** voltou a aparecer do lado esquerdo da cabeça.
+  - Os olhos e a boca ficam em dois planos colados nas laterais da cabeça, pintados de um lado só.
+  - A correção dos espinhos do Shogalla (0.24.1) passou a desenhar sempre a mesma face de cada plano, e no plano da
+    esquerda essa era a face sem pintura.
+  - Agora `Recursos/monster8/gerar_modelos.py` escolhe, para cada plano, a face que tem pixels na textura.
+
+## Correção — versão 0.24.1
+
+- **Tamanhos da Monster Update VIII:** as porcentagens agora valem para os bichos como são desenhados, e não para as
+  hitboxes.
+  - O tamanho de um modelo é o da sua vista lateral: a raiz de altura × comprimento. Assim um bicho alto e curto e um
+    baixo e comprido se comparam de forma justa.
+  - Por essa medida, o Sauronyx é 10% maior que o Bananossauro e o Shogalla é 10% maior que o Giga Lurker.
+  - O Ulliemurus é 10% maior que o Shogalla e o Stegas é do tamanho do Anker.
+
+  | Criatura | Escala | Altura desenhada | Hitbox |
+  |---|---|---|---|
+  | Sauronyx | 3,93 (era 4,1) | 8,7 blocos | 4,6 × 8,3 |
+  | Shogalla | 3,27 (era 2,55) | 14,1 blocos | 5,7 × 12,7 (era 8,25 × 9,35) |
+  | Stegas | 2,12 (era 2,2) | 5,4 blocos | 3,78 × 4,4 |
+  | Ulliemurus | 3,33 (era 2,2) | 18,3 blocos | 4,6 × 16,6 (era 9,1 × 10,3) |
+
+- **Hitboxes:** as do Shogalla e do Ulliemurus ficaram do tamanho do corpo, e não mais um cubo muito maior que eles.
+  - A mordida do Shogalla e os golpes do Ulliemurus alcançam além da hitbox, até onde vão a cabeça e as patas.
+  - As chamas do Shogalla saem de uma boca a uns 11 blocos de altura, então o alcance subiu de 10 para 18 blocos (cerca
+    de 13 blocos pelo chão).
+- **Espinhos do Shogalla:** não têm mais a linha pontilhada atrás deles.
+  - A espessura de 0,04 px dada aos planos deslocava a textura, e a borda de trás pegava pixels de outra parte dela.
+  - Agora os planos (os espinhos e a crista do Shogalla, a vela do Sauronyx) não têm espessura e desenham uma face só,
+    visível dos dois lados.
+- **Koko Seko:** não é uma galinha nem nada parecido; é um montinho de **esterco vivo**.
+  - O Guia de Campo, o Banco de Dados e o Nexus foram reescritos (nome científico *Stercus vivens*).
+  - Os sons de galinha viraram sons de slime pequeno (asset da Mojang), mais graves, com passos de lama.
+
+## Monster Update VIII (Mesozoic) — versão 0.24.0
+
+Quatro répteis gigantes, um veneno novo e a correção da reprodução das criaturas grandes.
+
+| Criatura | Onde e quando | Vida | Dano | Armadura | Velocidade | Degrau | Tamanho |
+|---|---|---|---|---|---|---|---|
+| **Sauronyx** | selvas e planícies, à noite (sozinho) | 160 | 25 | 0 | 0,38 | 1 | 10% maior que o Bananossauro |
+| **Shogalla** | desertos, à noite (sozinho) | 400 | 35 | 0 | 0,28 | 2 | 10% maior que o Giga Lurker |
+| **Stegas** | planícies e pradarias, de dia (bandos de 2 a 4) | 150 | 20 | 16 | 0,28 | 1 | igual ao Anker |
+| **Ulliemurus** | planícies e savanas, de dia (bandos de 2 a 3) | 500 | 40 | 12 | 0,25 | 1 | 10% maior que o Shogalla |
+
+### Sauronyx
+
+- **Caçador:** ataca animais, aldeões e jogadores.
+- **Mordida:** aplica **veneno termojurássico** por 7 s. Ele é imune ao próprio veneno.
+- **Cabeçada:** quando esbarra numa parede a caminho do alvo, abaixa a cabeça e derruba os blocos fracos à frente:
+  - os blocos que caem: terra, areia, cascalho, madeira, folhas e pedregulho (tag `ucdm:sauronyx_breakable`);
+  - nunca derruba pedra nem blocos com conteúdo (baús, fornalhas);
+  - respeita `mobGriefing`;
+  - os blocos derrubados soltam seus itens, e o alvo à frente também leva o golpe.
+- **Variantes:**
+  - verde nas selvas;
+  - **enferrujado** (marrom-ferrugem, textura "Rustedonyx" do modelo) nas planícies;
+  - aleatória quando vem de ovo ou comando.
+- **Drops:**
+  - escamas de sauronyx (1–3);
+  - dentes de sauronyx (0–2);
+  - ossos e carne crua.
+
+### Shogalla
+
+- **Caçador caótico:** ataca animais, aldeões, jogadores e monstros de outras espécies.
+  - Nunca ataca outro Shogalla nem os chefes.
+  - Quando é ferido, ruge e pode trocar de alvo para o mais próximo.
+- **Chamas:** lança chamas pela boca por 2 s, com 10 blocos de alcance.
+  - Causam 3 de dano a cada 2 ticks e incendeiam os alvos.
+  - Não ferem outros Shogallas.
+- **Bola de fogo:**
+  - causa 30 de dano;
+  - acende fogo onde cai, se `mobGriefing` permitir;
+  - não explode.
+- Imune a fogo e lava.
+- **Drops:**
+  - escamas de shogalla (2–4, não queimam);
+  - blocos de magma;
+  - obsidiana;
+  - carne assada.
+
+### Stegas
+
+- **Neutro:** ataca jogadores e monstros que chegam a menos de 5 blocos do seu corpo.
+  - Quem o alimenta com **fardo de feno** passa a ser tolerado.
+  - Defende o bando quando um membro é atacado.
+- **Espinhos:** levanta a cauda e arremessa 3 espinhos vermelhos no alvo, 25 de dano cada.
+  - Nunca acertam outro Stegas.
+  - Não podem ser recolhidos.
+- **Imune a projéteis** (flechas, tridentes, bolas de fogo de projétil).
+- Pasta grama.
+- Reproduz-se com fardo de feno e não pode ser domesticado.
+- **Drops:**
+  - carne crua e ossos;
+  - **fragmento de placa de stegas** (35% de chance, aumentada por Saque).
+
+### Ulliemurus
+
+- **Neutro de verdade:** só ataca quem o provoca, e o bando inteiro o defende.
+- **Pisada:** ergue as patas dianteiras e pisa o chão, com tremor de câmera.
+  - Causa **50 de dano** num raio de 9 blocos e joga os atingidos para o alto.
+  - Nunca atinge outro Ulliemurus.
+- Também ataca com golpes diretos.
+- **Alimentação:** come as folhas das copas das árvores, com o pescoço erguido.
+  - Não destrói as folhas.
+  - Recupera vida, e os filhotes crescem mais rápido.
+- Reproduz-se com fardo de feno e não pode ser domesticado.
+- Não sofre dano de queda.
+- **Drops:**
+  - escamas de ulliemurus;
+  - carne crua e ossos.
+
+### Veneno termojurássico
+
+- **Efeito:** causa 3 de dano (o triplo do veneno) no mesmo ritmo do veneno.
+  - Diferente do veneno, **pode matar**.
+- **Poções:** dente de sauronyx em poção estranha.
+  - Redstone prolonga: 45 s → 1 min 30 s.
+  - Pó de glowstone fortalece: nível II, 21,6 s.
+  - Existem também as versões arremessáveis, persistentes e as flechas com efeito.
+
+### Reprodução das criaturas grandes
+
+- **O problema:** o objetivo vanilla de reprodução só deixava o par cruzar com os centros a menos de 3 blocos. Ele também
+  só procurava parceiros a 8 blocos do centro.
+- **O efeito:** criaturas mais largas que isso (o **Anker**, a Stegas, o Ulliemurus) encostavam os corpos e ficavam
+  andando uma contra a outra para sempre.
+- **A correção:** agora elas cruzam quando os corpos estão a até 2 blocos de se tocar e procuram parceiros a 8 blocos
+  além do próprio corpo.
+- **Onde vale:** Anker, Stonestake, Morangoceratops, Stegas e Ulliemurus.
+
+### Visual, sons e texturas
+
+- **Modelos:** os do Blockbench do autor, com animações próprias para cada criatura:
+  - corrida e cabeçada do Sauronyx;
+  - bocarra, cuspe e rugido do Shogalla;
+  - pastar e arremesso de cauda do Stegas;
+  - pescoço nas copas e pisada do Ulliemurus.
+- **Brilho:** os olhos e a vela do Sauronyx brilham no escuro, assim como os olhos do Shogalla.
+- **Texturas:** as do autor, com sombreamento por face e padrões regulares (escamas, faixas), sem ruído. Geradas por
+  `Recursos/monster8/melhorar_texturas.py`.
+- **Recolorações de assets da Mojang:**
+  - o espinho do Stegas é a textura da flecha vanilla em vermelho;
+  - o ícone do veneno termojurássico é o ícone do veneno vanilla em laranja.
+- **Sons:** todos vanilla (assets da Mojang):
+  - hoglin e ravager no Sauronyx;
+  - ravager, ghast e blaze no Shogalla;
+  - farejador no Stegas;
+  - farejador, ravager e camelo no Ulliemurus.
+- **Guia de Campo:** 36 criaturas.
+- **Banco de Dados:** 57 espécimes.
+
+## Correção — versão 0.23.1
+
+- **Máquinas:** os textos do Compressor de Tungstênio, do Combinador Nuclear e do Transformador de Carbono não saem
+  mais da janela; as linhas longas encolhem para caber.
+- **Ovos geradores:** na aba criativa, os ovos de mobs e os de chefes vêm da criatura com menos vida até a com mais
+  vida; em caso de empate, a de menos dano vem primeiro.
+- **Orbe Caótico:** substitui o Coração Pyro como drop e troféu do Pyrotitan. É um orbe vermelho como uma pérola, ainda
+  sem função (deixou de ser combustível). Textura da pérola do Ender recolorida (asset da Mojang), gerada por
+  `Recursos/pyrotitan/gerar_orbe.py`.
+- **Fragmento de Raio:** perdeu o contorno branco.
+
+## Boss Update — versão 0.23.0
+
+Um chefe novo fora da hierarquia, a caverna onde ele dorme e o metal que só ela ensina a fazer.
+
+### Caverna da Rocha do Fogo Negro
+
+- **Onde fica:** nas camadas mais profundas do Overworld (centro entre y −46 e −30), mais ou menos uma a cada 32×32
+  chunks.
+- **Formato:** um salão com metade da extensão da caverna de Vankyu, de pedra negra, ardósia e derivados (tijolos,
+  rachados, ladrilhos, um pouco de pedra negra dourada), com piso de tijolos e lanternas de alma.
+- **Totem:** fica no meio do salão. Tem uma base entalhada, a coluna de **runas roxa e branca** em volta da
+  **Rocha Selada** e os quatro selos dos quatro magos nos cantos.
+- **Salas:** três salas se abrem do salão por corredores curtos:
+  - um depósito de **barris vazios**;
+  - uma sala de **baús** com pedregulho, ardósia e pedra negra; um dos três sempre guarda a **Planta do Transformador
+    de Carbono**;
+  - uma **biblioteca** com estantes e um **atril com um livro** que conta a história do necromante (as páginas seguem o
+    idioma do jogo).
+- **Geração:** como a caverna de Vankyu, tudo sai da semente do mundo e cada chunk constrói só as próprias colunas.
+- **Localizar:** `/ucdm locate black_fire_cave` mostra as cavernas mais próximas.
+
+### Rocket Tyrant
+
+Um necromante encapuzado, de olhos vermelhos, selado há milênios numa rocha de pedra negra por quatro magos de clãs
+inimigos, para que seu poder não arrasasse o continente.
+
+**Como despertar:**
+- **Tocar na Rocha Selada** (clicar ou bater) rompe o selo: as runas se apagam, a rocha racha e ele aparece diante
+  de quem a tocou, com título e mensagem.
+- Cada caverna liberta **um único** Rocket Tyrant.
+
+**Visual:** usa a skin enviada pelo autor no modelo de jogador, com olhos que brilham no escuro e poses próprias:
+- os braços erguidos para a Necromancia;
+- o braço apontado para o Raio;
+- afundando no portal e subindo do outro.
+
+**Fora da hierarquia:** não pertence à hierarquia cósmica do UCDM (Demônios, Anciãos, Anomalias, Guardiões e
+Sentinelas), e as regras universais (dano percentual e teto de dano) não valem para ele.
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 500 |
+| Dano | 25 |
+| Armadura | 6 |
+| Velocidade | 0,42 |
+| Resistência a repulsão | 1 |
+| Rastreio de jogadores | 128 blocos |
+| Alcance corpo a corpo | 1,5 bloco |
+| Regeneração | 1 por segundo |
+
+É imune a efeitos de poção, queda, cactos e às próprias habilidades.
+
+**Habilidades:**
+- **Necromancia:** ergue de 4 a 8 monstros ou animais vanilla de tipos diferentes (nunca chefes).
+  - Primeiro vêm os que **morreram perto dele** (até 32 blocos, nos últimos 3 minutos); o resto são tipos aleatórios.
+  - Os erguidos têm metade da vida, causam 50% mais dano e ficam 20% mais lentos. Até animais como vacas e ovelhas
+    atacam.
+  - Aparecem **translúcidos e em preto e branco**, desenhados por um shader próprio.
+  - Seguem o alvo dele, não se ferem entre si e somem depois de **10 s sem alvo**. Se ele morrer, definham.
+- **Raio da Absorção:** um feixe preto e roxo sai da mão dele por 3 s.
+  - Causa 3 por tick, ignorando a invulnerabilidade, e o cura pelo que drena.
+  - É um feixe de energia: a armadura reduz o dano, e Electronite, Monochromatic e Nexus Drake o absorvem.
+- **Doppelganger:** todo jogador que ele mata é lembrado com a armadura e os itens nas mãos que tinha ao morrer.
+  - Na luta seguinte, a **sombra** desse jogador volta ao lado dele, com a skin do jogador, translúcida e em preto e
+    branco, e cópias desse equipamento, que nunca caem.
+  - Volta a sombra do jogador que ele está enfrentando, ou a de jogadores que não estão por perto, uma de cada vez.
+  - Luta como o jogador: corpo a corpo, ou com o arco se era o que ele segurava.
+- **Portal de Sombra:** quando o alvo está longe (mais de 14 blocos) ou escondido, ele afunda num portal no chão e surge
+  de outro **atrás do alvo**.
+
+**Drops:**
+- **Fragmento do Selo** (troféu);
+- a **Planta do Transformador de Carbono**;
+- pó de carbono;
+- obsidiana.
+
+**Também ganhou:** ovo gerador, conquista "Selo Quebrado", barra de chefe própria (pedra negra com runas e um capuz de
+olhos vermelhos), página no Banco de Dados (família "Fora da Hierarquia"; agora 53 espécimes) e página e rabisco no
+Bestiário Torto. Os sons são os do evocador, bem mais graves (assets da Mojang).
+
+### Ultracarbono
+
+Uma liga de califórnio, carbono, netherita e diamante.
+
+**Como fazer:**
+- **Lingote de Carbono:** pó de carbono na fornalha (ou no alto-forno).
+- **Transformador de Carbono:** a máquina que sucede o Combinador Nuclear.
+  - Funde um lingote de califórnio, um de carbono, uma sucata de netherita e um diamante em um lingote de
+    ultracarbono.
+  - Usa 1200 FE/t por 20 s e armazena 4.000.000 FE.
+  - Só pode ser construída com a **Planta** (consumida na receita), junto com califórnio, blocos de califórnio, o
+    Combinador Nuclear, um lingote de netherita e blocos de diamante.
+
+**Equipamento:** é feito na bancada **por cima do equipamento de califórnio**, mantendo encantamentos, nome e
+desgaste.
+
+| Peça | Armadura | Resistência | Repulsão |
+| --- | --- | --- | --- |
+| Capacete | 35 | 30 | 0,5 |
+| Peitoral | 75 | 30 | 0,5 |
+| Calças | 67 | 30 | 0,5 |
+| Botas | 35 | 30 | 0,5 |
+
+| Ferramenta | Dano |
+| --- | --- |
+| Espada | 60 |
+| Pá | 58,5 |
+| Picareta | 58 |
+| Machado | 62 |
+| Enxada | 1 |
+
+- Todas as ferramentas têm 50.000 de durabilidade e eficiência 400.
+- O limite de resistência de armadura do jogo subiu para comportar os 120 de um conjunto completo.
+- **Texturas:** as do titânio, pretas com contorno branco puro (cabos inclusos), geradas por
+  `Recursos/boss_update/gerar_texturas.py`.
+
+### Testes
+
+- **Novos testes:** cobrem os números do ultracarbono e a herança dos encantamentos, a máquina, os atributos do
+  Rocket, a Necromancia (os mortos primeiro, metade da vida, 50% mais dano, mais lentos e sumindo sem alvo), o Raio,
+  os Doppelgangers, o Portal e a caverna (totem, runas, três baús com a planta num deles, barris, atril e a quebra do
+  selo).
+- **Verificação visual:** a caverna, o totem, os erguidos em preto e branco, a sombra, o portal e a armadura de
+  ultracarbono foram conferidos no jogo.
+
+## Pyrotitan — Guardião Elementar do Fogo (versão 0.22.0)
+
+### Correção — versão 0.22.5: empalamento do Morangoceratops e nome do computador
+
+- **Empalamento infinito do Morangoceratops:** quem estava nos chifres podia ficar preso para sempre.
+  - O caso principal era quando o mundo era salvo ou recarregado no meio do empalamento: ao sair do mundo, ao
+    desconectar estando nos chifres, ou quando o chunk descarregava. A vítima voltava montada nele, mas o estado
+    "empalando" e o tempo restante não eram salvos, então nada a soltava.
+  - Agora o tempo restante é salvo e a contagem continua de onde parou.
+  - Uma trava de segurança joga para fora qualquer um que esteja em cima dele sem um empalamento ativo, ou que passe
+    mais de 5 s nos chifres.
+  - Um mob empalado também não consegue mais "pilotar" o Morangoceratops.
+- **Computador do Laboratório Maximus em inglês:** o nome era "Laboratório Maximus Computer", meio em português.
+  Agora é **"Maximus Laboratory Computer"**, e as outras menções em inglês viraram "Maximus Laboratory". O nome em
+  português não mudou.
+- Dois testes novos:
+  - um Morangoceratops com IA, contra um jogador em modo sobrevivência, nunca segura ninguém por mais de 4 s;
+  - depois de recarregar, o empalamento termina no tempo certo, e um montado sem empalamento é jogado fora na hora.
+
+### Correção — versão 0.22.4: dano de raios, lasers e lança-chamas
+
+- **O problema:** o Lança-chamas do Pyrotitan e do Royal Saurophaganax, o Raio Gama do King Lurker, o Raio da Morte
+  de Xal'thurion e os lasers do Lord Golem usavam o tipo de dano "magia indireta" do Minecraft.
+  - Esse tipo ignora a armadura e é multiplicado pela dificuldade (×1,5 no Difícil).
+  - Como esses ataques acertam a cada tick, matavam um jogador de armadura completa num instante.
+- **Raios e lasers** (Raio Gama, Raio da Morte, Laser do Olho e Laser Concentrado) agora usam o tipo
+  `energy_beam` do mod, o mesmo dos outros feixes de energia:
+  - a armadura, os encantamentos e os efeitos reduzem o dano normalmente, e a dificuldade não o multiplica;
+  - Electronite, Monochromatic e Nexus Drake **absorvem** esses raios, como fazem com os outros feixes.
+- **Lança-chamas** ganharam um tipo próprio, `ucdm:flamethrower`:
+  - reduzido por armadura, encantamentos e efeitos, como qualquer golpe;
+  - creditado ao chefe (mensagem de morte própria);
+  - a dificuldade não o multiplica;
+  - a Resistência ao Fogo **não** o anula.
+- Os valores de dano não mudaram. Um teste novo confere que 25 de dano chega inteiro num jogador sem armadura e cai
+  para menos de 40% num jogador com netherite completo, nos dois tipos.
+
+### Correção — versão 0.22.3
+
+- **Passeio no Asfalto:** a vítima ficava a uns 7 blocos de altura, num ponto que não batia com os braços, e era
+  arrastada pelo ar. Agora ela é sempre arrastada por uma superfície:
+  - Ao agarrar, ele se curva com os joelhos dobrados e os **dois punhos no chão**, 7 blocos à frente dos pés. A vítima
+    fica presa no chão, logo à frente dos nós dos dedos, rente à superfície.
+  - **Na horizontal**, ele acompanha o terreno: sobe e desce degraus, cai de beiradas e atravessa paredes. Atrás da
+    vítima fica uma **vala** cavada no chão, e ela nunca afunda mais de um bloco abaixo dos pés dele.
+  - **Para baixo** (35% das vezes), ele cava um poço, com a vítima apertada contra o fundo.
+  - **Agarrando no ar**, ele mergulha até que a presa fique sob os punhos e desce com ela até o chão. Enquanto ele
+    desce, a vítima fica presa no chão onde foi pega. Só depois de pousar ele começa a arrastar.
+- Dois testes novos conferem que a vítima fica no chão e no punho, tanto no agarrão em terra quanto no feito no ar.
+  O resultado também foi conferido visualmente no jogo.
+
+### Correção — versão 0.22.2
+
+- **Texturas piscando no Pyrotitan:** algumas faces do modelo ficavam exatamente no mesmo plano. Como o mob é
+  desenhado sem descartar as faces de trás, elas disputavam o desenho e piscavam.
+  - **Cabeça:** as orelhas e a base dos chifres coincidiam entre si e com as laterais do crânio. Agora as orelhas
+    ficam mais baixas, sob os chifres, e as duas peças afundam um pouco no crânio.
+  - **Asas:** dobrada, a metade de fora da asa gira no próprio plano e caía exatamente sobre a metade de dentro, e o
+    osso da asa encostava nas costas. Agora a asa fica um pouco afastada das costas, e a metade de fora fica um pixel
+    e pouco mais atrás.
+  - **Braço:** o braço superior ficava rente às laterais do ombro e agora fica dentro dele.
+- Conferi o modelo inteiro em busca de outras faces coincidentes expostas, e não sobrou nenhuma.
+
+### Correção — versão 0.22.1
+
+- **Barra de chefe do Pyrotitan:** aparecia como um bloco preto e magenta (a textura de "arquivo faltando"), porque o
+  estilo temático estava registrado, mas a imagem dele nunca tinha sido criada. Agora ela existe:
+  - a moldura é de rocha negra com veios de magma, com uma cabeça de touro de chifres pretos no meio e um chifre
+    curvo em cada ponta;
+  - o preenchimento é magma corrente, do vermelho-escuro ao branco-amarelado no centro;
+  - o vazio é carvão frio com uma linha de brasas.
+- A imagem sai de `Recursos/pyrotitan/gerar_bossbar.py`. Todos os outros estilos de barra foram conferidos e já tinham
+  imagem.
+
+Um minotauro alado de pele vermelha, chifres pretos curvados para baixo e asas de dragão, refeito do zero a partir da
+referência enviada pelo autor e das proporções do modelo antigo (`Pyrotitan.bbmodel`, que tinha 296 px de altura).
+
+**Modelo e texturas:**
+- O modelo tem 76 px e é desenhado em escala 3,3, ficando com uns 15,7 blocos, um pouco maior que a Mater Natura Gaia.
+- Tem 48 cubos: cabeça com mandíbula e chifres de quatro segmentos, braços com antebraço e punho, pernas com canela e
+  casco, tanga, cauda de três partes e asas de dragão em duas metades.
+- As membranas das asas são recortadas entre os dedos.
+- As animações foram feitas à mão para cada ação:
+  - asas fechadas no chão e batendo no voo;
+  - um golpe de martelo com o punho;
+  - uma pose para cada habilidade.
+- Tudo sai de `Recursos/pyrotitan/gerar_modelo.py`, que gera o `Pyrotitan.bbmodel` (editável no Blockbench), as
+  texturas, o ovo, o item e o modelo Java (`modelo.java.txt`). As texturas usam só padrões regulares, sem ruído.
+- **A pele muda de cor com o fogo.** São quatro peles: vermelha (fogo comum), magenta (azul), vinho (verde) e
+  carvão (negro).
+  - Durante uma habilidade ou golpe, ele fica com a cor do fogo usado.
+  - Parado, a cor acompanha a vida: comum acima de 75%, depois azul, verde e, abaixo de 25%, negro.
+- Olhos e narinas brilham na cor do fogo. **Veios de magma** se espalham pelo corpo em três estágios (75%, 50% e 25%
+  da vida).
+
+| Atributo | Valor |
+| --- | --- |
+| Vida | 6500 |
+| Dano | 550 (mais o bônus do fogo) |
+| Armadura | 60 |
+| Velocidade | 0,45 |
+| Resistência a repulsão | 1 |
+| Rastreio de jogadores | 512 blocos |
+| Alcance corpo a corpo | 3 blocos além do corpo |
+| Regeneração | 20 por segundo (como Gaia) |
+
+- **Guardião Elementar**, como Gaia, Electronite e Monochromatic. Caça jogadores e quem o provocar.
+- Voa e **derruba qualquer bloco** (menos bedrock, blocos indestrutíveis e blocos com inventário) para alcançar o alvo.
+- É imune a fogo, explosões, efeitos de poção, queda, cactos, sufocamento e às próprias habilidades.
+- **Sons:** os do Ender Dragon (rosnados, dano, morte e batidas de asa), tocados muito mais lentos e graves pelo
+  `sounds.json` (assets da Mojang, sem copiar arquivos). Lança-chamas, bolas de fogo e Pyrodama reaproveitam os sons
+  do Royal Saurophaganax.
+
+### Pirocinese: os quatro fogos
+
+Qualquer ataque pode usar um destes fogos:
+
+| Fogo | Bônus de dano |
+| --- | --- |
+| Comum | nenhum |
+| Azul | +40% |
+| Verde | +120% |
+| Negro | +250% |
+
+Quanto mais forte o fogo, mais raro. As cores fortes vão sendo liberadas e ficando mais frequentes conforme ele perde
+vida:
+
+| Vida | Azul | Verde | Negro |
+| --- | --- | --- | --- |
+| Acima de 75% | 15% | — | — |
+| 75% a 50% | 25% | 10% | — |
+| 50% a 25% | 30% | 20% | 5% |
+| Abaixo de 25% | 30% | 30% | 15% |
+
+Contra um **oponente mais forte** (outro chefe, qualquer coisa com 300 de vida ou mais, ou um jogador com 20 de
+armadura ou mais), ele sobe uma linha nessa tabela e as chances dobram.
+
+### Fases
+
+1. **Acima de 60%: no chão, com força bruta.** Só voa se o alvo estiver 8 blocos acima dele ou planando de élitro.
+2. **De 60% a 25%: no ar.** Libera Pyrodama e Mergulho Nuclear.
+3. **Abaixo de 25%: os dois.** Alterna entre chão e ar a cada 15 s e libera a Supernova.
+
+Cada troca de fase é marcada por um **rugido** com uma onda de fogo.
+
+### Passivas
+
+- **Absorção de Calor:** qualquer contato com fogo, lava ou magma cura 4% da vida (uma vez por segundo).
+- **Regeneração Contínua:** 20 por segundo.
+- **Toque Incandescente:** todo ataque e habilidade põe fogo no alvo.
+- **Aura Térmica:** a até 12 blocos, a água ferve (fontes, correntes e blocos alagados) e gelo e neve derretem.
+  Quem estiver perto leva 40 de dano por segundo (ignorando invulnerabilidade) e pega fogo.
+- **Imunidade às próprias habilidades.**
+
+### Habilidades
+
+Os danos abaixo são os do fogo comum; o fogo colorido multiplica todos eles.
+
+- **Lança-chamas:**
+  - Estende os dois braços e solta um jato largo de cada mão, cada um atrás de um alvo (até 2), por 3 s.
+  - 25 de dano por tick ignorando a invulnerabilidade, com alcance de 80 blocos.
+  - **Carboniza** os atingidos e o chão.
+  - O jato tem a cor do fogo usado.
+- **Bolas de Fogo:**
+  - De 7 a 12 bolas surgem uma a uma num anel vertical atrás da cabeça.
+  - Depois são arremessadas no alvo, uma por vez e com imprecisão: 75 no impacto, e cada uma explode.
+- **Pyrodama:**
+  - Com os braços erguidos, ele infla sobre a cabeça uma bola de fogo **colossal** (raio 18, maior que o Fogo
+    Escaldante do Royal Saurophaganax) e a arremessa.
+  - Causa 500 por tick, apaga tudo por onde passa (menos bedrock) e leva cerca de 22 s para sumir.
+- **Passeio no Asfalto:**
+  - Avança (correndo ou voando) e agarra o alvo e, se houver, um segundo alvo perto dele.
+  - Arrasta os dois por 2 s, na horizontal ou para baixo (35% das vezes), cavando uma trincheira ou um buraco.
+  - 500 a cada 2 ticks em quem está preso e 240 em quem estiver no caminho; depois os arremessa.
+- **Mergulho Nuclear:**
+  - Sobe 30 blocos, mira e mergulha no alvo.
+  - Abre uma **cratera de 30 blocos de diâmetro** e 7 de fundo, com magma e fogo no fundo.
+  - 800 em tudo que estiver nela; **a tela de quem está perto treme**.
+- **Punho Pistão:**
+  - Puxa o braço direito para trás enquanto ele brilha de vermelho a branco (1 s), e então soca.
+  - 1100 de dano, e o alvo é arremessado 30 blocos em linha reta **atravessando os blocos**, com +80 por bloco.
+- **Martelo Sísmico:**
+  - Ergue os dois punhos e os bate no chão, e uma onda de terra corre em anel até 28 blocos.
+  - Quem estiver no chão quando ela passar leva 450 e é lançado 8 blocos para cima.
+  - Quem estiver no ar (pulando ou voando) escapa.
+- **Arremesso de Montanha:**
+  - Arranca um bloco de terreno de 5×5×5 à frente, ergue-o sobre a cabeça e o arremessa em arco.
+  - 700 e uma explosão no impacto.
+  - A rocha se parte em 6 a 10 fragmentos em chamas que quicam duas vezes e acendem fogo (150 cada).
+- **Supernova** (só abaixo de 25%, no máximo uma vez por minuto):
+  - Ele para no ar brilhando e conta 8 segundos, com a contagem na barra de chefe.
+  - **650 de dano** nesse tempo interrompem a contagem e deixam o **núcleo exposto** por 4 s (dano em dobro).
+  - Se não for interrompida, a explosão causa 3000 a até 48 blocos. Só se salva quem tiver **obsidiana** (ou um bloco
+    tão resistente quanto ela) entre si e ele.
+
+### Invocação, drops e o resto
+
+- **Invocação:** fique **30 segundos (somados) mergulhado em lava no Nether**. Ele sobe da rocha 20 blocos à sua
+  frente, com título e mensagem.
+  - O tempo fora da lava vai diminuindo a contagem aos poucos.
+  - A duração pode ser ajustada em `pyrotitan.summoning.lava_seconds` na configuração do mundo.
+- **Drops:** Orbe Caótico, 8–16 blocos de magma, 6–12 varas de blaze e 1–3 sucatas de netherite.
+- **Orbe Caótico:** troféu, um orbe vermelho como uma pérola (ainda sem função; até a 0.23.0 era o Coração Pyro).
+- **Também ganhou:**
+  - ovo gerador próprio;
+  - conquista "Apagando o Sol";
+  - página no Banco de Dados (agora 52 espécimes);
+  - página e rabisco no Bestiário Torto;
+  - barra de chefe própria;
+  - morte no estilo dos chefes;
+  - todos os danos e passivas configuráveis por mundo.
+- **Correção junto:** os jatos de fogo do Fire Lurker saíam espelhados (o da cabeça esquerda saía pela direita e
+  vice-versa). Agora cada um sai da própria cabeça.
+
+## Monster Update VII (Ice, Wind and Fire) — versão 0.21.0
+
+### Ajustes — versão 0.21.2
+
+- **Fire Lurker e Ice Lurker:** o sopro de fogo e de gelo agora sai da boca, na parte de baixo do focinho, onde as
+  mandíbulas se abrem, e não mais da testa. No Fire Lurker, cada jato sai do centro do focinho da sua cabeça.
+- **Dentes dos Lurkers:** os dentes eram planos sem espessura, e as duas faces ficavam no mesmo lugar, disputando o
+  desenho e piscando. Agora eles têm uma espessura mínima (0,04 px), o que separa as faces sem mexer na textura.
+- **Mogger:** as abas da cabeça foram afastadas 2 px para fora e se articulam na borda da cabeça. Ao bater, elas se
+  movem ao lado da cabeça, sem atravessá-la.
+
+### Correção — versão 0.21.1
+
+- **O jogo caía quando um Berinkong avistava alguém.** O rugido avisava o cliente com o código de evento 63, que o
+  Minecraft intercepta antes de a entidade recebê-lo e trata como o som do Farejador (Sniffer). O cliente tentava
+  tratar o Berinkong como um Farejador e travava (`ClassCastException`, e o jogador era desconectado com "Network
+  Protocol Error"). O rugido agora usa outro código. Nenhum outro mob do mod usa os códigos que o Minecraft
+  intercepta (21, 35 e 63).
+
+Seis criaturas novas, feitas com os modelos do Blockbench enviados pelo autor (`Recursos/monster7/modelos`). As
+texturas foram melhoradas a partir das originais, face por face, **sem ruído** e sem mover nenhuma UV, com o mesmo
+sombreamento do Monster Update IV e um detalhe regular para cada uma:
+- veios de brasa no Fire Lurker e cristais de gelo no Ice Lurker;
+- escamas no Boongalong, listras no Megaloraptor, pelo no Berinkong e flocos no Mogger.
+
+O script é `Recursos/monster7/melhorar_texturas.py`, e as originais ficam em `Recursos/monster7/originais`. Os olhos
+do Fire Lurker, do Ice Lurker e do Berinkong brilham no escuro. Os modelos Java saem de
+`Recursos/monster7/gerar_modelos.py`, com animações próprias para cada ação. Todos sobem degraus de um bloco.
+
+| Mob | Vida | Dano | Velocidade | Onde nasce | Tamanho |
+| --- | --- | --- | --- | --- | --- |
+| Berinkong | 130 | 15 | 0,33 | Selvas e planícies, à noite (1 a 2) | o **dobro** do modelo (5,4 blocos, como o Killer Kazuo) |
+| Boongalong | 60 | 10 (fogo: 3 a cada 2 ticks) | 0,27 | Florestas carmesim e desertos do Nether, **em duplas ou trios** | 1,5 vez o modelo |
+| Fire Lurker | 120 | 16 (fogo: 5 a cada 2 ticks por cabeça) | 0,42 | Florestas carmesim e desertos do Nether | o do modelo (como o Grim Lurker) |
+| Ice Lurker | 110 | 15 (sopro: 3 a cada 2 ticks) | 0,43 | Biomas congelados, à noite, em bandos de 2 a 8 | o do modelo |
+| Megaloraptor | 50 | 9 (dash: 25 em área) | 0,47 | Planícies e pradarias, à noite (1 a 2) | o do modelo |
+| Mogger | 8 | 4 (bola de neve: 3; gelo: 8) | 0,3 | Biomas congelados, à noite, e nas suas tocas | o do modelo |
+
+Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando quando um é atacado.
+
+- **Berinkong:** a versão bípede e roxa do Killer Kazuo.
+  - Caça de forma agressiva e caótica: dá desvios bruscos para os lados e salta em cima de presas a 5–12 blocos.
+  - Ao avistar uma presa, ruge batendo no peito.
+  - Cada golpe dos braços **atordoa** a vítima: fica paralisada por 1,5 s (a paralisia do mod).
+  - Quedas pequenas não o ferem. Derruba couro, bananas e carne crua.
+- **Boongalong:** uma salamandra rosa com barbatana nas costas, que nunca nasce sozinha.
+  - Morde e, às vezes, **cospe um jato de fogo** por 1,5 s: 3 de dano a cada 2 ticks, ignorando a imunidade de dano.
+    Põe fogo na vítima e no chão onde as chamas caem.
+  - O fogo nunca acerta outro Boongalong. É imune a fogo.
+  - **Nada na lava** mais rápido do que anda.
+  - Derruba cargas de fogo e **Escamas Rosas de Boongalong**.
+- **Fire Lurker:** um Lurker de duas cabeças.
+  - Escala paredes como o Grim Lurker, e a mordida põe fogo.
+  - **Cada cabeça cospe fogo por conta própria**: uma, a outra ou as duas ao mesmo tempo, por 2 s. São 5 de dano a cada
+    2 ticks por cabeça, ignorando a imunidade de dano.
+  - Nunca acerta outro Fire Lurker. Imune a fogo e veneno, sem dano de queda e **nada na lava** mais rápido do que
+    anda.
+  - Derruba couro, pó de blaze e carne assada.
+- **Ice Lurker:** escala paredes e anda em bandos.
+  - A mordida congela.
+  - **Sopro congelante** por 2 s: 3 de dano de congelamento a cada 2 ticks, ignorando a imunidade de dano, com
+    lentidão II e a vítima congelando (tela azul e dano de frio enquanto dura). Nunca acerta outro Ice Lurker.
+  - Imune a veneno, lentidão e congelamento. Derruba gelo, bolas de neve, **Escamas Congeladas** e carne podre.
+- **Megaloraptor:** um raptor verde e esguio.
+  - A 6–14 blocos da presa, agacha brilhando em verde por meio segundo e faz um **dash de energia**.
+  - O dash explode ao bater numa parede, no chão ou na presa: **25 de dano** a tudo num raio de 3,5 blocos, nunca
+    nele mesmo.
+  - Imune a dano de queda. Derruba carne crua, ossos e, às vezes, **meganium**.
+- **Mogger:** um diabinho azul-gelo que **voa** batendo as duas abas da cabeça.
+  - Atira **bolas de neve** (3 de dano e congela) e, uma vez em cinco, um **bloco de gelo** maior que ele (8 de dano,
+    congela mais), que gira no ar e se estilhaça.
+  - Frágil (8 de vida), imune a congelamento e lentidão, sem dano de queda. Derruba gelo e bolas de neve.
+  - **Tocas de Mogger:** domos de neve com piso de gelo compactado, uma entrada e um bloco de gelo azul no fundo.
+    Aparecem nos biomas congelados (mais ou menos uma a cada 40 chunks) com 2 ou 3 Moggers dentro. Fora delas, os
+    Moggers nascem à noite em qualquer bioma congelado; não há como favorecer os iglus, então eles não têm spawn extra.
+
+**Biomas:**
+- **Congelados:** planícies nevadas, picos de gelo, taiga nevada, encostas nevadas, picos congelados e irregulares,
+  bosque nevado, praia nevada e rio congelado.
+- **Selvas:** selva, selva esparsa e selva de bambu.
+
+**Sons:** todos do Minecraft (assets da Mojang), com tom ajustado:
+- Berinkong: urso-polar e ravager;
+- Boongalong: axolote, blaze e evocador;
+- Lurkers: o rosnado do Grim Lurker, aranha, blaze e neve em pó;
+- Megaloraptor: hoglin, papagaio e farol;
+- Mogger: golem de neve.
+
+**Guia de Campo:** 32 criaturas. **Banco de Dados:** 51 espécimes.
+
+## Monster Update VI (Heavy Impact) — versão 0.20.0
+
+### Ajustes — versão 0.20.1
+
+- **Maça de Anker toda verde:** não sobrou nada do azul e do cinza da maça comum. A cabeça tem os tons de pedra da
+  clava e o cabo um verde-oliva mais escuro.
+- **Gancho de Escalada como arma:** virou um lançador em 3D:
+  - corpo e cano de ferro escuro, com uma mira em cima;
+  - empunhadura inclinada e coronha de couro com costura, guarda-mato;
+  - um tambor de corda embaixo do cano;
+  - o gancho de chifre de Stonestake encaixado na boca do cano.
+  - Enquanto o gancho está lançado, a boca do cano fica vazia e a corda sai dela. O gancho em voo é a lasca de chifre.
+  - Em primeira pessoa ele aponta para a frente, e na mão do personagem fica na horizontal, apontando para onde o
+    jogador olha. Conferido num cliente de teste.
+  - O modelo e as texturas saem de `Recursos/monster6/gerar_gancho.py`.
+
+Duas criaturas pesadas, dois itens feitos com o que elas deixam e uma correção do Pipimentox.
+
+| Mob | Vida | Dano | Armadura | Velocidade | Onde nasce | Tamanho |
+| --- | --- | --- | --- | --- | --- | --- |
+| Anker | 140 | 21 (clava: 30) | 30 | 0,3 | Planícies e pradarias, de dia, em bandos de 2 a 4 com filhotes | 2,5 vezes o modelo: 10% menor que o Bananossauro |
+| Stonestake | 110 | 20 (até 40 com o chifre) | 12 | 0,37 | Savanas, de dia, sozinho ou em dupla, às vezes com filhotes | 2,2 vezes o modelo (uns 6 blocos de comprimento) |
+
+Os dois sobem degraus de um bloco, são **imunes a projéteis** (flechas, tridentes e afins ricocheteiam), pastam
+(comem a grama do chão) e procriam com **fardos de feno**. Nenhum pode ser domesticado.
+
+### Anker
+
+Um anquilossauro gigante de couraça verde-oliva, coberto de espinhos escuros, com bico, olhos verdes que brilham e uma
+clava de pedra na ponta da cauda. **Neutro.**
+
+- Ataca **jogadores e monstros** que chegam a menos de 5 blocos dele (contados da borda do corpo). Animais e aldeões
+  ficam em paz.
+- **Tolerância:** quem dá um fardo de feno a um Anker passa a ser tolerado por ele (ele lembra, mesmo depois de
+  salvar o mundo). Se estava atacando essa pessoa, para.
+- **Bando:** quando um Anker é ferido, o bando inteiro (até 16 blocos) parte para cima do agressor.
+- **Clava:** varre a cauda em volta e causa **30 de dano** a tudo num raio de 7,5 blocos, arremessando para longe.
+  Nunca acerta outro Anker. Ele usa a clava quando o alvo está de lado ou atrás, ou quando há dois ou mais por
+  perto. Recarga de 3,5 s.
+- **Cabeçada:** o dano base (21) e um empurrão forte para trás.
+- **Drops:** carne crua (2 a 5), ossos (1 a 3) e, com 35% de chance (mais com Saque), um **Fragmento de Clava de
+  Anker**.
+- **Tamanho:** 2,5 vezes o modelo: o comprimento (uns 13,4 blocos) e a largura da caixa de colisão (3,78 blocos) são
+  90% dos do Bananossauro. A altura da caixa (4,4 blocos) segue o corpo baixo dele.
+
+### Stonestake
+
+Um rinoceronte de pedra viva, em placas cinzentas, com um longo chifre no focinho e outro pequeno acima. **Agressivo.**
+
+- Não tolera nada além da própria espécie: ataca jogadores, monstros, animais e aldeões num raio de 16 blocos. Nunca
+  ataca chefes nem quem está no criativo.
+- **Árvores:** quando não tem com quem brigar, de vez em quando investe contra uma árvore próxima.
+- **Investida:** como a do Morangoceratops, para um instante raspando o chão e corre em linha reta. O chifre:
+  - **quebra tudo no caminho** até a dureza da ardósia: folhas, terra, madeira, pedra, ardósia, minérios. Obsidiana,
+    blocos mais duros e indestrutíveis resistem, e ele para neles. Respeita a regra `mobGriefing`;
+  - **derruba árvores:** o tronco acima do ponto atingido cai junto;
+  - acerta cada vítima uma vez por investida, com o dano do chifre, e a **arremessa** para longe com uma força
+    absurda.
+- **Chifrada:** de perto, o mesmo dano e o mesmo arremesso, na direção para onde a vítima estiver.
+- **Chifre crescente:** ao ser ferido, para por 1,5 s com a cabeça erguida e o chifre **cresce um tamanho**:
+  - 2x: dano 1,5x, investidas mais largas e altas, arremesso mais forte;
+  - 3x: dano 2x.
+  - Grande, o chifre fica **branco e brilhante**. Depois de 1 minuto sem alvo ele volta ao tamanho normal.
+- **Drops:** pedregulho (2 a 6), ossos (1 a 3) e, com 35% de chance (mais com Saque), uma **Lasca de Chifre de
+  Stonestake**.
+
+### Itens
+
+- **Maça de Anker:** uma maça (mace) com **8 Fragmentos de Clava de Anker** em volta, na bancada (receita sem forma).
+  - A maça usada vira a Maça de Anker sem perder encantamentos, nome nem desgaste.
+  - **11 de dano** (a maça comum tem 6) e **1000 de durabilidade** (o dobro).
+  - Mantém o golpe de queda da maça e aceita os mesmos encantamentos.
+- **Gancho de Escalada:** 3 Lascas de Chifre de Stonestake em V com um laço (corda) embaixo.
+  - **Clique direito** lança o gancho, que crava no primeiro bloco a até uns 40 blocos.
+  - Preso, a corda **segura você e você balança**. **Segurar pular** recolhe a corda (sobe).
+  - **Agachar** (ou clicar de novo) solta.
+  - Sem dano de queda enquanto pendurado. 128 usos.
+
+### Correções e ajustes
+
+- **Pipimentox arremessando jogadores:** os jogadores eram agarrados e soltos sem o arremesso. Quem decide como um
+  jogador se move é o jogo do próprio jogador, e o impulso do arremesso chegava antes do teleporte que o tira das mãos
+  do Pipimentox; o teleporte zerava a velocidade. Agora o impulso é enviado na hora, depois do teleporte. Conferido num
+  cliente de teste: o jogador voa uns 20 blocos. O empurrão do Morangoceratops ao soltar a vítima ganhou a mesma
+  correção.
+- **Modelos novos:** o Anker foi refeito do zero a partir do modelo antigo e da imagem de referência. O modelo
+  antigo continua em `Recursos/monster6/modelos/anker_antigo.bbmodel`; nele a cauda ia reto para cima. O Stonestake
+  foi criado a partir da imagem de referência.
+  - Os dois saem de `Recursos/monster6/gerar_modelos.py` como `.bbmodel` editáveis no Blockbench
+    (`Recursos/monster6/modelos`).
+  - As texturas são pintadas sem ruído, em padrões regulares: placas de couraça, espinhos, dobras de pele, facetas e
+    rachaduras de pedra.
+  - O chifre do Stonestake é um osso próprio, que o modelo escala a partir da base quando cresce.
+  - Cada ação tem animação: passo, pastar, varrida da clava, cabeçada, raspar o chão, galope da investida, chifre
+    crescendo, orelhas e cauda.
+- **Texturas dos itens** (`Recursos/monster6/gerar_itens.py`): a Maça de Anker é a maça do Minecraft (textura da Mojang)
+  com a cabeça recolorida de pedra verde-oliva. O fragmento, a lasca e o gancho são desenhados do zero.
+- **Sons:** todos do Minecraft (assets da Mojang), com tom ajustado: hoglin, tartaruga e ravager para o Anker; ravager
+  e pedra para o Stonestake.
+- **Guia de Campo:** 26 criaturas. **Banco de Dados:** 45 espécimes.
+
+## Sauron Update — versão 0.19.0
+
+### Ajustes — versão 0.19.1
+
+- **Janelas do Laboratório Maximus:** as barras de ferro saíam finas, soltas dos blocos ao lado. A geração do mundo
+  coloca os blocos sem avisar os vizinhos, então as barras não se conectavam sozinhas. Agora já nascem ligadas à parede
+  dos dois lados.
+- As janelas que caíam nas quinas (nos cantos das paredes externas e da câmara) foram tiradas. As janelas entre o
+  corredor e as salas ficaram no meio de cada trecho de parede.
+
+Made In Sauron não nasce mais de um ovo: ele **dorme congelado** numa estrutura nova, o **Laboratório Maximus**.
+
+### Laboratório Maximus
+
+Um laboratório velho na superfície, um pouco menor que o Vortex Labs do Nexus (uns 35 × 25 blocos), feito de
+**tijolos** sobre uma base de **tijolos de pedra**, com janelas de **barras de ferro** e iluminado por **lâmpadas de
+redstone** acesas (cada uma ligada a um bloco de redstone escondido no telhado ou sob o piso).
+
+- A entrada fica a oeste. Um corredor leva a **4 salas**, cada uma com um **baú de loot** (`ucdm:chests/maximus_lab`:
+  ferro, redstone, ouro, lápis, pó de blaze, creme de magma, gelo compactado, às vezes diamante, sucata de netherita,
+  livro encantado ou maçã dourada):
+  - um almoxarifado cheio de barris;
+  - um laboratório químico, com bancada, suportes de poções e caldeirão;
+  - uma oficina, com mesa de ferraria, bigorna e alto-forno;
+  - um escritório, com estantes e uma escrivaninha.
+- No fim do corredor fica a sala maior, a **câmara criogênica**, com pé-direito de 14 blocos:
+  - uma **grande mesa** com o **Computador do Laboratório Maximus**, uma lanterna, um suporte de poções, uma vela e um
+    vaso com arbusto seco, e um banquinho;
+  - **caixas, lixo e bugigangas** por toda parte: barris empilhados, composteiras, uma bigorna danificada, um
+    caldeirão, alçapões de ferro, andaime, estantes, correntes penduradas e teias nos cantos;
+  - perto da parede, uma **jaula de Vidro Criogênico** sobre uma base de ferro, **congelada por dentro** (piso de gelo
+    compactado, neve e flocos caindo). Dentro dela, **Made In Sauron, inerte**: não se mexe, não faz som, não mostra a
+    barra de chefe e nada o fere. A vela em chamas fica apagada e uma camada de gelo cobre o corpo.
+  - A jaula tem 4 × 19 × 10 blocos por dentro e ele fica de comprido, porque o modelo tem uns 14 blocos do focinho à
+    cauda.
+- **Libertação:**
+  - **um clique no computador** liberta o Sauron;
+  - **quebrar qualquer vidro da jaula** (à mão, com explosão, como for) também.
+  - Nos dois casos a jaula inteira se estilhaça, com gelo, fogo e o rugido dele, e aparece um título para quem está
+    perto. O Sauron mira em quem o acordou (se não estiver no criativo). Depois disso o computador só diz que a câmara
+    está vazia.
+- Os laboratórios ficam espalhados como estruturas do Minecraft: um candidato a cada 80 × 80 chunks, no mínimo 480
+  blocos um do outro, em terra seca e plana acima do nível do mar (nunca em oceano, rio ou praia). Para achar o mais
+  próximo, use `/ucdm locate maximus_lab` (operador).
+- O **Computador do Laboratório Maximus** e o **Vidro Criogênico** estão na aba de chefes, no lugar do ovo. As
+  texturas saem de `Recursos/maximus/gerar_texturas.py`:
+  - o computador é a estação do Vortex Labs repintada de cinza com tela âmbar;
+  - o vidro é o vidro do Minecraft (textura da Mojang) tingido de azul-gelo e congelado nos cantos;
+  - a camada de gelo sobre o Sauron é desenhada do zero.
+
+### O ovo foi removido
+
+O **Ovo de Made In Sauron** (o bloco que chocava em 20 segundos) e a receita dele não existem mais. Ovos já colocados
+num mundo antigo somem ao carregar. O **ovo gerador** (spawn egg) continua disponível para o modo criativo. A página
+do Bestiário Torto foi reescrita (**"O Experimento Congelado"**), e a origem no Banco de Dados agora fala do
+laboratório. Os arquivos `MadeInSauronEgg.json` e `mis_egg.png` continuam em `Recursos`, mas não entram mais no mod.
+
+## Monster Update V (Vegetoscos) — versão 0.18.0
+
+### Ajustes — versão 0.18.2
+
+- **Morangoceratops mais resistente e menor:** a vida subiu de 80 para **120**, e ele ficou **20% menor**: agora é
+  desenhado com **2,992 vezes** o tamanho do modelo (antes 3,74), uns 4,9 blocos de altura e 9,5 de comprimento, com
+  caixa de colisão de 2,69 × 4,84 blocos (64% da do Bananossauro). O ponto dos chifres onde a vítima fica empalada
+  acompanha o novo tamanho.
+
+### Ajustes — versão 0.18.1
+
+- **Pipimentox com braço mais longo:** o alcance dos golpes (e do agarrão) aumentou **1 bloco** para cada lado.
+- **Empalamento nos chifres:** a vítima ficava no ar, em cima das costas do Morangoceratops. A posição dela só era
+  calculada no servidor; no jogo do jogador, o Morangoceratops não sabia quem estava empalado e a desenhava no lugar
+  padrão de quem monta. Agora os dois lados usam a mesma conta: a vítima fica **atravessada nos chifres**, com o meio do
+  corpo na linha deles (a 70% do caminho entre a base e as pontas), e acompanha a cabeça, que a segura erguida e dá
+  trancos. A cabeça não balança mais para os lados, para a vítima não sair dos chifres. O Pipimentox tinha o mesmo
+  problema ao segurar alguém acima da cabeça, corrigido do mesmo jeito.
+
+Três criaturas novas, os **Vegetoscos**, feitas com os modelos do Blockbench enviados pelo autor
+(`Recursos/monster5/modelos`). As texturas foram melhoradas a partir das originais, face por face, **sem ruído** e sem
+mover nenhuma UV, com o mesmo sombreamento do Monster Update IV e um detalhe regular para cada uma:
+- as **sementes do morango** na pele do Morangoceratops, em quincôncio e com uma sombrinha embaixo de cada uma;
+- os sulcos da cenoura e as nervuras das folhas do Snakarrot;
+- o brilho da casca e a costura da calça do Pipimentox.
+
+O script é `Recursos/monster5/melhorar_texturas.py`, e as originais ficam em `Recursos/monster5/originais`. Os olhos
+amarelos do Snakarrot e os olhos e a boca do Pipimentox brilham no escuro, como brasa. Cada ação tem animação própria.
+
+| Mob | Vida | Dano | Velocidade | Onde nasce | Tamanho |
+| --- | --- | --- | --- | --- | --- |
+| Snakarrot | 60 | 11 | 0,4 | Planícies, savanas e pradarias, à noite | o **dobro** do modelo (uns 6 blocos de altura) |
+| Pipimentox | 90 | 16 | 0,37 | Savanas, desertos e planícies, à noite | o **dobro** do modelo (uns 6,8 blocos de altura) |
+| Morangoceratops | 120 (80 na 0.18.0) | 18 | 0,3 | Savanas, planícies e taigas de pinheiros gigantes, de dia | **2,992 vezes** o modelo (3,74 na 0.18.0, quando era exatamente 20% menor que o Bananossauro) |
+
+Os três sobem degraus de um bloco.
+
+- **Snakarrot**: uma cenoura que virou serpente, erguida como uma naja. **Hostil**: caça animais, aldeões e jogadores.
+  - A picada (11 de dano) envenena **metade das vezes** (Veneno II por 7 s), com um jorro de veneno verde.
+  - O bote alcança um pouco além do corpo.
+  - É **imune a veneno**. Derruba **cenouras** (2 a 5).
+  - Animação: o corpo ondula do rabo à cabeça enquanto rasteja; caçando, ergue o tronco com a cabeça para a frente; o
+    bote recua e dá o golpe com o corpo inteiro; as folhas da cabeça balançam.
+- **Pipimentox**: uma pimenta gigante de camisa branca e calça azul. **Hostil**: caça animais, aldeões e jogadores.
+  - Todo golpe (16 de dano) põe **fogo na vítima por 7 s**. É **imune a fogo**.
+  - **Arremesso**: às vezes, no lugar do golpe, agarra uma vítima **menor que ele** com as duas mãos e a ergue acima da
+    cabeça (ela não consegue descer). Depois de pouco mais de 1 s, arremessa:
+    - **para cima**: o dano vem da queda;
+    - **para longe**: a vítima quebra os blocos macios no caminho (dureza até 3, como terra, madeira e pedra; obsidiana
+      e outros duros não) e leva **14 de dano** no impacto, ao bater numa parede ou no chão.
+  - Recarga de 10 s entre arremessos. Não agarra chefes, quem está montado nem jogadores no criativo. Respeita a regra
+    `mobGriefing` para quebrar blocos.
+  - Solta fumaça e, às vezes, uma chama pela ponta da cabeça. Derruba **pimentas** (1 a 3).
+- **Morangoceratops**: um tricerátops gigante de morango. **Neutro**: pasta em paz, mas ataca quem chegar a **menos de
+  5 blocos** dele (contados da borda do corpo) ou o ferir, e desiste se o alvo se afastar 24 blocos. Filhotes não atacam.
+  - **Investida**: raspa o chão com a cabeça baixa por pouco mais de 1 s e corre em linha reta com os chifres baixos.
+    Se acertar, causa **25 de dano** e deixa a vítima **empalada nos chifres** por 4 s, sem conseguir sair, perdendo
+    **3 de vida por segundo**, até ser jogada para o lado. Uma parede no caminho o para na hora. Recarga de 8 s.
+  - De perto, dá chifradas de 18 de dano.
+  - **Fardos de feno** fazem dois deles procriarem (e eles seguem quem segura um). Derruba **morangos** (3 a 6).
+
+### Itens novos
+
+- **Pimenta** (3 de fome) e **Morango** (2 de fome, come rápido): comidas, desenhadas pixel a pixel. Estão nas tags
+  comuns de comida (`c:foods`, `c:foods/vegetable`, `c:foods/fruit`, `c:foods/berry`).
+
+### Ajustes
+
+- **Bananossauro 40% maior:** agora é desenhado com **2,8 vezes** o tamanho do modelo (antes o dobro): uns 8 blocos de
+  altura e 15 de comprimento, com caixa de colisão de 4,2 × 7,56 blocos. A varrida de cauda cresce junto.
+- **Tamanhos:** o Snakarrot e o Pipimentox são o dobro do modelo. O Morangoceratops é exatamente 20% menor que o
+  Bananossauro: o comprimento e a caixa de colisão (3,36 × 6,05 blocos) são 80% dos dele.
+
+### Extras
+
+- **Guia de Campo**: agora tem 24 criaturas, cada nova com sua conquista. **Banco de Dados**: as 3 fichas novas (43
+  espécimes no total), com comentários do Nexus.
+- Os modelos Java são gerados por `Recursos/monster5/gerar_modelos.py`. Para nada se soltar nas animações:
+  - a cauda do Morangoceratops virou um osso próprio, com ponta articulada;
+  - o Snakarrot virou uma coluna articulada (tronco, pescoço e cabeça) com a ponta da cauda solta;
+  - o tronco do Pipimentox dobra no quadril e carrega a cabeça e os braços.
+- **Sons**: todos são sons do Minecraft (assets da Mojang), com tom ajustado:
+  - Snakarrot: o chiado do gato, terra enraizada e plantação;
+  - Pipimentox: blaze, ravager, carga de vento e explosão;
+  - Morangoceratops: ravager e tridente.
+- A textura dos ovos geradores segue o formato dos outros ovos do mod; a pimenta e o morango são desenhados do zero.
+
+## Invocações — versão 0.17.0
+
+### Ajustes — versão 0.17.4
+
+- **O arco-íris estava enterrado:** a causa real era a altura do chão. O cliente media o chão no pé do arco num
+  mapa de alturas que os chunks do cliente não têm, recebia o fundo do mundo (y −64) e desenhava o arco inteiro
+  (110 blocos de altura) debaixo do terreno; por isso ele só aparecia no instante do F3 + A, quando o terreno some.
+  Agora o arco usa a altura medida pelo servidor. Conferido num cliente de teste com o Sodium 0.8.12: o arco aparece
+  inteiro no céu.
+
+### Ajustes — versão 0.17.3
+
+- **Arco-íris visível com o Sodium:** o Sodium só desenha as entidades que estão em trechos do mundo (seções de
+  16×16×16) que ele considera visíveis. A entidade do arco ficava no meio do caminho até o pé do arco-íris,
+  normalmente atrás de um morro ou dentro do chão, e era descartada; só aparecia por um instante quando o F3 + A
+  recarregava os chunks. Agora, no cliente, ela acompanha o jogador (fica sempre na seção da câmera), e o arco é
+  desenhado a partir da posição absoluta do pé, que passou a ser sincronizada como bloco.
+
+### Ajustes — versão 0.17.2
+
+- **O arco-íris agora é uma entidade:** a correção da 0.17.1 não bastou (o aviso aparecia, o arco não). O arco
+  deixou de ser desenhado por um evento de renderização à parte e virou uma entidade invisível (`ucdm:rainbow`),
+  parada a meio caminho entre o jogador e o pé do arco-íris, que o cliente desenha junto com as outras entidades.
+  Esse caminho funciona com o Sodium e não depende mais de um pacote de rede próprio (o pacote `ucdm:rainbow` foi
+  removido). A entidade some sozinha quando o arco-íris é alcançado ou expira, e é salva com o mundo.
+- **Dryoskel — selva caçada:** agora basta matar **20 monstros numa selva**, a qualquer hora e sem precisar
+  envenená-los. A contagem antiga continua valendo. A opção virou `dryoskel.summoning.jungle_kills` (padrão 20);
+  quem tinha mudado `poisoned_kills` precisa ajustar de novo.
+
+### Ajustes — versão 0.17.1
+
+- **O arco-íris de Monochromatic agora aparece:** o desenho do arco era montado, mas nunca era enviado para a tela
+  durante o desenho do mundo; ficava para depois, junto da interface, e sumia. Agora é desenhado na hora. O arco
+  também ficou um pouco mais largo (faixas de 3 blocos) e mais opaco, para ser visto de longe. Os efeitos do
+  Electronite (arcos, ondas e campo de força), que tinham a mesma falha latente, receberam a mesma correção.
+
+Três chefes que só vinham pelo ovo agora têm uma invocação própria no modo sobrevivência. **King Lurker** e
+**Lord Golem** continuam só pelo ovo e pelos comandos, por enquanto.
+
+- **Dryoskel — a selva caçada:** mate **20 monstros numa selva** (qualquer bioma de selva, a qualquer hora;
+  chefes não contam; até a 0.17.1 precisavam estar envenenados e ser de noite). Na vigésima morte, Dryoskel rasga a terra a 6–11 blocos de você, com terra, raízes,
+  folhas e uma nuvem de veneno, e vem direto para cima de quem roubou as presas dele. A contagem é por jogador e
+  recomeça depois da invocação; se ele já estiver a até 128 blocos, ou não houver espaço, ela espera.
+  Configurável em `ucdm-bosses.toml`: `dryoskel.summoning.jungle_kills` (padrão 20).
+- **Xal'thurion — o Livro Proibido:** um livro preto-violeta, encantado, com um pentagrama dourado na capa.
+  Aparece às vezes em baús de **mansões da floresta** (1 em 5) e de **cidades antigas** (1 em 8). Use-o numa
+  **mesa de encantamento**: o livro se perde, cai um raio, a risada dele ecoa, você fica sob **Escuridão** por
+  7 s e Xal'thurion surge a 8–14 blocos da mesa. Se ele já anda por perto, as páginas ficam em silêncio e o livro
+  não é gasto.
+- **Monochromatic — o fim do arco-íris:** quando a chuva para durante o dia há **30%** de chance de um
+  **arco-íris** ficar no céu por **10 minutos**, com um pé tocando o chão a 96–160 blocos de um jogador. Todos no
+  Overworld veem o arco (sete faixas que surgem e somem devagar) e recebem um aviso. Quem chegar a até 6 blocos de
+  onde ele toca o chão gasta o arco-íris e faz surgir um **Pedestal Prismático**: branco, com anéis das sete
+  cores, iluminado e **indestrutível**. Tocá-lo explode o pedestal em cores e faz Monochromatic descer num clarão.
+  Os arco-íris sobrevivem a um reinício do servidor. Configurável: `monochromatic.summoning.rainbow_chance`
+  (padrão 0.3).
+
+Cada invocação tem títulos, falas no chat, partículas e sons próprios. As entradas do banco de dados do
+supercomputador, as páginas do Bestiário Torto e o JEI (informações do livro e do pedestal) explicam como chamar
+cada um. As texturas novas saem de `Recursos/invocacoes/gerar_texturas.py`: o Livro Proibido é o livro do Minecraft
+(textura da Mojang) recolorido, e o pedestal é desenhado do zero.
+
+## Ore Update V — versão 0.16.0
+
+### Ajustes — versão 0.16.1
+
+- **Califórnio sem contorno branco, mais claro e dourado:** os itens de califórnio perderam o contorno branco. O
+  amarelo ficou bem mais claro (quase creme), e **todas** as peças ganharam um **brilho dourado**:
+  - os dois tons mais claros viram ouro;
+  - as bordas de cima e da esquerda, de onde vem a luz, pegam uma borda dourada;
+  - uma faixa de ouro atravessa o metal na diagonal.
+
+  Vale para ferramentas, armaduras, o lingote, o bloco e a armadura vestida (no bloco e na armadura vestida, o brilho
+  vem suave do canto). Os cabos continuam dourados. O brilho fica na própria textura: não é o brilho animado de
+  encantamento.
+
+### Fragmento de Raio
+
+Os **Speedons** agora derrubam **Fragmentos de Raio** (no lugar da redstone). O triturador transforma cada fragmento em
+**2 Pós de Raio**, e o pó vira **Lingote de Raio** na fornalha ou no alto-forno.
+
+### Urânio
+
+Um minério **verde-limão fluorescente**, que **brilha no escuro**, de **y 36 a y -55**, na pedra e na ardósia (há as
+duas versões), um pouco **mais raro que o ferro**. Sai com picareta de **pedra ou melhor** e dá urânio bruto (Fortuna e
+Toque Suave funcionam), que vira lingote na fornalha; o triturador também o transforma em pó, e 9 lingotes viram um
+bloco (que também brilha). **Não tem ferramentas, armas nem armadura**: serve de combustível e para fazer califórnio.
+
+### Gerador Nuclear
+
+Gera **400 FE/t, tanto quanto o Gerador de Fusão** (o do Electronite), enquanto queima **combustível atômico** no seu
+espaço de combustível (a barra dele fica verde):
+
+| Combustível | Dura |
+| --- | --- |
+| Lingote de califórnio | 40 min |
+| Lingote de plutônio (de outros mods) | 20 min |
+| Lingote de polônio (de outros mods) | 15 min |
+| Lingote de urânio (deste ou de outros mods) | 10 min |
+| Lingote de tório (de outros mods) | 10 min |
+| Lingote de raio | 5 min |
+
+Os metais de outros mods entram pelas tags comuns (`c:ingots/plutonium`, `c:ingots/polonium`, `c:ingots/thorium`,
+`c:ingots/uranium`), então qualquer mod que use essas tags funciona. Receita: blocos de ferro, um bloco de urânio,
+lingotes de raio, um Gerador a Combustão e um bloco de redstone (`IUI` / `LCL` / `IRI`).
+
+### Califórnio
+
+Fabricado no **Combinador Nuclear**, uma máquina que só serve para isso.
+- **Ingredientes:** um lingote de **tungstênio**, um **lingote de raio**, um **pó de glowstone** e um lingote de
+  **urânio**, que viram um lingote de califórnio.
+- **Gasto:** 400 FE/t por 15 s.
+- **A máquina:** funciona como o Compressor de Tungstênio, com quatro entradas, uma para cada ingrediente, e silhuetas
+  quando estão vazias. Funcionando, a janela brilha amarela e solta luzes e faíscas.
+- **Receita da máquina:** tungstênio, raio, blocos de urânio, um Compressor de Tungstênio, glowstone e um sinalizador
+  (`TLT` / `UPU` / `GBG`).
+
+Os **itens de califórnio** são feitos **por cima dos de tungstênio** na mesa de trabalho (a peça de tungstênio mais
+lingotes de califórnio na mesma quantidade que a própria peça leva), **mantendo os encantamentos**, o nome, o
+acabamento e o desgaste:
+
+| | Califórnio |
+| --- | --- |
+| Ferramentas | 35000 usos, eficiência 250 |
+| Espada / pá / picareta / machado / enxada | 50 / 48,5 / 48 / 52 / 1 |
+| Capacete / peitoral / calças / botas | 25 / 55 / 50 / 25 de armadura |
+| Resistência da armadura | 25 por peça |
+| Resistência a repulsão | 0,4 por peça |
+
+O califórnio minera tudo e não queima. 9 lingotes viram um bloco, que brilha.
+
+### Texturas
+
+`Recursos/update5/gerar_texturas.py`:
+- **Califórnio:** a paleta de metal polido da netherita em **amarelo-claro**, com **contorno branco brilhante** em volta
+  do metal e **cabos dourados**.
+- **Raio:** azul-elétrico claro. O fragmento parte do fragmento de ametista.
+- **Urânio:** verde-limão saturado. Os minérios são os de ferro com veios verde-limão.
+- **Gerador Nuclear:** o símbolo de radiação, faixas amarelas e pretas e barras de combustível que brilham verdes.
+- **Combinador Nuclear:** câmara selada com o símbolo de radiação no topo e uma janela que brilha amarela.
+
+### JEI
+
+- O **Compressor de Tungstênio** e o **Combinador Nuclear** agora têm **tela de receita** no JEI, como o triturador:
+  os quatro ingredientes, a seta e o lingote, com a energia e o tempo. Antes era só um texto.
+- Clicar na seta do painel da máquina abre essa tela.
+- O Gerador Nuclear e as duas máquinas aparecem na página de energia.
+- O urânio, o fragmento de raio e o gerador nuclear têm explicação.
+
+### Compatibilidade com o Other Side removida
+
+A compatibilidade com o mod **Other Side** (da Tech Update II, versão 0.11.0) foi **removida por completo**:
+- **O que saiu:**
+  - os processadores do UCDM no computador dele;
+  - o Nexus no lugar da Saf e o tema roxo;
+  - a rede de mensagens compartilhada;
+  - o roteador e o rastreador dele no computador UCDM;
+  - as falas e os textos dessa compatibilidade.
+- **Arquivos removidos:** os mixins, a dependência opcional e o jar usado para compilar contra ele.
+- **O que ficou:** o computador UCDM continua igual, com a própria rede de mensagens, o próprio roteador e o próprio
+  rastreador. O UCDM roda igual com ou sem o Other Side instalado; os dois só não conversam mais.
+- **Seções antigas:** as seções mais abaixo que falam do Other Side valem só para as versões de 0.11.0 a 0.15.0.
+
+### Outras mudanças
+
+- O Compressor de Tungstênio e o Combinador Nuclear agora são a mesma máquina por dentro (`PressBlock` /
+  `PressBlockEntity`), cada um com a sua receita.
+- A receita "por cima" virou `ucdm:gear_upgrade` e serve para tungstênio e califórnio.
+- Os compressores já colocados no mundo continuam funcionando.
+- 5 gametests novos (`OreUpdateFiveGameTests`):
+  - o raio do fragmento ao lingote, e o drop do Speedon;
+  - o urânio: picareta de pedra, brilho, fornalha, sem ferramentas e geração no mundo;
+  - os números do califórnio e a receita por cima do tungstênio, mantendo os encantamentos;
+  - o Combinador Nuclear fazendo califórnio;
+  - o Gerador Nuclear queimando urânio com a saída do Gerador de Fusão.
+
+## Ore & Tech Update — versão 0.15.0
+
+### Cobalto
+
+Um metal do **Nether**, azul-profundo: o minério fica na **netherrack**, de y 32 a y 0, um pouco **menos raro que os
+detritos ancestrais** da netherita, e só sai com picareta de **adamantita ou melhor**. Dá cobalto bruto (Fortuna e
+Toque Suave funcionam), que vira lingote na fornalha; o triturador também o transforma em pó. Os itens de cobalto têm
+**os mesmos números dos de platina** (8000 usos, eficiência 40; dano 20 / 18,5 / 18 / 22 / 1; armadura 9 / 15 / 13 / 9,
+resistência 8 e 0,2 de resistência a repulsão por peça), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
+é feito na mesa de trabalho com **varas de fibra de carbono**.
+
+### Tungstênio
+
+Não é minerado: é **fabricado** no **Compressor de Tungstênio**, uma prensa que só serve para isso.
+
+- **O compressor** é feito com lingotes de titânio e de cobalto, uma bigorna, pistões, um triturador e um bloco de
+  redstone (`TAT` / `PXP` / `CBC`).
+  - Tem **quatro entradas**, uma para cada metal: titânio, platina, cobalto e adamantita. Cada entrada só aceita o
+    seu metal, e vazia ela mostra a silhueta dele.
+  - Com um lingote de cada e energia (**100 FE/t por 10 s**), prensa **um lingote de tungstênio**.
+  - Funcionando, a frente brilha em branco-quente, solta vapor e faíscas, e cada lingote sai com uma pancada.
+  - Canos e funis põem cada metal no seu lugar e tiram o tungstênio.
+- **Os itens de tungstênio** são feitos **por cima dos de titânio** na mesa de trabalho: a peça de titânio mais tantos
+  lingotes de tungstênio quantos a própria peça leva (espada 2, pá 1, picareta 3, machado 3, enxada 2, capacete 5,
+  peitoral 8, calças 7, botas 4). A peça **mantém os encantamentos**, o nome, o acabamento da armadura e o desgaste.
+
+| | Tungstênio |
+| --- | --- |
+| Ferramentas | 20000 usos, eficiência 180 |
+| Espada / pá / picareta / machado / enxada | 40 / 38,5 / 38 / 42 / 1 |
+| Capacete / peitoral / calças / botas | 23 / 32 / 29 / 23 de armadura |
+| Resistência da armadura | 20 por peça |
+| Resistência a repulsão | 0,3 por peça |
+
+O tungstênio minera tudo e não queima. 9 lingotes viram um bloco.
+
+### Texturas
+
+Feitas do mesmo jeito que as da adamantita, da platina e do titânio: a paleta de sete tons de metal polido sobre o
+sombreado da netherita, com os cabos pretos (`Recursos/update3/gerar_texturas.py`).
+- **Cobalto:** um azul-profundo, mais escuro e mais saturado que o azul-marinho da adamantita.
+- **Tungstênio:** cinza-azulado.
+- **Minério de cobalto:** o minério de ouro do Nether com os pontos de ouro trocados por cobalto.
+- **Compressor:** desenhado pixel a pixel como o triturador. Tem chapas de aço, um pistão hidráulico em cima e uma
+  janela para a prensa na frente.
+
+### Ajustes
+
+- **Titânio:** as ferramentas agora têm **12500 usos** e **eficiência 80** (antes 5000 e 25). A armadura, que durava
+  menos que a de platina, agora dura mais (multiplicador 75; a de platina é 65).
+- **Platina:** deixou de ser imune a fogo e lava. Na 0.14.0 ela era imune por uma escolha minha; agora o cobalto é a
+  versão da platina que não queima, como pedido.
+- 4 gametests novos (`OreTechUpdateGameTests`):
+  - os números do cobalto e do tungstênio, e o ajuste do titânio;
+  - quem minera o cobalto;
+  - o compressor: cada entrada só aceita o seu metal, sem energia ou com um metal faltando ele não faz nada, e com os
+    quatro ele faz um lingote;
+  - a receita do tungstênio sobre o titânio, mantendo os encantamentos e o nome.
+
+## Ore Update II — versão 0.14.0
+
+### Ajustes — versão 0.14.2
+
+- **Texturas em paleta de metal polido:** o brilho da 0.14.1 foi trocado pelo estilo das texturas de referência enviadas
+  pelo autor. O sombreado da netherita continua (a forma e o lugar de cada pixel na luz), mas as cores não são mais um
+  tingimento:
+  - o brilho de cada textura é esticado até a faixa toda e encaixado numa **paleta de sete tons**, como pixel art:
+    contorno bem escuro, sombras fundas e saturadas, médios vivos, claros fortes e um **reflexo quase branco**;
+  - o tom puxa um pouco para outra cor nas luzes, como metal iluminado;
+  - os degraus de saturação e brilho foram medidos da paleta roxa das referências e aplicados no **azul-marinho** da
+    adamantita, no **verde-água** da platina e no **rosa-choque** do titânio.
+
+  Vale para ferramentas, armaduras (os itens e a armadura vestida), lingotes, brutos e blocos. Os cabos continuam pretos.
+  O efeito fica em `Recursos/brilho_metal.py`.
+
+### Ajustes — versão 0.14.1
+
+- **Texturas com brilho de metal polido:** os itens de **adamantita, platina e titânio** (ferramentas, armaduras,
+  lingotes, brutos) e os blocos deixaram de parecer "netherita pintada por cima". Sobre a recoloração, cada um ganhou:
+  - mais contraste, com escuros mais fundos e claros mais vivos;
+  - **luz nas bordas** de cima e da esquerda, de onde vem a luz dos itens no jogo;
+  - sombra nas bordas de baixo e da direita, para dar espessura;
+  - um **reflexo diagonal** atravessando o metal;
+  - um **ponto de brilho** na parte de cima.
+
+  A luz tem a cor de cada metal: azul-claro na adamantita, verde-água clarinho na platina, rosa-claro no titânio. Os
+  cabos pretos ficam como estavam. Nos brutos o efeito é mais leve, e nos blocos vira um brilho suave vindo do canto.
+  O efeito fica em `Recursos/brilho_metal.py`, usado pelos scripts da Update I e da Ore Update II.
+
+Dois metais novos, mais fundos e mais raros que a adamantita, os dois **só na ardósia** e com tudo feito na mesa de
+trabalho usando **varas de fibra de carbono** no lugar de gravetos (como a adamantita). As texturas foram feitas a partir
+das da **netherita**, recoloridas pelo brilho de cada pixel (sem os detalhes da netherita), com os **cabos pretos**:
+a platina em **verde-água** e o titânio em **rosa-choque**, inclusive o lingote. O script é
+`Recursos/update2/gerar_texturas.py`.
+
+| | Platina | Titânio |
+| --- | --- | --- |
+| Onde | De y -15 a y -55, só na ardósia | De y -20 a y -55, só na ardósia |
+| Raridade | Um pouco mais rara que a adamantita | Um pouco mais raro que a platina |
+| Picareta necessária | De adamantita ou melhor | De platina ou melhor |
+| Ferramentas | 8000 usos, eficiência 40 | 5000 usos, eficiência 25 |
+| Espada / pá / picareta / machado / enxada | 20 / 18,5 / 18 / 22 / 1 | 30 / 27,5 / 27 / 32 / 1 |
+| Capacete / peitoral / calças / botas | 9 / 15 / 13 / 9 de armadura | 13 / 23 / 20 / 13 de armadura |
+| Resistência da armadura | 8 por peça | 10 por peça |
+| Resistência a repulsão | 0,2 por peça | 0,25 por peça |
+
+- O minério dá o metal **bruto** (platina bruta, titânio bruto), que vira lingote na fornalha ou no alto-forno, como
+  a adamantita. Fortuna e Toque Suave funcionam. 9 lingotes viram um **bloco** (e o bloco volta a 9 lingotes).
+- O **triturador** também aceita os dois: o bruto dá 2 de **pó**, o minério 3, e o pó volta a lingote na fornalha.
+- Tudo de platina e de titânio resiste a fogo e lava, como a adamantita.
+- **Quem minera o quê**: diamante, netherita e megânio não mineram nenhum dos dois; a adamantita minera a platina mas
+  não o titânio; platina e titânio mineram tudo.
+- Escolhas que não estavam no pedido:
+  - **Durabilidade da armadura:** a da platina é maior que a da adamantita, e a do titânio fica entre as duas, seguindo
+    a mesma ordem das ferramentas.
+  - **Encantabilidade:** 20 na platina e 22 no titânio.
+  - **Itens extras:** os blocos, os pós e os brutos, como na adamantita.
+- O JEI mostra onde cada minério aparece e qual picareta ele precisa.
+- 3 gametests novos (`OreUpdateTwoGameTests`): os números de cada ferramenta e armadura, quem minera o quê, e as
+  receitas, o triturador e a geração no mundo.
+
+## Monster Update IV — versão 0.13.0
+
+### Ajustes — versão 0.13.3
+
+- **Killer Kazuo inteiro:** a cabeça (e os braços) se soltavam do corpo nas animações de ataque, salto e rugido. Eram
+  peças separadas, e o corpo girava em torno de um ponto nos pés: quando ele inclinava, a parte de cima andava e a
+  cabeça ficava no lugar. Agora o tronco dobra no quadril e carrega a cabeça e os dois braços, que acompanham cada
+  movimento.
+
+### Ajustes — versão 0.13.2
+
+- **Killer Kazuo 80% maior:** agora é desenhado com **3,6 vezes** o tamanho do modelo (antes o dobro): uns 5,4 blocos de
+  altura, com caixa de colisão de 4,3 × 5,4 blocos.
+
+### Ajustes — versão 0.13.1
+
+- **Speedon dourado:** o `.bbmodel` do Speedon tem duas texturas, e a 0.13.0 usava a primeira (a roxa, "SuperSpeedon").
+  Agora ele usa a **amarela** ("Speedon"), melhorada do mesmo jeito (sem ruído, mesmas UVs), com as **linhas laranja**
+  brilhando no escuro. O **ovo gerador** também ficou dourado com riscos laranja.
+- **Applenite e Beterabix no tamanho do modelo:** antes eram desenhados com 60% e 80% do tamanho. Agora têm o tamanho
+  normal do modelo (os filhotes, a metade), com caixas de colisão de 0,9 × 1,5 e 0,8 × 1,4 blocos.
+
+
+Cinco criaturas novas, feitas com os modelos do Blockbench enviados pelo autor (`Recursos/monster4/modelos`). As
+texturas foram melhoradas a partir das originais, face por face, **sem ruído** e sem mover nenhuma UV: sombreamento por
+face, bordas mais escuras e um detalhe regular para cada bicho (o brilho da maçã, os anéis da beterraba, o pelo do
+Kazuo, as placas do Giga Lurker e o risco de velocidade do Speedon). O script é `Recursos/monster4/melhorar_texturas.py`,
+e as originais ficam em `Recursos/monster4/originais`. Os olhos do Kazuo e do Giga Lurker e as linhas laranja do
+Speedon brilham no escuro. Cada ação tem animação própria.
+
+| Mob | Vida | Dano | Velocidade | Onde nasce | Tamanho |
+| --- | --- | --- | --- | --- | --- |
+| Applenite | 4 | — | 0,35 | Planícies e florestas, em grupos de 2 a 4 | o do modelo (desde a 0.13.1) |
+| Beterabix | 8 | 5 | 0,35 | Planícies e florestas, em grupos de 2 a 4 | o do modelo (desde a 0.13.1) |
+| Speedon | 40 | 6 (+5 do raio) | 0,57 | Planícies e pradarias, só com chuva ou tempestade | o do modelo |
+| Killer Kazuo | 120 | 16 | 0,35 | Selvas, à noite | **3,6 vezes** (desde a 0.13.2; o dobro antes) |
+| Giga Lurker | 300 | 28 | 0,33 | Planícies e pradarias, à noite (raro) | **2,75 vezes** |
+
+O Kazuo, o Giga Lurker e o Speedon sobem degraus de um bloco.
+
+- **Applenite**: pacífico e pequeno. Anda bamboleando de um lado para o outro, com as folhas tremulando, e foge
+  quando apanha. **Qualquer semente** o atrai e faz dois deles se reproduzirem (o filhote tem metade do tamanho;
+  apaixonado, ele dá pulinhos e solta pétalas). Derruba **maçãs**.
+- **Beterabix**: neutro. Vive em paz e se reproduz com qualquer semente, mas **atacar um faz todos os Beterabix num
+  raio de 16 blocos** partirem para cima do agressor, com as folhas eriçadas e o corpo inclinado, dando **cabeçadas**.
+  A raiva passa quando o agressor morre, foge para longe ou está no modo criativo. Derruba **beterrabas**.
+- **Killer Kazuo**: um macaco gigante de pelo vermelho que sai das selvas à noite e caça animais, aldeões e jogadores
+  de forma **agressiva e caótica**:
+  - **bate no peito** e ruge quando escolhe uma vítima;
+  - durante a caça, dá **pulos repentinos para os lados**, nunca vindo em linha reta;
+  - de 4 a 12 blocos, **salta** sobre a vítima num arco alto, com os braços para trás;
+  - o **golpe esmagador** (os dois punhos erguidos e baixados juntos) **atordoa**: a vítima não anda nem ataca por
+    1,5 s, fica lenta por 5 s e, se for um jogador, fica com a visão girando; estrelas giram sobre a cabeça dela.
+  - Anda apoiado nos punhos. Derruba **couro, bananas e carne crua**.
+- **Giga Lurker**: um Grim Lurker gigantesco. Caça animais, aldeões e jogadores:
+  - **cospe veneno** de 8 a 28 blocos (14 de dano e Veneno II) e **envenena a cada mordida** (Veneno III);
+  - é **imune a veneno**;
+  - **monstros menores e mais fracos fogem de medo dele** (zumbis, esqueletos, aranhas, creepers...) num raio de 20
+    blocos; chefes nunca fogem;
+  - anda com as quatro pernas em pares, como uma aranha. Derruba **linha, couro e carne podre**, de 4 a 8 de cada
+    (o Grim Lurker derruba de 1 a 3).
+- **Speedon**: um corredor **supersônico** que só aparece em **chuvas e tempestades**. Caça animais, aldeões e jogadores:
+  - é tão rápido que **corre sobre a água** como se fosse chão (e volta à superfície se cair nela);
+  - **cada golpe faz cair um relâmpago na vítima**: mais 5 de dano e fogo por 4 s. O raio **não o fere**, e nenhum
+    raio pode feri-lo;
+  - deixa faíscas, um rastro de ar e respingos quando corre sobre a água. Derruba **pó de glowstone, ossos e
+    redstone** (desde a 0.16.0, **Fragmentos de Raio** no lugar da redstone).
+
+### Correções e extras
+
+- **Flighter**: não derruba mais o jogo quando o alvo do rasante morre. O rasante usava o alvo sem conferir se ele ainda
+  existia; quando o alvo morria (ou era esquecido) com o rasante já em andamento, o jogo travava. Agora o rasante só
+  termina e o Flighter sobe de novo.
+- **Guia de Campo**: agora tem 21 criaturas, cada nova com sua conquista. **Banco de Dados**: as 5 fichas novas (40
+  espécimes no total), com comentários do Nexus.
+- Os modelos Java são gerados por `Recursos/monster4/gerar_modelos.py`. A cabeça do Speedon passou a ser filha do
+  pescoço e a cauda ganhou uma ponta articulada, para nada se soltar nas animações.
+- **Sons**: todos são sons do Minecraft (assets da Mojang), com tom ajustado:
+  - Applenite: vinhas, slime e plantação;
+  - Beterabix: terra enraizada e o grito do bode;
+  - Killer Kazuo: urso-polar, ravager e o estrondo da explosão;
+  - Giga Lurker: aranha e o chamado do Grim Lurker, bem graves;
+  - Speedon: breeze, passos de cavalo e o trovão.
+- 7 gametests novos (`MonsterUpdate4GameTests`): atributos e tamanhos, reprodução com sementes, ataque em grupo do
+  Beterabix, atordoamento do Kazuo, mordida, cuspe e medo do Giga Lurker, raio e corrida sobre a água do Speedon, e o
+  rasante do Flighter sobrevivendo à morte da presa.
+
+## Modelos do Blockbench na pasta Recursos — versão 0.12.3
+
+Todo mob do mod agora tem o seu `.bbmodel` na pasta `Recursos`. Os que faltavam foram **gerados a partir dos
+próprios modelos Java do mod**, com a **textura atual embutida**, então abrem no Blockbench exatamente como aparecem
+no jogo, inclusive o que foi mudado em código depois do arquivo original (rearmações, a mandíbula do Royal
+Saurophaganax, o cubo do Lord Golem):
+
+`Bogaras`, `JumpyLurker`, `KingLurker`, `KokoSeko`, `LordGolem`, `MadeInSauron`, `MaterNaturaGaia`, `Megahorn`,
+`Monochromatic`, `NexusDrone`, `Pancake`, `Penasyd`, `RoyalSaurophaganax`, `Scathrax`, `Sukito`, `Xalthurion` e
+`Zasworder`.
+
+- Formato **Modded Entity** com UV em caixa, a mesma resolução de textura do mod. Cada parte do modelo Java vira um
+  grupo com o seu pivô e a sua rotação (os cubos girados viram grupos girados), então a hierarquia é a mesma usada
+  nas animações.
+- O script `Recursos/java2bbmodel.py` refaz os arquivos (rode na pasta do projeto depois de um build, que gera as
+  texturas e os modelos importados): `python Recursos/java2bbmodel.py`.
+- Conferido contra os originais que existiam (Royal Saurophaganax, Lord Golem, Zasworder e Penasyd): todos os cubos
+  ficam no mesmo lugar. A única diferença é um cubo do Penasyd, porque o arquivo antigo de backup é uma versão um
+  pouco diferente da que o mod usa.
+- Os que já estavam na pasta (Abacaxitos, Chupacabra, Dryoskel, Electronite, Grim Lurker, Harker, Kakareko,
+  Lushfiend, Mothok, Nexus Drake, Repolhiso, Vankyu e os da Monster Update III) ficaram como estavam.
+
+## Royal Saurophaganax — Anomalia (versão 0.12.0)
+
+### Ajustes — versão 0.12.2
+
+- **Fogo Escaldante mais rápido:** o sol voa ao **dobro da velocidade** (22 blocos por segundo; antes 11), ainda
+  perdendo força ao longo de 15 s.
+- **Cauda sem movimentos bizarros:** o balanço de quando ele está parado usava um relógio que dependia de quão rápido
+  ele andava; qualquer mudança de passo (começar, parar, desacelerar) fazia a cauda pular para outro ponto do balanço,
+  chicoteando para os lados. Agora o balanço da passada e o de quando está parado correm cada um no seu próprio ritmo,
+  só aparecendo e sumindo aos poucos. Os balanços das habilidades (Lança-chamas, Chuva de Magma e Fogo Escaldante)
+  também passaram a entrar e sair suavemente, em vez de cortar de uma vez quando a habilidade termina.
+
+### Ajustes — versão 0.12.1
+
+- **Royal Saurophaganax com o dobro do tamanho:** agora é desenhado com **quatro vezes** o tamanho do modelo (antes o
+  dobro): caixa de colisão de 6,4 × 7,6 blocos, uns 17 blocos do focinho à ponta da cauda. A boca (de onde saem o
+  fogo, as bolas e o sol), o vento do Mayfly e os borrões vermelhos acompanham a nova escala; as investidas do Mayfly
+  agora cruzam um anel de 15 blocos em volta da presa e acertam o que o corpo inteiro dele atravessa.
+- **Fogo Escaldante maior:** o sol chega a **26 blocos de diâmetro** (antes 13), continua maior que ele e perdendo
+  força ao longo de 15 s.
+- **Cauda sem tremer:** como desenhada, a ponta da cauda ficava abaixo dos pés e atravessava o chão a cada passo,
+  piscando. Agora a cauda é carregada um pouco erguida, nenhuma parte dobra para baixo além do nível da anterior, e o
+  pequeno balanço rápido que a fazia tremer foi tirado.
+- **Mandíbula refeita:** a de antes era uma barra fina, mais estreita que o focinho, pendurada abaixo dele e
+  articulada no meio da cabeça. Agora é **rente à cabeça** (o topo encosta na parte de baixo do focinho e do crânio),
+  tem a **largura do focinho na frente** e a **do crânio atrás**, e se articula **no fundo do crânio**, como a de um
+  terópode. A textura usa o mesmo cinza e o mesmo sombreamento da cabeça, com um lábio mais escuro, dentes só na
+  frente, gengiva por dentro e a garganta clara por baixo. As aberturas da boca ficaram um pouco menores, para a
+  mandíbula mais comprida não abrir demais.
+
+Uma **Anomalia**: um terópode enorme, cinza-ardósia, com uma **crista vermelho-alaranjada em brasa**, uma coroa de
+chifres amarelos e olhos verdes, desenhado com **quatro vezes o tamanho** do modelo desde a 0.12.1 (caixa de colisão de 6,4 × 7,6 blocos;
+uns 17 blocos do focinho à ponta da cauda; na 0.12.0 era o dobro). Ainda não tem invocação própria: surge pelo **Ovo Gerador de Royal
+Saurophaganax** (aba de chefes, logo depois de Nexus Drake). Ao morrer deixa o **Coração Escaldante** (mais blocos de
+magma, varas de blaze e blocos de osso), numa morte de chamas, lava e cinzas; a conquista **Evento de Extinção** é um
+desafio. Também tem página no Bestiário Torto (O Lagarto Coroado), entrada no banco de dados do computador (com
+comentário do Nexus, que o odeia) e barra de chefe própria (escamas de ardósia sobre um rio de fogo).
+
+### Atributos
+
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3200 | 380 | 25 | 0,55 | 1 | 512 blocos | 3 blocos |
+
+Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
+alcance e caça jogadores primeiro; ataca com uma mordida (a cabeça ganhou uma **mandíbula** que abre e fecha). Som
+ambiente e de dor: os do ravager, bem mais lentos e graves (com uma oitava abaixo por baixo); a morte e o rugido
+também vêm do ravager, desacelerados.
+
+### Passivas
+
+- **Absorção de Calor:** qualquer contato com fogo, lava ou blocos de magma cura **3% da vida máxima** (uma vez por
+  segundo enquanto durar o contato), com um clarão de chamas.
+- **Regeneração Contínua:** 20 de vida por segundo, um pouco a cada tick — mais rápida que a de todos os Anciãos
+  (Lord Golem regenera 14).
+- **Imune às próprias habilidades:** nem o fogo, nem as bolas de fogo e de magma, nem as explosões, nem o sol o ferem.
+
+### Habilidades
+
+| Habilidade | Quando | Recarga | Efeito |
+| --- | --- | --- | --- |
+| Lança-chamas | Alvo a até 50 blocos e visível; 35% | 12 s | Respira fundo por 0,75 s (o peito incha, a cabeça sobe, brasas na garganta) e solta por 3 s um **jato de fogo enorme e largo** da boca, um cone de partículas de fogo que alarga de meio bloco até **4 blocos de raio** e alcança **56 blocos**, seguindo a presa devagar. Tudo no cone leva **18 de dano por tick**, ignorando os i-frames, e fica **Carbonizado**. O chão onde o fogo bate é **carbonizado** também: madeira vira **bloco de carvão**, terra, pedra e areia viram **pedra-negra**, plantas, folhas, lã e neve queimam, e fica fogo por cima. |
+| Bolas de Fogo | Alvo entre 6 e 64 blocos e visível; 35% | 8 s | Cospe **de 3 a 5 bolas de fogo** da boca, uma a cada 0,3 s, cada uma um pouco desviada: **35 de dano** em quem acertar, e cada uma **explode** (com fogo). A cabeça dá um tranco a cada cuspida. |
+| Chuva de Magma | Alvo a até 48 blocos; 25% | 20 s | Empina, **ruge para o céu** e cospe um chafariz de lava para cima; então **20 bolas de magma** caem do céu ao longo de 3 s, a primeira em cima da presa e as outras espalhadas num raio de 14 blocos: **400 de dano** a tudo onde cada uma cai, uma **explosão** com fogo e **destroços em chamas** que deixam **blocos de magma e fogo** espalhados em volta da cratera. |
+| Fogo Escaldante | Alvo a 10 blocos ou mais; 15% | 45 s | Abre a boca ao máximo e, por 4 s, **incha uma bola de fogo colossal**, como um **sol** (até 26 blocos de diâmetro desde a 0.12.1, **maior que ele**), tremendo cada vez mais; então a **arremessa** na presa. O sol **não explode**: **apaga todos os blocos que toca** (menos bedrock e outros blocos inquebráveis, mas inclusive obsidiana), queima tudo que está dentro dele (**150 de dano por tick**) e **some com tudo o que estiver solto** (itens, orbes, flechas, TNT, blocos caindo). Ele **perde força aos poucos**, encolhendo ao longo de **15 s** até desaparecer. Se ele for interrompido antes do arremesso, o sol se apaga. Usa o áudio enviado, **sem a música de fundo**. |
+| Mayfly | Alvo a até 40 blocos; 25% | 25 s | Dispara contra a presa por 1,5 s **acumulando rajadas de vento azul** em volta (anéis de vento girando cada vez mais rápido e partículas de rajada) até ficar tão rápido que **some no vento**. Por 4 s, invisível e **impossível de atingir**, ele **atravessa a arena em volta da presa** de todas as direções, uma investida a cada 0,3 s (14 no total), cada uma deixando um **borrão vermelho espinhoso** (num anel de 15 blocos desde a 0.12.1): **200 de dano** a tudo no caminho de cada investida. Então **reaparece** ao lado da presa num estouro de vento. |
+
+**Carbonizado** (efeito novo, 8 s): a criatura fica queimando (a não ser na água), solta cinzas e fumaça e anda 25%
+mais devagar.
+
+Danos configuráveis em `ucdm-bosses.toml`, seção `saurophaganax` (`flamethrower`, `fireballs`, `magma_rain`,
+`scorching_fire`, `mayfly`); a passiva `heat_absorption` pode ser desligada.
+
+### Modelos, texturas e sons
+
+- **Modelo:** o do arquivo enviado, rearmado para nada se soltar nas animações: o **pescoço** carrega a cabeça, o
+  **tronco** carrega o pescoço, os dois bracinhos e uma **cauda em quatro partes** que balança como um chicote; a
+  cabeça ganhou uma **mandíbula** articulada (com dentes) para morder, cuspir e segurar o sol. As animações são feitas
+  em código (`SaurophaganaxModel`): passada pesada, respiração, a mordida, a inspiração e o jato do Lança-chamas, os
+  trancos das Bolas de Fogo, o rugido da Chuva de Magma, a boca escancarada e o tremor do Fogo Escaldante e a corrida
+  do Mayfly.
+- **Textura:** melhorada um pouco a partir da original, **sem ruído**: sombreamento suave nas faces, bordas mais
+  escuras, a crista graduada de um centro quente para bordas mais escuras e as marcas creme um pouco mais claras; a
+  boca ganhou gengiva e dentes. Uma camada de brilho faz os olhos verdes brilharem e a crista e os chifres
+  arderem (mais forte durante o Lança-chamas e o Fogo Escaldante).
+- **Feito para esta versão:** a **bola de fogo** (cubo de fogo com halo), a **bola de magma** (crosta preta e vermelha
+  com rachaduras que brilham), o **sol** do Fogo Escaldante (núcleo branco em camadas amarelas e laranja, coroa vermelha
+  e arcos de fogo girando, que avermelha e escurece ao perder força), o **jato de fogo**, o **vento azul** e o **borrão
+  vermelho** do Mayfly, o ovo, o Coração Escaldante, o ícone do Carbonizado, a barra de chefe e o desenho do Bestiário.
+- **Sons:** ambiente, dor, morte e rugido vêm dos sons originais do **ravager** (assets da Mojang, tirados do cache
+  local do jogo), desacelerados e mais graves. O **Fogo Escaldante** é o áudio enviado com a **música de fundo
+  removida** (separação das notas sustentadas do ruído do fogo). Os outros (Lança-chamas, cuspida, queda e impacto da
+  bola de magma, o sol em voo, vento, sumiço e investida do Mayfly) foram sintetizados do zero.
+
+### Outras mudanças
+
+- O Bestiário Torto ganhou uma quinta fileira de desenhos.
+- 10 gametests novos: atributos, imunidades e regeneração (maior que a dos Anciãos); a Absorção de Calor sobre
+  magma; o Lança-chamas atravessando dois alvos, carbonizando e incendiando; o chão carbonizado (carvão e
+  pedra-negra, bedrock intacta); as Bolas de Fogo; a Chuva de Magma (dano, magma e fogo nos destroços); o sol apagando
+  até obsidiana mas não bedrock, queimando, sumindo com itens e perdendo força; o sol crescendo na boca (maior que ele)
+  e se apagando se interrompido; e o Mayfly (some, não pode ser atingido, investidas de todos os lados, reaparece).
+
+## Tech Update II — versão 0.11.0
+
+### Ajustes — versão 0.11.1
+
+- **Expressões do Nexus:** as 15 expressões foram trocadas pelas da nova folha (algumas das antigas vinham cortadas).
+  Os retratos se encostam pelos chifres na folha, então cada um é separado seguindo os pixels visíveis a partir do
+  corpo (`Recursos/nexus/recortar_expressoes.py`): nenhum chifre fica cortado nem leva pedaços do vizinho.
+- **Janelas do computador UCDM:** abrir um app não deixa mais a janela atrás dos ícones da área de trabalho (os ícones
+  são itens, desenhados numa camada alta; a janela, os campos de texto, o Nexus e os avisos agora ficam acima deles).
+- **PC do Other Side com o Processador Nexus (ou a CPU do Electronite):** o tema verde vira **roxo** — fundos,
+  barras, bordas, botões e textos verdes passam para o mesmo tom em violeta, mantendo o brilho e a transparência
+  (o mapa do GPS continua com as cores do mundo). Com os outros processadores, o tema continua verde.
+
+
+O Computador UCDM virou um computador de verdade: área de trabalho, atalhos, aplicativos, rede e um assistente — o
+próprio **Nexus Drake**, que sobreviveu no seu processador. E ele também funciona com o mod **Other Side**, se estiver
+instalado (compatibilidade, não dependência: o UCDM roda normalmente sem ele).
+
+### Processadores
+
+O computador agora precisa de um **processador**, além da energia: sem um dos dois ele fica desligado (não abre, não
+recebe dados dos terminais). **Clique no computador com um processador** para instalar (o antigo volta para você);
+**agachado e com a mão vazia** você o tira. Quebrar o computador derruba o processador.
+
+| Tier | Processador | Como conseguir | Liga em | Consumo | Arquivos / pontos | Libera |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Processador Básico | `CRC` / `RIR` / `CRC` (cobre, redstone, ferro) | 3 s | 5 FE/t | 8 / — | Notas, calculadora, banco de dados, configurações |
+| 2 | Processador Avançado | `GQG` / `QPQ` / `GLG` (ouro, quartzo, básico, lápis) | 2 s | 8 FE/t | 16 / 16 | + Mensagens, GPS e mapa |
+| 3 | Processador Elite | `DAD` / `EPE` / `DRD` (diamante, ametista, esmeralda, avançado, bloco de redstone) | 1 s | 12 FE/t | 24 / 32 | + mais memória |
+| 4 | **Processador Nexus** | Drop do **Nexus Drake** | 0,5 s | 16 FE/t | 32 / 32 | + **Nexus como assistente** |
+| 5 | **CPU do Electronite** | Drop do **Electronite** (o troféu de sempre) | 0,2 s | 10 FE/t | 32 / 48 | + GPS até **50 mil blocos** e consumo menor |
+
+### Dispositivos
+
+- **Roteador Wi-Fi** (`" E "` / `IRI` / `ICI`: pérola do ender, ferro, redstone, comparador): coloque a até **8 blocos**
+  do computador para usar as **Mensagens**.
+- **Rastreador de Mapa** (`GMG` / `" I "` / `IRI`: vidro, mapa, ferro, redstone): a até **8 blocos** do computador,
+  liga o **GPS** e o **Mapa**, que alcançam **10 mil blocos** do rastreador (50 mil com a CPU do Electronite).
+- Com o Other Side instalado, o **Roteador Wi-Fi** e o **Rastreador de Mapa** dele também servem (com o Chip de
+  Eficiência no rastreador dele, o GPS chega a 50 mil blocos com qualquer processador de rede).
+
+### A área de trabalho
+
+Clicar no computador (ligado e com processador) abre o monitor: uma **tela de boot** (mais rápida quanto melhor o
+processador; com o Processador Nexus ela "é assumida" por ele), a **área de trabalho** com fundo e **atalhos** para os
+apps, e a **barra de tarefas** com o nome do computador (abre as configurações), o app aberto, o Nexus (silenciar),
+o roteador e o rastreador, a carga, o relógio do jogo e o botão de desligar.
+
+- **Banco de Dados:** o navegador da Fundação de sempre (fechar volta para a área de trabalho).
+- **Notas:** arquivos de texto (título e texto, até 4.000 caracteres) guardados no computador; novo, salvar e apagar.
+- **Mensagens:** conversa com todos os computadores conectados, mostrando o nome do computador e do jogador; o botão
+  **Local** manda as suas coordenadas, e o botão **GPS** numa mensagem com coordenadas as leva para o GPS.
+- **GPS:** pontos salvos (nome e X, Y, Z; **Aqui** preenche com a sua posição); **Seguir** mostra uma **seta violeta no
+  topo da tela** com o nome, a distância e a diferença de altura até o ponto (avisa se você sair do alcance do
+  rastreador ou se o ponto ficar em outra dimensão); ao chegar a 5 blocos, a navegação termina.
+- **Mapa:** o terreno visto de cima em volta do rastreador, com as cores dos mapas do jogo (só o que o mundo tem
+  carregado; o resto fica escuro), zoom de 1 a 32 blocos por pixel, setas para mover, botões para voltar ao
+  rastreador ou a você, e marcadores dos pontos (dourado), do rastreador (vermelho) e seu (branco). Clicar no mapa
+  manda aquele lugar para o GPS.
+- **Calculadora:** as quatro operações (também pelo teclado numérico).
+- **Configurações:** **renomear** o computador (é o nome que os outros veem nas mensagens), escolher entre 4 **fundos**
+  (Fundação, Vortex, Selva e Noite), mostrar ou esconder cada **atalho**, silenciar o Nexus e ver o sistema (processador,
+  energia e consumo, dispositivos, arquivos, pontos e espécimes no banco).
+- **Atalhos de teclado:** Ctrl+B banco · Ctrl+N notas · Ctrl+M mensagens · Ctrl+G GPS · Ctrl+L mapa · Ctrl+K
+  calculadora · Ctrl+O configurações · Ctrl+S salvar o arquivo · F1 ajuda do Nexus · Esc fecha a janela (e depois o
+  computador).
+
+### Nexus, o assistente
+
+Com o **Processador Nexus** (ou a CPU do Electronite), o Nexus Drake fica no canto da tela, com as **15 expressões**
+enviadas, e fala num balão com o texto aparecendo aos poucos. Agressivo, intelectual e arrogante — o oposto da Saf:
+
+- No primeiro boot ele **assume o sistema** e se apresenta ("Então é você: o primata que derrubou a Anomalia do Núcleo
+  Violeta..."); depois, cumprimenta a cada vez (e se espanta ao rodar na CPU do Electronite).
+- Um menu de conversa: ajuda sobre cada app e sobre os processadores, quem ele é, o banco de dados, elogios (que ele
+  aceita com desdém) e tchau.
+- **Comenta** o que você faz: abrir cada app, salvar, apagar, enviar, seguir um ponto, usar a calculadora ("na frente de
+  MIM?"), faltar roteador ou rastreador, processador fraco demais, memória cheia, mensagem nova, energia acabando e
+  desligar; e solta comentários de vez em quando se você o deixar parado.
+- Não gosta de ser **cutucado**: clicar no rosto dele tem quatro respostas cada vez mais irritadas (clicar enquanto
+  ele fala termina a frase).
+- No **banco de dados**, ele aparece no canto do navegador com uma **fala exclusiva para cada página**: a inicial, a
+  busca, as fichas trancadas e **cada um dos 34 monstros e chefes** (sobre a própria ficha: "a única escrita sobre um
+  gênio"). Clicar nele esconde ou mostra o balão.
+- Dá para silenciá-lo nas configurações ou na barra de tarefas.
+
+### Compatibilidade com o Other Side
+
+- Todos os processadores do UCDM também funcionam no **computador do Other Side**: os três fabricados rodam o sistema
+  básico dele; o **Processador Nexus** e a **CPU do Electronite** rodam o sistema completo (Chat Wi-Fi, GPS...), mas com
+  o **Nexus no lugar da Saf**: o rosto dele, a versão dele de cada fala e resposta da Saf, e "NexusOS" no sistema.
+- As **mensagens** dos dois computadores são a mesma rede: com o Other Side instalado, o app Mensagens do UCDM usa o
+  Wi-Fi do Other Side, e os computadores dos dois mods conversam entre si.
+- O roteador e o rastreador do Other Side servem para o computador UCDM (veja acima).
+- Tudo isso só liga quando o Other Side está instalado: o UCDM não precisa dele. O Other Side 1.39.0 pede NeoForge
+  21.1.259 ou mais novo.
+
+### Outras mudanças
+
+- O **Nexus Drake** agora também deixa o **Processador Nexus**; a **CPU do Electronite** continua sendo o troféu dele
+  e virou o processador mais forte.
+- Novos itens na aba UCDM — Tecnologia: os quatro processadores (a CPU do Electronite também aparece ali), o
+  Roteador Wi-Fi e o Rastreador de Mapa.
+- 7 gametests novos: processador obrigatório e tiers; notas, nome, fundo e atalhos guardados; dispositivos e alcance do
+  GPS; mensagens entre computadores; GPS (alcance, seguir, chegada) e mapa; o processador caindo ao quebrar o
+  computador; e a compatibilidade com o Other Side (processadores no computador dele, Wi-Fi compartilhado, o roteador
+  dele no computador UCDM e o Nexus marcado no computador dele), que só roda com o Other Side instalado
+  (`./gradlew runGameTestServer -PwithOtherside -Pneo_version=21.1.259`).
+
+## Lord Golem — Ancião Ideal (versão 0.10.0)
+
+### Ajustes — versão 0.10.2
+
+- **Tatu Escalado:** o cubo agora gira para o lado certo enquanto rola (o topo vai para a frente, na direção em que
+  ele avança); antes girava ao contrário, como se rolasse de ré.
+- **Pedrada Municipal maior:** o pedaço arrancado agora pega **até 90 blocos** num raio de 4 (antes, 30 num raio de
+  2,5), e o pedregulho fica bem maior (desenhado com mais blocos, caixa de colisão de 4 × 4).
+- **Cratera muito maior:** o raio da cratera passou a ser o dobro do tamanho do pedregulho mais 3 blocos (cerca de
+  8,5 blocos com um pedregulho cheio; antes, cerca de 3). Só uma pequena parte dos blocos cai como item, para a
+  cratera não ficar soterrada de itens.
+- O gametest da Pedrada confere que a cratera abre pelo menos 100 blocos do chão.
+
+### Ajustes — versão 0.10.1
+
+- **Lord Golem 50% maior:** agora é desenhado com o **triplo** do tamanho do modelo (antes o dobro): 12,75 blocos de
+  altura e caixa de colisão de 6,75 × 12,75. O olho, as mãos (que seguram o pedregulho) e o ponto de onde sai o laser
+  acompanham a nova escala.
+- **Pedrada Municipal quebra blocos:** ao bater (no chão, numa parede ou num alvo), o pedregulho abre uma **cratera**
+  num raio de cerca de 3 blocos, quebrando tudo menos bedrock e blocos com conteúdo (baús, máquinas...); parte dos
+  blocos quebrados cai como item.
+- O gametest da Pedrada Municipal agora confere também a cratera.
+
+Um **Ancião**: um construto gigantesco de pedra preta com linhas de luz **ciano** e um único **olho vermelho**,
+desenhado com o **triplo do tamanho** do modelo (caixa de colisão de 6,75 × 12,75 blocos; o dobro na 0.10.0). Ainda não tem invocação
+própria: surge pelo **Ovo Gerador de Lord Golem** (aba de chefes, logo depois de Xal'thurion). Ao morrer deixa o
+**Núcleo Ideal** (mais blocos de ferro, diamantes e blocos de redstone), numa morte de faíscas elétricas e poeira
+ciano; a conquista **Fim Nada Ideal** é um desafio. Também tem página no Bestiário Torto, entrada no banco de dados
+do supercomputador e barra de chefe própria (pedra preta com corrente ciano).
+
+### Atributos
+
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3000 | 300 | 32 | 0,4 | 1 | 512 blocos | 3 blocos |
+
+Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
+alcance e caça jogadores primeiro; o soco joga o alvo para cima, como o de um golem de ferro. Som ambiente e de dor:
+os do blaze, bem mais lentos e graves (o de dor com uma oitava abaixo); a morte é o grito de morte do blaze,
+também desacelerado.
+
+### Passivas
+
+- **Regeneração Contínua:** 14 de vida por segundo, um pouco a cada tick — mais rápida que a de todos os outros
+  Anciãos (King Lurker e Xal'thurion regeneram 10; Mothok e Lushfiend, 4).
+- **Imune às próprias habilidades:** nem o laser, nem a explosão, nem os espinhos, nem o pedregulho o ferem.
+
+### Habilidades
+
+| Habilidade | Quando | Recarga | Efeito |
+| --- | --- | --- | --- |
+| Raio Ocular Elite | Alvo a até 36 blocos e visível; 35% | 13 s | Junta luz vermelha no olho por 0,8 s e dispara por 3 s um **feixe vermelho largo**, com núcleo branco, que segue a presa devagar (dá para fugir dele). Tudo no feixe leva **32 de dano por tick**, ignorando os i-frames, e **pega fogo**. Parado num bloco, o laser o **esquenta até derreter** (cerca de 0,8 tick por ponto de dureza: obsidiana e netherita cedem em 2 s; bedrock nunca) e acende fogo onde bate. |
+| Raio Concentrado | 30% das vezes que usa o Raio Ocular | 21 s | O laser fica **enorme** (2,6 vezes mais largo), **dobra o dano** (64 por tick) e alcança **64 blocos** (o normal, 40): **desintegra quase tudo** num raio de 3 blocos em volta do ponto que toca, incendiando a área. |
+| Tatu Escalado | Alvo entre 8 e 40 blocos; 30% | 18 s | Dobra-se num **cubo preto e ciano** e sai **rolando** a 20 blocos por segundo por 3 s, virando devagar atrás da presa (mesmo que uma parede a esconda): **500 de dano** a cada alvo que atropela (uma vez por rolada) e **destrói os blocos no caminho** (o chão por onde rola fica). |
+| Explosão Ideal | Alvos a até 9 blocos (sempre com 2 ou mais) | 22 s | Ergue os braços enquanto luz ciano corre pelas linhas do corpo por 1,5 s, e então uma **esfera ciano** se expande até **9 blocos**: **600 de dano e Paralisia** (5 s) a todos os alvos na área. |
+| Espinhos Ideais | Alvo a até 24 blocos; 30% | 15 s | Ergue os punhos e soca o chão; rachaduras ciano correm pela terra e **espinhos gigantes pretos e ciano** irrompem sob **até 10 alvos** (com espinhos menores em volta): **300 de dano e Paralisia** (3 s) a cada um. |
+| Pedrada Municipal | Alvo entre 6 e 40 blocos e visível; 30% | 16 s | Crava as mãos no chão (ou na parede à frente, se houver) e **arranca um pedaço enorme** (até 90 blocos, num raio de 4, desde a 0.10.2), ergue-o acima da cabeça e o **arremessa** em arco no alvo: ao bater, **800 de dano** a tudo em volta do impacto e uma **cratera** nos blocos onde cai (desde a 0.10.1). O pedregulho é feito dos **próprios blocos arrancados** (até três tipos diferentes). |
+
+Danos configuráveis em `ucdm-bosses.toml`, seção `lord_golem` (`eye_laser`, `concentrated_laser`, `armadillo`,
+`ideal_explosion`, `ideal_spikes`, `municipal_boulder`).
+
+### Modelos, texturas e sons
+
+- **Modelo:** o do arquivo enviado, com o tronco dobrando na cintura e carregando a cabeça e os dois braços, para nada
+  se soltar nas animações. Foram criados um **cubo** para o Tatu Escalado (preto e ciano, com painéis concêntricos e um
+  núcleo de luz em cada face), o **Espinho Ideal** (quatro andares, preto com arestas e veios ciano que brilham) e o
+  **pedregulho**, que é desenhado com os blocos de verdade.
+- **Textura:** melhorada um pouco a partir da original, **sem ruído**: sombreamento suave nas faces da pedra preta e um
+  chanfro escuro logo dentro de cada linha ciano, para as linhas parecerem luz embutida; o olho ficou como desenhado.
+  Uma camada de brilho faz as linhas ciano e o olho brilharem (mais forte ao carregar a explosão e ao rolar). A
+  textura passou a ter 256×256 (a original de 128×128 fica no canto, com os mesmos UVs) para caber o cubo.
+- **Feito para esta versão:** o ovo, o Núcleo Ideal, a barra de chefe e o desenho do Bestiário.
+- **Sons:** ambiente, dor e morte vêm dos sons originais do blaze (assets da Mojang, tirados do cache local do jogo),
+  desacelerados; os das habilidades (laser, Raio Concentrado, transformação, rolagem, Explosão Ideal, espinhos,
+  arrancar e arremessar o pedregulho) foram sintetizados do zero. As animações são feitas em código (`LordGolemModel`).
+
+### Outras mudanças
+
+- **Xal'thurion:** a cabeça não se solta mais do corpo nas animações. Ela estava presa ao modelo-raiz (não ao tronco)
+  e girava em torno do meio dela; quando o tronco "respirava", a cabeça avançava no Raio da Morte ou pendia na morte,
+  abria um vão. Agora é filha do tronco e gira no pescoço; a respiração só alarga o peito e o Raio da Morte inclina a
+  cabeça em vez de empurrá-la.
+- 8 gametests novos: atributos, imunidades e regeneração (maior que a de todos os Anciãos); o laser atravessando dois
+  alvos e incendiando; o laser derretendo obsidiana mas não bedrock; o Raio Concentrado desintegrando o chão; o Tatu
+  Escalado atravessando uma parede e atropelando; a Explosão Ideal; os Espinhos Ideais em até 10 alvos; e a Pedrada
+  Municipal.
+
+## Xal'thurion — Ancião da Humanidade (versão 0.9.0)
+
+Um **Ancião**: um gigante dourado e preto com corpo de centauro, **quatro patas**, **quatro braços**, uma cauda,
+uma coroa de chifres e **seis olhos**, desenhado com o **dobro do tamanho** do modelo (caixa de colisão de
+5 × 12,2 blocos). Desde a 0.17.0 é invocado lendo o **Livro Proibido** numa mesa de encantamento (veja
+**Invocações**); também surge pelo **Ovo Gerador de Xal'thurion** (aba de chefes, logo depois do King Lurker e
+do Megahorn). Ao morrer deixa o **Chifre de Xal'thurion** (mais ouro e rosas de wither),
+numa morte de fumaça preta, faíscas douradas e almas; a conquista **Seis Olhos Fechados** é um desafio. Também tem
+página no Bestiário Torto, entrada no banco de dados do supercomputador e barra de chefe própria (preta com faixas
+de ouro).
+
+### Atributos
+
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2600 | 280 | 20 | 0,45 | 1 | 512 blocos | 3 blocos |
+
+Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
+alcance e caça jogadores primeiro. Som ambiente: a **risada** enviada; som de dor: o do devastador bem mais lento e
+grave (com uma oitava abaixo).
+
+### Passivas
+
+- **Regeneração Contínua:** 10 de vida por segundo, um pouco a cada tick — mais rápida que a de qualquer Demônio do
+  Pentágono (Scathrax, o mais rápido deles, regenera 6).
+- **Imune às próprias habilidades:** nem as habilidades nem o demônio que invoca o ferem.
+- **Supremacia Demoníaca:** nenhum Demônio do Pentágono (Kakareko, Penasyd, Scathrax, Dryoskel, Vankyu) nem
+  Demônio Primordial (Zasworder) o escolhe como alvo, o provoca ou o fere, em nenhuma hipótese: nem com golpes, nem
+  com habilidades, nem guardando o golpe na memória.
+
+### Habilidades
+
+| Habilidade | Quando | Recarga | Efeito |
+| --- | --- | --- | --- |
+| Raio da Morte | Alvo a até 44 blocos e visível; 35% | 14 s | Abre os quatro braços e os seis olhos acendem por 1 s; depois dispara por 2 s **um feixe preto com contorno dourado de cada olho**, em **até 6 alvos** (um feixe para cada; com menos alvos, mais de um olho mira o mesmo): **25 de dano e Wither II por tick**, ignorando os i-frames. Blocos bloqueiam o feixe. |
+| Salto Temporal | Alvo a mais de 12 blocos, acima, ou fora de alcance; às vezes até de perto | 6 s | Agacha e se arremessa em altíssima velocidade (0,3 s) para um ponto **ao lado da presa, de qualquer lado** — quase um teletransporte —, deixando um rastro de vultos pretos e faíscas douradas. |
+| Explosão Demoníaca | Alvos a até 8 blocos (sempre com 2 ou mais) | 21 s | Ergue as quatro mãos enquanto ouro e preto giram para dentro dele por 1,5 s, e então uma **esfera amarela e preta** se expande até **8 blocos**: **360 de dano e Wither II** (8 s) a todos os alvos na área, que são jogados para trás. |
+| Telecinese Demoníaca | Alvo a até 24 blocos e visível; 30% | 15 s | Leva as mãos de cima às têmporas e estende as de baixo: **esferas translúcidas pretas e amarelas** saem dos chifres até até **4 alvos**, que flutuam dentro de uma casca das mesmas cores, presos no ar por 1,3 s, e então cada um é jogado **para cima**, **para longe** ou **puxado até os pés dele**. A telecinese em si não causa dano: só a queda ou a batida depois. |
+| Pentágono | 12%, se não houver um demônio dele | 75 s | Traça no chão, à frente, um **pentagrama dourado** que solta fumaça preta, com as quatro mãos desenhando a estrela no ar: sobe **um dos 5 Demônios do Pentágono**, sorteado, que caça a presa dele por **45 s** e então se desfaz em fumaça preta e dourada. O demônio não ataca Xal'thurion, nenhuma habilidade de um fere o outro, e ele também se desfaz se Xal'thurion morrer. Morto, ele **não deixa drops, XP nem conta para a conquista** daquele chefe. |
+| Destrinchar | Alvo a até 22 blocos; 35% | 11 s | Os quatro braços cortam um depois do outro, rápido: **6 a 11 cortes** como os de Zasworder e Scathrax, **pretos com contorno dourado**, a cada 0,15 s — um sim, um não na direção da presa, os outros em direções aleatórias. Cada corte causa **180** e alcança **24 blocos** (os de Scathrax, 15), cavando uma fenda no terreno. |
+
+Danos configuráveis em `ucdm-bosses.toml`, seção `xalthurion` (`death_ray`, `demonic_explosion`, `dissect`), e
+passiva `demonic_supremacy`.
+
+### Sons e texturas
+
+A risada é o arquivo enviado (convertido para mono, para soar no lugar certo). O som de dor foi feito a partir do
+som original do devastador (asset da Mojang, tirado do cache local do jogo), desacelerado. Os sons das habilidades
+(Raio da Morte, Explosão Demoníaca, Telecinese, Pentágono, Salto Temporal e Destrinchar) foram sintetizados do zero.
+A textura foi melhorada a partir da original **sem ruído**: sombreamento suave em cada face (topo mais claro, base
+mais escura, um gradiente vertical e bordas escurecidas), um chanfro quente onde as faixas pretas encontram o ouro e
+um brilho fino acima delas; olhos, boca e marcas ficaram como desenhados. Os seis olhos têm uma camada de brilho que
+se intensifica durante o Raio da Morte. O ovo, o chifre, a barra de chefe e o desenho do Bestiário foram feitos
+para esta versão. As animações são feitas em código (`XalthurionModel`): andar em quatro patas, golpe com os quatro
+braços e uma pose para cada habilidade.
+
+### Outras mudanças
+
+- As regras de lacaios (presa compartilhada, sem fogo amigo) agora também valem para o demônio do Pentágono.
+- 8 gametests novos: atributos, imunidades e regeneração; Supremacia Demoníaca; Raio da Morte em seis alvos;
+  Explosão Demoníaca; Telecinese; Pentágono (um demônio leal, que se desfaz sem drops ao morrer e após o tempo);
+  Destrinchar; e Salto Temporal.
+
+## King Lurker — Ancião dos Monstros (versão 0.8.0)
+
+### Ajustes — versão 0.8.2
+
+- **Texturas mais limpas:** as texturas do King Lurker e do Megahorn não têm mais o padrão de bolinhas (o ruído
+  pixel a pixel, os pontinhos espalhados e as grades de pontos no ouro e nos chifres). Ficaram o sombreamento das
+  faces, as placas de quitina, o brilho dos élitros e as veias das asas, agora em linhas contínuas.
+- **Logo do mod:** a lista de mods do NeoForge mostra o logo do UCDM (`ucdm_logo.png`, na raiz do JAR).
+
+### Ajustes — versão 0.8.1
+
+- **Nome:** a barra de chefe (e o nome dele) agora diz **King Lurker, the Elder of Monsters** (em português,
+  *King Lurker, o Ancião dos Monstros*).
+- **Megahorn maior:** desenhado com **40%** do tamanho do modelo (antes 30%): 3,5 blocos de altura e caixa de
+  colisão de 1,2 × 3,5. Os mísseis e a nuvem de veneno saem dos punhos e do nariz na nova escala.
+- **Nunca chama chefes de outros mods:** Meus Filhos recusa qualquer chefe, mesmo os que não usam a tag
+  `c:bosses`: os deste mod, os com a tag, os com mais de 500 de vida base (mais que qualquer monstro comum; o Warden
+  tem 500) e os feitos como chefe, isto é, cuja classe (ou uma classe-mãe) guarda a própria barra de chefe ou tem
+  "Boss" no nome, que é como a maioria dos mods faz os seus. Cada monstro criado é conferido de novo antes de entrar
+  na luta. As mesmas regras dizem quais chefes ficam fora da Supremacia Monstruosa Avançada (esses ainda podem
+  lutar com ele).
+- 1 gametest novo (nenhum chefe na lista de chamados; o Wither e o Dryoskel não se curvam a ele, um zumbi sim) e o
+  de Meus Filhos confere que nenhum chamado é chefe.
+
+Um **Ancião**, como Mothok e Lushfiend: o rei dos Grim Lurkers e Jumpy Lurkers, um lurker coroado desenhado com o
+**dobro do tamanho** do modelo (caixa de colisão de 6,5 × 7,2 blocos), olhos vermelhos e uma gema violeta na testa.
+Ainda não tem invocação própria: surge pelo **Ovo Gerador de King Lurker** (aba de chefes, logo depois de
+Lushfiend). Ao morrer deixa a **Coroa do King Lurker** (mais linha e olhos de aranha), numa morte de faíscas
+laranja e violeta; a conquista **Vida Longa ao Rei... Só Que Não** é um desafio. Também tem página no Bestiário
+Torto, entrada no banco de dados do supercomputador e barra de chefe própria (quitina escura com ouro derretido).
+
+### Atributos
+
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2400 | 260 | 16 | 0,5 | 1 | 512 blocos | 3 blocos |
+
+Imune a fogo, explosões, efeitos de poção, queda e cactos (e não fica preso em teias nem arbustos de bagas).
+Escala paredes como uma aranha e quebra blocos (menos bedrock) para manter o alvo ao alcance; caça jogadores
+primeiro. Som ambiente: o chamado do Grim Lurker bem mais lento e grave; som de dor: o grito da aranha bem mais
+lento e grave (com uma oitava abaixo).
+
+### Passivas
+
+- **Regeneração Contínua:** 10 de vida por segundo, um pouco a cada tick — mais rápida que a de qualquer Demônio do
+  Pentágono (Scathrax, o mais rápido deles, regenera 6).
+- **Imune às próprias habilidades:** nem as habilidades, nem os filhos, nem os soldados o ferem.
+- **Supremacia Monstruosa Avançada:** nenhum monstro, a não ser chefes, o escolhe como alvo, o provoca ou o fere, em
+  nenhuma circunstância — nem os de "cérebro" (piglins e afins), nem os de outros mods, nem guardando o golpe na
+  memória. Em troca, ele também não caça esses monstros: são os súditos dele.
+- **Sentido Sobrenatural:** desvia de **100% dos projéteis** (vê os que vêm na direção dele e sai da frente antes do
+  impacto) e de **60% dos golpes corpo a corpo**. Cada esquiva tem animação própria: para a esquerda, para a direita,
+  para trás (empinando, com as garras em guarda), avançando por baixo do golpe ou num **salto** de 1,2 s com as
+  pernas encolhidas e meia volta no ar.
+
+### Habilidades
+
+| Habilidade | Quando | Recarga | Efeito |
+| --- | --- | --- | --- |
+| Campo de Força | Abaixo de 60% de vida (30%), ou raramente | 25 s | Empina com as garras abertas e se fecha numa **esfera laranja** com faixas de luz girando: **invulnerável a qualquer dano** por **5 s** (menos `/kill`); a esfera pisca antes de se desfazer. |
+| Meus Filhos | 12%, se tiver menos de 8 filhos | 70 s | Ruge para o céu e pisa forte: surgem **10 a 18 monstros de tipos diferentes** (qualquer monstro registrado, inclusive de outros mods, **sem o limite de 100 de vida** do Dryoskel; nunca chefes nem os marcados como chefe por outros mods, wither, dragão, guardiões ou gigantes), com **o triplo da vida e do dano base** e **60% mais rápidos**. Ficam com uma **película dourada** pulsando sobre a textura, não mudam de alvo, não se ferem entre si, não são atingidos pelas habilidades dele, **erguem campos de força próprios** (3 s, no máximo a cada 15 s) e, quando ele morre, **definham um a um**. |
+| Raio Gama | Alvo a até 44 blocos e visível; 35% | 13 s | Agacha e junta luz violeta na testa por 1 s, depois dispara por 1,5 s um **feixe violeta** grosso, com núcleo branco e uma espiral de luz, em **até 3 alvos**, um feixe para cada: **22 de dano por tick**, ignorando os i-frames. Blocos bloqueiam o feixe. |
+| Salto Temporal | Alvo a mais de 12 blocos, acima, ou fora de alcance; às vezes até de perto | 6 s | Agacha e se arremessa em altíssima velocidade (0,3 s) para um ponto **ao lado da presa, de qualquer lado** — quase um teletransporte —, deixando um rastro de fendas de luz e faíscas laranja. |
+| Explosão Monstruosa | Alvos a até 8 blocos (sempre com 2 ou mais) | 20 s | Encolhe-se, inchando e tremendo, enquanto energia laranja e verde gira para dentro dele por 1,5 s, e então explode numa **esfera laranja e verde** que se expande até **8 blocos**: **300 de dano** a todos os alvos na área, que são jogados para trás. |
+| Soldados | 14%, se tiver menos de 4 Megahorns | 50 s | Chama de **2 a 6 Megahorns**. Nenhum lado é afetado pelas habilidades do outro. |
+
+Danos configuráveis em `ucdm-bosses.toml`, seção `king_lurker` (`gamma_ray`, `monstrous_explosion`), e passivas
+`supernatural_sense` e `advanced_supremacy`.
+
+### Megahorn
+
+O soldado do King Lurker: um enorme **besouro-rinoceronte violeta** que anda em duas pernas, desenhado com **40% do
+tamanho** do modelo (3,5 blocos de altura; 30% na 0.8.0). Ganhou **asas de besouro**: dois élitros rígidos nas costas e, dobradas
+dentro deles, as asas membranosas — fechadas, cada asa fica dentro do seu élitro, então uma nunca aparece através da
+outra, e as duas usam linhas livres da textura (sem sobrepor nenhuma parte do modelo). No voo os élitros se abrem e
+as membranas batem. Também tem ovo gerador próprio (logo depois do ovo do King Lurker) e entrada no banco de dados.
+
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
+| --- | --- | --- | --- | --- | --- | --- |
+| 240 | 50 | 10 | 0,4 | 1 | 512 blocos | 2 blocos |
+
+Imune a efeitos de poção, queda e cactos; quebra blocos (menos bedrock) para chegar ao alvo — andando abre um túnel
+reto, voando fura direto até ele, para cima ou para baixo. Sons de aranha e de devastador misturados e totalmente
+distorcidos.
+
+- **Míssil de Punho:** mira um ou os dois braços e dispara o punho num jato de fogo; ele se curva um pouco atrás da
+  presa e **explode ao tocar** (18 de dano no impacto, mais a explosão, que não quebra blocos).
+- **Voo:** mais rápido do que andando. Alterna entre voar e andar na batalha, e sempre voa quando a presa está alta
+  demais ou ele não acha caminho.
+- **Nuvem de Veneno:** joga a cabeça para trás e sopra uma nuvem verde pelo espinho do nariz, que fica no ar por 3 s
+  e envenena (Veneno II) **todos num raio de 4 blocos** — menos o próprio lado.
+- **Esquiva:** **20%** de chance de esquivar de qualquer ataque, para o lado ou para cima (com as asas abrindo),
+  com animações próprias.
+
+### Sons e texturas
+
+Os sons de dor e de rugido do King Lurker e os do Megahorn foram feitos a partir dos sons originais do Minecraft
+(aranha e devastador, assets da Mojang tirados do cache local do jogo): desacelerados para o King, misturados e
+distorcidos (modulação em anel, bitcrusher e saturação) para o Megahorn. O som ambiente do King vem do chamado do
+Grim Lurker do próprio mod. Os sons das habilidades (campo de força, Raio Gama, Salto Temporal, Explosão Monstruosa,
+asas, míssil e veneno) foram sintetizados do zero. As texturas foram melhoradas a partir das originais
+(`king_lurker.bbmodel` e `megahorn.bbmodel`), mantendo o mapeamento UV; as asas do Megahorn, os ovos, a coroa, o
+ícone do efeito, a barra de chefe e o desenho do Bestiário foram feitos para esta versão. As animações são feitas em
+código (`KingLurkerModel` e `MegahornModel`).
+
+### Outras mudanças
+
+- As regras de lacaios do Dryoskel (presa compartilhada, sem fogo amigo, definhar depois que o mestre morre) agora
+  servem para qualquer mestre, e valem também para os filhos e soldados do King Lurker.
+- 13 gametests novos: atributos, imunidades e regeneração; supremacia; esquivas (100% dos projéteis e cerca de 60%
+  dos golpes); campo de força; Meus Filhos; Raio Gama em três alvos; Explosão Monstruosa; Salto Temporal; Soldados;
+  e, do Megahorn, atributos e esquiva de 20%, mísseis, nuvem de veneno e voo até uma presa no alto.
+
+## Chave Inglesa — versão 0.7.1
+
+- **Chave Inglesa** (4 lingotes de ferro, na aba da Tech; tag `c:tools/wrench`). Use num braço de um cabo para
+  escolher se ele **entrega** naquele bloco ou **extrai** dele.
+  - Só funciona nos lados em que o cabo já está ligado a uma máquina ou recipiente. Num lado sem nada, ou ligado a
+    outro cabo, ela avisa e não muda nada.
+  - Clicar no núcleo do cabo escolhe o lado da face clicada; clicar num braço escolhe aquele braço.
+  - Um aviso na barra de ação diz o que o lado passou a fazer.
+- O **Cabo de Energia** agora também extrai: um braço extraindo puxa até 4 000 FE/t do bloco (de qualquer mod que
+  deixe tirar energia) e manda para as máquinas ligadas nos braços que entregam. Ele só tira o que a rede tem espaço
+  para receber, então nada se perde. Aparece uma flange amarela e preta nesse braço.
+  - Um braço extraindo de uma bateria leva a carga dela, inclusive para outra bateria. Sem a chave, uma bateria
+    continua não empurrando energia para outra pelo cabo.
+- O **Cabo de Itens** não muda de lado com a mão vazia: agora é com a chave. A flange laranja continua marcando os
+  lados que extraem.
+- Lados que extraem nunca recebem nada da rede.
+- 2 gametests novos: um braço puxando a carga de uma bateria para outra sem perder energia, e a chave só mudando
+  lados ligados a um bloco.
+
+## Cabos e ajustes da Update I — versão 0.7.0
+
+### Cabos
+
+Dois cabos novos, na aba da Tech. Eles se ligam sozinhos às máquinas, aos baús e a outros cabos do mesmo tipo
+encostados neles, e funcionam com blocos de outros mods que usem energia FE ou inventários do NeoForge.
+
+- **Cabo de Energia** (8 por receita: alga seca, lingotes de cobre e redstone).
+  - Não guarda energia: o que um gerador ou bateria envia para o cabo vai na hora para as máquinas nas outras pontas,
+    dividido igualmente, até 4 000 FE/t por envio.
+  - Uma bateria não passa energia para outra bateria pelo cabo (como já acontecia quando elas se encostam). Assim um
+    banco de baterias não fica jogando carga de um lado para o outro.
+- **Cabo de Itens** (8 por receita: lingotes de ferro, vidro e um funil).
+  - Clique com a mão vazia no braço do cabo que encosta num baú ou máquina: ele passa a **puxar** itens dali e ganha uma
+    flange laranja e preta. Clique de novo para voltar a entregar.
+  - Cada lado que puxa leva até 8 itens a cada 8 ticks (20 itens por segundo) para os outros recipientes ligados à
+    rede, revezando entre eles.
+  - Funis e canos de outros mods também podem jogar itens dentro do cabo, que os entrega do mesmo jeito.
+  - Com o Triturador: puxar de um baú de minérios e entregar no triturador; em outra rede, puxar do triturador (só sai o
+    pó) e entregar num baú.
+
+### Ajustes
+
+- A dica da barra de energia nos painéis das máquinas aparecia ilegível com o JEI instalado: a dica "Mostrar receitas"
+  do JEI era desenhada por cima. Agora só aparece a energia, e clicar na barra continua abrindo a Energia UCDM. Os
+  números usam espaço como separador de milhar (`50 000 FE`), que a fonte do jogo sempre tem.
+- Triturador: blocos de minério de **metal** (os que têm lingote ou minério bruto, além dos detritos ancestrais) rendem
+  **3 pós**; blocos de minério de **gema** (diamante, esmeralda, lápis-lazúli, quartzo, megânio, e também redstone e
+  carvão) rendem **2**. Minério bruto continua rendendo 2.
+- A textura do Minério de Adamantita agora é o minério de ferro de ardósia com as manchas em azul-marinho.
+- 2 gametests novos (`CableGameTests`): energia pelo cabo até o triturador sem passar de bateria para bateria, e itens
+  puxados de um baú para outro.
+
+## Update I — versão 0.6.0
+
+Dois minérios novos com equipamento próprio, o Triturador e a integração com o JEI. Tudo de equipamento fica na aba
+nova **UCDM — Materiais**.
+
+### Megânio (meganium)
+
+- **Minério de Megânio** e a versão de ardósia aparecem de y 10 a y -55, na pedra e na ardósia.
+  - São um pouco mais raros que o diamante: 4 veios pequenos por chunk e, de vez em quando, um veio grande.
+  - Precisam de picareta de diamante ou melhor.
+  - Dropam a gema **Megânio** direto (Fortuna funciona, Toque Suave pega o minério) e dão experiência.
+- Ferramentas com 2500 de durabilidade e eficiência 15. Armadura com resistência (toughness) 3.
+
+  | Item | Dano | | Peça | Armadura |
+  | --- | --- | --- | --- | --- |
+  | Espada | 10 | | Capacete | 4 |
+  | Pá | 8,5 | | Peitoral | 9 |
+  | Picareta | 8 | | Calças | 7 |
+  | Machado | 12 | | Botas | 4 |
+  | Enxada | 1 | | | |
+
+- Tudo é feito na mesa de trabalho, como o equipamento de diamante (gemas e gravetos), e há o Bloco de Megânio.
+- A picareta de megânio minera adamantita.
+
+### Adamantita (adamantite)
+
+- O **Minério de Adamantita** aparece de y -12 a y -55, só na ardósia.
+  - É mais raro que o megânio: 3 veios bem pequenos por chunk.
+  - Precisa de picareta de netherita, de megânio ou de adamantita.
+  - Dropa **Adamantita Bruta**, que vira **Lingote de Adamantita** na fornalha ou no alto-forno.
+- Ferramentas com 5000 de durabilidade e eficiência 25. Armadura com resistência 5 e 0,15 de resistência a repulsão.
+  Os itens não queimam na lava.
+
+  | Item | Dano | | Peça | Armadura |
+  | --- | --- | --- | --- | --- |
+  | Espada | 15 | | Capacete | 6 |
+  | Pá | 13,5 | | Peitoral | 12 |
+  | Picareta | 13 | | Calças | 10 |
+  | Machado | 17 | | Botas | 6 |
+  | Enxada | 1 | | | |
+
+- As ferramentas usam **Varas de Fibra de Carbono** no lugar dos gravetos: Pó de Carbono, graveto e Pó de Carbono, em
+  coluna. O **Pó de Carbono** sai do carvão (ou carvão vegetal) no Triturador e também serve de combustível, como o
+  carvão.
+- Há também o Bloco de Adamantita.
+
+### Triturador (crusher)
+
+- Mói minérios usando energia: 20 FE/t, 5 segundos por item (2000 FE).
+  - Um minério **bruto** (`c:raw_materials/*`) vira **2 pós**; qualquer outro minério (o bloco, `c:ores/*`) vira **1**.
+  - O carvão vira Pó de Carbono.
+- Funciona com qualquer minério de **qualquer mod** que use as tags comuns, desde que exista o pó (`c:dusts/*`) daquele
+  material. Quando vários mods fazem o mesmo pó, o do UCDM vem primeiro, depois o do Minecraft.
+- Pós novos, que derretem de volta na fornalha ou no alto-forno: ferro, ouro, cobre, diamante, esmeralda, lápis-lazúli,
+  quartzo, fragmento de netherita, megânio e adamantita.
+  - O minério de redstone dá a própria redstone (1 por minério).
+- Funciona com funis e canos: o minério entra por qualquer lado e o pó sai.
+- Receita: lingotes de ferro, pedra de amolar, dois pistões, redstone e um lingote de cobre.
+- O painel tem a entrada, uma seta de progresso, a saída e a barra de energia.
+
+### Sons e efeitos das máquinas
+
+- Abrir qualquer máquina faz um clique metálico.
+- **Gerador de combustão**: estalos de fogo enquanto queima, um sopro ao acender e um chiado ao apagar.
+- **Gerador geotérmico**: borbulhas de lava e chamas pequenas na frente.
+- **Gerador de fusão**: zumbido, faíscas e partículas de luz, e o som de ligar e desligar de um sinalizador.
+- **Bateria**: cada marca do medidor toca um sino de ametista, mais agudo conforme enche; vazia, ela desliga. Com carga,
+  soltam faíscas dos terminais e, cheia, ela brilha.
+- **Computador**: som ao ligar e ao desligar, a tela brilha e um sino toca quando chegam dados novos de um terminal.
+- **Triturador**: ronco de motor, o som da pedra de amolar e o pó do minério voando enquanto mói, um estalo ao
+  terminar cada item e fumaça no topo.
+
+### JEI (Just Enough Items)
+
+O mod funciona sem o JEI. Com ele instalado, aparecem:
+
+- uma categoria **Triturador** com todas as receitas que o triturador conhece, inclusive as de minérios de outros mods,
+  e o botão "+" que passa o minério do inventário para a máquina;
+- uma categoria **Energia UCDM** com uma página por máquina (os três geradores, a bateria, o triturador, o computador e o
+  terminal) dizendo quanto gera, consome e armazena;
+- os combustíveis do gerador de combustão (a categoria de combustíveis do JEI);
+- áreas clicáveis no painel das máquinas: a barra de energia abre a Energia UCDM, a seta do triturador abre as receitas
+  dele e a chama do gerador abre os combustíveis;
+- páginas de informação dos minérios novos, da vara de fibra de carbono e do triturador.
+
+O computador e o terminal usam a tela de navegador do banco de dados, que não é um painel de inventário. Por isso o JEI
+não aparece por cima dela.
+
+### Texturas e testes
+
+- As texturas saem das texturas do próprio Minecraft:
+  - megânio: as de diamante em verde-limão;
+  - adamantita: as de netherita em azul-marinho, com o cabo das ferramentas todo preto, sem os detalhes da netherita;
+  - pós: o pó de pedra luminosa tingido para cada material.
+- O script é `Recursos/update1/gerar_texturas.py`, e as texturas do triturador estão em
+  `Recursos/tech/gerar_texturas.py`.
+- Tags comuns para tudo: `c:ores/*`, `c:gems/meganium`, `c:ingots/adamantite`, `c:raw_materials/adamantite`,
+  `c:dusts/*`, `c:storage_blocks/*`, `c:rods/carbon_fiber`, além das tags de ferramentas, armaduras, sinalizador e
+  ferramenta mínima.
+- 5 gametests novos (`UpdateOneGameTests`):
+  - dano, durabilidade, eficiência e armadura de cada peça;
+  - quem minera o quê;
+  - as regras do triturador e o derretimento dos pós;
+  - o triturador funcionando com energia e com canos;
+  - o registro dos minérios no mundo.
+
+## Ajustes — versão 0.5.2
+
+- **Arkarnis** um pouco menor: agora tem 1,7 vez o tamanho do modelo (antes, o dobro), com caixa de colisão de
+  1,9 × 3,9 blocos.
+- **Terrashark**:
+  - A ponta da cauda (as duas nadadeiras) encostava no resto da cauda só por uma quina e parecia solta. As nadadeiras
+    foram puxadas 1,5 px para a frente e agora saem de dentro da cauda.
+  - Saiu a animação de abrir e fechar a boca no ataque e no bote, já que o focinho não é uma mandíbula separada. Na
+    mordida, ele dá uma estocada com o corpo.
+- **Bananeira**:
+  - As folhas das pontas sumiam porque a folha caída na ponta de cada fronde encostava na anterior só pela quina e não
+    contava como ligada ao tronco. Agora ela fica logo abaixo da última folha, face com face.
+  - Além disso, as folhas recém-criadas calculam a distância até o tronco na hora, então nenhuma folha da copa murcha
+    (há um gametest para isso). Bananeiras que já cresceram antes desta versão podem perder as folhas soltas.
+  - **Texturas novas** do tronco e das folhas, feitas a partir das texturas do Minecraft (`Recursos/monster3/texturas_bananeira.py`):
+    - o tronco é a casca do tronco da selva recolorida em verde fibroso, com duas faixas marrons de bainha seca;
+    - o topo do tronco tem os anéis do tronco da selva em verde claro;
+    - as folhas são as da selva tingidas de um verde-banana fixo, que não muda com o bioma.
+- **Dryoskel** não invoca mais monstros que ele não consegue controlar:
+  - os que têm "cérebro" próprio (piglins, piglins brutos, hoglins, zoglins, breezes…), que ignoravam a presa indicada;
+  - os imunes a efeitos (os drones do Nexus Drake), que não recebiam a marca de controle.
+  - Isso também deixa estável o gametest de invocação, que falhava de vez em quando. Agora ele confere todos os
+    invocados, e não só o primeiro.
+
+## Ajustes da Monster Update III — versão 0.5.1
+
+- **Tamanhos**: o **MM** e o **Terrashark** agora também são desenhados com o **dobro** do tamanho do modelo, com as
+  caixas de colisão acompanhando (MM 2,4 × 3,4 blocos; Terrashark 2,8 × 2,2). O **Arvoris** ficou menor: 70% do modelo
+  (0,8 × 1,8 blocos), e os filhotes, metade disso.
+- **Bananossauro sentado**: ele sentava no ar, com as pernas esticadas para a frente e os braços entrando no chão. Agora
+  senta como uma ave chocando: barriga e cauda apoiadas na areia, pernas dobradas para trás junto ao corpo, peito
+  erguido e as mãos apoiadas no chão à frente. A pose foi conferida para nenhuma parte atravessar o chão.
+- **Bananossauro nadando**: animação própria de nado, como a de um crocodilo. As pernas batem para trás alternadas, as
+  mãos ficam recolhidas junto ao peito, a cauda ondula de um lado para o outro e o focinho fica para fora da água. Deixa
+  uma esteira de respingos (ou bolhas, submerso) atrás da cauda.
+- **Arvoris** com voz mais grotesca: grunhidos roucos e molhados (de zoglin e hoglin) no lugar dos sons de raposa. Quando
+  está escondido, só uma fungada baixa o denuncia. O salto de emboscada solta um urro, e o nascimento de um filhote faz
+  um som viscoso.
+- **Flighter dorme no teto das cavernas**: voar cansa (cerca de 3 minutos de voo, e cada rasante cansa três vezes mais).
+  - Cansado e sem presa, ele procura um teto de pedra escuro por perto, sem céu e sem folhas, com espaço para se
+    pendurar.
+  - Dorme agarrado de barriga para cima contra a rocha, com as asas dobradas como um leque, respirando devagar e
+    soltando letras "Z".
+  - Dorme de 1 a 3 minutos e recupera o fôlego. Acorda se for ferido, se alguém passar logo embaixo sem estar agachado
+    ou se o teto sumir.
+- **Tags comuns** (`c:`) para a compatibilidade com outros mods:
+
+  | Tag | Itens |
+  | --- | --- |
+  | `c:foods` | repolho, abacaxi, banana, chiclete, panqueca |
+  | `c:foods/fruit` | abacaxi, banana |
+  | `c:foods/vegetable` | repolho |
+  | `c:foods/candy` | chiclete |
+  | `c:drinks`, `c:drinks/juice` | suco de laranja |
+  | `c:crops` (`/cabbage`, `/pineapple`, `/banana`) | repolho, abacaxi, banana |
+  | `c:ingots` (`/sauron`) | Lingote de Sauron |
+  | `c:gems` (`/gaia`, `/rust`) | Jóia de Gaia, Jóia da Ferrugem |
+  | `c:tools/melee_weapon` | Espada Enferrujada, Lâmina da Extinção, Adaga de Chupacabra |
+  | `c:armors` | armadura de Sauron |
+  | `c:stones` / `c:sands` (item e bloco) | pedra de Mothok / areia de Mothok |
+  | `minecraft:axes` | Machado de Panqueca |
+
+- Gametests: tamanhos novos e um teste do Flighter cansado (dorme no teto de uma sala escura e não num teto ao ar livre,
+  fica encostado na rocha e acorda ao ser ferido).
+
+## Monster Update III — versão 0.5.0
+
+Seis criaturas novas, feitas com os modelos do Blockbench enviados pelo autor (`Recursos/monster3/modelos`). As texturas
+foram melhoradas a partir das originais, face por face e sem mover nenhuma UV: sombreamento, bordas e um material próprio
+para cada bicho. O script é `Recursos/monster3/melhorar_texturas.py`, e as originais ficam em
+`Recursos/monster3/originais`. Cada ação e habilidade tem animação e efeitos próprios. O Arkarnis e o Bananossauro são
+desenhados com o **dobro** do tamanho do modelo, e as caixas de colisão acompanham (o Bananossauro com 2,8 vezes desde a
+0.18.0).
+
+| Mob | Vida | Dano | Velocidade | Onde nasce |
+| --- | --- | --- | --- | --- |
+| Arkarnis | 80 | 12 | 0,43 | Planícies e pradarias, à noite |
+| Arvoris | 40 | 8 | 0,45 | Florestas e bosques, à noite, em bandos de até 4 |
+| MM | 50 | 10 | 0,3 | Planícies, biomas frios e quentes |
+| Bananossauro | 150 | 20 | 0,3 | Praias e litorais |
+| Terrashark | 50 | 12 | 0,35 | Praias, litorais e planícies, à noite |
+| Flighter | 50 | 9 | voa | Planícies à noite e cavernas escuras |
+
+Todos sobem degraus de um bloco.
+
+- **Arkarnis**: caça devagar e com calma, **translúcido** (nunca invisível), e por isso os animais não fogem dele. Visto
+  às claras, os animais por perto fogem correndo. De 6 a 20 blocos da presa ele agacha e dá uma **investida sônica**
+  (estrondo, rastro de nuvem), que desfaz a translucidez por alguns segundos. A mordida aplica **Murchar II e
+  Fraqueza II**. É imune a veneno e murchar, e os olhos vermelhos continuam acesos quando ele está translúcido. Derruba
+  carne podre, ossos e **Pele de Arkarnis** (1 pele vira 2 couros).
+- **Arvoris**: se esconde agachado na vegetação, camuflado. Quando a presa chega a 14 blocos, dá um **salto de emboscada**
+  bem alto, com uma explosão de folhas. Também tem uma investida curta. Caça em bando e todos defendem quem for atacado.
+  Tem **medo absoluto do Arkarnis**: foge dele e nunca o ataca. É imune a dano de queda.
+  - **Só os filhotes podem ser domesticados**, com **frango cru**. Domesticado, segue, senta ou patrulha (agachar + mão
+    vazia) e ataca quem o dono atacar ou quem atacar o dono.
+  - Não se reproduz com comida: depois de uma caça, há **15%** de chance de nascer um filhote.
+  - Derruba carne podre, ossos e uma muda de árvore aleatória.
+- **MM**: ataca **tudo o que não for MM**, inclusive outros monstros.
+  - **Abraço Mortal**: agarra a vítima, aperta por 2 s e a esmaga no fim. Os braços envolvem a vítima, saem corações e
+    o golpe final solta faíscas.
+  - Depois de 3 a 5 mortes, senta e **dorme de 2 a 3 minutos** (letras "Z", ronco) e recupera vida. Acorda na hora se
+    for ferido.
+  - Derruba açúcar, **Chiclete** (comida que dá Velocidade) e às vezes um frasco de mel.
+- **Bananossauro**: preguiçoso.
+  - Passa boa parte do tempo **sentado na beira da praia, virado para o mar**. Caça animais de vez em quando e só ataca
+    jogadores se for provocado; nesse caso ruge.
+  - Regenera **5 de vida por segundo**. **Pegar fogo suprime a regeneração** enquanto ele queima e por 5 s depois
+    (sai fumaça no lugar das partículas de cura).
+  - É imune a todos os efeitos de poção e nada tão rápido quanto anda.
+  - **Varrida de Cauda**: gira o corpo inteiro e arremessa quem estiver em volta.
+  - Derruba **bananas** e **mudas de bananeira**.
+- **Terrashark**: tubarão anfíbio de quatro patas.
+  - Nada tão rápido quanto anda, não se afoga e não é levado por correntezas.
+  - **Bote**: salta de mandíbulas abertas, levantando areia em terra ou bolhas na água.
+  - **Frenesi de Sangue**: fica mais rápido quando a presa está abaixo da metade da vida.
+  - Derruba bacalhau ou salmão e, às vezes, um **diamante** (5%, mais com Pilhagem).
+- **Flighter**: voa em círculos sobre a presa e dá **rasantes** rápidos.
+  - Durante o rasante, inclina o corpo, recolhe as asas e deixa um rastro de vento.
+  - Roubo de vida: **20%** do dano que causa vira cura, com um rastro vermelho saindo da vítima (é da família do
+    Chupacabra).
+  - As asas batem em três segmentos e os olhos brilham.
+  - Derruba carne podre, ossos e às vezes **Fragmento de Asa de Flighter**, usado nas poções:
+
+  | Base | Ingrediente | Resultado |
+  | --- | --- | --- |
+  | Estranha | Fragmento de asa | **Poção de Levitação** (10 s) |
+  | Levitação | Redstone | Levitação longa (30 s) |
+  | Grossa | Fragmento de asa | Poção de Queda Lenta |
+
+### Bananeira
+
+- A **Muda de Bananeira** pode ser plantada em grama, terra ou areia. Ela cresce em dois passos, como as mudas vanilla,
+  e aceita farinha de osso.
+- Quando cresce, vira uma bananeira:
+  - um tronco de 4 a 6 blocos (o **Tronco de Bananeira** conta como tronco e vira tábuas de selva);
+  - **folhas largas** que se desfazem como folhas normais e às vezes dão mudas;
+  - **1 ou 2 cachos** pendurados embaixo das folhas.
+- O **cacho** vai de um botão verde a bananas maduras (4 estágios). Clicar num cacho maduro colhe 3 a 5 bananas e ele
+  começa a crescer de novo.
+- A banana, a muda e as folhas entram no compostor.
+
+### Outras mudanças
+
+- **Guia de Campo**: agora tem 16 criaturas. O índice foi dividido em duas páginas duplas, e cada criatura nova tem sua
+  conquista.
+- **Banco de Dados da Fundação UCDM**: tem as 6 fichas novas, com 30 espécimes no total.
+- **Correção**: o texto "Ficha gerada pelo Banco de Dados…" no fim das fichas saía da tela do terminal. Agora quebra a
+  linha dentro da página. O mesmo vale para as linhas de progresso, energia e a dica da página inicial, no computador e
+  no terminal.
+- Os modelos Java foram gerados a partir dos `.bbmodel`, com algumas peças separadas em ossos próprios para poderem ser
+  animadas: caudas articuladas, a mandíbula do Terrashark e as asas do Flighter em três segmentos. A posição de cada
+  cubo foi conferida contra o Blockbench.
+- Os ovos geradores, os itens e os blocos da bananeira são gerados por `Recursos/monster3/gerar_itens.py`.
+- 9 gametests novos (`MonsterUpdate3GameTests`): atributos, mordida do Arkarnis, espreita, domesticação/nascimento/medo
+  do Arvoris, abraço e sono do MM, regeneração e fogo do Bananossauro, roubo de vida do Flighter, bananeira e poções.
+
+## Ajustes da Tech Update — versão 0.4.1
+
+- **Mais criaturas pelo mundo**: os mobs do mod que não são chefes nascem com bem mais frequência (os chefes não mudaram).
+
+  | Mob | Peso de spawn antes → agora | Grupo |
+  | --- | --- | --- |
+  | Repolhiso | 16 → 40 | 2–4 |
+  | Koko Seko | 10 → 30 | 2–4 |
+  | Abacaxitos | 12 → 30 | 2–4 |
+  | Chupacabra | 20 → 60 | 1–2 |
+  | Harker | 10 → 30 | 1 alcateia (4 a 6) |
+  | Grim Lurker | 8 → 30 | 1 |
+  | Jumpy Lurker | 14 → 45 | 2–3 |
+  | Pancake | 10 → 40 | 1–2 |
+  | Sukito | 12 → 45 | 2–3 |
+  | Bogaras | 6 → 25 | 1–2 |
+
+- **Plantações**:
+  - O **repolho** do Repolhiso é plantado em terra arada, como cenoura. Cresce em 8 estágios até virar uma cabeça
+    redonda, e um pé maduro dá de 1 a 4 repolhos (mais com Fortuna).
+  - O **abacaxi** do Abacaxitos, plantado em terra arada, vira uma **Bromélia de Abacaxi**: a roseta de folhas
+    espinhosas cresce, floresce e amadurece um abacaxi dourado no centro, na metade da velocidade das outras
+    plantações. Clicar numa bromélia madura colhe 1 ou 2 abacaxis e a planta continua lá para dar fruto de novo.
+    Quebrada, devolve o abacaxi (mais o fruto, se madura).
+  - Os dois aceitam farinha de osso e o Fertilizante, entram no compostor e os aldeões fazendeiros também plantam.
+    As texturas são geradas por `Recursos/crops/gerar_texturas.py`.
+- **Painel dos geradores e da bateria**: a barra de energia descia por cima do texto "Inventário". Agora termina antes
+  dele, e a chama do combustível fica ao lado do espaço do combustível, sem cobrir o texto de geração.
+- **Computador Vortex**: o monitor passa da altura do bloco, e as faces sem coordenadas de textura definidas liam
+  pedaços de outras texturas do jogo. Agora todas as faces têm coordenadas certas e a tela mostra o código inteiro.
+
+## Tech Update — versão 0.4.0
+
+A Fundação UCDM chegou com tecnologia: energia **FE/RF**, uma câmera de campo, o computador da UCDM com o banco de
+dados de espécimes e o terminal portátil. Tudo fica na nova aba do Criativo **UCDM — Tecnologia**.
+
+### Análise de espécimes (Guia de Campo)
+
+O **Guia de Campo** continua sendo o bestiário do começo do jogo: o jogador ganha um ao entrar no mundo pela primeira
+vez e ele também tem receita (livro, pena e sementes). Agora ele traz as informações de forma resumida, e cada página
+se completa em **três etapas**:
+
+| Etapa | Como | O que libera |
+| --- | --- | --- |
+| Visto | Chegar perto (16 blocos, com visão livre) | Nome, desenho, disposição, comportamento e habitat |
+| Foto | Fotografar com a **Câmera de Campo** | Vida, dano, velocidade e perigo |
+| Abate | Matar um (o próprio jogador, suas flechas ou seus bichos domesticados) | Dieta, habilidades, drops e a dica |
+
+As páginas mostram o que falta (✔/✘ no topo e três pontinhos no índice), e cada etapa nova mostra um aviso. Completar
+as três etapas de todas as espécies concede a conquista **Estudo de Campo Completo**. As etapas ficam nos dados
+persistentes do jogador e sobrevivem à morte.
+
+### Câmera de Campo
+
+- Receita: `CRC` / `CGC` (C: lingote de cobre, R: redstone, G: painel de vidro).
+- Clique direito tira uma foto (1 s de recarga) e gasta **1 papel** (de graça no Criativo). Sem papel, não há foto.
+- A foto registra **todos os mobs do mod visíveis no quadro**: até 48 blocos, dentro de 35° em volta da mira e sem
+  blocos no caminho (um pedaço visível de um chefe grande já conta). O mais perto vem primeiro.
+- Sai uma **Fotografia** com a análise: o tooltip lista cada espécie com a quantidade ("2× Harker"), e o clique direito
+  abre a foto com os mobs desenhados e a lista completa ao lado.
+- Fotografar uma criatura do Guia de Campo libera a etapa **Foto**.
+
+### Energia
+
+As máquinas usam **FE** (Forge Energy, compatível com RF e com cabos de outros mods). Os geradores entregam energia a
+todo bloco vizinho que aceite energia; a bateria entrega a todo vizinho que não seja outra bateria nem um gerador.
+Todos podem ser puxados por cabos de outros mods. O supercomputador dos laboratórios Vortex também aceita essa energia.
+
+| Bloco | Como gera | Geração | Capacidade | Saída máxima | Receita |
+| --- | --- | --- | --- | --- | --- |
+| Gerador a Combustão (tier 1) | Queima qualquer combustível de fornalha (o balde de lava devolve o balde) | 40 FE/t | 100.000 FE | 200 FE/t | `III` / `IFI` / `CRC` (ferro, fornalha, cobre, redstone) |
+| Gerador Geotérmico (tier 2) | Sem combustível: 30 FE/t por lava encostada e 8 FE/t por bloco de magma, fogo ou fogueira acesa | até 180 FE/t | 400.000 FE | 800 FE/t | `CMC` / `IGI` / `CBC` (bloco de cobre, magma, ferro, gerador a combustão, alto-forno) |
+| Gerador de Fusão (tier 3) | Um núcleo de Electronite contido, sem combustível | 400 FE/t | 2.000.000 FE | 4.000 FE/t | `DED` / `NGN` / `DRD` (diamante, CPU de Electronite, netherita, gerador geotérmico, bloco de redstone) |
+| Bateria UCDM | Guarda e repassa | — | 1.000.000 FE | 4.000 FE/t (entrada e saída) | `ICI` / `RBR` / `ICI` (ferro, cobre, redstone, bloco de redstone) |
+
+- Clicar num gerador ou na bateria abre o painel com a barra de energia e o que a máquina está fazendo. O gerador a
+  combustão tem o espaço do combustível; a bateria tem o **carregador**. Funis também colocam combustível e itens.
+- A **bateria carrega o Terminal UCDM** (ou qualquer item com energia FE) no carregador. Clicar na bateria segurando o
+  terminal já o coloca no carregador.
+- **A bateria guarda a energia depois de quebrada**: o item mostra a carga na barra e no tooltip, e ao colocá-la de
+  novo a carga volta. A lateral mostra o nível (0 a 4 células) e um comparador lê a carga.
+- O gerador acende a frente enquanto gera (fumaça e chamas, lava ou faíscas).
+
+### Computador UCDM e o Banco de Dados da Fundação
+
+- Receita: `IGI` / `RDR` / `IKI` (ferro, painel de vidro, redstone, diamante, comparador).
+- Precisa de energia: gasta **5 FE/t** e guarda 200.000 FE (recebe até 2.000 FE/t). Encoste uma bateria carregada ou
+  um gerador. Sem energia, a tela apaga e o banco de dados mostra a página "Sem energia".
+- Clicar no computador abre o **Banco de Dados da Fundação UCDM**, com cara de navegador:
+  - **abas** (botão "+", "×", Ctrl+T, Ctrl+W, Ctrl+Tab), voltar/avançar/recarregar/início (Alt+setas, Backspace, F5);
+  - **barra de endereço** (`ucdm://banco-de-dados/bogaras`), que também aceita o nome de um mob ou uma busca;
+  - **barra lateral** com todos os 24 espécimes (criaturas, chefes e lacaios);
+  - cada ficha tem resumo, **ficha técnica** com os atributos reais (vida, dano, armadura, velocidade, resistência
+    a repulsão, tamanho e ameaça de 0 a 10), origem e habitat (ou como invocar), comportamento, habilidades, passivas
+    e defesas, drops, como enfrentar e as **conexões** com monstros parecidos, em links (Ctrl+clique ou o botão do
+    meio abre em nova aba).
+- O banco de dados cobre **100% dos mobs do mod**: as 10 criaturas, os 13 chefes e o Drone do Nexus. Uma ficha só abre
+  depois que o espécime é analisado pelo terminal; antes disso aparece como "Registro bloqueado".
+- Analisar todos os espécimes num computador concede a conquista **Arquivista da Fundação**.
+
+### Terminal UCDM
+
+- Receita: `IGI` / `ECE` / `IRI` (ferro, painel de vidro, pérola do Ender, Câmera de Campo, redstone).
+- **Shift + clique direito no computador** vincula o terminal a ele.
+- Segurando o terminal vinculado e carregado, a **câmera de análise** lê qualquer mob do mod para o qual o jogador
+  olhar, a até **64 blocos** (blocos no caminho bloqueiam): a tela mostra nome, classe, vida atual, armadura, dano,
+  distância, ameaça e se ele já está no banco de dados. Cada espécie nova custa 250 FE e é registrada na hora.
+- A análise vai para o terminal e é enviada ao computador vinculado quando ele está carregado e com energia (na hora
+  ou, depois, a cada segundo); o terminal também recebe tudo o que o computador já tem.
+- Clique direito abre a **versão compacta** do banco de dados (uma aba, sem barra lateral).
+- Guarda 100.000 FE e gasta 1 FE/t enquanto está na mão. Recarrega no carregador da bateria (até 2.000 FE/t).
+
+### Notas técnicas
+
+- Código novo no pacote `tech` (`TechContent` registra blocos, itens, componentes, menus e a aba).
+- Componentes de item: `ucdm:energy`, `ucdm:terminal_link`, `ucdm:database` e `ucdm:photo`.
+- As texturas (blocos e itens, 16×16) são geradas por `Recursos/tech/gerar_texturas.py` e copiadas no build.
+- O pacote de rede do Guia de Campo mudou (agora leva as três etapas): o protocolo passou para a versão 11, então
+  cliente e servidor precisam do mesmo JAR.
+- 9 gametests novos (`TechUpdateGameTests`): combustão carregando a bateria, geotérmico com lava, fusão ligando o
+  computador, bateria guardando a carga, carregador do terminal, análise do terminal (alcance, paredes, envio ao
+  computador sem e com energia), foto da câmera (quadro, paredes, papel, Guia de Campo), etapa de abate e o catálogo
+  completo.
+
+## Correção do choque do Bogaras — versão 0.3.3
+
+- O jogo não fecha mais quando o **Bogaras** eletrocuta alguém. O aviso do choque para o cliente usava o evento de
+  entidade 63, que o Minecraft trata antes da entidade como som do Sniffer; agora usa o evento 66.
+
+## Correções da Monster Update II — versão 0.3.2
+
+- **Bogaras**:
+  - Nada **muito mais rápido** (cerca de 3 vezes: ~12 blocos por segundo perseguindo uma presa).
+  - Não parece mais "voar" perto da superfície: ele só nada em água funda (mais de 1,7 bloco), não flutua sozinho
+    para cima e, quando as costas chegam à superfície, para de subir. Em água rasa ele anda (vadeando) em vez de nadar.
+  - **Sai da água com facilidade**: ao encostar numa margem (na água ou logo acima dela) ele se iça para fora, e quando
+    a presa está em terra e o caminho não chega até ela, ele vai direto em sua direção. Também anda mais rápido em água
+    rasa.
+- **Machado de Panqueca**: textura substituída pela nova enviada pelo autor.
+
+## Ajustes da Monster Update II — versão 0.3.1
+
+- **Bogaras**:
+  - A cabeça não se desconecta mais do corpo: agora ela fica presa na ponta do pescoço e acompanha o corpo em todas
+    as animações. A mordida só inclina a cabeça, sem empurrá-la para fora do pescoço.
+  - **Sons novos** (enviados pelo autor, convertidos para mono para terem posição no espaço): rosnado como som ambiente
+    e de dano, e rugido ao escolher uma nova presa (no máximo a cada 10 s) e ao morrer.
+  - O brilho bioelétrico saiu do rosto e ficou só no corpo e nas patas.
+  - Agora **caça animais marinhos** (peixes, lulas, golfinhos, tartarugas e axolotes), além de animais, aldeões e
+    jogadores.
+- **Jumpy Lurker**:
+  - Faz **"boing"** ao saltar (som enviado pelo autor).
+  - A traseira (abdômen) ficou quase preta e lisa, sem os detalhes roxos.
+- **Machado de Panqueca**: textura nova, com cara de machado de batalha: duas lâminas de panquecas empilhadas, presas por
+  manteiga escorrendo calda, num cabo longo de madeira.
+- **Paralisia**: o efeito ganhou ícone próprio (um raio elétrico).
+
+## Monster Update II — versão 0.3.0
+
+Cinco criaturas novas, com os modelos do Blockbench enviados pelo autor, animações e efeitos próprios e texturas
+melhoradas a partir das originais. Todas os monstros hostis do mod agora **atacam em bando**.
+
+| Criatura | Comportamento | Vida | Dano | Velocidade | Onde aparece | Drops |
+|---|---|---|---|---|---|---|
+| **Bogaras** | Hostil (animais, aldeões, jogadores) | 120 | 16 | 0,35 | Rios, praias e pântanos, perto da água, no escuro | Peixes variados, alga marinha, barbatanas elétricas |
+| **Koko Seko** | Pacífico | 4 | — | 0,25 | Savanas, selvas, desertos, badlands e planícies | Fertilizante |
+| **Jumpy Lurker** | Hostil (animais, aldeões, jogadores) | 40 | 7 | 0,47 | Planícies e pradarias, à noite | Linha, couro, carne podre |
+| **Pancake** | Hostil (jogadores) | 50 | 9 | 0,3 | Planícies e savanas, no escuro | Panquecas, açúcar |
+| **Sukito** | Hostil (jogadores) | 40 | 7 | 0,35 | Biomas frios e planícies, no escuro | Suco de laranja, açúcar, gelo |
+
+Os hostis sobem degraus de um bloco.
+
+### Habilidades
+
+- **Bogaras** (o dobro do tamanho do modelo):
+  - É anfíbio: anda em terra e **nada muito rápido**, ondulando o corpo com as patas recolhidas. Respira debaixo d'água.
+  - Guarda **três cargas elétricas**, que recarregam uma a cada 8 s. Basta encostar na presa, ou acertá-la, para soltar
+    uma: **6 de dano, paralisia por 2 s e veneno**, com raio azul até o alvo, faíscas e o corpo convulsionando. Dentro
+    d'água o choque atinge **tudo a até 4 blocos** que também esteja na água.
+  - As manchas bioelétricas do corpo brilham mais quanto mais cargas ele tem e piscam no choque.
+  - Imune a veneno e paralisia.
+- **Koko Seko**: anda em saltinhos, foge do perigo, segue quem segura sementes e se reproduz com elas.
+- **Jumpy Lurker**: a versão menor (metade do tamanho) e saltitante do Grim Lurker.
+  - Escala paredes, cospe veneno e envenena na mordida.
+  - Se **agacha e dá saltos enormes** (4 a 16 blocos) sobre a presa, levantando poeira na decolagem e na queda.
+  - Imune a veneno e a dano de queda. Os olhos azuis brilham no escuro.
+- **Pancake** (o dobro do tamanho do modelo):
+  - Avança **aos pulos**, esticando ao subir e achatando ao cair, entre migalhas.
+  - Quando está ferido, **caça um animal e o engole inteiro**, recuperando o dobro da vida dele (inclina, engole e incha).
+  - Imune a dano de queda.
+- **Sukito**:
+  - De longe (6 a 20 blocos), **toma impulso e arremessa cubos de gelo**: 5 de dano, lentidão e congelamento.
+  - Imune ao congelamento.
+
+**Ataque em bando:** provocar um monstro hostil do mod (Chupacabra, Grim Lurker, Bogaras, Jumpy Lurker, Pancake ou
+Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de quem o atacou.
+
+### Itens
+
+| Item | Detalhes |
+|---|---|
+| Barbatana Elétrica | Ingrediente de poções (abaixo) |
+| Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
+| Suco de Laranja | Bebida (4 de fome); devolve o frasco de vidro |
+| Panqueca | Comida (6 de fome) |
+| Machado de Panqueca | Panquecas e gravetos em formato de machado: **11 de dano, 0,9 de velocidade de ataque, 120 de durabilidade**; consertado com panquecas |
+
+**Poções com a barbatana elétrica:**
+
+- Poção Estranha + Barbatana Elétrica → **Poção de Paralisia** (10 s).
+- Poção Espessa + Barbatana Elétrica → Poção de Veneno.
+- Paralisia + redstone → Paralisia longa (20 s).
+- Paralisia + olho de aranha → **Paralisia Tóxica** (8 s de paralisia e 15 s de Veneno II).
+- As versões arremessável, persistente e flecha saem do jeito normal (pólvora, sopro do dragão, flechas).
+
+A **Paralisia** também virou efeito de status: enquanto dura, a criatura não anda, não pula e não ataca corpo a corpo.
+
+### Guia de Campo e conquistas
+
+- As cinco criaturas novas entraram no Guia de Campo, que agora tem **10 páginas**. O índice ficou mais compacto
+  para caber todas.
+- Nova aba de conquistas **"Guia de Campo"**, com **uma conquista para encontrar cada criatura**, inclusive as cinco
+  antigas, e a conquista de completar o guia.
+- Quem já tinha encontrado criaturas antes desta versão recebe as conquistas delas ao entrar no mundo.
+
+### Notas técnicas
+
+- Os modelos foram convertidos automaticamente dos `.bbmodel` (`Bogaras`, `Koko Seko`, `Jumpy Lurker`, `Pancake` e
+  `Sukito`). As texturas são as originais com sombreamento, ruído, bordas e detalhes de cada criatura, mantendo olhos,
+  bocas e o mapeamento UV.
+- Os sons usam efeitos vanilla com tom alterado (guardião, galinha, aranha, slime, golem de neve), e o choque do
+  Bogaras usa o zap do Electronite.
+
+## Remoção do sistema RPG — versão 0.2.0
+
+Todo o conteúdo do "Big Skill/RPG Update" (versões 0.0.64 a 0.1.1) foi **removido**: classes, níveis e atributos
+do jogador, Liberações de Energia Primordial e suas habilidades e efeitos, missões, ouro, ranques, reputação, NPCs
+da guilda, acampamentos, monstros alfa e transgressores, níveis das criaturas, adagas e cajados, a aba "UCDM — RPG"
+e os comandos `/ucdm rpg`. O mod volta a ser só de chefes e monstros.
+
+Em mundos que já usaram essas versões, as criaturas e itens do RPG (NPCs, golems de pedra, adagas, cajados...)
+somem ao carregar o mundo, e os dados de RPG guardados nos jogadores e nas criaturas passam a ser ignorados.
+
+## Regras universais dos chefes — versão 0.0.58
+
+Os chefes seguem uma **hierarquia**, do mais baixo ao mais alto: **Demônios do Pentágono** (Kakareko,
+Penasyd, Vankyu, Scathrax, Dryoskel) → **Demônios Primordiais** (Zasworder) → **Anciãos** (Mothok, Lushfiend) →
+**Anomalias** (Made In Sauron, Nexus Drake) → **Guardiões Elementares** (Gaia, Electronite, Monochromatic)
+→ **Sentinelas Defensores** (nenhum ainda).
+
+- **Dano percentual:** todo acerto de um chefe (corpo a corpo, habilidades e projéteis delas) causa, além do
+  dano base, uma **% da vida máxima do alvo**: 1% (Pentágono), 1,5% (Primordiais), 2% (Anciãos), 3%
+  (Anomalias), 4% (Guardiões) e 5% (Sentinelas). O extra entra **antes da armadura**, então armadura,
+  encantamentos e resistência continuam reduzindo o golpe inteiro.
+- **Teto de dano (anti-oneshot):** um chefe nunca perde mais de **3% da própria vida máxima por golpe**
+  (depois da armadura), não importa a arma ou o atacante. `/kill` continua funcionando.
+- **Hierarquia:** um chefe **não** soma o dano percentual contra um chefe acima dele, e o teto **não** protege
+  um chefe de golpes de um chefe acima dele. Ou seja, demônios não causam dano extra em Anciãos para cima,
+  mas Anciãos para cima causam dano extra nos demônios e podem derrubá-los de uma vez. Entre chefes da mesma
+  camada, valem as duas regras.
+- Tudo é configurável em `ucdm-bosses.toml`, seção `universal_rules` (`enabled`, `percent_damage.<camada>` e
+  `damage_cap_percent`). As passivas de Adaptação de Made In Sauron e Mothok continuam como antes.
+
+## Ajustes — versão 0.0.58
+
+- **Guia de Campo:** os medidores de velocidade e perigo ficam numa linha própria, embaixo do valor, e não
+  são mais cobertos por textos longos como "Muito rápido".
+- **Espada do Harker:** agora fica **deitada** na boca (na horizontal), segurada pelo cabo, com a lâmina para o lado.
+- **Montaria do Harker:** o jogador senta em cima das costas (mais alto e um pouco atrás dos ombros) em vez de
+  ficar com parte do corpo dentro dele.
+- **Mais criaturas:** pesos de surgimento maiores (Repolhiso 16, Abacaxitos 12, Chupacabra 20, Harker 10,
+  Grim Lurker 8).
+- **Alcance maior:** as cinco criaturas são vistas de mais longe (16 chunks) e enxergam/caçam alvos mais
+  distantes (Chupacabra e Harker 48 blocos, Grim Lurker 64, Abacaxitos 32).
+- **Lanças de Penasyd:** ao invocar as lanças, os braços de cima sobem em "V" ao lado da cabeça e os de baixo
+  abrem para os lados; os arremessos passam abaixo do rosto, sem atravessar a cabeça.
+
+## Ajustes — versão 0.0.57
+
+- **Rosto do Abacaxitos:** a face da frente agora tem a mesma textura de losangos do resto do corpo (antes
+  ficava lisa e num amarelo mais claro), mantendo os olhos e a boca.
+- **Animações sem tremor (Harker e Grim Lurker):** a frequência da passada mudava junto com a velocidade e
+  fazia as pernas saltarem de posição a cada quadro. Agora cada passo tem frequência fixa; o Grim Lurker mistura
+  por peso a passada e a escalada (a escalada também espera 3 ticks encostado na parede para mudar de pose, sem
+  piscar), e as garras flexionam suavemente em vez de dar espasmos. O Harker senta e levanta numa transição de
+  meio segundo, e quem assiste a um duelo não fica sentando e levantando na borda do lugar.
+- **Sons:** o Grim Lurker tem um rosnado próprio (`grim_lurker_ambient1/2.ogg`, feitos a partir dos áudios
+  enviados: mono, ~4 semitons mais grave, sem o chiado agudo e com volume controlado). A Chupacabra usa o
+  grunhido do zoglin como som ambiente e o grito do ravager ao se ferir, ambos mais graves.
+
+## Monster Update — versão 0.0.56
+
+Cinco criaturas novas, com modelos do Blockbench (`Recursos/*.bbmodel`), texturas refinadas a
+partir das originais (sombreamento por face, contornos, granulação e padrões próprios: losangos do
+abacaxi, nervuras do repolho, pelo, escamas) e **animações cartunescas feitas em código**: cada modelo
+fica dentro de um pivô no chão que estica e achata (*squash & stretch*), e os ataques têm
+antecipação, golpe e recuperação. Todas têm ovo gerador próprio e ficam na nova aba do Criativo
+**UCDM — Monstros**.
+
+| Criatura | Postura | Vida | Dano | Velocidade | Onde aparece | Derruba |
+| --- | --- | --- | --- | --- | --- | --- |
+| Repolhiso | Pacífico | 4 | — | 0,4 | Planícies e florestas (grupos de 2 a 4) | Repolho |
+| Abacaxitos | Neutro | 10 | 4 | 0,3 | Planícies e savanas (2 a 3) | Abacaxi (1–2) |
+| Chupacabra | Hostil | 30 | 6 | 0,4 (sobe 1 bloco) | Cavernas em qualquer lugar; planícies e florestas à noite | Carne podre, ossos e Presa de Chupacabra |
+| Harker | Hostil (domesticável) | 50 | 9 | 0,37 (sobe 1 bloco) | Taigas e planícies à noite, em alcateias de 4 a 6 | Linha, couro e carne podre |
+| Grim Lurker | Hostil | 100 | 14 | 0,45 (sobe 1 bloco) | Planícies e pradarias à noite | Linha, couro e carne podre |
+
+- **Repolhiso:** saltita, inclina a cabeça e abana as folhinhas; foge quando atacado. Qualquer
+  semente (tag `c:seeds`) o atrai e faz dois se reproduzirem.
+- **Abacaxitos:** anda gingando como um pinguim. Ignora você até ser provocado: aí **todos os
+  abacaxis adultos num raio de 16 blocos** atacam o agressor juntos, de coroa arrepiada, com cabeçadas.
+  Também se reproduz com qualquer semente.
+- **Chupacabra:** espreita agachado e dá **botes saltados**; ataca animais, aldeões e jogadores (não
+  os vegetais nem Harkers). **Rouba 50% do dano que causa** como vida, com um esguicho de sangue.
+- **Presa de Chupacabra → Adaga de Chupacabra** (receita: presa sobre graveto): **5 de dano**,
+  **velocidade de ataque 2**, **100 de durabilidade**, conserta com presas e também **rouba 50% do
+  dano** causado. Conta como espada (tag `minecraft:swords`).
+- **Harker:** lobo enorme que caça em **alcateias de 4 a 6** (o alfa surge e traz o resto). O **alfa**
+  é desenhado ~18% maior e os outros o seguem e caçam o que ele caçar. Quando o alfa morre (ou, de vez
+  em quando, quando um membro saudável o desafia), os dois mais fortes **duelam** pelo título: a briga
+  nunca é até a morte (o perdedor se rende com ~35% da vida), e o resto **senta em roda e assiste**,
+  sem caçar ninguém. Um ataque de fora interrompe o duelo e a alcateia toda revida.
+  - **Domesticar:** dê **MUITA carne crua** (tag `c:foods/raw_meat`, 15 a 25 pedaços; cada pedaço o
+    acalma por 4 s). Domesticado: **mão vazia** monta (com pulo carregado, como cavalo);
+    **agachar + mão vazia** troca a tarefa entre **Seguir** (segue e protege o dono), **Patrulhar**
+    (guarda a área onde recebeu a ordem, num raio de 16 blocos, eliminando criaturas hostis, menos
+    creepers) e **Sentar**. Carne crua o cura e, com a vida cheia, o reproduz (os filhotes já nascem
+    do mesmo dono).
+  - **Espadas:** clique com **qualquer espada** para ele carregá-la **de lado na boca** (a anterior
+    volta para você); o dano da espada soma à mordida e o ataque vira um corte lateral com a cabeça.
+    **Tesoura** devolve a espada. A espada cai inteira se ele morrer.
+- **Grim Lurker:** criatura de quatro pernas de aranha e braços de louva-a-deus. **Escala paredes**,
+  **cospe veneno** (5 a 20 blocos, recarga de 4–6 s: 6 de dano + Veneno II por 8 s), **envenena a cada
+  mordida** e é **imune a veneno**.
+
+### Guia de Campo de UCDM
+
+Quem entra num mundo pela primeira vez recebe o **Guia de Campo de UCDM** (`ucdm:field_guide`; receita:
+livro + pena + qualquer semente). É um caderno de naturalista com capa de couro verde aberto em duas
+páginas: o **índice** (clique numa criatura) e uma página dupla por criatura, com o **modelo 3D
+estático** num quadro, o nome científico de brincadeira, a **postura** (Pacífico/Neutro/Hostil),
+**vida** (em pontos e corações), **dano**, **velocidade** em categorias (**Lento** abaixo de 0,32,
+**Rápido** até 0,39, **Muito rápido** até 0,44 e **Supersônico** a partir de 0,45) e um medidor de
+**perigo**; à direita, **comportamento**, **dieta**, **habitat**, **habilidades**, os **drops** (com
+o ícone e a dica do item) e uma dica de campo. Os números vêm dos atributos reais das criaturas.
+Setas, Page Up/Page Down, Home ou os botões viram as páginas.
+
+#### Descobertas e conquista — versão 0.0.63
+
+- **Entradas bloqueadas:** cada criatura só ganha página depois que o jogador a **encontra
+  pessoalmente** — a até **16 blocos** e com linha de visão. Antes disso, o índice mostra **"???"**,
+  "Ainda não encontrada" e um quadro vazio no lugar do ovo, e a entrada não pode ser aberta. O
+  índice também mostra quantas foram descobertas (ex.: **3/5**). As descobertas ficam nos dados
+  persistentes do jogador (sobrevivem à morte), e mundos antigos começam com o guia vazio.
+- **Toast:** ao descobrir uma espécie, aparece no canto superior da tela a notificação **"Nova
+  entrada no guia!"** com o ovo e o nome da criatura, junto com o som de virar página.
+- **Conquista "Naturalista de Campo"** (`ucdm:field_guide_complete`, desafio, 100 XP, na aba
+  Agricultura): encontre todas as espécies do Guia de Campo.
+
+### Chefes ignoram a vida aquática — versão 0.0.63
+
+Os chefes **não caçam mais animais aquáticos/marinhos** (peixes, lulas, golfinhos, axolotes,
+tartarugas, guardiões e outros da tag `minecraft:aquatic`), que os deixavam presos em rios e lagos.
+Seus ataques em área também não os atingem. A exceção é a criatura que **atacar o chefe primeiro**:
+essa ele pode revidar.
+
+## Ajustes — versão 0.0.56
+
+- **Reputação natural vertical:** com o inventário aberto, a barra agora fica **em pé, à esquerda do
+  painel** (à esquerda do livro de receitas, se ele estiver aberto), enchendo de baixo para cima do
+  amarelo ao verde, com o rótulo escrito ao longo dela e a porcentagem em cima.
+- **Mothok volta a dormir:** depois de **30 s sem nenhum alvo disponível**, ele dorme — no covil, se
+  conseguiu voltar, ou onde estiver (que vira o covil novo).
+- **Barras de Mothok e Vankyu:** só aparecem **depois que eles são provocados**; enquanto estão
+  ociosos ou dormindo, ficam escondidas (e somem 5 s depois que perdem o alvo).
+- **Localizar cavernas:** operadores (nível 2) usam **`/ucdm locate mothok_cave`** e
+  **`/ucdm locate vankyu_cave`** para ver as três cavernas mais próximas (até ~15 000 blocos), com
+  coordenadas clicáveis. As posições vêm das mesmas regras da geração do mundo, sem carregar chunks.
+- **Caverna de Mothok:** chão só de Areia de Mothok, paredes só de Pedra de Mothok; os blocos refinados
+  ficam só nas ruínas.
+- **Golpe Glacial de Vankyu:** veja a tabela de habilidades de Vankyu.
+- **Zasworder emerge do portal:** invocado pelo ritual, ele não aparece mais do nada: um **portal
+  sombrio** se abre no chão e ele **sobe lentamente** de dentro dele em 4 s (intocável enquanto sobe),
+  com fumaça e partículas de portal, e o portal se fecha quando ele termina de sair.
+- **Penasyd:** textura refinada (estratos de areia, granulação e pontinhos de ouro; membros de carvão
+  polido); **lança de ouro remodelada** (pomo de rubi, haste com anéis e empunhadura de couro, colar com
+  gema, guarda alada e lâmina em folha com nervura) com textura nova; **animações para todas as
+  habilidades** (Tempestade de Areia com torção e varrida, Lanças com braços erguidos e um arremesso por
+  lança, carga do Feixe Dourado, mergulho e explosão do Verme de Areia, giro da Teia da Ganância e o
+  banquete da Ganância) e um **ataque novo** com antecipação e acompanhamento, além de movimento
+  secundário na cauda e na cabeça.
+- **Monochromatic:** textura refinada, com brilho perolado iridescente no corpo de luz e cristais
+  facetados nos espinhos coloridos.
+
+## Ajustes — versão 0.0.55
+
+- **Ovos geradores com a cor certa:** o Minecraft tingia o desenho de cada ovo com a cor antiga do
+  ovo vanilla, deixando todos escuros. A tinta agora é branca (neutra) e os desenhos aparecem como são.
+- **Reputação natural só no inventário:** a barra amarela e verde saiu de cima da hotbar. Agora ela
+  aparece **apenas com o inventário aberto**, sobre o painel (no inventário do Criativo, logo abaixo
+  dele, porque as abas ocupam o topo). Continua deslizando até o valor novo e piscando em vermelho em
+  10 ou menos.
+- **Bônus da armadura de Sauron:** o **Peitoral** e as **Botas** mostram em **amarelo** o que fazem
+  (imunidade a fogo e lava; andar sobre a lava).
+- **Drones sem dono:** quando Nexus Drake morre, os drones dele **perdem a energia**: param de lutar,
+  vacilam e afundam devagar soltando faíscas e fumaça, e perdem 4 de vida por segundo até se desfazer
+  (deixando as peças normalmente). Um drone cheio dura uns 12 s.
+
+### Bestiário Torto
+
+Desde a 0.0.56 o **Bestiário Torto** (`ucdm:boss_guide`) **não é mais entregue** ao entrar no mundo
+(quem chega recebe o Guia de Campo de UCDM): ele tem **receita**, sem forma, com **livro + bolsa de
+tinta + osso**. É um livro vermelho surrado. Clique
+com o botão direito para abrir. Na capa, um aviso de quem o escreveu fugindo de todos eles; depois,
+uma página por chefe, do mais fraco ao mais forte, cada uma com um **desenho tosco** à mão (rabiscos
+tremidos, coloridos fora da linha e um bonequinho apavorado ao lado para dar a escala), o apelido do
+chefe e uma **pista vaga, boba e metafórica** de como chamá-lo, como *"Sete corações de aldeão parando
+um atrás do outro fazem uma sopa que ele fareja de muito longe"* (Scathrax) ou *"Dê um banho longo numa
+espada de ferro até ela ficar triste e enferrujada"* (Zasworder). Vira página pelos botões, pelas setas
+ou por Page Up/Page Down. O livro também está no início da aba do Criativo. Os desenhos ficam em
+`Recursos/boss_guide.png` (atlas 4 × 4 de 96 × 64). Na 0.0.62 ganhou a página do **Dryoskel** ("O Mato
+Que Anda", logo depois de Scathrax), e a pista do **Nexus Drake** passou a falar do laboratório branco e
+roxo, da máquina que pede muita energia e das perguntas que ela faz.
+
+### Conquistas dos chefes
+
+Uma aba nova, **Chefes Primordiais**, com uma conquista por chefe morto pelo jogador (com experiência
+de recompensa crescente). Kakareko só conta o verdadeiro: clones e o do sonho não valem.
+
+| Chefe | Conquista | XP |
+| --- | --- | --- |
+| Kakareko | Acordei com o Galo | 100 |
+| Penasyd | Nem Tudo Que Reluz | 100 |
+| Scathrax | Doador Universal | 120 |
+| Vankyu | Degelo | 150 |
+| Zasworder | Antiferrugem | 200 |
+| Mothok | Sono Eterno | 200 |
+| Lushfiend | Poda Radical | 220 |
+| Nexus Drake | Desligar da Tomada | 360 |
+| Made In Sauron | Fim da Erupção | 400 |
+| Mater Natura Gaia | Dívida Quitada | 600 |
+| Electronite | Curto-Circuito | 800 |
+| Monochromatic | Apagar as Luzes | 1.300 |
+
+## Aba do Criativo — versão 0.0.53
+
+Os itens da aba seguem a **progressão de dificuldade** dos chefes (pela vida): Kakareko, Penasyd,
+Scathrax, Vankyu, Zasworder, Mothok, Lushfiend, Nexus Drake (0.0.54), Made In Sauron, Mater Natura Gaia,
+Electronite e Monochromatic. Cada chefe vem com o que o invoca e o que ele deixa (blocos, troféus e
+equipamentos). Os **ovos geradores** ficam **todos no fim**, na mesma ordem. A textura do **Totem
+do Fogo Frio** foi refeita: um totem de pedra-carvão com corpo de cristal de gelo, olhos ciano e uma
+coroa de fogo frio azul.
+
+## Barras de chefe customizadas — versão 0.0.41
+
+Todos os chefes trocam a barra de vida vanilla por uma moldura desenhada para cada
+um, com enfeites nas pontas e ao longo da borda, um emblema no centro e um
+preenchimento texturizado que **desliza lentamente**; o nome aparece acima, na cor
+do tema. O servidor marca cada barra com o estilo do chefe (pacote
+`ucdm:boss_bar_style`, protocolo de rede 5) e o cliente a desenha; os clones de
+Kakareko continuam sem barra.
+
+| Chefe | Moldura | Emblema | Preenchimento |
+| --- | --- | --- | --- |
+| Made In Sauron | Basalto com veios de lava e chamas nas pontas | Olho em chamas | Lava derretida |
+| Zasworder | Ferro enferrujado com rebites | Espadas cruzadas | Ferrugem |
+| Mater Natura Gaia | Madeira coberta de musgo e folhas | Flor | Folhagem verde |
+| Monochromatic | Branco e dourado com faíscas | Sol | Luz branca com reflexo de arco-íris |
+| Penasyd | Arenito com veios de ouro | Moeda de ouro | Ouro |
+| Kakareko | Preto com espinhos e veios carmesim | Olho vermelho | Carmesim de pesadelo |
+| Vankyu | Azul-marinho com cristais de gelo | Chama-floco azul | Fogo frio ciano |
+| Mothok | Tijolo malva com presas | Mandíbula com dentes | Sangue |
+| Lushfiend | Ardósia musgosa com pétalas rosas | Flor rosa grande | Musgo com florezinhas |
+| Electronite (0.0.44) | Metal violeta com trilhas de circuito ciano e raios nas pontas | Chip de CPU | Corrente elétrica violeta com arcos brancos correndo rápido |
+| Scathrax (0.0.51) | Negro com veios vermelhos, espinhos e gotas de sangue | Olho vermelho entre chifres | Sangue negro com brilho carmesim escorrendo |
+| Nexus Drake (0.0.54) | Armadura branca com nós violeta | Núcleo violeta em losango | Circuito violeta com pulsos brancos |
+
+Texturas em `Recursos/bossbar_<chefe>.png` (atlas 256 × 64: moldura 210 × 30,
+preenchimento contínuo 256 × 8 e fundo vazio 182 × 8), copiadas para
+`assets/ucdm/textures/gui/bossbar`. Cada barra ocupa mais altura que a vanilla,
+então várias barras ao mesmo tempo ficam mais espaçadas.
+
+## Categorias de chefes — versão 0.0.27
+
+Chefes da mesma categoria não se atacam naturalmente; só revidam se um deles
+ferir o outro. Isso vale para a escolha de alvos e também para as áreas de dano
+das habilidades.
+
+| Categoria | Chefes |
+| --- | --- |
+| Sentinelas Defensores | Nenhum ainda |
+| Guardiões Elementares | Mater Natura Gaia, Monochromatic, Electronite |
+| Anomalias | Made In Sauron, Nexus Drake |
+| Anciãos | Mothok, Lushfiend |
+| Demônios Primordiais | Zasworder |
+| Demônios do Pentágono | Kakareko, Penasyd, Vankyu, Scathrax |
+
+Os GameTests de 0.0.27 cobrem atributos, imunidades e cura por lava/congelamento
+de Vankyu; a sentinela que não escolhe alvos até ser provocada; as categorias
+(inclusive o revide dentro da mesma família); a nevasca (85/s, fogo e lentidão,
+limitada a 8 blocos) e o dano dobrado em bioma nevado; a aura afetando só mobs mais
+fracos; a pista de gelo e a restauração do chão; o agarrão (ergue, esmaga e solta);
+e a lâmina (100 × 2,5 e fogo). Visual, animações e a corrida sobre o gelo precisam
+ser conferidos no jogo.
+
+## Som dos feixes de energia — versão 0.0.24
+
+Os três feixes dos chefes — **Raio de Energia Solar** (Gaia), **Raio Cromático**
+(Monochromatic) e **Feixes Dourados** (Penasyd) — tocam o evento
+`ucdm:boss_beam` ao começar a disparar. O áudio vem de
+`ucdm_legacy/.../sounds/beam.ogg` (original preservado em
+`Recursos/beam_original.ogg`, fora do JAR) e foi editado em `Recursos/beam.ogg`:
+
+- estendido de 0,9 s para **4,0 s**, a duração exata dos feixes (80 ticks), repetindo
+  o zumbido com crossfades de potência constante de 0,15 s, sem emendas audíveis;
+- entrada suave de 30 ms e cauda que se apaga nos últimos 0,4 s;
+- cerca de **10 dB mais baixo** (RMS de −8,5 para −17,8 dBFS), sem clipping.
+
+Cada chefe usa um pitch próprio: Gaia 1,0, Monochromatic 0,8 (mais grave) e
+Penasyd 1,15. Se o feixe for interrompido antes do fim, por exemplo quando o
+alvo morre, o som é cortado para os jogadores próximos.
+
+## Drops dos chefes — versão 0.0.15
+
+Cada chefe deixa **uma unidade garantida** de seu item ao morrer, pelas tabelas
+de loot de entidades, respeitando `doMobLoot`. As texturas fornecidas em
+`Recursos/` são empacotadas com modelos de item `generated`. Os itens também
+estão disponíveis na aba criativa. O Toque de Midas preserva esses troféus ao
+substituir o restante do loot por ouro.
+Desde **0.0.16**, os nomes dos cinco troféus são exibidos em **vermelho**,
+incluindo os tooltips e o nome ao selecionar o item na hotbar.
+
+| Chefe | Item | ID |
+| --- | --- | --- |
+| Made In Sauron | Olho de Made In Sauron | `ucdm:made_in_sauron_eye` |
+| Mater Natura Gaia | Jóia de Gaia | `ucdm:gaia_gem` |
+| Zasworder | Jóia da Ferrugem | `ucdm:rust_gem` |
+| Penasyd | Moeda de Ouro | `ucdm:gold_coin` |
+| Monochromatic | Espinho Cromático | `ucdm:chromatic_spike` |
+
+## Modelos, texturas e animações
+
+Os arquivos originais estão em `Recursos/`:
+
+- `MadeInSauron.java` e `Made_In_Sauron.png`: modelo e textura do chefe.
+- `misanimation.java`: animações idle, walk, run e attack.
+- `MadeInSauronEgg.json` e `mis_egg.png`: modelo e textura do antigo ovo (fora do mod desde a 0.19.0).
+- `MadeInSauron.ogg`: som ambiente do chefe, registrado como `ucdm:made_in_sauron_ambient`.
+- `Zasworder.java`, `Zasworder.png` e `zasworderanimations.java`: modelo, textura
+  e animações idle, walk, run e attack do novo chefe.
+- `zasworder.ogg`: som ambiente do Zasworder, registrado como `ucdm:zasworder_ambient`.
+- `MaterNaturaGaia.java`, `Mater_Natura_Gaia.png` e `gaiaanimation.java`: modelo,
+  textura e animações da Gaia, importados pelo mesmo fluxo de Blockbench.
+- `gaia_song.ogg`: Canção da Natureza, registrada como `ucdm:gaia_song` e
+  reproduzida por streaming com pitch 0,65.
+- `Monochromatic.java`, `Monochromatic.png` e `monochromaticanimation.java`:
+  modelo, textura e animações idle, fly e attack do Guardião da Iluminação.
+- `Penasyd.java`, `Penasyd.png` e `Penasydanimation.java`: modelo, textura e
+  animações idle, walk, running e attack do Demônio da Areia Dourada.
+- `gold_spear.png`: textura das lanças douradas. Desde a 0.0.56 o modelo é feito à mão em
+  `GoldSpearModel` (o antigo `gold_spear.java` não é mais importado).
+- Monster Update (0.0.56): `Repolhiso.bbmodel`, `Abacaxitos.bbmodel`, `Chupacabra.bbmodel`,
+  `Harker.bbmodel` e `GrimLurker.bbmodel` (com as texturas refinadas embutidas) e as texturas
+  `repolhiso.png`, `abacaxitos.png`, `chupacabra.png`, `harker.png` e `grim_lurker.png`; os itens
+  `cabbage.png`, `pineapple.png`, `chupacabra_fang.png`, `chupacabra_dagger.png` e
+  `field_guide_item.png`; e os ovos `*_spawn_egg.png` das cinco criaturas.
+- `made_in_sauron_eye.png`, `gaia_gem.png`, `rust_gem.png`, `gold_coin.png` e
+  `chromatic_spike.png`: texturas dos cinco drops dos chefes.
+- `made_in_sauron_scale.png`, `sauron_ingot.png`, os quatro ícones
+  `sauron_helmet/chestplate/leggings/boots.png`, `sauron_layer_1.png`,
+  `sauron_layer_2.png` e `extinction_blade.png`: recursos dos equipamentos de Sauron.
+- `rusted_sword.png`, `rust.png` e `rusted_metal_block.png`: texturas dos itens
+  e do bloco enferrujado, usando modelos handheld, generated e cube_all.
+
+Ao receber dano, o chefe usa o som vanilla `minecraft:entity.wither.hurt`.
+
+A tarefa Gradle `importBlockbench` adapta automaticamente os exports Java à API
+1.21.1 e corrige os identificadores inválidos (`mis.idle`, etc.). O código gerado
+fica em `build/generated/sources/blockbench`. Texturas e modelo do ovo são
+empacotados em `assets/ucdm` durante `processResources`. A escala é aplicada no
+renderer do chefe, com uma caixa de colisão correspondente ao tamanho maior.
+
+## Desenvolvimento e verificações
+
+```powershell
+.\gradlew.bat build
+.\gradlew.bat runGameTestServer
+.\gradlew.bat runClient
+```
+
+Os GameTests verificam a eclosão após 400 ticks, os atributos reais acima dos
+limites vanilla, imunidades, cura por magma, quatro níveis de adaptação e sua
+expiração, dano da trovoada, alcance de 16 blocos do tremor, espaçamento das bolas
+de fogo, salto com deslocamento vertical/horizontal e impacto de 500, preservação
+da bedrock e depósitos de meteoros predominantemente de magma, sem lava.
+Também verificam atributos e oxidação do Zasworder, transformação na água após
+10 segundos, ritual de cinco cortes, confirmação única, IA contra criaturas e
+outros chefes, cortes de blocos/fluidos, portais com restauração do terreno,
+pavor com expiração e Super Salto.
+Os testes de Gaia cobrem atributos acima dos limites vanilla, vulnerabilidade
+ao fogo, escudo, regeneração ultra estacionária, revelação e persistência do
+agressor, laser bloqueado por bedrock, bomba floral sem dano a animais, voo
+supersônico, camuflagem, reprodução/vegetação e controle temporário da canção.
+Também verificam retaliação contra animais e monstros após provocação, manutenção
+do agressor atrás de paredes e ataques de laser/projéteis sem dano a criaturas neutras.
+As regressões de terreno verificam voo sem escavação ao antecipar um alvo em
+queda, desvio sobre paredes, quebra tardia de obstáculos inevitáveis preservando
+o chão e término do laser no alvo sem perfurar o terreno atrás dele.
+Também verificam orientação frontal nos quatro sentidos cardeais, altura do
+emissor da cabeça e animação de voo ativa durante a flutuação estacionária.
+O teste da Proliferação Musgosa de Lushfiend (0.0.43) fixa a semente aleatória do
+chefe e faz 400 passadas, para não falhar por azar quando poucas plantas nascem.
+As verificações de sincronização do laser incluem IDs distintos de emissor/alvo,
+precisão em coordenadas grandes, acompanhamento dos olhos de um alvo em movimento,
+limite de alcance, obstrução por bedrock e geometria perpendicular do feixe.
+Há regressões para abertura de paredes durante conjuração, alvos elevados,
+proteção do piso e estabilidade da cabeça durante a carga e disparo do laser.
+As verificações de perseguição cobrem visão e manutenção de alvo além de 128
+blocos, paredes e limite de 512, avanço real dos três bosses em direção a um
+jogador a centenas de blocos, etapas locais de navegação e liberação dos tickets
+temporários de atividade.
+Monochromatic também é verificado quanto a atributos reais de 13.000/80,
+imunidades, absorção de energia, regeneração solar, Supremacia/fuga, voo e
+teletransporte, raio dos dois braços com dano único, explosão solar, cegueira
+direcional e impacto estelar com os quatro materiais luminosos.
+A estrutura vazia dos testes é gerada por `generateTestStructure`.
+Desde a 0.0.56, `MonsterUpdateGameTests` verifica os atributos e a área de surgimento das cinco
+criaturas, as comidas (sementes e carne crua), o roubo de vida da Chupacabra e da adaga (e os números
+da adaga), o veneno e a imunidade do Grim Lurker (mordida e cuspe), a defesa em grupo dos Abacaxitos,
+a domesticação, as tarefas, a espada e a montaria do Harker, a alcateia de 4 a 6 com um alfa e o duelo
+sem morte, o sono de Mothok após 30 s e as barras escondidas até a provocação, o Golpe Glacial com o
+degelo, a emergência do Zasworder, o localizador de cavernas, as receitas e os drops. O teste da caverna
+de Mothok confere areia no chão, pedra nas paredes e blocos refinados só nas ruínas. `UniversalRulesGameTests` (0.0.58) confere a hierarquia, o dano percentual reduzido pela armadura e o teto
+de dano; no servidor de GameTests as regras universais ficam desligadas para os demais testes, que medem o
+dano base de cada habilidade. Para rodar o
+Gradle, use um JDK 21 (por exemplo `JAVA_HOME=~/.jdks/ms-21.0.10`).
+
+Na versão **0.0.13**, os **59 GameTests** passaram, incluindo oito testes de
+Penasyd: atributos/imunidades e bônus de deserto, absorção de ouro no chão,
+inventários e blocos, loot de Midas, tempestade/cegueira, sequência estacionária
+de lanças, dano combinado e codec dos quatro feixes, submersão sem destruir
+areia e teia com dano por entrada/reentrada. Os visuais ainda precisam ser
+conferidos no cliente de desenvolvimento.
+
+Na versão **0.0.14**, os **64 GameTests** passaram. As novas verificações cobrem
+reputação inicial e limites, persistência em save/load, exclusão do Criativo,
+pontuação de colheita/corte/reprodução/mortes, consumo de vegetação pelo fogo,
+descida de Gaia e prevenção de duplicação ativa, além da altura de hitbox e
+dos spawn eggs de Zasworder e Made In Sauron.
+
+Na versão **0.0.15**, os **69 GameTests** passaram. As novas regressões verificam
+reset de reputação na passagem natural para o novo dia e no salto do relógio
+usado pelo sono, limpeza de julgamento pendente, variante rara de husk em
+spawns naturais e persistência do brilho, morte/autorizações Sim e Não,
+expiração e necessidade de areia, emergência com restauração de colisão e
+gravidade após save/load, e um drop correto para cada um dos cinco chefes.
+A legibilidade das telas e os efeitos visuais ainda precisam ser conferidos no cliente.
+
+Para conferir os visuais, inicie o cliente de desenvolvimento e coloque o ovo.
+Na versão **0.0.17**, os **76 GameTests** passaram. As sete novas verificações
+cobrem atributos reais de 60/36/1 do conjunto, indestrutibilidade e exceção à
+oxidação, receitas shapeless/shaped e quatro melhorias preservando encantamentos
+e nomes, proteção contra fogo sem poção e resistência dos drops às explosões,
+colisão e deslocamento horizontal sobre lava sem modificar o terreno, ataques
+reais de 24 com fogo/repulsão e alcance adicional, drops de 18–27 escamas e os
+cinco requisitos da conquista. Os modelos de armadura e a escala visual da
+espada ainda precisam ser conferidos no cliente.
+Na versão **0.0.18**, os **80 GameTests** passaram, incluindo configurações de
+atributos acima dos limites antigos para os cinco chefes, preservação da vida
+percentual ao carregar, danos configurados atingindo vítimas reais, desativação
+de imunidades/oxidação/absorção/Toque de Midas/Supremacia e regeneração desligada.
+O teste de combate da Lâmina da Extinção também confirma os novos **50 de dano**.
+Para observar as habilidades contra jogadores, use Sobrevivência; elas exigem
+alvo elegível e respeitam as condições e chances acima.

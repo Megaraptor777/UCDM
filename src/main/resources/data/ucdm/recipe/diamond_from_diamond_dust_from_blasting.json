@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "ucdm:diamond_dust"
+  },
+  "result": {
+    "id": "minecraft:diamond"
+  },
+  "experience": 0.5,
+  "cookingtime": 100
+}

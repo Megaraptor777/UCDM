@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": { "item": "minecraft:netherite_upgrade_smithing_template" },
+  "base": { "item": "minecraft:netherite_leggings" },
+  "addition": { "item": "ucdm:sauron_ingot" },
+  "result": { "id": "ucdm:sauron_leggings", "components": { "minecraft:damage": 0, "minecraft:unbreakable": { "show_in_tooltip": true } } }
+}

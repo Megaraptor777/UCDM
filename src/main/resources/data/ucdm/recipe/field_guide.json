@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "tag": "c:seeds"
+    }
+  ],
+  "result": {
+    "id": "ucdm:field_guide",
+    "count": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "#ucdm:oxidizable_copper",
+    "minecraft:iron_ingot", "minecraft:iron_nugget", "minecraft:raw_iron",
+    "minecraft:gold_ingot", "minecraft:gold_nugget", "minecraft:raw_gold",
+    "minecraft:netherite_ingot", "minecraft:netherite_scrap",
+    "minecraft:iron_block", "minecraft:gold_block", "minecraft:netherite_block",
+    "minecraft:raw_iron_block", "minecraft:raw_gold_block", "minecraft:iron_ore", "minecraft:deepslate_iron_ore",
+    "minecraft:gold_ore", "minecraft:deepslate_gold_ore", "minecraft:nether_gold_ore",
+    "minecraft:iron_horse_armor", "minecraft:golden_horse_armor",
+    "minecraft:chainmail_helmet", "minecraft:chainmail_chestplate", "minecraft:chainmail_leggings", "minecraft:chainmail_boots",
+    "minecraft:bucket", "minecraft:water_bucket", "minecraft:lava_bucket", "minecraft:milk_bucket",
+    "minecraft:powder_snow_bucket", "minecraft:cod_bucket", "minecraft:salmon_bucket", "minecraft:pufferfish_bucket",
+    "minecraft:tropical_fish_bucket", "minecraft:axolotl_bucket", "minecraft:tadpole_bucket",
+    "minecraft:shears", "minecraft:flint_and_steel", "minecraft:compass", "minecraft:recovery_compass", "minecraft:clock",
+    "minecraft:shield", "minecraft:iron_bars", "minecraft:iron_door", "minecraft:iron_trapdoor", "minecraft:chain",
+    "minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil", "minecraft:cauldron", "minecraft:hopper",
+    "minecraft:rail", "minecraft:powered_rail", "minecraft:detector_rail", "minecraft:activator_rail",
+    "minecraft:lantern", "minecraft:soul_lantern", "minecraft:bell", "minecraft:heavy_weighted_pressure_plate",
+    "minecraft:light_weighted_pressure_plate", "minecraft:tripwire_hook", "minecraft:minecart", "minecraft:chest_minecart",
+    "minecraft:hopper_minecart", "minecraft:furnace_minecart", "minecraft:tnt_minecart",
+    {"id":"#c:ingots/iron","required":false}, {"id":"#c:ingots/gold","required":false},
+    {"id":"#c:ingots/netherite","required":false}, {"id":"#c:nuggets/iron","required":false},
+    {"id":"#c:nuggets/gold","required":false}, {"id":"#c:storage_blocks/iron","required":false},
+    {"id":"#c:storage_blocks/gold","required":false}, {"id":"#c:storage_blocks/netherite","required":false}
+  ]
+}

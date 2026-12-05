@@ -1,0 +1,22 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:tungsten_pickaxe"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:californium_pickaxe",
+    "count": 1
+  }
+}

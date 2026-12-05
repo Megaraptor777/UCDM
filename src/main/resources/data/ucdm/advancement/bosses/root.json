@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "ucdm:boss_guide"
+    },
+    "title": {
+      "translate": "advancements.ucdm.bosses.root.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.bosses.root.description"
+    },
+    "background": "minecraft:textures/block/blackstone.png",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "joined"
+    ]
+  ]
+}

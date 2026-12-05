@@ -1,0 +1,120 @@
+package net.megonha.ucdm.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.megonha.ucdm.entity.AnkerEntity;
+import net.megonha.ucdm.entity.GrappleHookEntity;
+import net.megonha.ucdm.entity.MonsterUpdate6;
+import net.megonha.ucdm.entity.StonestakeEntity;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/**
+ * Renderers of Monster Update VI: the Anker at 2.5 times its model (its young at half; its green eyes glow), the
+ * Stonestake at 2.2 times (its grown horn glows white), and the grappling hook with its rope.
+ */
+public final class Monster6Renderers {
+    private Monster6Renderers() { }
+    private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
+
+    public static class Anker extends MobRenderer<AnkerEntity, AnkerModel> {
+        private static final ResourceLocation TEXTURE = texture("anker");
+        private static final RenderType EYES = RenderType.eyes(texture("anker_glow"));
+        public Anker(EntityRendererProvider.Context context) {
+            super(context, new AnkerModel(context.bakeLayer(AnkerModel.LAYER_LOCATION)), 2.4F);
+            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
+        }
+        @Override protected void scale(AnkerEntity entity, PoseStack pose, float partialTick) {
+            float s = MonsterUpdate6.ANKER_SCALE * (entity.isBaby() ? 0.5F : 1); pose.scale(s, s, s);
+        }
+        @Override public ResourceLocation getTextureLocation(AnkerEntity entity) { return TEXTURE; }
+        /** The tail reaches far past the hitbox. */
+        @Override public boolean shouldRender(AnkerEntity entity, Frustum frustum, double x, double y, double z) {
+            return frustum.isVisible(entity.getBoundingBox().inflate(7, 1, 7)) || super.shouldRender(entity, frustum, x, y, z);
+        }
+    }
+
+    public static class Stonestake extends MobRenderer<StonestakeEntity, StonestakeModel> {
+        private static final ResourceLocation TEXTURE = texture("stonestake");
+        private static final RenderType HORN_GLOW = RenderType.eyes(texture("stonestake_glow"));
+        public Stonestake(EntityRendererProvider.Context context) {
+            super(context, new StonestakeModel(context.bakeLayer(StonestakeModel.LAYER_LOCATION)), 1.6F);
+            // Once grown, the horn is white and glowing.
+            addLayer(new RenderLayer<>(this) {
+                @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StonestakeEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
+                    float grown = Mth.clamp(entity.hornScale(partial) - 1, 0, 1);
+                    if (grown <= 0.02F) return;
+                    int alpha = (int) (255 * grown);
+                    getParentModel().renderToBuffer(pose, buffers.getBuffer(HORN_GLOW), 15728640, OverlayTexture.NO_OVERLAY, alpha << 24 | 0xFFFFFF);
+                }
+            });
+        }
+        @Override protected void scale(StonestakeEntity entity, PoseStack pose, float partialTick) {
+            float s = MonsterUpdate6.STONESTAKE_SCALE * (entity.isBaby() ? 0.5F : 1); pose.scale(s, s, s);
+        }
+        @Override public ResourceLocation getTextureLocation(StonestakeEntity entity) { return TEXTURE; }
+        @Override public boolean shouldRender(StonestakeEntity entity, Frustum frustum, double x, double y, double z) {
+            return frustum.isVisible(entity.getBoundingBox().inflate(4 + entity.horn() * 2, 3, 4 + entity.horn() * 2)) || super.shouldRender(entity, frustum, x, y, z);
+        }
+    }
+
+    /** The hook (a shard of Stonestake horn, spinning while it flies) and a rope from it to the launcher of whoever fired it. */
+    public static class GrappleHook extends EntityRenderer<GrappleHookEntity> {
+        private final ItemRenderer items;
+        public GrappleHook(EntityRendererProvider.Context context) { super(context); items = context.getItemRenderer(); }
+        @Override public void render(GrappleHookEntity hook, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+            pose.pushPose();
+            if (!hook.isStuck()) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((hook.tickCount + partial) * 40));
+            items.renderStatic(new ItemStack(MonsterUpdate6.HORN_SHARD.get()), ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, hook.level(), hook.getId());
+            pose.popPose();
+            if (hook.getOwner() instanceof Player owner) rope(hook, owner, partial, pose, buffers);
+            super.render(hook, yaw, partial, pose, buffers, light);
+        }
+        private void rope(GrappleHookEntity hook, Player owner, float partial, PoseStack pose, MultiBufferSource buffers) {
+            Vec3 here = hook.getPosition(partial);
+            float bodyYaw = Mth.lerp(partial, owner.yBodyRotO, owner.yBodyRot) * Mth.DEG_TO_RAD;
+            int side = owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+            Vec3 hand = owner.getPosition(partial).add(-Mth.cos(bodyYaw) * 0.35 * side, owner.getBbHeight() * 0.55, -Mth.sin(bodyYaw) * 0.35 * side);
+            Vec3 to = hand.subtract(here), camera = entityRenderDispatcher.camera.getPosition().subtract(here);
+            VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE);
+            Matrix4f matrix = pose.last().pose();
+            int segments = 12;
+            double sag = hook.isStuck() ? 0 : 0.0;
+            for (int i = 0; i < segments; i++) {
+                Vec3 a = to.scale((double) i / segments), b = to.scale((double) (i + 1) / segments);
+                a = a.add(0, -Math.sin(Math.PI * i / segments) * sag, 0); b = b.add(0, -Math.sin(Math.PI * (i + 1) / segments) * sag, 0);
+                Vec3 side2 = b.subtract(a).cross(camera.subtract(a)).normalize().scale(0.035);
+                int shade = i % 2 == 0 ? 92 : 74;   // a twisted rope: alternating darker and lighter strands
+                vertex(vertices, matrix, a.add(side2), shade, shade - 18, shade - 40);
+                vertex(vertices, matrix, b.add(side2), shade, shade - 18, shade - 40);
+                vertex(vertices, matrix, b.subtract(side2), shade, shade - 18, shade - 40);
+                vertex(vertices, matrix, a.subtract(side2), shade, shade - 18, shade - 40);
+            }
+        }
+        private static void vertex(VertexConsumer vertices, Matrix4f matrix, Vec3 p, int r, int g, int b) {
+            vertices.addVertex(matrix, (float) p.x, (float) p.y, (float) p.z).setColor(r, g, b, 255);
+        }
+        @Override public boolean shouldRender(GrappleHookEntity hook, Frustum frustum, double x, double y, double z) { return true; }
+        @SuppressWarnings("deprecation")
+        @Override public ResourceLocation getTextureLocation(GrappleHookEntity hook) { return TextureAtlas.LOCATION_BLOCKS; }
+    }
+}

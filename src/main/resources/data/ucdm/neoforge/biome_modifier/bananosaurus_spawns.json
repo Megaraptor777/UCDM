@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:bananosaurus_biomes",
+  "spawners": {
+    "type": "ucdm:bananosaurus",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

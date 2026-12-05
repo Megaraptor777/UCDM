@@ -1,0 +1,19 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:tungsten_hoe"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:californium_hoe",
+    "count": 1
+  }
+}

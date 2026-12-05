@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ucdm:item/killer_kazuo_spawn_egg"
+  }
+}

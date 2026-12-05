@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:deepslate_meganium_ore",
+    "ucdm:adamantite_ore",
+    "ucdm:platinum_ore",
+    "ucdm:titanium_ore",
+    "ucdm:deepslate_uranium_ore"
+  ]
+}

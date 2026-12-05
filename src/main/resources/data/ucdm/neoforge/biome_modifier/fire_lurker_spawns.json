@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:fire_lurker_biomes",
+  "spawners": {
+    "type": "ucdm:fire_lurker",
+    "weight": 12,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

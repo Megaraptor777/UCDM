@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:giga_lurker_biomes",
+  "spawners": {
+    "type": "ucdm:giga_lurker",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

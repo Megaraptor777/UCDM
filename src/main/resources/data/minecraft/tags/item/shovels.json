@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:meganium_shovel",
+    "ucdm:adamantite_shovel",
+    "ucdm:platinum_shovel",
+    "ucdm:titanium_shovel",
+    "ucdm:cobalt_shovel",
+    "ucdm:tungsten_shovel",
+    "ucdm:californium_shovel",
+    "ucdm:ultracarbon_shovel"
+  ]
+}

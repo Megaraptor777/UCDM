@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:rusted_sword",
+    "ucdm:extinction_blade",
+    "ucdm:chupacabra_dagger",
+    "ucdm:meganium_sword",
+    "ucdm:adamantite_sword",
+    "ucdm:platinum_sword",
+    "ucdm:titanium_sword",
+    "ucdm:cobalt_sword",
+    "ucdm:tungsten_sword",
+    "ucdm:californium_sword",
+    "ucdm:ultracarbon_sword"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "ucdm:field_guide/root",
+  "display": {
+    "icon": {
+      "id": "ucdm:field_guide"
+    },
+    "title": {
+      "translate": "advancements.ucdm.field_guide_complete.title"
+    },
+    "description": {
+      "translate": "advancements.ucdm.field_guide_complete.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "discovered_all": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "discovered_all"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

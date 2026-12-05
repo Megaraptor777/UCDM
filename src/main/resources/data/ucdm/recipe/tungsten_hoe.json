@@ -1,0 +1,19 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:titanium_hoe"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:tungsten_hoe",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "ucdm:raw_titanium"
+  },
+  "result": {
+    "id": "ucdm:titanium_ingot"
+  },
+  "experience": 2.0,
+  "cookingtime": 300
+}

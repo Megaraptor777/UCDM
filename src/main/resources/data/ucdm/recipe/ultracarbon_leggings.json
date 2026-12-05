@@ -1,0 +1,34 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:californium_leggings"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:ultracarbon_leggings",
+    "count": 1
+  }
+}

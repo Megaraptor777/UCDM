@@ -1,0 +1,22 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:titanium_pickaxe"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    },
+    {
+      "item": "ucdm:tungsten_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:tungsten_pickaxe",
+    "count": 1
+  }
+}

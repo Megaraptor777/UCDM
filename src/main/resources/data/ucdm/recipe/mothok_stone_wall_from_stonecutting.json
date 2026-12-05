@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "ucdm:mothok_stone"
+  },
+  "result": {
+    "id": "ucdm:mothok_stone_wall",
+    "count": 1
+  }
+}

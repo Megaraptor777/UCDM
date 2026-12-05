@@ -1,0 +1,25 @@
+{
+  "values": {
+    "ucdm:cabbage": {
+      "chance": 0.65
+    },
+    "ucdm:pineapple": {
+      "chance": 0.65
+    },
+    "ucdm:banana": {
+      "chance": 0.65
+    },
+    "ucdm:banana_sapling": {
+      "chance": 0.3
+    },
+    "ucdm:banana_leaves": {
+      "chance": 0.3
+    },
+    "ucdm:strawberry": {
+      "chance": 0.65
+    },
+    "ucdm:pepper": {
+      "chance": 0.65
+    }
+  }
+}

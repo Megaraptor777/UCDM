@@ -1,0 +1,37 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:tungsten_chestplate"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    },
+    {
+      "item": "ucdm:californium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:californium_chestplate",
+    "count": 1
+  }
+}

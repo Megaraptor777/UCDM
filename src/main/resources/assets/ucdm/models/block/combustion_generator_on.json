@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "ucdm:block/combustion_generator_front_on",
+    "side": "ucdm:block/combustion_generator_side",
+    "top": "ucdm:block/combustion_generator_top",
+    "bottom": "ucdm:block/machine_bottom"
+  }
+}

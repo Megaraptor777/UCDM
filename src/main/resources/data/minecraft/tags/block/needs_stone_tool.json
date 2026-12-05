@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:uranium_ore",
+    "ucdm:deepslate_uranium_ore",
+    "ucdm:uranium_block"
+  ]
+}

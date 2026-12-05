@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "ucdm:block/banana_sapling"
+    },
+    "stage=1": {
+      "model": "ucdm:block/banana_sapling"
+    }
+  }
+}

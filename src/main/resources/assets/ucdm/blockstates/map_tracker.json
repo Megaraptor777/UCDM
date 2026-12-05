@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ucdm:block/map_tracker"
+    },
+    "facing=east": {
+      "model": "ucdm:block/map_tracker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ucdm:block/map_tracker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ucdm:block/map_tracker",
+      "y": 270
+    }
+  }
+}

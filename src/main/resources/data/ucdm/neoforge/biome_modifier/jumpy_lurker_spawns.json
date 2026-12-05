@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:grim_lurker_biomes",
+  "spawners": {
+    "type": "ucdm:jumpy_lurker",
+    "weight": 45,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "ucdm:ore_meganium",
+    "ucdm:ore_meganium_large",
+    "ucdm:ore_adamantite"
+  ],
+  "step": "underground_ores"
+}

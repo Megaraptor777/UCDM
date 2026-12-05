@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    " M ",
+    " S "
+  ],
+  "key": {
+    "M": {
+      "item": "ucdm:titanium_ingot"
+    },
+    "S": {
+      "item": "ucdm:carbon_fiber_rod"
+    }
+  },
+  "result": {
+    "id": "ucdm:titanium_sword",
+    "count": 1
+  }
+}

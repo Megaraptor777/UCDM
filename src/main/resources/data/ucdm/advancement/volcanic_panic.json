@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:nether/netherite_armor",
+  "display": {
+    "icon": { "id": "ucdm:extinction_blade" },
+    "title": { "translate": "advancements.ucdm.volcanic_panic.title" },
+    "description": { "translate": "advancements.ucdm.volcanic_panic.description" },
+    "frame": "challenge", "show_toast": true, "announce_to_chat": true, "hidden": false
+  },
+  "criteria": {
+    "complete_equipment": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": "ucdm:sauron_helmet" }, { "items": "ucdm:sauron_chestplate" },
+          { "items": "ucdm:sauron_leggings" }, { "items": "ucdm:sauron_boots" },
+          { "items": "ucdm:extinction_blade" }
+        ]
+      }
+    }
+  },
+  "requirements": [["complete_equipment"]]
+}

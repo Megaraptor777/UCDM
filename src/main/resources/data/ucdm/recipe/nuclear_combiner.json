@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "TLT",
+    "UPU",
+    "GBG"
+  ],
+  "key": {
+    "T": {
+      "item": "ucdm:tungsten_ingot"
+    },
+    "L": {
+      "item": "ucdm:lightning_ingot"
+    },
+    "U": {
+      "item": "ucdm:uranium_block"
+    },
+    "P": {
+      "item": "ucdm:tungsten_compressor"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    },
+    "B": {
+      "item": "minecraft:beacon"
+    }
+  },
+  "result": {
+    "id": "ucdm:nuclear_combiner",
+    "count": 1
+  }
+}

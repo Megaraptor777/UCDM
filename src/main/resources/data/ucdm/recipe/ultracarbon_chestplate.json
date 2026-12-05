@@ -1,0 +1,37 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:californium_chestplate"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    {
+      "item": "ucdm:ultracarbon_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:ultracarbon_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ucdm:frozen_biomes",
+  "features": "ucdm:mogger_den",
+  "step": "surface_structures"
+}

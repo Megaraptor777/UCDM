@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "ucdm:black_fire_cave",
+  "step": "underground_structures"
+}

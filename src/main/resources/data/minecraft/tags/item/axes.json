@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:pancake_axe",
+    "ucdm:meganium_axe",
+    "ucdm:adamantite_axe",
+    "ucdm:platinum_axe",
+    "ucdm:titanium_axe",
+    "ucdm:cobalt_axe",
+    "ucdm:tungsten_axe",
+    "ucdm:californium_axe",
+    "ucdm:ultracarbon_axe"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:koko_seko_biomes",
+  "spawners": {
+    "type": "ucdm:koko_seko",
+    "weight": 30,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

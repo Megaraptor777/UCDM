@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "ucdm:mothok_stone"
+    }
+  },
+  "result": {
+    "id": "ucdm:mothok_stone_slab",
+    "count": 6
+  }
+}

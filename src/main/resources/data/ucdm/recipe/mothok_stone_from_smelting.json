@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": {
+    "item": "ucdm:mothok_sand"
+  },
+  "result": {
+    "id": "ucdm:mothok_stone"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}
