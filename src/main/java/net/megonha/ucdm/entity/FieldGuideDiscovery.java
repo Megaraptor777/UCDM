@@ -49,6 +49,7 @@ public final class FieldGuideDiscovery {
             new Species("morangoceratops", MonsterUpdate5.MORANGOCERATOPS), new Species("killer_kazuo", MonsterUpdate4.KILLER_KAZUO), new Species("pipimentox", MonsterUpdate5.PIPIMENTOX), new Species("anker", MonsterUpdate6.ANKER), new Species("stonestake", MonsterUpdate6.STONESTAKE), new Species("bogaras", UCDM.BOGARAS), new Species("arkarnis", MonsterUpdate3.ARKARNIS), new Species("grim_lurker", UCDM.GRIM_LURKER),
             new Species("mogger", MonsterUpdate7.MOGGER), new Species("megaloraptor", MonsterUpdate7.MEGALORAPTOR), new Species("boongalong", MonsterUpdate7.BOONGALONG), new Species("berinkong", MonsterUpdate7.BERINKONG), new Species("fire_lurker", MonsterUpdate7.FIRE_LURKER), new Species("ice_lurker", MonsterUpdate7.ICE_LURKER),
             new Species("stegas", MonsterUpdate8.STEGAS), new Species("sauronyx", MonsterUpdate8.SAURONYX), new Species("shogalla", MonsterUpdate8.SHOGALLA), new Species("ulliemurus", MonsterUpdate8.ULLIEMURUS),
+            new Species("lushzard", MonsterUpdate11.LUSHZARD), new Species("gigahorn", MonsterUpdate11.GIGAHORN), new Species("tattletoad", MonsterUpdate11.TATTLETOAD), new Species("turcrab", MonsterUpdate11.TURCRAB), new Species("terrachio", MonsterUpdate11.TERRACHIO),
             new Species("giga_lurker", MonsterUpdate4.GIGA_LURKER));
     public static ResourceLocation advancement(String species) { return ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "field_guide/" + species); }
     private FieldGuideDiscovery() { }

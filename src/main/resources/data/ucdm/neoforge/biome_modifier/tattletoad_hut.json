@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#ucdm:tattletoad_hut_biomes",
+  "features": "ucdm:tattletoad_hut",
+  "step": "surface_structures"
+}

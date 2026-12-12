@@ -31,7 +31,7 @@ public final class MonsterUpdate {
                 || entity instanceof SpeedonEntity || entity instanceof SnakarrotEntity || entity instanceof PipimentoxEntity
                 || entity instanceof BerinkongEntity || entity instanceof BoongalongEntity || entity instanceof ElementalLurkerEntity
                 || entity instanceof MegaloraptorEntity || entity instanceof MoggerEntity
-                || entity instanceof SauronyxEntity || entity instanceof ShogallaEntity;
+                || entity instanceof SauronyxEntity || entity instanceof ShogallaEntity || entity instanceof TerrachioEntity;
     }
     /** Provoking one hostile creature brings every one of its kind within 24 blocks down on the attacker. */
     public static void pack(LivingDamageEvent.Post event) {

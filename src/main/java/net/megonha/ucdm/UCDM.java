@@ -595,13 +595,15 @@ public class UCDM {
                 net.megonha.ucdm.entity.MonsterUpdate6.tabItems(output);
                 net.megonha.ucdm.entity.MonsterUpdate7.tabItems(output);
                 net.megonha.ucdm.entity.MonsterUpdate8.tabItems(output);
+                net.megonha.ucdm.entity.MonsterUpdate11.tabItems(output);
                 net.megonha.ucdm.entity.BossUpdate.tabItems(output);
                 for (var egg : byHealth(java.util.List.of(REPOLHISO_EGG, KOKO_SEKO_EGG, net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE_EGG, net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX_EGG, ABACAXITOS_EGG, SUKITO_EGG, JUMPY_LURKER_EGG, CHUPACABRA_EGG,
                         net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS_EGG, net.megonha.ucdm.entity.MonsterUpdate3.MM_EGG, PANCAKE_EGG,
                         net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK_EGG, net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON_EGG, HARKER_EGG, net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER_EGG, net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT_EGG,
                         net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS_EGG, net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS_EGG, net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO_EGG, net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX_EGG, net.megonha.ucdm.entity.MonsterUpdate6.ANKER_EGG, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR_EGG, net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG_EGG, net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG_EGG, net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER_EGG, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, BOGARAS_EGG, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG,
                         GRIM_LURKER_EGG, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG,
-                        net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_EGG, net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_EGG, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG))) output.accept(egg.get());
+                        net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_EGG, net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_EGG, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG,
+                        net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_EGG, net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD_EGG, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG))) output.accept(egg.get());
             }).build());
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("bosses", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.ucdm"))
@@ -678,6 +680,7 @@ public class UCDM {
         net.megonha.ucdm.entity.MonsterUpdate6.register(bus);
         net.megonha.ucdm.entity.MonsterUpdate7.register(bus);
         net.megonha.ucdm.entity.MonsterUpdate8.register(bus);
+        net.megonha.ucdm.entity.MonsterUpdate11.register(bus);
         net.megonha.ucdm.entity.BossUpdate.register(bus);
         net.megonha.ucdm.ritual.Summons.register(bus);
         net.megonha.ucdm.lab.MaximusLab.register(bus);

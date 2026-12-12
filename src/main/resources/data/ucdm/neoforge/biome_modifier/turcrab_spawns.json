@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:turcrab_biomes",
+  "spawners": {
+    "type": "ucdm:turcrab",
+    "weight": 8,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

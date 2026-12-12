@@ -344,6 +344,15 @@ tasks.named('processResources').configure {
         include '*.png'
         into 'assets/ucdm/textures/item'
     }
+    // Monster Update XI (Swamp): the built and improved textures, the clothes, eggs and items (Recursos/monster11/construir_modelos.py and melhorar_texturas.py)
+    from('Recursos/monster11') {
+        include '*.png'
+        into 'assets/ucdm/textures/entity'
+    }
+    from('Recursos/monster11/itens') {
+        include '*.png'
+        into 'assets/ucdm/textures/item'
+    }
     // Monster Update VIII (Mesozoic): the improved textures, the spike, eggs, items and the venom's icon (Recursos/monster8/melhorar_texturas.py)
     from('Recursos/monster8') {
         include '*.png'

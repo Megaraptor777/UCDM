@@ -250,7 +250,7 @@ public class MonsterUpdate2GameTests {
     @SuppressWarnings("removal")
     public static void everyCreatureIsInTheGuideWithItsAdvancement(GameTestHelper helper) {
         floor(helper);
-        helper.assertTrue(FieldGuideDiscovery.SPECIES.size() == 36, "Thirty-six creatures in the guide");
+        helper.assertTrue(FieldGuideDiscovery.SPECIES.size() == 41, "Forty-one creatures in the guide");
         var player = helper.makeMockServerPlayerInLevel();
         var advancements = helper.getLevel().getServer().getAdvancements();
         for (var species : FieldGuideDiscovery.SPECIES) {

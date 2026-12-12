@@ -47,6 +47,8 @@ import org.joml.Vector3f;
  * It switches between walking and a faster flight in battle, fires its fists as missiles that burst on contact, blows
  * a cloud of poison from the spike on its nose and dodges one attack in five, to the side or straight up. It tears
  * through anything but bedrock to reach its prey.
+ * Four or five threatened Gigahorns can also fuse into one for half a minute (see GigahornEntity): such a Megahorn
+ * breaks no blocks, and splits back into the swarm when its time runs out.
  */
 public class MegahornEntity extends Monster {
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(MegahornEntity.class, EntityDataSerializers.BOOLEAN);
@@ -67,6 +69,8 @@ public class MegahornEntity extends Monster {
     public float flyBlend, flyBlendO;
     private int castTicks, missileCooldown = 40, poisonCooldown = 60, meleeCooldown, meleeAnimationTicks, modeTicks, stuckTicks, dodgeTicks, dodgeCooldown, cloudTicks;
     private long nextBreak;
+    /** Fused from Gigahorns: ticks left before it splits apart (0: a true Megahorn), and how many it splits into. */
+    private int fusionTicks, fusedCount;
     private Vec3 dodgeVelocity = Vec3.ZERO, cloudCenter;
 
     public MegahornEntity(EntityType<? extends Monster> type, Level level) { super(type, level); xpReward = 40; modeTicks = 120 + random.nextInt(120); }
@@ -124,6 +128,7 @@ public class MegahornEntity extends Monster {
         super.tick();
         if (level().isClientSide) { clientTick(); return; }
         if (!isAlive()) return;
+        if (fusionTicks > 0 && --fusionTicks == 0) { GigahornEntity.split(server(), this, fusedCount); discard(); return; }
         ServerLevel server = (ServerLevel) level();
         if (dodgeCooldown > 0) dodgeCooldown--;
         if (missileCooldown > 0) missileCooldown--;
@@ -137,7 +142,7 @@ public class MegahornEntity extends Monster {
         if (cast() != 0) { tickCast(server, target); return; }
         if (isFlying()) fly(target);
         if (target == null || isNoAi() || dodgeTicks > 0) return;
-        breakthrough(server, target);
+        if (!isFused()) breakthrough(server, target);
         if (tickCount % 10 != 0) return;
         double distance = distanceTo(target);
         if (poisonCooldown == 0 && distance <= CLOUD_RADIUS + 1 && random.nextFloat() < 0.5F) begin(POISON);
@@ -340,6 +345,18 @@ public class MegahornEntity extends Monster {
     @Override public int getAmbientSoundInterval() { return 160; }
     @Override protected float getSoundVolume() { return 1.4F; }
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(SoundEvents.RAVAGER_STEP, 0.4F, 1.3F); }
-    @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putBoolean("Flying", isFlying()); }
-    @Override public void readAdditionalSaveData(CompoundTag tag) { super.readAdditionalSaveData(tag); setFlying(tag.getBoolean("Flying")); }
+    /** Becomes a Megahorn fused from {@code count} Gigahorns, for {@code ticks}. */
+    public void fuseFrom(int count, int ticks) { fusedCount = count; fusionTicks = ticks; }
+    public boolean isFused() { return fusionTicks > 0; }
+    public int fusionTicks() { return fusionTicks; }
+    public int fusedCount() { return fusedCount; }
+    private ServerLevel server() { return (ServerLevel) level(); }
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag); tag.putBoolean("Flying", isFlying());
+        if (isFused()) { tag.putInt("UcdmFusionTicks", fusionTicks); tag.putInt("UcdmFusedCount", fusedCount); }
+    }
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag); setFlying(tag.getBoolean("Flying"));
+        fusionTicks = tag.getInt("UcdmFusionTicks"); fusedCount = tag.getInt("UcdmFusedCount");
+    }
 }

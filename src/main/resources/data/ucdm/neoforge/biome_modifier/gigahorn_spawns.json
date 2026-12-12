@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:gigahorn_biomes",
+  "spawners": {
+    "type": "ucdm:gigahorn",
+    "weight": 25,
+    "minCount": 3,
+    "maxCount": 5
+  }
+}

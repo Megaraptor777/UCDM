@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.29.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.31.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.29.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.29.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.30.0**) e uma atualização
+Versão atual: **0.31.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.31.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.32.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -1998,6 +1998,122 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 `absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## Terrachio de 3 blocos — versão 0.31.1
+
+- O Terrachio agora tem **3 blocos de altura** (caixa de colisão de 2,2 × 3 blocos).
+- Animações ajustadas ao tamanho novo: passadas mais longas e lentas, com o corpo inclinando em cada uma; o soco inclina o corpo para a frente; os braços de borracha se esticam cinco vezes o próprio comprimento, alcançando os 8 blocos.
+- As bolas de lama saem da mão erguida acima da cabeça, e o impacto da aterrissagem agora alcança 4,5 blocos.
+
+## Vilas dos Tattletoads e natação — versão 0.31.0
+
+- **Natação dos mobs novos:**
+  - o Tattletoad e o Terrachio boiam com a cabeça fora d'água e o corpo submerso, em vez de "andar" sobre a água;
+  - parados, batem os braços e as pernas; nadando, o Tattletoad se inclina para a frente, girando pela cintura, e não sai mais da própria caixa de colisão;
+  - a pose de nado só entra em água funda, não em poças;
+  - o Turcrab rema mais devagar quando está parado.
+- **Tattletoads:**
+  - não se ferem mais com flechas ou golpes de outro Tattletoad, então não brigam entre si;
+  - pegam do chão espadas, machados e arcos melhores que os seus.
+- **Vilas:** as cabanas agora formam vilas de 3 ou 4 cabanas maiores (9 × 9), com porta de 3 blocos de altura, ligadas por passarelas a uma plataforma central (detalhes na seção do Tattletoad).
+- **Terrachio:**
+  - o impacto da aterrissagem depois do salto causa dano em área (menos em outros Terrachios);
+  - a mira das bolas de lama compensa a gravidade conforme a distância.
+- **Turcrab:** o pepino-do-mar saiu do mod; o Turcrab agora deixa o picles-do-mar do Minecraft.
+
+## Correção — versão 0.30.1
+
+- O Terrachio passa a usar o modelo e a textura do autor (cabeça com o rosto, corpo sem pernas e braços grossos nas laterais até o chão), com sombreado suave e olhos que brilham no escuro.
+- O Terrachio agora tem 1,75 vez o volume do jogador (cerca de 1,6 bloco de altura; na 0.31.1 passou para 3 blocos).
+
+## Monster Update XI (Pântano) — versão 0.30.0
+
+Cinco criaturas dos pântanos, um enxame que se funde num Megahorn, sapos mercadores em cabanas sobre palafitas e um golem de lama.
+
+| Criatura | Onde e quando | Vida | Dano | Armadura | Velocidade | Degrau | Tamanho |
+|---|---|---|---|---|---|---|---|
+| **Gigahorn** | pântanos e planícies, à noite (enxames de 3 a 5) | 16 | 6 | 0 | 0,4 | 1 | inseto de 1 bloco |
+| **Lushzard** | pântanos e cavernas exuberantes (grupos de 1 a 3) | 12 | 4 | 0 | 0,4 | 1 | lagarto de 1,45 bloco em pé |
+| **Tattletoad** | vilas de cabanas sobre palafitas nos pântanos (1 a 3 por cabana) | 40 | 7 + arma | 0 | 0,32 | 1 | 0,6 bloco mais alto que o jogador (2,4 blocos) |
+| **Terrachio** | pântanos e manguezais (sozinho) | 50 | 12 | 0 | 0,3 | 1 | 3 blocos de altura |
+| **Turcrab** | pântanos e praias (grupos de 2 a 4) | 40 | 11 | 24 | 0,22 | 1 | comprimento 1,25 vez a altura do jogador (2,25 blocos) |
+
+### Gigahorn
+
+- **Neutro:** só ataca quando um do enxame é ferido; então todo o enxame vai atrás do agressor.
+- **Ferroada:** aplica **Veneno** por 5 s.
+- **Fusão:** quando 4 ou 5 Gigahorns estão juntos e são ameaçados:
+  - eles se reúnem e se fundem num **Megahorn completo** por 30 s;
+  - depois o Megahorn se divide de volta nos Gigahorns, com a vida proporcional à que ele tinha;
+  - os Gigahorns só podem se fundir de novo depois de 1 minuto.
+- **Drops:** quitina roxa, chifre nasal de gigahorn e ossos.
+- **Poção:** chifre nasal em poção estranha produz **Poção de Veneno**.
+
+### Lushzard
+
+- **Neutro:** revida quando é atacado e alerta os outros por perto.
+- **Escalador:** sobe paredes como uma aranha.
+- **Brilho:** as flores das costas brilham no escuro.
+- **Comida:** é atraído por bagas brilhantes e se reproduz com elas.
+- **Drops:** blocos de musgo, carne crua e ardósia profunda.
+
+### Tattletoad
+
+- **Vilas:** vivem em pequenas vilas de cabanas de mangue sobre palafitas, nos pântanos:
+  - 3 ou 4 cabanas em volta de uma plataforma com lanternas, cada uma ligada a ela por uma passarela de 3 blocos de largura;
+  - da plataforma desce uma escada até a água;
+  - cada cabana tem 9 × 9 blocos, paredes de 4 blocos e uma porta de 3 blocos de altura (os sapos têm 2,4 blocos);
+  - dentro há uma lanterna, um barril com peixes e vitórias-régias e um caldeirão com água;
+  - cada cabana abriga 1 a 3 sapos, que nunca somem e não se afastam muito da vila.
+- **Defesa em grupo:** atacar um Tattletoad faz todos os sapos por perto lutarem juntos.
+- **Paz entre vizinhos:** flechas e golpes de outro Tattletoad não ferem, então eles nunca brigam entre si.
+- **Armas:** usam espadas, machados ou arcos (os guerreiros sempre de ferro); o dano da arma soma ao dano base.
+  - Pegam do chão espadas, machados e arcos melhores que os seus: lâmina por lâmina, pelo dano; arco por arco, pelos encantamentos.
+  - Precisa de `mobGriefing` ligado, como os outros mobs que pegam itens.
+- **Movimento:** pulam bem alto, não levam dano de quedas curtas e nadam mais rápido do que andam, com a cabeça fora d'água.
+- **Trocas:** clique com o botão direito para trocar peixes por equipamentos (armas, ferramentas e flechas); o estoque se renova a cada 5 minutos.
+- **Roupas extras**, além da roupa principal:
+  - **Pescador:** chapéu de palha e colete;
+  - **Mercador:** manto com bolsa (também vende espada e machado de diamante);
+  - **Guerreiro:** capacete de casco de tartaruga e ombreiras.
+- **Drops:** cana-de-açúcar, vitórias-régias e bolas de slime.
+
+### Terrachio
+
+- **Hostil:** golem de terra e lama que caça jogadores (modelo do autor). Não tem pernas: anda apoiado nos braços grossos, que ficam nas laterais do corpo e chegam ao chão.
+- **Socos:** golpes pesados de 12 de dano.
+- **Braços de borracha:** entre 3,5 e 8 blocos, estica os dois braços, agarra o jogador e o puxa para perto.
+- **Bolas de lama:** entre 5 e 20 blocos, arremessa bolas de lama:
+  - pequenas, de **6 de dano**;
+  - grandes, de **11 de dano**, que também aplicam Lentidão.
+- **Movimento:** nada rápido e salta alto empurrando o chão com os braços; não leva dano de queda.
+- **Impacto da aterrissagem:** ao cair de um salto, causa até **10 de dano** a tudo num raio de 4,5 blocos (menos outros Terrachios) e empurra para longe.
+- **Drops:** argila, terra e barras de ferro.
+
+### Turcrab
+
+- **Neutro, agressivo em grupo:** atacar um Turcrab faz a colônia inteira atacar.
+- **Nadador:** nada muito mais rápido do que anda e não se afoga.
+- **Ladrão:** ao acertar o jogador, pode roubar o item da mão dele:
+  - o item fica preso na garra do Turcrab;
+  - se o item roubado for uma arma ou ferramenta, o Turcrab causa mais dano;
+  - ao morrer, ele sempre solta o item roubado.
+- **Jato d'água:** entre 2,5 e 12 blocos, dispara um jato por uma das garras:
+  - causa 1 de dano a cada 2 ticks;
+  - ignora a invencibilidade após o golpe.
+- **Drops:** ervas marinhas, partes de carapaça laranja e picles-do-mar (o do Minecraft).
+
+### Recursos da Mojang
+
+Os sons das criaturas novas são sons vanilla do Minecraft:
+
+- traça (Gigahorn);
+- axolote e musgo (Lushzard);
+- sapo (Tattletoad);
+- lama, slime e explosão (Terrachio, bolas de lama e o impacto da aterrissagem);
+- tartaruga (Turcrab).
+
+As partículas (respingos, bolhas, lama, fumaça) também são vanilla, e as bolas de lama usam a textura do bloco de lama. Modelos e texturas das criaturas são do mod.
 
 ## Aerocolossus em terra e voo mais realista — versão 0.29.0
 
