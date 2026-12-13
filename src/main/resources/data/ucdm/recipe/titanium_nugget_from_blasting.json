@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "ucdm:titanium_sword"
+    },
+    {
+      "item": "ucdm:titanium_shovel"
+    },
+    {
+      "item": "ucdm:titanium_pickaxe"
+    },
+    {
+      "item": "ucdm:titanium_axe"
+    },
+    {
+      "item": "ucdm:titanium_hoe"
+    },
+    {
+      "item": "ucdm:titanium_helmet"
+    },
+    {
+      "item": "ucdm:titanium_chestplate"
+    },
+    {
+      "item": "ucdm:titanium_leggings"
+    },
+    {
+      "item": "ucdm:titanium_boots"
+    }
+  ],
+  "result": {
+    "id": "ucdm:titanium_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

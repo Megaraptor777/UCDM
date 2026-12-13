@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "ucdm:californium_sword"
+    },
+    {
+      "item": "ucdm:californium_shovel"
+    },
+    {
+      "item": "ucdm:californium_pickaxe"
+    },
+    {
+      "item": "ucdm:californium_axe"
+    },
+    {
+      "item": "ucdm:californium_hoe"
+    },
+    {
+      "item": "ucdm:californium_helmet"
+    },
+    {
+      "item": "ucdm:californium_chestplate"
+    },
+    {
+      "item": "ucdm:californium_leggings"
+    },
+    {
+      "item": "ucdm:californium_boots"
+    }
+  ],
+  "result": {
+    "id": "ucdm:californium_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

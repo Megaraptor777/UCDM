@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:adamantite_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:adamantite_nugget",
+    "count": 9
+  }
+}

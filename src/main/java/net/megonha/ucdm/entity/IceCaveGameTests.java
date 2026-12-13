@@ -70,7 +70,7 @@ public class IceCaveGameTests {
         vankyu.kill(); kakareko.kill();
         helper.runAtTickTime(3, () -> {
             helper.assertTrue(count(helper, UCDM.COLD_FIRE_TOTEM.get()) == 1, "Vankyu must drop one Totem of Cold Fire");
-            helper.assertTrue(count(helper, UCDM.KAKAREKO_EYE.get()) == 1, "Kakareko must drop its eye");
+            helper.assertTrue(count(helper, UCDM.KAKAREKO_TOTEM.get()) == 1, "Kakareko must drop its eye");
             helper.succeed();
         });
     }

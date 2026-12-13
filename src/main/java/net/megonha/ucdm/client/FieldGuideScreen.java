@@ -43,64 +43,66 @@ public class FieldGuideScreen extends Screen {
             INK = 0xFF2A1E14, TITLE = 0xFF6A1F12, HEADER = 0xFF3B5A1F, FAINT = 0xFF8A7A5C;
     enum Disposition { PEACEFUL(0xFF4E8F35), NEUTRAL(0xFFC08A1A), HOSTILE(0xFFA82424);
         final int color; Disposition(int color) { this.color = color; } }
-    /** One catalogued creature; visual sizes (blocks) frame its drawing, since models overhang their hitboxes. */
+    /** One catalogued creature. Its drawing is framed by the model as drawn (measured from the still pose, not the
+     *  hitbox): height and length in blocks set the scale, and shiftX/shiftY (blocks) centre the silhouette, since the
+     *  tilted view lifts the tail end of a long creature and drops its head end. */
     record Entry(String id, Supplier<? extends EntityType<? extends LivingEntity>> type, Supplier<? extends Item> egg, Disposition disposition,
-                 int danger, float height, float length, List<Supplier<? extends Item>> drops) { }
+                 int danger, float height, float length, float shiftX, float shiftY, List<Supplier<? extends Item>> drops) { }
     static final List<Entry> ENTRIES = List.of(
-            new Entry("repolhiso", UCDM.REPOLHISO, UCDM.REPOLHISO_EGG, Disposition.PEACEFUL, 0, 0.95F, 0.75F, List.of(UCDM.CABBAGE)),
-            new Entry("koko_seko", UCDM.KOKO_SEKO, UCDM.KOKO_SEKO_EGG, Disposition.PEACEFUL, 0, 1.4F, 0.9F, List.of(UCDM.FERTILIZER)),
-            new Entry("applenite", net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE, net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE_EGG, Disposition.PEACEFUL, 0, 2.4F, 1.0F, List.of(() -> Items.APPLE)),
-            new Entry("beterabix", net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX, net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX_EGG, Disposition.NEUTRAL, 1, 2.1F, 0.75F, List.of(() -> Items.BEETROOT)),
-            new Entry("abacaxitos", UCDM.ABACAXITOS, UCDM.ABACAXITOS_EGG, Disposition.NEUTRAL, 2, 3.1F, 1.6F, List.of(UCDM.PINEAPPLE)),
-            new Entry("sukito", UCDM.SUKITO, UCDM.SUKITO_EGG, Disposition.HOSTILE, 2, 2.5F, 1.0F, List.of(UCDM.ORANGE_JUICE, () -> Items.SUGAR, () -> Items.ICE)),
-            new Entry("jumpy_lurker", UCDM.JUMPY_LURKER, UCDM.JUMPY_LURKER_EGG, Disposition.HOSTILE, 3, 1.85F, 2.8F,
+            new Entry("repolhiso", UCDM.REPOLHISO, UCDM.REPOLHISO_EGG, Disposition.PEACEFUL, 0, 1.19F, 1.07F, 0.01F, -0.18F, List.of(UCDM.CABBAGE)),
+            new Entry("koko_seko", UCDM.KOKO_SEKO, UCDM.KOKO_SEKO_EGG, Disposition.PEACEFUL, 0, 1.63F, 1.44F, 0.01F, -0.29F, List.of(UCDM.FERTILIZER)),
+            new Entry("applenite", net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE, net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE_EGG, Disposition.PEACEFUL, 0, 1.89F, 1.41F, 0.02F, -0.27F, List.of(() -> Items.APPLE)),
+            new Entry("beterabix", net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX, net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX_EGG, Disposition.NEUTRAL, 1, 2.33F, 1.36F, 0.04F, -0.3F, List.of(() -> Items.BEETROOT)),
+            new Entry("abacaxitos", UCDM.ABACAXITOS, UCDM.ABACAXITOS_EGG, Disposition.NEUTRAL, 2, 3.45F, 1.89F, 0.03F, -0.46F, List.of(UCDM.PINEAPPLE)),
+            new Entry("sukito", UCDM.SUKITO, UCDM.SUKITO_EGG, Disposition.HOSTILE, 2, 2.66F, 1.88F, 0.05F, -0.31F, List.of(UCDM.ORANGE_JUICE, () -> Items.SUGAR, () -> Items.ICE)),
+            new Entry("jumpy_lurker", UCDM.JUMPY_LURKER, UCDM.JUMPY_LURKER_EGG, Disposition.HOSTILE, 3, 1.83F, 2.55F, 0.13F, -0.3F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)),
-            new Entry("chupacabra", UCDM.CHUPACABRA, UCDM.CHUPACABRA_EGG, Disposition.HOSTILE, 3, 1.7F, 2.3F,
+            new Entry("chupacabra", UCDM.CHUPACABRA, UCDM.CHUPACABRA_EGG, Disposition.HOSTILE, 3, 1.75F, 2.28F, -0F, -0.13F,
                     List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, UCDM.CHUPACABRA_FANG)),
-            new Entry("arvoris", net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS, net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS_EGG, Disposition.HOSTILE, 3, 2.9F, 3.6F,
+            new Entry("arvoris", net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS, net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS_EGG, Disposition.HOSTILE, 3, 2.33F, 2.2F, 0.04F, -0.3F,
                     List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, () -> Items.OAK_SAPLING)),
-            new Entry("mm", net.megonha.ucdm.entity.MonsterUpdate3.MM, net.megonha.ucdm.entity.MonsterUpdate3.MM_EGG, Disposition.HOSTILE, 3, 1.75F, 1.4F, List.of(() -> Items.SUGAR, net.megonha.ucdm.entity.MonsterUpdate3.CHEWING_GUM, () -> Items.HONEY_BOTTLE)),
-            new Entry("pancake", UCDM.PANCAKE_MONSTER, UCDM.PANCAKE_EGG, Disposition.HOSTILE, 3, 4.3F, 2.3F, List.of(UCDM.PANCAKE, () -> Items.SUGAR)),
-            new Entry("terrashark", net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK, net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK_EGG, Disposition.HOSTILE, 3, 1.45F, 3.4F,
+            new Entry("mm", net.megonha.ucdm.entity.MonsterUpdate3.MM, net.megonha.ucdm.entity.MonsterUpdate3.MM_EGG, Disposition.HOSTILE, 3, 3.88F, 3.17F, 0.03F, -0.52F, List.of(() -> Items.SUGAR, net.megonha.ucdm.entity.MonsterUpdate3.CHEWING_GUM, () -> Items.HONEY_BOTTLE)),
+            new Entry("pancake", UCDM.PANCAKE_MONSTER, UCDM.PANCAKE_EGG, Disposition.HOSTILE, 3, 5.57F, 3.85F, -0F, -0.79F, List.of(UCDM.PANCAKE, () -> Items.SUGAR)),
+            new Entry("terrashark", net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK, net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK_EGG, Disposition.HOSTILE, 3, 3.08F, 5.61F, 0.6F, -0.47F,
                     List.of(() -> Items.COD, () -> Items.SALMON, () -> Items.DIAMOND)),
-            new Entry("speedon", net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON, net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON_EGG, Disposition.HOSTILE, 3, 2.1F, 3.9F,
+            new Entry("speedon", net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON, net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON_EGG, Disposition.HOSTILE, 3, 2.25F, 3.3F, 0.26F, -0.28F,
                     List.of(() -> Items.GLOWSTONE_DUST, () -> Items.BONE, net.megonha.ucdm.material.Materials.LIGHTNING_SHARD)),
-            new Entry("harker", UCDM.HARKER, UCDM.HARKER_EGG, Disposition.HOSTILE, 4, 1.75F, 2.7F,
+            new Entry("harker", UCDM.HARKER, UCDM.HARKER_EGG, Disposition.HOSTILE, 4, 1.8F, 2.51F, -0.13F, -0.29F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)),
-            new Entry("flighter", net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER, net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER_EGG, Disposition.HOSTILE, 4, 2.0F, 4.6F,
+            new Entry("flighter", net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER, net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER_EGG, Disposition.HOSTILE, 4, 2.43F, 5.59F, 0.1F, -0.7F,
                     List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.WING_FRAGMENT)),
-            new Entry("snakarrot", net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT, net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT_EGG, Disposition.HOSTILE, 4, 6.2F, 5.1F, List.of(() -> Items.CARROT)),
-            new Entry("bananosaurus", net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS, net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS_EGG, Disposition.NEUTRAL, 4, 8.3F, 12.6F,
+            new Entry("snakarrot", net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT, net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT_EGG, Disposition.HOSTILE, 4, 6.81F, 3.5F, 0.36F, -0.84F, List.of(() -> Items.CARROT)),
+            new Entry("bananosaurus", net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS, net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS_EGG, Disposition.NEUTRAL, 4, 8.3F, 11.81F, 0.45F, -1.12F,
                     List.of(net.megonha.ucdm.entity.MonsterUpdate3.BANANA, net.megonha.ucdm.entity.MonsterUpdate3.BANANA_SAPLING_ITEM)),
-            new Entry("morangoceratops", net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS, net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS_EGG, Disposition.NEUTRAL, 4, 4.9F, 9.5F, List.of(net.megonha.ucdm.entity.MonsterUpdate5.STRAWBERRY)),
-            new Entry("killer_kazuo", net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO, net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO_EGG, Disposition.HOSTILE, 4, 5.4F, 5.6F,
+            new Entry("morangoceratops", net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS, net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS_EGG, Disposition.NEUTRAL, 4, 5.5F, 8.15F, 0.29F, -0.87F, List.of(net.megonha.ucdm.entity.MonsterUpdate5.STRAWBERRY)),
+            new Entry("killer_kazuo", net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO, net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO_EGG, Disposition.HOSTILE, 4, 6.76F, 7.95F, -0.12F, -1.31F,
                     List.of(() -> Items.LEATHER, net.megonha.ucdm.entity.MonsterUpdate3.BANANA, () -> Items.BEEF)),
-            new Entry("pipimentox", net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX, net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX_EGG, Disposition.HOSTILE, 4, 6.9F, 3.3F, List.of(net.megonha.ucdm.entity.MonsterUpdate5.PEPPER)),
-            new Entry("anker", net.megonha.ucdm.entity.MonsterUpdate6.ANKER, net.megonha.ucdm.entity.MonsterUpdate6.ANKER_EGG, Disposition.NEUTRAL, 5, 5.6F, 13.4F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.CLUB_FRAGMENT)),
-            new Entry("stonestake", net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, Disposition.HOSTILE, 5, 3.7F, 6.3F, List.of(() -> Items.COBBLESTONE, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.HORN_SHARD)),
-            new Entry("bogaras", UCDM.BOGARAS, UCDM.BOGARAS_EGG, Disposition.HOSTILE, 5, 4.6F, 5.9F, List.of(() -> Items.COD, () -> Items.KELP, UCDM.ELECTRIC_FIN)),
-            new Entry("arkarnis", net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG, Disposition.HOSTILE, 5, 5.2F, 7.0F,
+            new Entry("pipimentox", net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX, net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX_EGG, Disposition.HOSTILE, 4, 7.3F, 5.04F, -0.39F, -0.77F, List.of(net.megonha.ucdm.entity.MonsterUpdate5.PEPPER)),
+            new Entry("anker", net.megonha.ucdm.entity.MonsterUpdate6.ANKER, net.megonha.ucdm.entity.MonsterUpdate6.ANKER_EGG, Disposition.NEUTRAL, 5, 6.78F, 11.78F, 1.47F, -1.16F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.CLUB_FRAGMENT)),
+            new Entry("stonestake", net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, Disposition.HOSTILE, 5, 4.51F, 6.41F, -0.4F, -0.77F, List.of(() -> Items.COBBLESTONE, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.HORN_SHARD)),
+            new Entry("bogaras", UCDM.BOGARAS, UCDM.BOGARAS_EGG, Disposition.HOSTILE, 5, 5.26F, 5.83F, 0.32F, -0.93F, List.of(() -> Items.COD, () -> Items.KELP, UCDM.BOGARAS_SCALE)),
+            new Entry("arkarnis", net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG, Disposition.HOSTILE, 5, 5.93F, 5.4F, 0.42F, -0.73F,
                     List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE)),
-            new Entry("grim_lurker", UCDM.GRIM_LURKER, UCDM.GRIM_LURKER_EGG, Disposition.HOSTILE, 5, 3.7F, 5.6F,
+            new Entry("grim_lurker", UCDM.GRIM_LURKER, UCDM.GRIM_LURKER_EGG, Disposition.HOSTILE, 5, 4.03F, 5.44F, 0.14F, -0.71F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)),
-            new Entry("mogger", net.megonha.ucdm.entity.MonsterUpdate7.MOGGER, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, Disposition.HOSTILE, 2, 1.1F, 0.75F, List.of(() -> Items.ICE, () -> Items.SNOWBALL)),
-            new Entry("megaloraptor", net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR, net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR_EGG, Disposition.HOSTILE, 3, 2.3F, 3.9F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.material.Materials.MEGANIUM)),
-            new Entry("boongalong", net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG, net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG_EGG, Disposition.HOSTILE, 3, 2.6F, 4.2F, List.of(() -> Items.FIRE_CHARGE, net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG_SCALE)),
-            new Entry("berinkong", net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG, net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG_EGG, Disposition.HOSTILE, 4, 6.9F, 4.5F, List.of(() -> Items.LEATHER, net.megonha.ucdm.entity.MonsterUpdate3.BANANA, () -> Items.BEEF)),
-            new Entry("fire_lurker", net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER, net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER_EGG, Disposition.HOSTILE, 5, 3.9F, 5.6F, List.of(() -> Items.LEATHER, () -> Items.BLAZE_POWDER, () -> Items.COOKED_BEEF)),
-            new Entry("ice_lurker", net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, Disposition.HOSTILE, 5, 3.6F, 5.6F, List.of(() -> Items.ICE, () -> Items.SNOWBALL, net.megonha.ucdm.entity.MonsterUpdate7.FROZEN_SCALE, () -> Items.ROTTEN_FLESH)),
-            new Entry("stegas", net.megonha.ucdm.entity.MonsterUpdate8.STEGAS, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, Disposition.NEUTRAL, 5, 5.4F, 14.4F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_PLATE_FRAGMENT)),
-            new Entry("sauronyx", net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX, net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_EGG, Disposition.HOSTILE, 5, 8.7F, 16.6F,
+            new Entry("mogger", net.megonha.ucdm.entity.MonsterUpdate7.MOGGER, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, Disposition.HOSTILE, 2, 1.25F, 1.35F, -0F, -0.18F, List.of(() -> Items.ICE, () -> Items.SNOWBALL)),
+            new Entry("megaloraptor", net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR, net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR_EGG, Disposition.HOSTILE, 3, 2.37F, 3.26F, 0.25F, -0.27F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.material.Materials.MEGANIUM)),
+            new Entry("boongalong", net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG, net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG_EGG, Disposition.HOSTILE, 3, 3F, 3.66F, 0.13F, -0.46F, List.of(() -> Items.FIRE_CHARGE, net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG_SCALE)),
+            new Entry("berinkong", net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG, net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG_EGG, Disposition.HOSTILE, 4, 7.42F, 5.55F, -0F, -0.87F, List.of(() -> Items.LEATHER, net.megonha.ucdm.entity.MonsterUpdate3.BANANA, () -> Items.BEEF)),
+            new Entry("fire_lurker", net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER, net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER_EGG, Disposition.HOSTILE, 5, 4.24F, 5.65F, 0.08F, -0.65F, List.of(() -> Items.LEATHER, () -> Items.BLAZE_POWDER, () -> Items.COOKED_BEEF)),
+            new Entry("ice_lurker", net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, Disposition.HOSTILE, 5, 3.86F, 5.13F, 0.28F, -0.59F, List.of(() -> Items.ICE, () -> Items.SNOWBALL, net.megonha.ucdm.entity.MonsterUpdate7.FROZEN_SCALE, () -> Items.ROTTEN_FLESH)),
+            new Entry("stegas", net.megonha.ucdm.entity.MonsterUpdate8.STEGAS, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, Disposition.NEUTRAL, 5, 7.02F, 12.35F, 1.07F, -0.95F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_PLATE_FRAGMENT)),
+            new Entry("sauronyx", net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX, net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_EGG, Disposition.HOSTILE, 5, 8.53F, 13.03F, 0.6F, -0.91F,
                     List.of(net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_SCALE_ITEM, net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_TOOTH, () -> Items.BONE, () -> Items.BEEF)),
-            new Entry("shogalla", net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA, net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_EGG, Disposition.HOSTILE, 6, 14.1F, 15.3F,
+            new Entry("shogalla", net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA, net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_EGG, Disposition.HOSTILE, 6, 15.07F, 13.3F, 0.54F, -2.32F,
                     List.of(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_SCALE_ITEM, () -> Items.MAGMA_BLOCK, () -> Items.OBSIDIAN, () -> Items.COOKED_BEEF)),
-            new Entry("ulliemurus", net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG, Disposition.NEUTRAL, 6, 18.3F, 14.3F, List.of(net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_SCALE_ITEM, () -> Items.BEEF, () -> Items.BONE)),
-            new Entry("lushzard", net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD, net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD_EGG, Disposition.NEUTRAL, 1, 1.5F, 1.25F, List.of(() -> Items.MOSS_BLOCK, () -> Items.BEEF, () -> Items.COBBLED_DEEPSLATE)),
-            new Entry("gigahorn", net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN, net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_EGG, Disposition.NEUTRAL, 3, 1.7F, 2.0F, List.of(net.megonha.ucdm.entity.MonsterUpdate11.PURPLE_CHITIN, net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_HORN, () -> Items.BONE)),
-            new Entry("tattletoad", net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, Disposition.NEUTRAL, 3, 2.4F, 1.2F, List.of(() -> Items.SUGAR_CANE, () -> Items.LILY_PAD, () -> Items.SLIME_BALL)),
-            new Entry("turcrab", net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG, Disposition.NEUTRAL, 4, 1.35F, 2.25F, List.of(() -> Items.SEAGRASS, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_CARAPACE, () -> Items.SEA_PICKLE)),
-            new Entry("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, Disposition.HOSTILE, 4, 3.0F, 2.2F, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT)),
-            new Entry("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, Disposition.HOSTILE, 6, 10.0F, 16.7F,
+            new Entry("ulliemurus", net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG, Disposition.NEUTRAL, 6, 19.56F, 11.74F, 1.39F, -2.08F, List.of(net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_SCALE_ITEM, () -> Items.BEEF, () -> Items.BONE)),
+            new Entry("lushzard", net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD, net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD_EGG, Disposition.NEUTRAL, 1, 1.72F, 1.17F, 0.12F, -0.22F, List.of(() -> Items.MOSS_BLOCK, () -> Items.BEEF, () -> Items.COBBLED_DEEPSLATE)),
+            new Entry("gigahorn", net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN, net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_EGG, Disposition.NEUTRAL, 3, 1.81F, 1.67F, 0.08F, -0.26F, List.of(net.megonha.ucdm.entity.MonsterUpdate11.PURPLE_CHITIN, net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_HORN, () -> Items.BONE)),
+            new Entry("tattletoad", net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, Disposition.NEUTRAL, 3, 2.74F, 1.57F, 0.05F, -0.37F, List.of(() -> Items.SUGAR_CANE, () -> Items.LILY_PAD, () -> Items.SLIME_BALL)),
+            new Entry("turcrab", net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG, Disposition.NEUTRAL, 4, 1.6F, 2.52F, -0.06F, -0.23F, List.of(() -> Items.SEAGRASS, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_CARAPACE, () -> Items.SEA_PICKLE)),
+            new Entry("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, Disposition.HOSTILE, 4, 3.5F, 3.8F, 0.03F, -0.53F, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT)),
+            new Entry("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, Disposition.HOSTILE, 6, 11.69F, 14.77F, 0.41F, -1.66F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)));
     /** Sections of the right page, and whether each needs a kill to be read. */
     private static final String[] SECTIONS = {"behavior", "habitat", "diet", "abilities"};
@@ -216,9 +218,12 @@ public class FieldGuideScreen extends Screen {
         paragraph(g, Component.translatable("field_guide.ucdm.intro"), x, y + 32, top() + H - 18, 0.75F, INK);
 
         int rx = rightX(), ry = top() + 12;
-        g.drawString(font, Component.translatable("field_guide.ucdm.index").withStyle(ChatFormatting.BOLD), rx, ry, HEADER, false);
+        Component heading = Component.translatable("field_guide.ucdm.index").withStyle(ChatFormatting.BOLD);
+        g.drawString(font, heading, rx, ry, HEADER, false);
+        // The count goes beside the heading when there is room, otherwise on its own line under it, never over it.
         Component count = Component.literal(unlocked().size() + "/" + ENTRIES.size());
-        g.drawString(font, count, rx + PAGE_W - font.width(count) - 2, ry, FAINT, false);
+        if (font.width(heading) + font.width(count) + 8 <= PAGE_W) g.drawString(font, count, rx + PAGE_W - font.width(count) - 2, ry, FAINT, false);
+        else drawSmall(g, count, rx + PAGE_W - (int) (font.width(count) * 0.75F) - 2, ry + 10, FAINT);
         indexRows(g, mouseX, mouseY);
     }
 
@@ -357,7 +362,7 @@ public class FieldGuideScreen extends Screen {
         model.yHeadRot = yaw; model.yHeadRotO = yaw; model.setXRot(0); model.xRotO = 0;
         Quaternionf pose = new Quaternionf().rotateZ(Mth.PI).mul(new Quaternionf().rotateX(-12 * Mth.DEG_TO_RAD));
         g.enableScissor(bx, by, bx + bw, by + bh);
-        InventoryScreen.renderEntityInInventory(g, bx + bw / 2F, by + bh / 2F + 2, scale, new Vector3f(0, entry.height() / 2, 0), pose, null, model);
+        InventoryScreen.renderEntityInInventory(g, bx + bw / 2F, by + bh / 2F + 2, scale, new Vector3f(entry.shiftX(), entry.height() / 2 + entry.shiftY(), 0), pose, null, model);
         g.disableScissor();
     }
 

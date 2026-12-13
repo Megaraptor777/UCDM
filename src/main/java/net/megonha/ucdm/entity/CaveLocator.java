@@ -18,7 +18,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Operator command to find the boss caves and labs: {@code /ucdm locate mothok_cave}, {@code /ucdm locate vankyu_cave}
- * {@code /ucdm locate vortex_lab} and {@code /ucdm locate maximus_lab} list the nearest ones with clickable coordinates. All of them are placed like vanilla structures (one candidate per
+ * {@code /ucdm locate vortex_lab}, {@code /ucdm locate maximus_lab}, {@code /ucdm locate black_fire_cave}, {@code /ucdm locate mogger_den}
+ * and {@code /ucdm locate tattletoad_village} list the nearest ones with clickable coordinates. All of them are placed like vanilla structures (one candidate per
  * region, picked from the world seed), so the candidates are recomputed and filtered with the very same rules the
  * world generation uses, without loading or generating any chunk.
  */
@@ -34,7 +35,9 @@ public final class CaveLocator {
                         .then(Commands.literal("vankyu_cave").executes(context -> locate(context.getSource(), "vankyu_cave")))
                         .then(Commands.literal("vortex_lab").executes(context -> locate(context.getSource(), "vortex_lab")))
                         .then(Commands.literal("maximus_lab").executes(context -> locate(context.getSource(), "maximus_lab")))
-                        .then(Commands.literal("black_fire_cave").executes(context -> locate(context.getSource(), "black_fire_cave")))));
+                        .then(Commands.literal("black_fire_cave").executes(context -> locate(context.getSource(), "black_fire_cave")))
+                        .then(Commands.literal("mogger_den").executes(context -> locate(context.getSource(), "mogger_den")))
+                        .then(Commands.literal("tattletoad_village").executes(context -> locate(context.getSource(), "tattletoad_village")))));
     }
 
     private static int locate(CommandSourceStack source, String kind) {
@@ -46,6 +49,8 @@ public final class CaveLocator {
             case "vankyu_cave" -> iceCaves(level, from, SHOWN);
             case "maximus_lab" -> maximusLabs(level, from, SHOWN);
             case "black_fire_cave" -> blackFireCaves(level, from, SHOWN);
+            case "mogger_den" -> nearest(RegionSites.around(level, from, RegionSites.MOGGER_DEN), from, SHOWN);
+            case "tattletoad_village" -> nearest(RegionSites.around(level, from, RegionSites.TATTLETOAD_VILLAGE), from, SHOWN);
             default -> vortexLabs(level, from, SHOWN);
         };
         if (caves.isEmpty()) { source.sendFailure(Component.translatable("commands.ucdm.locate.failed")); return 0; }

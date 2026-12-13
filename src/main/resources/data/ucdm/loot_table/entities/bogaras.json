@@ -135,7 +135,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "ucdm:electric_fin",
+          "name": "ucdm:bogaras_scale",
           "functions": [
             {
               "function": "minecraft:set_count",

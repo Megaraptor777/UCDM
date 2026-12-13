@@ -232,9 +232,9 @@ public class MonsterUpdate2GameTests {
         player.discard();
 
         var brewing = helper.getLevel().potionBrewing();
-        ItemStack paralysis = brewing.mix(new ItemStack(UCDM.ELECTRIC_FIN.get()), PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
+        ItemStack paralysis = brewing.mix(new ItemStack(UCDM.BOGARAS_SCALE.get()), PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
         helper.assertTrue(paralysis.get(DataComponents.POTION_CONTENTS).is(UCDM.PARALYSIS_POTION), "Electric fins brew paralysis");
-        ItemStack poison = brewing.mix(new ItemStack(UCDM.ELECTRIC_FIN.get()), PotionContents.createItemStack(Items.POTION, Potions.THICK));
+        ItemStack poison = brewing.mix(new ItemStack(UCDM.BOGARAS_SCALE.get()), PotionContents.createItemStack(Items.POTION, Potions.THICK));
         helper.assertTrue(poison.get(DataComponents.POTION_CONTENTS).is(Potions.POISON), "Electric fins brew poison from thick potions");
         ItemStack toxic = brewing.mix(new ItemStack(Items.SPIDER_EYE), paralysis);
         helper.assertTrue(toxic.get(DataComponents.POTION_CONTENTS).is(UCDM.TOXIC_PARALYSIS_POTION), "Spider eyes make paralysis toxic");

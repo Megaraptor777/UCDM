@@ -211,7 +211,7 @@ public class ScathraxGameTests {
         boss.kill();
         helper.runAtTickTime(5, () -> {
             helper.assertTrue(!helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, boss.getBoundingBox().inflate(6),
-                    item -> item.getItem().is(UCDM.BLACK_BLOOD_FLASK.get())).isEmpty(), "Scathrax must drop its flask of black blood");
+                    item -> item.getItem().is(UCDM.SCATHRAX_TOTEM.get())).isEmpty(), "Scathrax must drop its flask of black blood");
             helper.succeed();
         });
     }

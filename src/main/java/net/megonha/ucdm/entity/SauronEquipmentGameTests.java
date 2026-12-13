@@ -91,7 +91,7 @@ public class SauronEquipmentGameTests {
     }
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "sauron_equipment_protection")
     public static void chestProtectsWearerAndDroppedGearSurvivesFireAndExplosions(GameTestHelper helper) {
-        var player = NaturalReputationGameTests.player(helper); player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(UCDM.SAURON_CHESTPLATE.get()));
+        var player = GroveAltarGameTests.player(helper); player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(UCDM.SAURON_CHESTPLATE.get()));
         helper.assertTrue(!player.hurt(player.damageSources().lava(), 100) && !player.hurt(player.damageSources().onFire(), 100)
                 && !player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "Chestplate must prevent fire damage without a potion effect");
         var items = List.of(UCDM.SAURON_HELMET.get(), UCDM.SAURON_CHESTPLATE.get(), UCDM.SAURON_LEGGINGS.get(), UCDM.SAURON_BOOTS.get(), UCDM.EXTINCTION_BLADE.get());
@@ -108,7 +108,7 @@ public class SauronEquipmentGameTests {
         for (int x = 28; x <= 40; x++) for (int z = 28; z <= 36; z++) {
             helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE); helper.setBlock(new BlockPos(x, 1, z), Blocks.LAVA);
         }
-        var player = NaturalReputationGameTests.player(helper); player.setItemSlot(EquipmentSlot.FEET, new ItemStack(UCDM.SAURON_BOOTS.get()));
+        var player = GroveAltarGameTests.player(helper); player.setItemSlot(EquipmentSlot.FEET, new ItemStack(UCDM.SAURON_BOOTS.get()));
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(32, 2, 32))));
         helper.assertTrue(player.canStandOnFluid(Blocks.LAVA.defaultBlockState().getFluidState()), "Sauron boots must enable vanilla fluid-surface collision");
         player.move(MoverType.SELF, new Vec3(0, -1, 0));
@@ -124,7 +124,7 @@ public class SauronEquipmentGameTests {
     }
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "sauron_blade_combat")
     public static void bladeProvidesDamageSpeedReachAndCannotRust(GameTestHelper helper) {
-        var player = NaturalReputationGameTests.player(helper);
+        var player = GroveAltarGameTests.player(helper);
         var sword = ExtinctionBladeItem.enchantedStack(helper.getLevel().registryAccess()); player.setItemSlot(EquipmentSlot.MAINHAND, sword);
         for (int i = 0; i < 25; i++) player.doTick();
         helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) == 50
@@ -149,7 +149,7 @@ public class SauronEquipmentGameTests {
     }
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "sauron_volcanic_panic")
     public static void volcanicPanicRequiresAllFourPiecesAndTheBlade(GameTestHelper helper) {
-        var player = NaturalReputationGameTests.player(helper);
+        var player = GroveAltarGameTests.player(helper);
         var advancement = helper.getLevel().getServer().getAdvancements().get(id("volcanic_panic"));
         helper.assertTrue(advancement != null, "Volcanic Panic advancement must load");
         equip(player); CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), player.getItemBySlot(EquipmentSlot.CHEST));

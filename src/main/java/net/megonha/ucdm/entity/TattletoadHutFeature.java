@@ -41,8 +41,11 @@ public class TattletoadHutFeature extends Feature<NoneFeatureConfiguration> {
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos origin = context.origin();
-        if (!site(level, origin.getX(), origin.getZ(), origin.getY() + RAISE - 1)) return false;
+        // One village per region, at the candidate chunk's middle (RegionSites), so /ucdm locate finds it.
+        net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(context.origin());
+        if (!RegionSites.here(RegionSites.TATTLETOAD_VILLAGE, level, context.chunkGenerator(), chunk)) return false;
+        int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
+        BlockPos origin = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
         List<BlockPos> huts = village(level, origin.above(RAISE - 1), random, true);
         if (huts.isEmpty()) return false;
         BlockPos center = origin.above(RAISE - 1);

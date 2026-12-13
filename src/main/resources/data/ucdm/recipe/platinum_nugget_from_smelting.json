@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "ucdm:platinum_sword"
+    },
+    {
+      "item": "ucdm:platinum_shovel"
+    },
+    {
+      "item": "ucdm:platinum_pickaxe"
+    },
+    {
+      "item": "ucdm:platinum_axe"
+    },
+    {
+      "item": "ucdm:platinum_hoe"
+    },
+    {
+      "item": "ucdm:platinum_helmet"
+    },
+    {
+      "item": "ucdm:platinum_chestplate"
+    },
+    {
+      "item": "ucdm:platinum_leggings"
+    },
+    {
+      "item": "ucdm:platinum_boots"
+    }
+  ],
+  "result": {
+    "id": "ucdm:platinum_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

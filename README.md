@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.31.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.32.2.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.31.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.31.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.32.0**) e uma atualização
+Versão atual: **0.32.2**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.32.3**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.33.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -565,62 +565,24 @@ Gaia pode ser invocada pelo ovo disponível na aba criativa ou por comando:
 /summon ucdm:mater_natura_gaia ~ ~ ~
 ```
 
-### Reputação natural e julgamento — versão 0.0.14
+### Altar do Bosque — versão 0.32.0
 
-Desde **0.0.15**, cada jogador começa com **100/100** de reputação natural,
-limitada entre **0 e 100**. A cada novo dia do **Overworld** (24.000 ticks), ela
-volta a **100**, tanto pela passagem natural do tempo quanto quando dormir
-avança o relógio até o próximo amanhecer. Dormir sem avançar para um novo dia
-não reinicia o contador. Jogadores em outras dimensões usam o mesmo relógio;
-quem estava desconectado recebe o reset ao voltar num dia diferente.
-A atualização também migra os contadores antigos para 100 na primeira leitura.
-O reset cancela julgamentos pendentes, mas não remove uma Gaia já invocada.
-Desde a 0.0.55 o contador aparece só com o inventário aberto (veja "Ajustes — versão 0.0.55"); desde a 0.0.56 a barra fica **na vertical, à esquerda do inventário** (veja "Ajustes — versão 0.0.56"). Desde a 0.0.51 ele é uma
-**barra de progresso** sobreposta (preenchida do amarelo ao verde, com o rótulo "Reputação natural"), no lugar
-do texto "x/100". Ela desliza suavemente até o novo valor, some após alguns segundos e pisca em
-vermelho quando a reputação está em 10 ou menos.
-É salvo com o jogador e mantido após morrer e reconectar. Ações no Criativo e
-Espectador não alteram a reputação.
+Desde a **0.32.0**, Gaia só vem quando alguém a desafia no **Altar do Bosque**. A antiga reputação natural (que
+invocava Gaia quando o jogador cortava árvores, matava animais ou queimava o mato) saiu do mod, junto com a barra
+dela no inventário. Assim ninguém chama um dragão de madeira gigante sem querer.
 
-| Ação | Pontos |
-| --- | --- |
-| Plantar uma muda de árvore | +5 |
-| Plantar um cultivo (trigo, cenoura, batata, beterraba) | +2 |
-| Plantar uma flor | +2 |
-| Colher um cultivo maduro | +3 |
-| Reproduzir animais, com nascimento efetivo atribuído ao jogador | +6 |
-| Matar um animal, inclusive por projétil do jogador | −4 |
-| Cortar um bloco de tronco | −2 |
-| Queimar um bloco de vegetação | −1 |
-
-Colheitas imaturas não dão pontos. Plantios e quebras são confirmados no tick
-seguinte, e eventos cancelados não contam. A atribuição de queimadas acompanha
-fogo iniciado com **isqueiro, carga de fogo ou balde de lava**, observando a
-vegetação exposta à frente do incêndio num raio de até 32 blocos por até 2 minutos.
-Inclui troncos, folhas, mudas, flores, cultivos, grama, samambaias e vinhas;
-cada bloco consumido conta uma vez, e o corte manual não é contado novamente
-como queimada. O acompanhamento usa apenas chunks carregados e não é salvo
-ao reiniciar o servidor; os pontos já aplicados permanecem salvos.
-
-Ao cair para **zero**, o jogador recebe o julgamento de Gaia. No **Overworld**, ela
-surge a aproximadamente 16 blocos na horizontal, pelo menos 48 blocos acima do
-jogador ou 24 acima do terreno, respeitando o teto do mundo e espaço livre para
-seu corpo. Desce em voo durante até 8 segundos, com partículas de cinza,
-antes de iniciar o combate normal contra o jogador culpado, que fica revelado
-mesmo através de paredes. A chegada é salva com Gaia caso o chunk descarregue.
-
-Aparecem no centro da tela, em vermelho escuro:
-
-> **A NATUREZA NÃO ESQUECE**
->
-> Gaia desce dos céus. Sua dívida será cobrada.
-
-Há também um som grave de chegada e a mensagem:
-“Você silenciou vidas e feriu a terra. Agora, a Guardiã veio buscar você.”
-Permanecer no zero não invoca chefes continuamente. Recuperar pontos e voltar
-ao zero permite um novo julgamento, sem duplicar uma Gaia de julgamento ativa
-que esteja carregada. Se o jogador estiver em outra dimensão, ou não houver
-espaço livre, a chegada fica pendente enquanto a reputação permanecer no zero.
+1. Numa **floresta ou selva** do Mundo Superior, **à noite**, coloque um **bloco de musgo** e, nos quatro lados dele
+   (norte, sul, leste e oeste), **quatro mudas diferentes** (qualquer muda, inclusive a de bananeira).
+2. Jogue uma **maçã dourada encantada** em cima do musgo.
+3. Aparece a pergunta **"Desafiar Mater Natura Gaia?"**:
+   - **Não** (ou fechar a tela, ou sair do jogo) devolve a maçã e não invoca nada;
+   - **Sim**: as mudas murcham (viram arbustos secos), o musgo vira terra e Gaia desce dos céus sobre o altar, num
+     rastro de esporos e folhas, com o som de chegada e o título **"O BOSQUE RESPONDEU"**.
+- De dia, ou fora de uma floresta ou selva, a maçã só fica no chão e aparece o aviso de que o bosque dorme.
+- Se o altar for desfeito antes da resposta, ou se uma Gaia invocada por você ainda estiver viva, a maçã volta.
+- Gaia surge pelo menos 48 blocos acima do altar (ou 24 acima do terreno), desce em voo por até 8 segundos e já
+  conhece o desafiante, que fica revelado mesmo através de paredes.
+- O ovo e os comandos continuam funcionando.
 
 ### Atributos e comportamento
 
@@ -1999,6 +1961,99 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
 
+## Capacete do Anker — versão 0.32.2
+
+- O topo da cabeça e do pescoço do Anker ganhou um **capacete** de placas de couraça, um pixel acima da pele lisa. O
+  olho verde desceu um pixel e os espinhos das bochechas desceram dois, para o olho continuar à vista.
+
+## Anker, Stonestake e Guia de Campo — versão 0.32.1
+
+- **Anker:** a faixa de baixo do corpo, o pescoço, a cabeça e a parte de baixo da cauda perderam a couraça
+  quadriculada. Agora são de pele lisa, num verde-oliva mais claro, e a couraça cobre só o dorso. Os espinhos das
+  costas, dos lados, da cabeça e da cauda entram 2 a 4 pixels no corpo, então nenhuma base fica exposta quando eles
+  se inclinam.
+- **Stonestake:** o corpo é pedra mesmo, com a textura da pedra do Minecraft (asset da Mojang) em tons de cinza. O
+  chifre do focinho ganhou uma base afundada no nariz, que fica do mesmo tamanho quando o chifre cresce, e o chifre
+  pequeno também entra mais na cabeça.
+- **Guia de Campo:**
+  - O contador do índice (por exemplo "40/41") desceu para baixo do título quando não cabe ao lado, sem ficar por
+    cima do texto.
+  - As fotos das criaturas são enquadradas pelo modelo como ele é desenhado, medido na pose da foto. Cada espécie
+    tem altura, comprimento e deslocamento próprios, então nenhuma sai gigante, cortada ou fora do centro (antes o
+    Terrashark, o Turcrab, o Flighter e outras passavam da moldura).
+- Scripts: `Recursos/monster6/gerar_modelos.py` (modelos) e `construtor.py` (os pintores novos `smooth` e
+  `vanilla_stone`).
+
+## Altar do Bosque, totens e madeira de bananeira — versão 0.32.0
+
+- **Gaia:** a reputação natural saiu do mod (com a barra do inventário). Gaia agora é desafiada no **Altar do Bosque**:
+  à noite, numa floresta ou selva, um bloco de musgo com quatro mudas diferentes nos lados e uma maçã dourada
+  encantada jogada em cima. A pergunta "Desafiar Mater Natura Gaia?" devolve a maçã se a resposta for não (detalhes na
+  seção de Gaia).
+- **Totens dos Demônios do Pentágono:** cada um deixa um totem no molde do Totem do Fogo Frio de Vankyu, nas suas
+  cores e com coroa e braços diferentes:
+  - Kakareko: **Totem do Pesadelo** (roxo, chifres curvos e o olho vermelho);
+  - Penasyd: **Totem do Ouro** (dourado, cocar e olhos turquesa);
+  - Scathrax: **Totem do Sangue Negro** (preto e vermelho, coroa de espinhos pingando sangue);
+  - Dryoskel: **Totem da Selva Mortal** (madeira morta, galhos e olhos verdes).
+  - Os itens antigos (Olho de Kakareko, Moeda de Ouro, Frasco de Sangue Negro e Semente da Selva Mortal) saíram;
+    os que já estavam nos mundos viram o totem novo sozinhos.
+- **Escama de Bogaras:** a Barbatana Elétrica virou `ucdm:bogaras_scale`, no formato das outras escamas, azul como a
+  pele de Bogaras e com detalhes amarelos. Faz as mesmas poções, e a dos mundos antigos vira a escama.
+- **Pepitas** de adamantita, platina, cobalto, titânio, tungstênio, califórnio e ultracarbono:
+  - 1 lingote dá 9 pepitas e 9 pepitas dão 1 lingote;
+  - ferramentas e armaduras desses metais viram 1 pepita na fornalha ou no alto-forno, como as de ferro e ouro.
+- **Minérios mais comuns:** o titânio, que quase não gerava (veios de 2 blocos), agora vem em 6 veios de até 7 blocos
+  por chunk, de y −60 a 0. Megânio, adamantita, platina e cobalto também aparecem mais:
+
+  | Minério | Veios por chunk | Tamanho | Antes |
+  |---|---|---|---|
+  | Megânio | 6 (veio grande em 1 a cada 6 chunks) | 6 | 4 de 4 (grande: 1 a cada 12) |
+  | Adamantita | 5 | 6 | 3 de 3 |
+  | Platina | 5 | 6 | 2 de 3 |
+  | Cobalto (Nether) | 7 | 6 | 3 de 3 |
+  | Titânio | 6 | 7 | 2 de 2 |
+
+- **`/ucdm locate`:** agora também acha a **toca de Mogger** (`mogger_den`) e a **vila dos Tattletoads**
+  (`tattletoad_village`). As duas passaram a ser espalhadas como estruturas (uma candidata por região, escolhida pela
+  seed), o que permite achá-las sem gerar nenhum chunk.
+- **Bananeira:**
+  - não nascia nas praias, porque não havia geração natural; agora bananeiras crescem nas praias (cerca de uma a
+    cada dois chunks de praia);
+  - a árvore ficou mais alta: tronco de 6 a 9 blocos (era de 4 a 6), com folhas que alcançam até 4 blocos;
+  - **conjunto completo de madeira de bananeira** (sem barco): tronco descascado, madeira, madeira descascada,
+    tábuas, escada, laje, cerca, portão, porta, alçapão, botão, placa de pressão, placa e placa suspensa. O machado
+    descasca o tronco, e o tronco agora vira 4 tábuas de bananeira (antes eram 2 tábuas de selva).
+- **Texturas:**
+  - **califórnio** (itens, ferramentas, armaduras, bloco e camadas da armadura): refeitas a partir das de titânio,
+    trocando só o rosa por um dourado claro;
+  - **ultracarbono**: o contorno branco virou um contorno escuro, como nas outras texturas, e o bloco ficou tão
+    escuro quanto os itens;
+  - **couro de Arkarnis**: refeito a partir do couro do Minecraft, preto com brilho roxo e vermelho apagado;
+  - **fragmento de chifre do Stonestake**: redesenhado curvo, com anéis de crescimento, ponta clara e base quebrada.
+- **Couro de Lurker:** o Grim Lurker pode deixar um couro verde como a sua pelugem (50% quando morto por um jogador,
+  mais com Saque). Vira 2 couros comuns.
+- **Gancho de Escalada:** a receita ficou mais difícil e parecida com o lançador: 3 fragmentos de chifre de
+  Stonestake na boca do cano, 1 lingote de ferro, 1 besta, 1 couro (a empunhadura), 1 gancho de armadilha (o gatilho)
+  e 1 laço (a corda).
+
+  ```
+  .  H  H
+  I  B  H
+  C  G  L
+  ```
+  (H = fragmento de chifre, I = ferro, B = besta, C = couro, G = gancho de armadilha, L = laço)
+
+- **Recursos da Mojang usados:** as pepitas partem da textura da pepita de ouro, os couros (Arkarnis e Lurker) da
+  textura do couro, e a madeira de bananeira (texturas, modelos, estados de bloco, receitas e loot) do conjunto do
+  carvalho do Minecraft, tudo repintado ou renomeado. A tela de Gaia usa os botões "Sim"/"Não" do jogo, e o altar usa
+  sons e partículas vanilla (ressonância de ametista, folhas de azaleia, cura de aldeão zumbi, invocação do Wither,
+  ativação de sinalizador, esporos e folhas de cerejeira).
+- Texturas em `Recursos/update_032/texturas.py` (originais guardadas em `Recursos/update_032/originais`); os JSONs
+  da madeira, das pepitas e do couro em `Recursos/update_032/gerar_dados.py`.
+- Testes novos: altar do bosque (padrão, recusa, desafio, fora do bosque), pepitas, itens renomeados, receita do
+  gancho, madeira de bananeira, bananeira na praia, minérios e candidatos de toca e vila.
+
 ## Terrachio de 3 blocos — versão 0.31.1
 
 - O Terrachio agora tem **3 blocos de altura** (caixa de colisão de 2,2 × 3 blocos).
@@ -2921,7 +2976,7 @@ Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando qu
     congela mais), que gira no ar e se estilhaça.
   - Frágil (8 de vida), imune a congelamento e lentidão, sem dano de queda. Derruba gelo e bolas de neve.
   - **Tocas de Mogger:** domos de neve com piso de gelo compactado, uma entrada e um bloco de gelo azul no fundo.
-    Aparecem nos biomas congelados (mais ou menos uma a cada 40 chunks) com 2 ou 3 Moggers dentro. Fora delas, os
+    Aparecem nos biomas congelados (uma por região de 12 × 12 chunks onde o bioma permitir, desde a 0.32.0; `/ucdm locate mogger_den` acha a mais próxima) com 2 ou 3 Moggers dentro. Fora delas, os
     Moggers nascem à noite em qualquer bioma congelado; não há como favorecer os iglus, então eles não têm spawn extra.
 
 **Biomas:**
@@ -2985,7 +3040,7 @@ clava de pedra na ponta da cauda. **Neutro.**
 
 ### Stonestake
 
-Um rinoceronte de pedra viva, em placas cinzentas, com um longo chifre no focinho e outro pequeno acima. **Agressivo.**
+Um rinoceronte de pedra viva, cinzento como pedra comum (sem o antigo padrão de placas desde a 0.32.1), com um longo chifre no focinho e outro pequeno acima. **Agressivo.**
 
 - Não tolera nada além da própria espécie: ataca jogadores, monstros, animais e aldeões num raio de 16 blocos. Nunca
   ataca chefes nem quem está no criativo.
@@ -3028,8 +3083,9 @@ Um rinoceronte de pedra viva, em placas cinzentas, com um longo chifre no focinh
   foi criado a partir da imagem de referência.
   - Os dois saem de `Recursos/monster6/gerar_modelos.py` como `.bbmodel` editáveis no Blockbench
     (`Recursos/monster6/modelos`).
-  - As texturas são pintadas sem ruído, em padrões regulares: placas de couraça, espinhos, dobras de pele, facetas e
-    rachaduras de pedra.
+  - As texturas são pintadas sem ruído, em padrões regulares: placas de couraça, espinhos e dobras de pele. Desde a
+    0.32.1, os flancos, o pescoço, a cabeça e a parte de baixo da cauda do Anker são de pele lisa e mais clara (a
+    couraça fica só no dorso), e o Stonestake usa a textura da pedra do Minecraft (asset da Mojang), sem quadriculado.
   - O chifre do Stonestake é um osso próprio, que o modelo escala a partir da base quando cresce.
   - Cada ação tem animação: passo, pastar, varrida da clava, cabeçada, raspar o chão, galope da investida, chifre
     crescendo, orelhas e cauda.
@@ -4356,7 +4412,7 @@ Todos sobem degraus de um bloco.
 - A **Muda de Bananeira** pode ser plantada em grama, terra ou areia. Ela cresce em dois passos, como as mudas vanilla,
   e aceita farinha de osso.
 - Quando cresce, vira uma bananeira:
-  - um tronco de 4 a 6 blocos (o **Tronco de Bananeira** conta como tronco e vira tábuas de selva);
+  - um tronco de 6 a 9 blocos (desde a 0.32.0; o **Tronco de Bananeira** conta como tronco e vira tábuas de bananeira);
   - **folhas largas** que se desfazem como folhas normais e às vezes dão mudas;
   - **1 ou 2 cachos** pendurados embaixo das folhas.
 - O **cacho** vai de um botão verde a bananas maduras (4 estágios). Clicar num cacho maduro colhe 3 a 5 bananas e ele
@@ -4579,16 +4635,16 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 
 | Item | Detalhes |
 |---|---|
-| Barbatana Elétrica | Ingrediente de poções (abaixo) |
+| Escama de Bogaras (antes Barbatana Elétrica) | Ingrediente de poções (abaixo) |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Suco de Laranja | Bebida (4 de fome); devolve o frasco de vidro |
 | Panqueca | Comida (6 de fome) |
 | Machado de Panqueca | Panquecas e gravetos em formato de machado: **11 de dano, 0,9 de velocidade de ataque, 120 de durabilidade**; consertado com panquecas |
 
-**Poções com a barbatana elétrica:**
+**Poções com a escama de Bogaras:**
 
-- Poção Estranha + Barbatana Elétrica → **Poção de Paralisia** (10 s).
-- Poção Espessa + Barbatana Elétrica → Poção de Veneno.
+- Poção Estranha + Escama de Bogaras → **Poção de Paralisia** (10 s).
+- Poção Espessa + Escama de Bogaras → Poção de Veneno.
 - Paralisia + redstone → Paralisia longa (20 s).
 - Paralisia + olho de aranha → **Paralisia Tóxica** (8 s de paralisia e 15 s de Veneno II).
 - As versões arremessável, persistente e flecha saem do jeito normal (pólvora, sopro do dragão, flechas).
@@ -4915,7 +4971,7 @@ incluindo os tooltips e o nome ao selecionar o item na hotbar.
 | Made In Sauron | Olho de Made In Sauron | `ucdm:made_in_sauron_eye` |
 | Mater Natura Gaia | Jóia de Gaia | `ucdm:gaia_gem` |
 | Zasworder | Jóia da Ferrugem | `ucdm:rust_gem` |
-| Penasyd | Moeda de Ouro | `ucdm:gold_coin` |
+| Penasyd | Totem do Ouro (antes Moeda de Ouro) | `ucdm:penasyd_totem` |
 | Monochromatic | Espinho Cromático | `ucdm:chromatic_spike` |
 
 ## Modelos, texturas e animações

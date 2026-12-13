@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "ultracarbon_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:ultracarbon_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:ultracarbon_ingot",
+    "count": 1
+  }
+}

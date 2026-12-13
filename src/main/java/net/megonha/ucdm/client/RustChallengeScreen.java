@@ -7,13 +7,16 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+/** The yes-or-no question before a summoned boss fight: Zasworder (rust), Penasyd (gold) and Gaia (the grove altar). */
 public class RustChallengeScreen extends Screen {
+    public enum Kind { RUST, GOLD, GAIA }
     private boolean answered;
-    private final boolean gold;
-    public RustChallengeScreen() { this(false); }
-    public RustChallengeScreen(boolean gold) {
-        super(Component.translatable(gold ? "screen.ucdm.gold_challenge" : "screen.ucdm.rust_challenge"));
-        this.gold = gold;
+    private final Kind kind;
+    public RustChallengeScreen() { this(Kind.RUST); }
+    public RustChallengeScreen(boolean gold) { this(gold ? Kind.GOLD : Kind.RUST); }
+    public RustChallengeScreen(Kind kind) {
+        super(Component.translatable("screen.ucdm." + kind.name().toLowerCase(java.util.Locale.ROOT) + "_challenge"));
+        this.kind = kind;
     }
 
     @Override protected void init() {
@@ -25,8 +28,11 @@ public class RustChallengeScreen extends Screen {
 
     private void answer(boolean yes) {
         if (!answered) {
-            if (gold) PacketDistributor.sendToServer(new net.megonha.ucdm.network.GoldChallengeAnswerPayload(yes));
-            else PacketDistributor.sendToServer(new ChallengeAnswerPayload(yes));
+            switch (kind) {
+                case GOLD -> PacketDistributor.sendToServer(new net.megonha.ucdm.network.GoldChallengeAnswerPayload(yes));
+                case GAIA -> PacketDistributor.sendToServer(new net.megonha.ucdm.network.GaiaChallengeAnswerPayload(yes));
+                default -> PacketDistributor.sendToServer(new ChallengeAnswerPayload(yes));
+            }
         }
         answered = true;
         minecraft.setScreen(null);
@@ -39,7 +45,7 @@ public class RustChallengeScreen extends Screen {
         graphics.fill(0, 0, width, height, 0xA0000000);
         int left = Math.max(8, width / 2 - 180), right = Math.min(width - 8, width / 2 + 180);
         graphics.fill(left, height / 2 - 60, right, height / 2 + 60, 0xFF171310);
-        int accent = gold ? 0xFFFFD56A : 0xFFD99B78;
+        int accent = switch (kind) { case GOLD -> 0xFFFFD56A; case GAIA -> 0xFF6FCF5A; default -> 0xFFD99B78; };
         graphics.fill(left, height / 2 - 60, right, height / 2 - 58, accent);
     }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -49,7 +55,7 @@ public class RustChallengeScreen extends Screen {
         var lines = font.split(title, textWidth);
         int y = height / 2 - 35;
         for (var line : lines) {
-            graphics.drawString(font, line, (width - font.width(line)) / 2, y, gold ? 0xFFFFE59A : 0xFFFFD9C2, true);
+            graphics.drawString(font, line, (width - font.width(line)) / 2, y, switch (kind) { case GOLD -> 0xFFFFE59A; case GAIA -> 0xFFC8F5B0; default -> 0xFFFFD9C2; }, true);
             y += font.lineHeight + 2;
         }
     }

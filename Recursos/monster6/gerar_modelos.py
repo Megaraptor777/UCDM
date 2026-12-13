@@ -4,7 +4,7 @@
   reference art: a low, broad ankylosaur in olive armour plates, with big dark spikes along its back and sides, a
   beaked head with little horns and glowing green eyes, thick clawed legs, and a long spiked tail ending in a stone
   club (the old model's tail went straight up; this one is carried level, as the reference shows).
-- Stonestake: a rhinoceros of stone (from the reference art), in grey faceted rock, with a long nasal horn (its own
+- Stonestake: a rhinoceros of stone (from the reference art), in plain grey rock (Minecraft's stone texture, 0.32.1), with a long nasal horn (its own
   bone, which the model scales when the horn grows) and a small one above it.
 
 Writes modelos/anker.bbmodel and modelos/stonestake.bbmodel (open them in Blockbench), the textures anker.png,
@@ -17,7 +17,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "monster4"))
 import bb2java
-from construtor import Model, plates, rings, flat, stone, with_eyes
+from construtor import Model, plates, rings, flat, stone, smooth, vanilla_stone, with_eyes
 
 OUT = os.path.join(HERE, "..", "..", "src", "main", "java", "net", "megonha", "ucdm", "client")
 os.makedirs(os.path.join(HERE, "modelos"), exist_ok=True)
@@ -26,36 +26,40 @@ os.makedirs(os.path.join(HERE, "modelos"), exist_ok=True)
 def anker():
     m = Model("anker")
     body = m.group("body", (0, 14, 0))
-    m.cube(body, (-11, 9, -13), (11, 22, 13), "armour", name="torso")
+    # The armour covers only the back; the flanks below the side spikes are bare, smooth and lighter (0.32.1).
+    m.cube(body, (-11, 16, -13), (11, 22, 13), "armour", name="torso")
+    m.cube(body, (-11, 9, -13), (11, 16, 13), "hide", name="flank")
     m.cube(body, (-9, 22, -11), (9, 26, 11), "armour", name="dome")
     m.cube(body, (-6, 26, -8), (6, 28, 8), "armour", name="dome_top")
     m.cube(body, (-10, 8, -11), (10, 9, 11), "belly", name="belly")
-    for s in (-1, 1):   # the armour's lower edge, flaring out over the legs
-        m.cube(body, (11 if s > 0 else -12, 11, -11), (12 if s > 0 else -11, 18, 11), "armour", name="skirt")
     # The big dark spikes along the back, in pairs, raked backwards and splayed out; a row of small ones down the spine.
     for z, size in ((-8, 6), (0, 8), (8, 6)):
         for s in (-1, 1):
             x = 5 * s
-            m.cube(body, (x - 1.5, 26, z - 1.5), (x + 1.5, 26 + size, z + 1.5), "spike", rotation=(20, 0, -15 * s), origin=(x, 26, z), name="dorsal")
+            # sunk four pixels into the dome, so no edge of the base shows when the spike leans
+            m.cube(body, (x - 1.5, 22, z - 1.5), (x + 1.5, 26 + size, z + 1.5), "spike", rotation=(20, 0, -15 * s), origin=(x, 26, z), name="dorsal")
             m.cube(body, (x - 0.5, 26 + size, z - 0.5), (x + 0.5, 30 + size, z + 0.5), "spike_tip", rotation=(20, 0, -15 * s), origin=(x, 26, z), name="dorsal_tip")
     for z in (-11, -4, 4, 11):
-        m.cube(body, (-1, 28 if abs(z) < 9 else 26, z - 1), (1, 32 if abs(z) < 9 else 29, z + 1), "spike", rotation=(25, 0, 0), origin=(0, 27, z), name="spine")
+        m.cube(body, (-1, 25 if abs(z) < 9 else 23, z - 1), (1, 32 if abs(z) < 9 else 29, z + 1), "spike", rotation=(25, 0, 0), origin=(0, 27, z), name="spine")
     # Side spikes, pointing out and back, the biggest over the shoulders.
     for z, length in ((-9, 9), (0, 7), (8, 6)):
         for s in (-1, 1):
-            x0 = 12 if s > 0 else -12
-            m.cube(body, (x0 if s > 0 else x0 - length, 16, z - 1.5), (x0 + length if s > 0 else x0, 19, z + 1.5), "spike", rotation=(0, -25 * s, 0), origin=(x0, 17.5, z), name="side")
+            x0 = 11 if s > 0 else -11
+            # the root runs four pixels into the body
+            m.cube(body, (x0 - 4 if s > 0 else x0 - length, 16, z - 1.5), (x0 + length if s > 0 else x0 + 4, 19, z + 1.5), "spike", rotation=(0, -25 * s, 0), origin=(x0, 17.5, z), name="side")
             tip = x0 + length if s > 0 else x0 - length
             m.cube(body, (tip if s > 0 else tip - 3, 17, z - 0.5), (tip + 3 if s > 0 else tip, 18, z + 0.5), "spike_tip", rotation=(0, -25 * s, 0), origin=(x0, 17.5, z), name="side_tip")
 
     head = m.group("head", (0, 14, -13))
-    m.cube(head, (-6, 10, -18), (6, 19, -13), "skin", name="neck")
+    m.cube(head, (-6, 10, -18), (6, 19, -13), "hide", name="neck")
     m.cube(head, (-6, 9, -27), (6, 17, -18), "head", name="skull")
-    m.cube(head, (-5, 17, -26), (5, 19, -19), "armour", name="brow")
+    # A helmet of armour plates over the top of the skull and the neck (0.32.1), a pixel proud of the bare hide.
+    m.cube(head, (-7, 15, -28), (7, 18, -17), "armour", name="helmet")
+    m.cube(head, (-7, 16, -18), (7, 20, -12), "armour", name="neck_guard")
     m.cube(head, (-4, 9, -31), (4, 14, -27), "beak", name="beak")
     for s in (-1, 1):
-        m.cube(head, (5 if s > 0 else -9, 17, -20), (9 if s > 0 else -5, 19, -18), "spike", rotation=(0, 30 * s, 15 * s), origin=(6 * s, 18, -19), name="horn")
-        m.cube(head, (6 if s > 0 else -9, 11, -24), (9 if s > 0 else -6, 13, -22), "spike", rotation=(0, -20 * s, 0), origin=(6 * s, 12, -23), name="cheek")
+        m.cube(head, (3 if s > 0 else -9, 17, -20), (9 if s > 0 else -3, 19, -18), "spike", rotation=(0, 30 * s, 15 * s), origin=(6 * s, 18, -19), name="horn")
+        m.cube(head, (4 if s > 0 else -9, 9, -24), (9 if s > 0 else -4, 11, -22), "spike", rotation=(0, -20 * s, 0), origin=(6 * s, 10, -23), name="cheek")
 
     legs = {}
     for name, x, z, w, h in (("front_right", -7, -7, 7, 10), ("front_left", 7, -7, 7, 10), ("back_right", -7.5, 8, 8, 11), ("back_left", 7.5, 8, 8, 11)):
@@ -67,14 +71,17 @@ def anker():
         legs[name] = g
 
     tail1 = m.group("tail", (0, 16, 13))
-    m.cube(tail1, (-5, 12, 13), (5, 20, 25), "armour", name="tail1")
+    m.cube(tail1, (-5, 16, 13), (5, 20, 25), "armour", name="tail1")
+    m.cube(tail1, (-5, 12, 13), (5, 16, 25), "hide", name="tail1_under")
     tail2 = m.group("tail2", (0, 16, 25), parent=tail1)
-    m.cube(tail2, (-3.5, 13, 25), (3.5, 19, 37), "armour", name="tail2")
+    m.cube(tail2, (-3.5, 16, 25), (3.5, 19, 37), "armour", name="tail2")
+    m.cube(tail2, (-3.5, 13, 25), (3.5, 16, 37), "hide", name="tail2_under")
     tail3 = m.group("tail3", (0, 16, 37), parent=tail2)
-    m.cube(tail3, (-2.5, 14, 37), (2.5, 18, 47), "armour", name="tail3")
+    m.cube(tail3, (-2.5, 16, 37), (2.5, 18, 47), "armour", name="tail3")
+    m.cube(tail3, (-2.5, 14, 37), (2.5, 16, 47), "hide", name="tail3_under")
     for group, z, x in ((tail1, 19, 5), (tail2, 31, 3.5)):
         for s in (-1, 1):
-            m.cube(group, (x if s > 0 else -x - 3, 15, z - 1), (x + 3 if s > 0 else -x, 17, z + 1), "spike", rotation=(0, -30 * s, 0), origin=(x * s, 16, z), name="tail_spike")
+            m.cube(group, (x - 2 if s > 0 else -x - 3, 15, z - 1), (x + 3 if s > 0 else -x + 2, 17, z + 1), "spike", rotation=(0, -30 * s, 0), origin=(x * s, 16, z), name="tail_spike")
     club = m.group("club", (0, 16, 47), parent=tail3)
     m.cube(club, (-6, 11, 47), (6, 21, 55), "club", name="club")
     for s in (-1, 1):
@@ -85,7 +92,8 @@ def anker():
     glow = []
     painters = {
         "armour": plates((112, 130, 50), (66, 80, 30), (146, 164, 74)),
-        "head": with_eyes(plates((112, 130, 50), (66, 80, 30), (146, 164, 74)), (150, 255, 40), (40, 70, 10), (3, 2), glow),
+        "head": with_eyes(smooth((150, 162, 92), (172, 182, 112), (122, 134, 70)), (150, 255, 40), (40, 70, 10), (3, 3), glow),
+        "hide": smooth((150, 162, 92), (172, 182, 112), (122, 134, 70)),
         "belly": rings((156, 150, 96), (124, 118, 72)),
         "skin": rings((102, 120, 46), (78, 94, 34)),
         "spike": flat((50, 60, 34), highlight=(84, 98, 58)),
@@ -119,10 +127,13 @@ def stonestake():
     m.cube(head, (-4, 8, -30), (4, 9, -24), "belly", name="lip")
     for s in (-1, 1):
         m.cube(head, (4.5 if s > 0 else -6.5, 21, -15), (6.5 if s > 0 else -4.5, 26, -13), "stone", rotation=(0, 0, -20 * s), origin=(5.5 * s, 21, -14), name="ear")
-    m.cube(head, (-1.5, 18, -25), (1.5, 22, -22), "horn", rotation=(-20, 0, 0), origin=(0, 18, -23.5), name="small_horn")
+    m.cube(head, (-1.5, 16, -25), (1.5, 22, -22), "horn", rotation=(-20, 0, 0), origin=(0, 18, -23.5), name="small_horn")
     # The nasal horn: built upright inside its own bone, which is tilted forward; growing it scales that bone from the base.
-    horn = m.group("horn", (0, 18, -27), rotation=(-30, 0, 0), parent=head)
-    m.cube(horn, (-2.5, 18, -29.5), (2.5, 23, -24.5), "horn", name="horn_base")
+    # A socket of horn sunk into the snout under the base, so the tilted horn never shows a gap (0.32.1); it stays
+    # its size when the horn grows.
+    m.cube(head, (-3, 15, -30), (3, 20, -24), "horn", rotation=(-30, 0, 0), origin=(0, 18, -27), name="horn_socket")
+    horn = m.group("horn", (0, 17, -27), rotation=(-30, 0, 0), parent=head)
+    m.cube(horn, (-2.5, 16, -29.5), (2.5, 23, -24.5), "horn", name="horn_base")
     m.cube(horn, (-1.5, 23, -28.5), (1.5, 30, -25.5), "horn", name="horn_mid")
     m.cube(horn, (-1, 30, -28), (1, 35, -26), "horn", name="horn_upper")
     m.cube(horn, (-0.5, 35, -27.5), (0.5, 38, -26.5), "horn", name="horn_tip")
@@ -136,18 +147,19 @@ def stonestake():
 
     horn_pixels = []
     painters = {
-        "stone": stone((134, 134, 140), (100, 100, 108), (166, 166, 172)),
-        "face": with_eyes(stone((134, 134, 140), (100, 100, 108), (166, 166, 172)), (230, 226, 214), (60, 40, 26), (2, 3)),
-        "belly": flat((112, 112, 118)),
-        "toe": flat((92, 92, 98)),
-        "horn": stone((168, 168, 174), (128, 128, 136), (196, 196, 202), cell=4),
+        # plain rock, Minecraft's stone (0.32.1: no more grid of facets)
+        "stone": vanilla_stone(1.05),
+        "face": with_eyes(vanilla_stone(1.05), (230, 226, 214), (60, 40, 26), (2, 3)),
+        "belly": vanilla_stone(0.85),
+        "toe": vanilla_stone(0.72),
+        "horn": vanilla_stone(1.3, (1.0, 1.0, 0.97)),
     }
     m.pack()
     tex = m.paint(painters)
     # The glow: the horn's faces in bright white, drawn only while the horn is grown.
     g = Image.new("RGBA", tex.size, (0, 0, 0, 0))
     for e in m.elements:
-        if e["_role"] != "horn" or e["name"] == "small_horn": continue
+        if e["_role"] != "horn" or e["name"] in ("small_horn", "horn_socket"): continue
         for face, (u, v, w, h) in Model.faces(e).items():
             for x in range(u, u + w):
                 for y in range(v, v + h): g.putpixel((x, y), (255, 255, 250, 255))

@@ -2,7 +2,7 @@
   "parent": "ucdm:bosses/root",
   "display": {
     "icon": {
-      "id": "ucdm:kakareko_eye"
+      "id": "ucdm:kakareko_totem"
     },
     "title": {
       "translate": "advancements.ucdm.bosses.kakareko.title"

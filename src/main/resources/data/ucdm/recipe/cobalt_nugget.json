@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:cobalt_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:cobalt_nugget",
+    "count": 9
+  }
+}

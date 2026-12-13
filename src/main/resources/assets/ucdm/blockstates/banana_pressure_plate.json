@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "ucdm:block/banana_pressure_plate"
+    },
+    "powered=true": {
+      "model": "ucdm:block/banana_pressure_plate_down"
+    }
+  }
+}

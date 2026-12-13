@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "californium_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:californium_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:californium_ingot",
+    "count": 1
+  }
+}

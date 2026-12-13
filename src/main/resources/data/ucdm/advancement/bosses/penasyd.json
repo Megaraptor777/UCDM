@@ -2,7 +2,7 @@
   "parent": "ucdm:bosses/root",
   "display": {
     "icon": {
-      "id": "ucdm:gold_coin"
+      "id": "ucdm:penasyd_totem"
     },
     "title": {
       "translate": "advancements.ucdm.bosses.penasyd.title"

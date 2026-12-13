@@ -91,7 +91,7 @@ public final class PenasydGold {
     }
     private static boolean isBossTrophy(ItemStack stack) {
         return stack.is(UCDM.SAURON_EYE.get()) || stack.is(UCDM.GAIA_GEM.get()) || stack.is(UCDM.RUST_GEM.get())
-                || stack.is(UCDM.GOLD_COIN.get()) || stack.is(UCDM.CHROMATIC_SPIKE.get()) || stack.is(UCDM.SAURON_SCALE.get())
-                || stack.is(UCDM.COLD_FIRE_TOTEM.get()) || stack.is(UCDM.KAKAREKO_EYE.get()) || stack.is(UCDM.MOTHOK_HEART.get()) || stack.is(UCDM.LUSHFIEND_FLOWER.get());
+                || stack.is(UCDM.PENASYD_TOTEM.get()) || stack.is(UCDM.CHROMATIC_SPIKE.get()) || stack.is(UCDM.SAURON_SCALE.get())
+                || stack.is(UCDM.COLD_FIRE_TOTEM.get()) || stack.is(UCDM.KAKAREKO_TOTEM.get()) || stack.is(UCDM.MOTHOK_HEART.get()) || stack.is(UCDM.LUSHFIEND_FLOWER.get());
     }
 }

@@ -39,7 +39,7 @@ public class GoldRitualGameTests {
         for (int x = 4; x <= 60; x++) for (int z = 4; z <= 60; z++) {
             helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE); helper.setBlock(new BlockPos(x, 1, z), Blocks.SAND);
         }
-        var player = NaturalReputationGameTests.player(helper);
+        var player = GroveAltarGameTests.player(helper);
         helper.assertTrue(!GoldRitual.answer(player, true), "A forged answer without a killed golden husk must fail");
         var husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(36, 2, 32)); GoldRitual.mark(husk);
         husk.hurt(helper.getLevel().damageSources().playerAttack(player), 100);
@@ -60,7 +60,7 @@ public class GoldRitualGameTests {
     }
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "gold_husk_expiry")
     public static void challengeExpiresAndRequiresRealSand(GameTestHelper helper) {
-        var player = NaturalReputationGameTests.player(helper);
+        var player = GroveAltarGameTests.player(helper);
         GoldRitual.openChallenge(player); player.getPersistentData().putLong("UcdmGoldChallengeUntil", helper.getLevel().getGameTime() - 1);
         helper.assertTrue(!GoldRitual.answer(player, true), "Expired challenges cannot summon");
         GoldRitual.openChallenge(player); helper.assertTrue(!GoldRitual.answer(player, true), "Penasyd cannot emerge without nearby sand");
@@ -69,7 +69,7 @@ public class GoldRitualGameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "boss_trophy_drops")
     public static void eachBossDropsOneCorrespondingTrophy(GameTestHelper helper) {
         var bosses = java.util.List.of(UCDM.SAURON.get(), UCDM.GAIA.get(), UCDM.ZASWORDER.get(), UCDM.PENASYD.get(), UCDM.MONOCHROMATIC.get());
-        var items = java.util.List.of(UCDM.SAURON_EYE.get(), UCDM.GAIA_GEM.get(), UCDM.RUST_GEM.get(), UCDM.GOLD_COIN.get(), UCDM.CHROMATIC_SPIKE.get());
+        var items = java.util.List.of(UCDM.SAURON_EYE.get(), UCDM.GAIA_GEM.get(), UCDM.RUST_GEM.get(), UCDM.PENASYD_TOTEM.get(), UCDM.CHROMATIC_SPIKE.get());
         for (int i = 0; i < bosses.size(); i++) {
             var boss = helper.spawn(bosses.get(i), new BlockPos(8 + i * 10, 2, 32)); boss.setNoAi(true);
             boss.hurt(helper.getLevel().damageSources().genericKill(), 1000000);

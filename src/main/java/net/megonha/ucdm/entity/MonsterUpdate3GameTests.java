@@ -213,8 +213,11 @@ public class MonsterUpdate3GameTests {
         helper.setBlock(sapling, MonsterUpdate3.BANANA_SAPLING.get());
         helper.assertTrue(BananaSaplingBlock.grow(helper.getLevel(), helper.absolutePos(sapling), helper.getLevel().random), "The sapling grows");
         helper.assertTrue(helper.getBlockState(sapling).is(MonsterUpdate3.BANANA_STEM.get()), "into a banana stem");
+        int stem = 0;
+        while (helper.getBlockState(sapling.above(stem)).is(MonsterUpdate3.BANANA_STEM.get())) stem++;
+        helper.assertTrue(stem >= 6 && stem <= 9, "The stem is six to nine blocks tall, got " + stem);
         BlockPos bunch = null;
-        for (BlockPos pos : BlockPos.betweenClosed(sapling.offset(-1, 0, -1), sapling.offset(1, 8, 1)))
+        for (BlockPos pos : BlockPos.betweenClosed(sapling.offset(-1, 0, -1), sapling.offset(1, 9, 1)))
             if (helper.getBlockState(pos).is(MonsterUpdate3.BANANA_BUNCH.get())) bunch = pos.immutable();
         helper.assertTrue(bunch != null, "with a bunch of bananas hanging under the leaves");
         helper.setBlock(bunch, MonsterUpdate3.BANANA_BUNCH.get().defaultBlockState().setValue(BananaBunchBlock.AGE, BananaBunchBlock.RIPE));
@@ -228,7 +231,7 @@ public class MonsterUpdate3GameTests {
         BlockPos center = sapling;
         helper.runAfterDelay(5, () -> {   // every leaf of the crown is joined to the stem, so none of them withers
             int leaves = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, 0, -4), center.offset(4, 9, 4))) {
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-5, 0, -5), center.offset(5, 11, 5))) {
                 var state = helper.getBlockState(pos);
                 if (!state.is(MonsterUpdate3.BANANA_LEAVES.get())) continue;
                 leaves++;

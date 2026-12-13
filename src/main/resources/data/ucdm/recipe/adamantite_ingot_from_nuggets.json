@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "adamantite_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:adamantite_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:adamantite_ingot",
+    "count": 1
+  }
+}

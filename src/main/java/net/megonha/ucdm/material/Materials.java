@@ -227,6 +227,11 @@ public final class Materials {
     /** Carbon dust smelted into a bar; one of the four parts of ultracarbon. */
     public static final DeferredItem<Item> CARBON_INGOT = ITEMS.registerSimpleItem("carbon_ingot");
     public static final DeferredItem<Item> ULTRACARBON_INGOT = ITEMS.registerSimpleItem("ultracarbon_ingot", new Item.Properties().fireResistant().rarity(Rarity.EPIC));
+    /** Nuggets (0.32.0): nine to an ingot, and what tools and armour of these metals melt down to. */
+    public static final List<String> NUGGETS = List.of("adamantite", "platinum", "cobalt", "titanium", "tungsten", "californium", "ultracarbon");
+    public static final List<DeferredItem<Item>> NUGGET_ITEMS = NUGGETS.stream().map(name -> ITEMS.registerSimpleItem(name + "_nugget",
+            name.equals("platinum") ? new Item.Properties() : name.equals("tungsten") || name.equals("californium") || name.equals("ultracarbon")
+                    ? new Item.Properties().fireResistant().rarity(Rarity.EPIC) : new Item.Properties().fireResistant())).toList();
     /** Crushed ores: the crusher's output, smelted back into ingots or gems. Coal becomes carbon dust. */
     public static final List<String> DUSTS = List.of("iron", "gold", "copper", "diamond", "emerald", "lapis", "quartz", "netherite_scrap", "meganium", "adamantite",
             "platinum", "titanium", "cobalt", "uranium", "lightning");
@@ -397,6 +402,7 @@ public final class Materials {
                         TITANIUM_ORE_ITEM, URANIUM_ORE_ITEM, DEEPSLATE_URANIUM_ORE_ITEM, LIGHTNING_SHARD,
                         RAW_ADAMANTITE, RAW_PLATINUM, RAW_COBALT, RAW_TITANIUM, RAW_URANIUM,
                         LIGHTNING_INGOT, CARBON_DUST, CARBON_INGOT, CARBON_FIBER_ROD)) output.accept(item.get());
+                NUGGET_ITEMS.forEach(nugget -> output.accept(nugget.get()));
                 DUST_ITEMS.forEach(dust -> output.accept(dust.get()));
             }).build());
 

@@ -279,7 +279,7 @@ tasks.named('processResources').configure {
         rename { 'zasworder.png' }
     }
     from('Recursos') {
-        include 'rusted_sword.png', 'rust.png', 'made_in_sauron_eye.png', 'gaia_gem.png', 'rust_gem.png', 'gold_coin.png', 'chromatic_spike.png'
+        include 'rusted_sword.png', 'rust.png', 'made_in_sauron_eye.png', 'gaia_gem.png', 'rust_gem.png', 'chromatic_spike.png'
         include 'made_in_sauron_scale.png', 'sauron_ingot.png', 'sauron_helmet.png', 'sauron_chestplate.png', 'sauron_leggings.png', 'sauron_boots.png', 'extinction_blade.png'
         into 'assets/ucdm/textures/item'
     }
@@ -344,6 +344,9 @@ tasks.named('processResources').configure {
         include '*.png'
         into 'assets/ucdm/textures/item'
     }
+    // Update 0.32.0: totems of the Pentagon demons, Bogaras scale, nuggets, lurker hide and the banana wood (Recursos/update_032/texturas.py)
+    from('Recursos/update_032/item') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/update_032/wood') { include '**/*.png'; into 'assets/ucdm/textures' }
     // Monster Update XI (Swamp): the built and improved textures, the clothes, eggs and items (Recursos/monster11/construir_modelos.py and melhorar_texturas.py)
     from('Recursos/monster11') {
         include '*.png'
@@ -433,7 +436,7 @@ tasks.named('processResources').configure {
     from('Recursos/boss_update/armor') { include '*.png'; into 'assets/ucdm/textures/models/armor' }
     from('Recursos/boss_update/entity') { include '*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos') {
-        include 'cold_fire_totem.png', 'mothok_heart.png', 'lushfiend_flower.png', 'black_blood_flask.png'
+        include 'cold_fire_totem.png', 'mothok_heart.png', 'lushfiend_flower.png'
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -504,11 +507,6 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/sounds'
     }
     from('Recursos') {
-        include 'kakareko_eye_item.png'
-        into 'assets/ucdm/textures/item'
-        rename { 'kakareko_eye.png' }
-    }
-    from('Recursos') {
         include 'MadeInSauron.ogg'
         into 'assets/ucdm/sounds'
         rename { 'made_in_sauron_ambient.ogg' }
@@ -574,7 +572,7 @@ tasks.named('processResources').configure {
         rename { 'pancake.png' }
     }
     from('Recursos') {
-        include 'electric_fin.png', 'fertilizer.png', 'orange_juice.png', 'pancake.png', 'pancake_axe.png'
+        include 'fertilizer.png', 'orange_juice.png', 'pancake.png', 'pancake_axe.png'
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -658,10 +656,6 @@ tasks.named('processResources').configure {
     from('Recursos') {
         include 'dryoskel.png', 'dryoskel_glow.png'
         into 'assets/ucdm/textures/entity'
-    }
-    from('Recursos') {
-        include 'dryoskel_seed.png'
-        into 'assets/ucdm/textures/item'
     }
 }
 

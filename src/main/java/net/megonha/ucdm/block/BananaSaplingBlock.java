@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A banana sapling (from the Bananossauro), planted on grass, dirt or sand. Like a vanilla sapling it grows in two
- * steps, and then becomes a banana tree: a stem of four to six blocks crowned with broad drooping leaves, with one or
+ * steps, and then becomes a banana tree: a stem of six to nine blocks crowned with broad drooping leaves, with one or
  * two bunches of bananas hanging under them.
  */
 public class BananaSaplingBlock extends BushBlock implements BonemealableBlock {
@@ -45,27 +45,43 @@ public class BananaSaplingBlock extends BushBlock implements BonemealableBlock {
     }
 
     /** Builds the tree if there is room; returns false (leaving the sapling) otherwise. */
-    public static boolean grow(ServerLevel level, BlockPos pos, RandomSource random) {
-        int height = 4 + random.nextInt(3);
+    public static boolean grow(ServerLevel level, BlockPos pos, RandomSource random) { return build(level, pos, random); }
+
+    /**
+     * The banana tree (0.32.0: taller, a stem of six to nine blocks). Works both for a growing sapling and in world
+     * generation: every leaf gets its real distance from the stem as it is placed, so nothing has to tick to keep them.
+     */
+    public static boolean build(net.minecraft.world.level.LevelAccessor level, BlockPos pos, RandomSource random) {
+        int height = 6 + random.nextInt(4);
         for (int y = 1; y <= height + 2; y++) if (!level.getBlockState(pos.above(y)).canBeReplaced()) return false;
         BlockState stem = MonsterUpdate3.BANANA_STEM.get().defaultBlockState();
         BlockState leaves = MonsterUpdate3.BANANA_LEAVES.get().defaultBlockState();
         level.setBlock(pos, stem, 3);
         for (int y = 1; y < height; y++) level.setBlock(pos.above(y), stem, 3);
         BlockPos top = pos.above(height);
-        java.util.List<BlockPos> crown = new java.util.ArrayList<>();
+        java.util.Set<BlockPos> crown = new java.util.LinkedHashSet<>();
         crown.add(top); crown.add(top.above());
-        // Broad fronds: out two or three blocks each way, the tip drooping below the last leaf (face to face, never
+        // Broad fronds: out two to four blocks each way, the tip drooping below the last leaf (face to face, never
         // only corner to corner, or it would count as cut off and wither).
         for (Direction dir : Direction.Plane.HORIZONTAL) {
-            int reach = 2 + random.nextInt(2);
+            int reach = 2 + random.nextInt(3);
             for (int i = 1; i <= reach; i++) crown.add(top.relative(dir, i));
             crown.add(top.relative(dir, reach).below());
             crown.add(top.relative(dir).relative(dir.getClockWise()));
         }
-        for (BlockPos leaf : crown) place(level, leaf, leaves);
-        // Freshly set leaves start out "far from any log"; the leaves' own tick works out the real distance.
-        for (BlockPos leaf : crown) if (level.getBlockState(leaf).is(leaves.getBlock())) level.scheduleTick(leaf, leaves.getBlock(), 1);
+        // Distance from the stem, step by step through the crown (the top leaf sits on the stem: 1).
+        java.util.Map<BlockPos, Integer> distance = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        distance.put(top, 1); queue.add(top);
+        while (!queue.isEmpty()) {
+            BlockPos at = queue.poll();
+            for (Direction dir : Direction.values()) {
+                BlockPos next = at.relative(dir);
+                if (crown.contains(next) && !distance.containsKey(next)) { distance.put(next, distance.get(at) + 1); queue.add(next); }
+            }
+        }
+        for (BlockPos leaf : crown)
+            place(level, leaf, leaves.setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, Math.min(7, distance.getOrDefault(leaf, 7))));
         // One or two bunches hang under the fronds, right against the stem.
         int bunches = 1 + random.nextInt(2);
         for (Direction dir : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
@@ -75,7 +91,7 @@ public class BananaSaplingBlock extends BushBlock implements BonemealableBlock {
         }
         return true;
     }
-    private static void place(ServerLevel level, BlockPos pos, BlockState state) { if (level.getBlockState(pos).canBeReplaced()) level.setBlock(pos, state, 3); }
+    private static void place(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state) { if (level.getBlockState(pos).canBeReplaced()) level.setBlock(pos, state, 3); }
 
     @Override public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) { return true; }
     @Override public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) { return random.nextFloat() < 0.45F; }

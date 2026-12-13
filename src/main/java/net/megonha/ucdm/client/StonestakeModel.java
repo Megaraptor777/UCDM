@@ -42,20 +42,21 @@ public class StonestakeModel extends HierarchicalModel<StonestakeEntity> {
                 .texOffs(160, 39).addBox(-8F, -10F, -13F, 16F, 12F, 3F, new CubeDeformation(0.0F))
                 .texOffs(128, 0).addBox(-8F, 4F, -8F, 16F, 1F, 20F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -13F, 0.0F));
         PartDefinition tail = body.addOrReplaceChild("tail", CubeListBuilder.create()
-                .texOffs(48, 56).addBox(-1F, 0.0F, 0.0F, 2F, 6F, 2F, new CubeDeformation(0.0F))
+                .texOffs(60, 56).addBox(-1F, 0.0F, 0.0F, 2F, 6F, 2F, new CubeDeformation(0.0F))
                 .texOffs(120, 56).addBox(-1.5F, 6F, 0.5F, 3.0F, 3F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -8F, 14F));
         PartDefinition head = bounce.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(84, 0).addBox(-6F, -5F, -10F, 12F, 12F, 10F, new CubeDeformation(0.0F))
                 .texOffs(200, 0).addBox(-5F, -1F, -18F, 10F, 9F, 8F, new CubeDeformation(0.0F))
-                .texOffs(56, 56).addBox(-4F, 8F, -18F, 8F, 1F, 6F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -17F, -12F));
-        head.addOrReplaceChild("head_r1", CubeListBuilder.create().texOffs(84, 56).addBox(-1.0F, -5F, -1F, 2.0F, 5F, 2F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.5F, -4F, -2F, 0.0F, 0.0F, 0.3491F));
-        head.addOrReplaceChild("head_r2", CubeListBuilder.create().texOffs(92, 56).addBox(-1.0F, -5F, -1F, 2.0F, 5F, 2F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.5F, -4F, -2F, 0.0F, 0.0F, -0.3491F));
-        head.addOrReplaceChild("head_r3", CubeListBuilder.create().texOffs(100, 56).addBox(-1.5F, -4F, -1.5F, 3.0F, 4F, 3F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -1F, -11.5F, 0.3491F, 0.0F, 0.0F));
+                .texOffs(68, 56).addBox(-4F, 8F, -18F, 8F, 1F, 6F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -17F, -12F));
+        head.addOrReplaceChild("head_r1", CubeListBuilder.create().texOffs(96, 56).addBox(-1.0F, -5F, -1F, 2.0F, 5F, 2F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.5F, -4F, -2F, 0.0F, 0.0F, 0.3491F));
+        head.addOrReplaceChild("head_r2", CubeListBuilder.create().texOffs(104, 56).addBox(-1.0F, -5F, -1F, 2.0F, 5F, 2F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.5F, -4F, -2F, 0.0F, 0.0F, -0.3491F));
+        head.addOrReplaceChild("head_r3", CubeListBuilder.create().texOffs(48, 56).addBox(-1.5F, -4F, -1.5F, 3.0F, 6F, 3F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -1F, -11.5F, 0.3491F, 0.0F, 0.0F));
+        head.addOrReplaceChild("head_r4", CubeListBuilder.create().texOffs(218, 39).addBox(-3F, -2F, -3F, 6F, 5F, 6F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -1F, -15F, 0.5236F, 0.0F, 0.0F));
         PartDefinition horn = head.addOrReplaceChild("horn", CubeListBuilder.create()
-                .texOffs(198, 39).addBox(-2.5F, -5F, -2.5F, 5.0F, 5F, 5.0F, new CubeDeformation(0.0F))
-                .texOffs(218, 39).addBox(-1.5F, -12F, -1.5F, 3.0F, 7F, 3.0F, new CubeDeformation(0.0F))
-                .texOffs(112, 56).addBox(-1F, -17F, -1F, 2F, 5F, 2F, new CubeDeformation(0.0F))
-                .texOffs(128, 56).addBox(-0.5F, -20F, -0.5F, 1.0F, 3F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -1F, -15F, 0.5236F, 0.0F, 0.0F));
+                .texOffs(198, 39).addBox(-2.5F, -6F, -2.5F, 5.0F, 7F, 5.0F, new CubeDeformation(0.0F))
+                .texOffs(242, 39).addBox(-1.5F, -13F, -1.5F, 3.0F, 7F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(112, 56).addBox(-1F, -18F, -1F, 2F, 5F, 2F, new CubeDeformation(0.0F))
+                .texOffs(128, 56).addBox(-0.5F, -21F, -0.5F, 1.0F, 3F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -15F, 0.5236F, 0.0F, 0.0F));
         PartDefinition front_right = bounce.addOrReplaceChild("front_right", CubeListBuilder.create()
                 .texOffs(56, 39).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 10F, 6.0F, new CubeDeformation(0.0F))
                 .texOffs(132, 56).addBox(0.5F, 8F, -4.0F, 2.0F, 2F, 1.0F, new CubeDeformation(0.0F))

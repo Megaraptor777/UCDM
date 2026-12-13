@@ -1,4 +1,4 @@
 {
   "type": "minecraft:entity",
-  "pools": [{ "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "ucdm:gold_coin" }] }]
+  "pools": [{ "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "ucdm:penasyd_totem" }] }]
 }

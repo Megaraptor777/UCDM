@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "cobalt_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:cobalt_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:cobalt_ingot",
+    "count": 1
+  }
+}

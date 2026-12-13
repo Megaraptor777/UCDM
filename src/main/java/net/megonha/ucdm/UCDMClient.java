@@ -50,8 +50,9 @@ public class UCDMClient {
                                 && (player.getMainHandItem() == stack || player.getOffhandItem() == stack)
                                 && net.megonha.ucdm.entity.GrapplingHookItem.hookOf(player) != null ? 1 : 0)));
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.TerminalHud::tick);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NatureReputationHud::render);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NatureReputationHud::logout);
+        // The banana signs' textures (entity/signs/banana.png and entity/signs/hanging/banana.png).
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                net.minecraft.client.renderer.Sheets.addWoodType(net.megonha.ucdm.block.BananaWood.WOOD)));
         NeoForge.EVENT_BUS.addListener(ZasworderClientPayloads::tick);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.CameraShake::camera);

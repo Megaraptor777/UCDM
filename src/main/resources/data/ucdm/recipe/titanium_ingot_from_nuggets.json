@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "titanium_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:titanium_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:titanium_ingot",
+    "count": 1
+  }
+}

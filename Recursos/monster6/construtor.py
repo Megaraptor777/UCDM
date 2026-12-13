@@ -174,3 +174,48 @@ def with_eyes(painter, eye, pupil, at, glow=None):
                 p[x, y] = (pupil if (j == 1 and front) else eye) + (255,)
                 if glow is not None: glow.append((x, y))
     return paint
+
+def smooth(base, light, dark, edge=0.86):
+    """Bare hide (0.32.1): one plain colour, lighter towards the top of each side face and darker towards the bottom,
+    with no lines or cells at all; the top faces take the light colour, the bottoms the dark one."""
+    def paint(p, face, rect, e):
+        u, v, w, h = rect
+        k = SHADE[face]
+        for x in range(u, u + w):
+            for y in range(v, v + h):
+                if face == "up": c = light
+                elif face == "down": c = dark
+                else:
+                    t = (y - v) / max(1, h - 1)
+                    c = mix(light, base, t * 2) if t < 0.5 else mix(base, dark, (t - 0.5) * 2)
+                c = mul(c, k)
+                if x in (u, u + w - 1) or y in (v, v + h - 1): c = mul(c, edge)
+                p[x, y] = c + (255,)
+    return paint
+
+_STONE = None
+def _vanilla_stone():
+    """Minecraft's stone texture (a Mojang asset), read from the resources jar the NeoForge build downloads."""
+    global _STONE
+    if _STONE is None:
+        import glob, os, zipfile
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "build", "moddev", "artifacts")
+        jar = sorted(glob.glob(os.path.join(root, "*client-extra-aka-minecraft-resources.jar")))[-1]
+        _STONE = Image.open(io.BytesIO(zipfile.ZipFile(jar).read("assets/minecraft/textures/block/stone.png"))).convert("RGB")
+    return _STONE
+
+def vanilla_stone(brightness=1.0, tint=(1.0, 1.0, 1.02), edge=0.86):
+    """Plain rock (0.32.1): Minecraft's own stone texture tiled across every face, no grid of cells, shaded per face
+    and darker along the edges. The tile starts at each cube's own corner, so neighbouring faces line up."""
+    def paint(p, face, rect, e):
+        u, v, w, h = rect
+        k = SHADE[face] * brightness
+        stone = _vanilla_stone()
+        ox, oy = int(e["from"][0]) % 16, int(e["from"][1] + e["from"][2]) % 16
+        for x in range(u, u + w):
+            for y in range(v, v + h):
+                r, g, b = stone.getpixel(((x - u + ox) % 16, (y - v + oy) % 16))
+                c = clamp((r * k * tint[0], g * k * tint[1], b * k * tint[2]))
+                if x in (u, u + w - 1) or y in (v, v + h - 1): c = mul(c, edge)
+                p[x, y] = c + (255,)
+    return paint

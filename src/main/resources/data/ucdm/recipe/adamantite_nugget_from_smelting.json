@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "ucdm:adamantite_sword"
+    },
+    {
+      "item": "ucdm:adamantite_shovel"
+    },
+    {
+      "item": "ucdm:adamantite_pickaxe"
+    },
+    {
+      "item": "ucdm:adamantite_axe"
+    },
+    {
+      "item": "ucdm:adamantite_hoe"
+    },
+    {
+      "item": "ucdm:adamantite_helmet"
+    },
+    {
+      "item": "ucdm:adamantite_chestplate"
+    },
+    {
+      "item": "ucdm:adamantite_leggings"
+    },
+    {
+      "item": "ucdm:adamantite_boots"
+    }
+  ],
+  "result": {
+    "id": "ucdm:adamantite_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

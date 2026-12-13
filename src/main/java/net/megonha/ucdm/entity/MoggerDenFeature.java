@@ -23,9 +23,11 @@ public class MoggerDenFeature extends Feature<NoneFeatureConfiguration> {
     @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos origin = context.origin();
-        BlockState ground = level.getBlockState(origin.below());
-        if (!(ground.is(Blocks.SNOW_BLOCK) || ground.is(BlockTags.DIRT) || ground.is(Blocks.GRASS_BLOCK) || ground.is(BlockTags.ICE) || ground.is(Blocks.STONE))) return false;
+        // One den per region, at the candidate chunk's middle (RegionSites), so /ucdm locate finds it.
+        net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(context.origin());
+        if (!RegionSites.here(RegionSites.MOGGER_DEN, level, context.chunkGenerator(), chunk)) return false;
+        int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
+        BlockPos origin = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z), z);
         build(level, origin, Direction.Plane.HORIZONTAL.getRandomDirection(random));
         int moggers = 2 + random.nextInt(2);
         for (int i = 0; i < moggers; i++) {

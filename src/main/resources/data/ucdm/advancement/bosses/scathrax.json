@@ -2,7 +2,7 @@
   "parent": "ucdm:bosses/root",
   "display": {
     "icon": {
-      "id": "ucdm:black_blood_flask"
+      "id": "ucdm:scathrax_totem"
     },
     "title": {
       "translate": "advancements.ucdm.bosses.scathrax.title"

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "platinum_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:platinum_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:platinum_ingot",
+    "count": 1
+  }
+}

@@ -10,6 +10,7 @@ public final class ZasworderClientPayloads {
     private ZasworderClientPayloads() { }
     public static void openChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen()); }
     public static void openGoldChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(true)); }
+    public static void openGaiaChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(RustChallengeScreen.Kind.GAIA)); }
     public static void dread(DreadLookPayload payload) { dreadBossId = payload.bossId(); dreadTicks = payload.ticks(); }
     public static void tick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();

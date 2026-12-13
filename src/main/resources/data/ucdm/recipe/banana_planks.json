@@ -1,13 +1,14 @@
 {
   "type": "minecraft:crafting_shapeless",
   "category": "building",
+  "group": "planks",
   "ingredients": [
     {
-      "item": "ucdm:banana_stem"
+      "tag": "ucdm:banana_logs"
     }
   ],
   "result": {
-    "id": "minecraft:jungle_planks",
-    "count": 2
+    "count": 4,
+    "id": "ucdm:banana_planks"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "ucdm:cobalt_sword"
+    },
+    {
+      "item": "ucdm:cobalt_shovel"
+    },
+    {
+      "item": "ucdm:cobalt_pickaxe"
+    },
+    {
+      "item": "ucdm:cobalt_axe"
+    },
+    {
+      "item": "ucdm:cobalt_hoe"
+    },
+    {
+      "item": "ucdm:cobalt_helmet"
+    },
+    {
+      "item": "ucdm:cobalt_chestplate"
+    },
+    {
+      "item": "ucdm:cobalt_leggings"
+    },
+    {
+      "item": "ucdm:cobalt_boots"
+    }
+  ],
+  "result": {
+    "id": "ucdm:cobalt_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

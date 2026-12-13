@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ucdm:block/stripped_banana_stem_top",
+    "side": "ucdm:block/stripped_banana_stem"
+  }
+}

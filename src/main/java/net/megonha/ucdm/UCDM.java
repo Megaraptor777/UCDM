@@ -179,7 +179,7 @@ public class UCDM {
     public static final DeferredItem<Item> SAURON_EYE = ITEMS.register("made_in_sauron_eye", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
     public static final DeferredItem<Item> GAIA_GEM = ITEMS.register("gaia_gem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
     public static final DeferredItem<Item> RUST_GEM = ITEMS.register("rust_gem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
-    public static final DeferredItem<Item> GOLD_COIN = ITEMS.register("gold_coin", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
+    public static final DeferredItem<Item> PENASYD_TOTEM = ITEMS.register("penasyd_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> CHROMATIC_SPIKE = ITEMS.register("chromatic_spike", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
     public static final DeferredItem<Item> SAURON_SCALE = ITEMS.register("made_in_sauron_scale", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties(), net.minecraft.ChatFormatting.LIGHT_PURPLE));
     public static final DeferredItem<Item> SAURON_INGOT = ITEMS.register("sauron_ingot", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
@@ -199,7 +199,7 @@ public class UCDM {
                     .mapColor(net.minecraft.world.level.material.MapColor.ICE)));
     public static final DeferredItem<BlockItem> COLD_MAGMA_ITEM = ITEMS.registerSimpleBlockItem(COLD_MAGMA);
     public static final DeferredItem<Item> COLD_FIRE_TOTEM = ITEMS.register("cold_fire_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
-    public static final DeferredItem<Item> KAKAREKO_EYE = ITEMS.register("kakareko_eye", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
+    public static final DeferredItem<Item> KAKAREKO_TOTEM = ITEMS.register("kakareko_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
     // --- Mothok's blocks ---
     public static final DeferredBlock<Block> MOTHOK_BRICKS = BLOCKS.register("mothok_bricks", () -> new Block(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS).mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_GRAY)));
     public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> MOTHOK_BRICK_SLAB = BLOCKS.register("mothok_brick_slab", () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS).mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_GRAY)));
@@ -332,7 +332,7 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodTentacleEntity>> BLOOD_TENTACLE = ENTITIES.register("blood_tentacle",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.BloodTentacleEntity>of(net.megonha.ucdm.entity.BloodTentacleEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune()
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:blood_tentacle"));
-    public static final DeferredItem<Item> BLACK_BLOOD_FLASK = ITEMS.register("black_blood_flask", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> SCATHRAX_TOTEM = ITEMS.register("scathrax_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
     public static final DeferredItem<DeferredSpawnEggItem> SCATHRAX_EGG = ITEMS.register("scathrax_spawn_egg",
             () -> new DeferredSpawnEggItem(SCATHRAX, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelEntity>> DRYOSKEL = ENTITIES.register("dryoskel",
@@ -343,7 +343,7 @@ public class UCDM {
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_vine"));
     public static final DeferredItem<DeferredSpawnEggItem> DRYOSKEL_EGG = ITEMS.register("dryoskel_spawn_egg",
             () -> new DeferredSpawnEggItem(DRYOSKEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
-    public static final DeferredItem<Item> DRYOSKEL_SEED = ITEMS.register("dryoskel_seed", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
+    public static final DeferredItem<Item> DRYOSKEL_TOTEM = ITEMS.register("dryoskel_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
     // ---- King Lurker, the Elder of the lurkers, and his Megahorn soldiers ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.KingLurkerEntity>> KING_LURKER = ENTITIES.register("king_lurker",
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.KingLurkerEntity::new, MobCategory.MONSTER).sized(6.5F, 7.2F).eyeHeight(5.8F).fireImmune()
@@ -546,7 +546,7 @@ public class UCDM {
     public static final DeferredHolder<net.minecraft.world.item.alchemy.Potion, net.minecraft.world.item.alchemy.Potion> TOXIC_PARALYSIS_POTION = POTIONS.register("toxic_paralysis",
             () -> new net.minecraft.world.item.alchemy.Potion("toxic_paralysis", new net.minecraft.world.effect.MobEffectInstance(PARALYSIS, 160),
                     new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 300, 1)));
-    public static final DeferredItem<Item> ELECTRIC_FIN = ITEMS.registerSimpleItem("electric_fin");
+    public static final DeferredItem<Item> BOGARAS_SCALE = ITEMS.registerSimpleItem("bogaras_scale");
     public static final DeferredItem<net.megonha.ucdm.item.FertilizerItem> FERTILIZER = ITEMS.register("fertilizer", () -> new net.megonha.ucdm.item.FertilizerItem(new Item.Properties()));
     public static final DeferredItem<net.megonha.ucdm.item.OrangeJuiceItem> ORANGE_JUICE = ITEMS.register("orange_juice", () -> new net.megonha.ucdm.item.OrangeJuiceItem(new Item.Properties()
             .stacksTo(16).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible()
@@ -586,7 +586,7 @@ public class UCDM {
                 output.accept(FIELD_GUIDE.get());
                 output.accept(CABBAGE.get()); output.accept(PINEAPPLE.get());
                 output.accept(CHUPACABRA_FANG.get()); output.accept(CHUPACABRA_DAGGER.get());
-                output.accept(FERTILIZER.get()); output.accept(ELECTRIC_FIN.get()); output.accept(PANCAKE.get()); output.accept(PANCAKE_AXE.get()); output.accept(ORANGE_JUICE.get());
+                output.accept(FERTILIZER.get()); output.accept(BOGARAS_SCALE.get()); output.accept(PANCAKE.get()); output.accept(PANCAKE_AXE.get()); output.accept(ORANGE_JUICE.get());
                 for (var potion : java.util.List.of(PARALYSIS_POTION, LONG_PARALYSIS_POTION, TOXIC_PARALYSIS_POTION))
                     for (var bottle : java.util.List.of(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.Items.SPLASH_POTION, net.minecraft.world.item.Items.LINGERING_POTION))
                         output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(bottle, potion));
@@ -612,10 +612,10 @@ public class UCDM {
                 // Bosses from the weakest to the strongest, each followed by what summons it and what it leaves behind;
                 // every spawn egg comes last, in the same order.
                 output.accept(BOSS_GUIDE.get());                                                                    // the guide comes first
-                output.accept(NIGHTMARE_CATCHER.get()); output.accept(KAKAREKO_EYE.get());                         // Kakareko
-                output.accept(GOLD_COIN.get());                                                                     // Penasyd
-                output.accept(BLACK_BLOOD_FLASK.get());                                                             // Scathrax
-                output.accept(DRYOSKEL_SEED.get());                                                                 // Dryoskel
+                output.accept(NIGHTMARE_CATCHER.get()); output.accept(KAKAREKO_TOTEM.get());                         // Kakareko
+                output.accept(PENASYD_TOTEM.get());                                                                     // Penasyd
+                output.accept(SCATHRAX_TOTEM.get());                                                             // Scathrax
+                output.accept(DRYOSKEL_TOTEM.get());                                                                 // Dryoskel
                 output.accept(COLD_MAGMA_ITEM.get()); output.accept(COLD_FIRE_TOTEM.get());                         // Vankyu
                 output.accept(RUSTED_SWORD.get()); output.accept(RUST.get()); output.accept(RUSTED_METAL_ITEM.get()); output.accept(RUST_GEM.get());   // Zasworder
                 MOTHOK_BLOCK_ITEMS.forEach(item -> output.accept(item.get())); output.accept(MOTHOK_HEART.get());   // Mothok
@@ -663,6 +663,11 @@ public class UCDM {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Config.SPEC, "ucdm-bosses.toml");
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        // 0.32.0: the Pentagon demons' trophies became totems and the electric fin became the Bogaras scale; the old
+        // items already in worlds turn into the new ones.
+        for (String[] alias : new String[][] {{"kakareko_eye", "kakareko_totem"}, {"gold_coin", "penasyd_totem"}, {"black_blood_flask", "scathrax_totem"},
+                {"dryoskel_seed", "dryoskel_totem"}, {"electric_fin", "bogaras_scale"}})
+            ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, alias[0]), ResourceLocation.fromNamespaceAndPath(MODID, alias[1]));
         BLOCK_ENTITIES.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);
@@ -710,12 +715,10 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.LushfiendCall::playerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.LushfiendCall::axolotlKilled);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.MothokEntity::onKill);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.NaturalReputation::placed);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.NaturalReputation::broken);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.NaturalReputation::bred);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.NaturalReputation::killed);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.NaturalReputation::ignite);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.NaturalReputation::tick);
+        // Mater Natura Gaia comes only through the Altar do Bosque (ritual/GroveAltar).
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::login);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::clone);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.GoldRitual::spawn);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.GoldRitual::killed);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GoldRitual::tick);
@@ -765,14 +768,14 @@ public class UCDM {
     /** Electric fins brew paralysis (and poison from thick potions); spider eyes make it toxic, redstone makes it last. */
     private void brewing(net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent event) {
         var builder = event.getBuilder();
-        builder.addMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, ELECTRIC_FIN.get(), PARALYSIS_POTION);
-        builder.addMix(net.minecraft.world.item.alchemy.Potions.THICK, ELECTRIC_FIN.get(), net.minecraft.world.item.alchemy.Potions.POISON);
+        builder.addMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, BOGARAS_SCALE.get(), PARALYSIS_POTION);
+        builder.addMix(net.minecraft.world.item.alchemy.Potions.THICK, BOGARAS_SCALE.get(), net.minecraft.world.item.alchemy.Potions.POISON);
         builder.addMix(PARALYSIS_POTION, net.minecraft.world.item.Items.REDSTONE, LONG_PARALYSIS_POTION);
         builder.addMix(PARALYSIS_POTION, net.minecraft.world.item.Items.SPIDER_EYE, TOXIC_PARALYSIS_POTION);
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("16");
+        var registrar = event.registrar("17");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,
@@ -805,8 +808,12 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.computer.GpsHud.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.ForceFieldPayload.TYPE, net.megonha.ucdm.network.ForceFieldPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ElectroniteEffects.receive(payload)));
-        registrar.playToClient(net.megonha.ucdm.network.NatureReputationPayload.TYPE, net.megonha.ucdm.network.NatureReputationPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.NatureReputationHud.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.GaiaChallengePromptPayload.TYPE, net.megonha.ucdm.network.GaiaChallengePromptPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGaiaChallenge()));
+        registrar.playToServer(net.megonha.ucdm.network.GaiaChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GaiaChallengeAnswerPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) net.megonha.ucdm.ritual.GroveAltar.answer(player, payload.accepted());
+                }));
         registrar.playToClient(DreadLookPayload.TYPE, DreadLookPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.dread(payload)));
         registrar.playToClient(SlashVisualPayload.TYPE, SlashVisualPayload.STREAM_CODEC,

@@ -62,6 +62,11 @@ public final class MonsterUpdate3 {
     public static final DeferredHolder<EntityType<?>, EntityType<FlighterEntity>> FLIGHTER = ENTITIES.register("flighter",
             () -> EntityType.Builder.of(FlighterEntity::new, MobCategory.MONSTER).sized(1.5F, 1.2F).eyeHeight(0.7F).clientTrackingRange(16).build("ucdm:flighter"));
 
+    public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            net.neoforged.neoforge.registries.DeferredRegister.create(Registries.FEATURE, UCDM.MODID);
+    /** Wild banana trees on the beaches (0.32.0). */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, BananaTreeFeature> BANANA_TREE = FEATURES.register("banana_tree", BananaTreeFeature::new);
+
     public static final DeferredBlock<RotatedPillarBlock> BANANA_STEM = BLOCKS.register("banana_stem",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG).mapColor(MapColor.COLOR_LIGHT_GREEN)));
     public static final DeferredBlock<LeavesBlock> BANANA_LEAVES = BLOCKS.register("banana_leaves",
@@ -73,6 +78,8 @@ public final class MonsterUpdate3 {
                     .noOcclusion().randomTicks().pushReaction(PushReaction.DESTROY)));
 
     public static final DeferredItem<Item> ARKARNIS_HIDE = ITEMS.registerSimpleItem("arkarnis_hide");
+    /** The Grim Lurker's green-furred hide (0.32.0); tans into leather like the Arkarnis hide. */
+    public static final DeferredItem<Item> LURKER_HIDE = ITEMS.registerSimpleItem("lurker_hide");
     public static final DeferredItem<Item> CHEWING_GUM = ITEMS.register("chewing_gum", () -> new Item(new Item.Properties().food(new FoodProperties.Builder()
             .nutrition(2).saturationModifier(0.1F).alwaysEdible().fast().effect(() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 0), 1).build())));
     public static final DeferredItem<Item> BANANA = ITEMS.register("banana", () -> new Item(new Item.Properties().food(new FoodProperties.Builder()
@@ -100,7 +107,8 @@ public final class MonsterUpdate3 {
     private MonsterUpdate3() { }
 
     public static void register(IEventBus bus) {
-        ENTITIES.register(bus); BLOCKS.register(bus); ITEMS.register(bus); POTIONS.register(bus);
+        ENTITIES.register(bus); BLOCKS.register(bus); ITEMS.register(bus); POTIONS.register(bus); FEATURES.register(bus);
+        net.megonha.ucdm.block.BananaWood.register(bus);
         bus.addListener(MonsterUpdate3::attributes);
         bus.addListener(MonsterUpdate3::spawnPlacements);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MonsterUpdate3::brewing);
@@ -137,7 +145,8 @@ public final class MonsterUpdate3 {
     /** For the Monster Update creative tab, gentlest to deadliest like the rest of it. */
     public static void tabItems(CreativeModeTab.Output output) {
         output.accept(BANANA.get()); output.accept(BANANA_SAPLING_ITEM.get()); output.accept(BANANA_STEM_ITEM.get()); output.accept(BANANA_LEAVES_ITEM.get());
-        output.accept(CHEWING_GUM.get()); output.accept(ARKARNIS_HIDE.get()); output.accept(WING_FRAGMENT.get());
+        net.megonha.ucdm.block.BananaWood.tabItems(output);
+        output.accept(CHEWING_GUM.get()); output.accept(ARKARNIS_HIDE.get()); output.accept(LURKER_HIDE.get()); output.accept(WING_FRAGMENT.get());
         for (var potion : java.util.List.of(LEVITATION_POTION, LONG_LEVITATION_POTION))
             for (var bottle : java.util.List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW))
                 output.accept(PotionContents.createItemStack(bottle, potion));

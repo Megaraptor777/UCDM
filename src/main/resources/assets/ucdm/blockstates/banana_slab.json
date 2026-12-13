@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "ucdm:block/banana_slab"
+    },
+    "type=double": {
+      "model": "ucdm:block/banana_planks"
+    },
+    "type=top": {
+      "model": "ucdm:block/banana_slab_top"
+    }
+  }
+}

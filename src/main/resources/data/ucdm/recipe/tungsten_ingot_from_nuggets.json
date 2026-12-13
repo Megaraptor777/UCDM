@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tungsten_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:tungsten_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:tungsten_ingot",
+    "count": 1
+  }
+}

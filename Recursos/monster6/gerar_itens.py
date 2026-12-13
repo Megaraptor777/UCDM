@@ -1,6 +1,6 @@
 """Monster Update VI: item textures and spawn eggs.
 
-- Anker club fragment and Stonestake horn shard: drawn pixel by pixel.
+- Anker club fragment and Stonestake horn shard (redrawn in 0.32.0, curved with growth rings): drawn pixel by pixel.
 - The Anker Mace and the grappling hook launcher are made by gerar_gancho.py.
 - Spawn eggs: the mod's egg shape (Recursos/bogaras_spawn_egg.png) in each creature's colours.
 
@@ -52,22 +52,22 @@ FRAGMENT = [
     "................",
     "................",
 ]
-HORN = [
+HORN = [   # a curved horn broken off at the base: growth rings across it, a pale tip, a jagged stump
     "................",
-    "............oL..",
-    "...........oLL..",
+    "...........oo...",
+    "..........oWLo..",
     "..........oLLo..",
-    ".........oLGo...",
-    "........oLGGo...",
-    ".......oLGGo....",
-    "......oLGGGo....",
-    ".....oLGGGo.....",
-    "....oLGGGdo.....",
-    "...oLGGGddo.....",
-    "...oGGGddo......",
-    "...oGGddo.......",
-    "....oooo........",
-    "................",
+    ".........oLGLo..",
+    "........oLGRdo..",
+    ".......oLGRGdo..",
+    "......oLGRGdo...",
+    ".....oLGRGGdo...",
+    "....oLGRGGddo...",
+    "....oGRGGddo....",
+    "...oGRGGdddo....",
+    "...okbGddkko....",
+    "...okbkbkko.....",
+    "....o.okoo......",
     "................",
 ]
 HOOK = [
@@ -92,7 +92,8 @@ HOOK = [
 if __name__ == "__main__":
     olive = {"o": (54, 66, 26), "G": (120, 134, 62), "L": (156, 170, 90), "d": (80, 92, 40)}
     draw(FRAGMENT, olive, "anker_club_fragment")
-    grey = {"o": (70, 70, 78), "G": (150, 150, 158), "L": (200, 200, 206), "d": (112, 112, 120)}
+    grey = {"o": (58, 56, 62), "W": (238, 236, 230), "L": (206, 204, 200), "G": (160, 158, 156), "R": (128, 126, 128), "d": (110, 108, 112),
+            "b": (96, 88, 84), "k": (72, 66, 64)}
     draw(HORN, grey, "stonestake_horn_shard")
     m4.egg("anker", (112, 130, 50), (50, 60, 34), lambda x, y: (x + y) % 5 == 0 or y <= 3 and x % 3 == 0)
     m4.egg("stonestake", (134, 134, 140), (178, 178, 184), lambda x, y: (x % 4 == 0) != (y % 4 == 0) and (x + y) % 2 == 0)
