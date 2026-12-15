@@ -39,6 +39,7 @@ public class UCDMClient {
         bus.addListener(this::renderers);
         bus.addListener(net.megonha.ucdm.client.NecromancyRender::registerShaders);
         bus.addListener(this::layers);
+        bus.addListener(net.megonha.ucdm.client.KakarekoPlushRenderer::registerItem);
         bus.addListener(this::particles);
         bus.addListener(this::menus);
         bus.addListener(this::guiLayers);
@@ -69,6 +70,7 @@ public class UCDMClient {
     }
 
     private void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(net.megonha.ucdm.block.KakarekoPlush.BLOCK_ENTITY.get(), net.megonha.ucdm.client.KakarekoPlushRenderer::new);
         event.registerEntityRenderer(UCDM.SAURON.get(), SauronRenderer::new);
         event.registerEntityRenderer(UCDM.METEOR.get(), MeteorRenderer::new);
         event.registerEntityRenderer(UCDM.ZASWORDER.get(), ZasworderRenderer::new);
@@ -189,6 +191,7 @@ public class UCDMClient {
     }
 
     private void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(net.megonha.ucdm.client.KakarekoPlushRenderer.LAYER, net.megonha.ucdm.client.KakarekoPlushRenderer::createLayer);
         event.registerLayerDefinition(MadeInSauronModel.LAYER_LOCATION, MadeInSauronModel::createBodyLayer);
         event.registerLayerDefinition(ZasworderModel.LAYER_LOCATION, ZasworderModel::createBodyLayer);
         event.registerLayerDefinition(MaterNaturaGaiaModel.LAYER_LOCATION, MaterNaturaGaiaModel::createBodyLayer);

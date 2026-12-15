@@ -652,6 +652,29 @@ tasks.named('processResources').configure {
         include 'king_lurker_*.ogg', 'megahorn_*.ogg'
         into 'assets/ucdm/sounds'
     }
+    // Scathrax's Blood Pentagram (0.35.0): the Ritual Dagger and the blood pool / pentagrams, drawn by Recursos/scathrax_pentagrama/texturas.py.
+    from('Recursos/scathrax_pentagrama') {
+        include 'blood_sigil_*.png'
+        into 'assets/ucdm/textures/block'
+    }
+    from('Recursos/scathrax_pentagrama') {
+        include 'ritual_dagger.png'
+        into 'assets/ucdm/textures/item'
+    }
+    // Molten gold (0.34.0): Minecraft's lava textures and animation, repainted gold (Recursos/penasyd_forja/texturas.py).
+    from('Recursos/penasyd_forja') {
+        include 'molten_gold_*.png', 'molten_gold_*.png.mcmeta'
+        into 'assets/ucdm/textures/block'
+    }
+    // The Kakareko plush (0.33.0): texture and eye from the author's Bad Dreamer II, the squeak the author sent.
+    from('Recursos/kakareko_plush') {
+        include 'kakareko_plush.png', 'kakareko_plush_eye.png'
+        into 'assets/ucdm/textures/block'
+    }
+    from('Recursos/kakareko_plush') {
+        include 'kakareko_plush_squeak.ogg'
+        into 'assets/ucdm/sounds'
+    }
     // Dryoskel, the Demon of the Deadly Jungle.
     from('Recursos') {
         include 'dryoskel.png', 'dryoskel_glow.png'

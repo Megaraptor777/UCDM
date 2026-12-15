@@ -1,7 +1,6 @@
 package net.megonha.ucdm.entity;
 
 import java.util.UUID;
-import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -123,10 +122,20 @@ public final class NightmareRealm {
         title(player, "message.ucdm.kakareko.caught.title", "message.ucdm.kakareko.caught.subtitle");
     }
 
-    /** A sleep that lasts the night may be interrupted by Kakareko; handled next tick, outside the wake-up loop. */
+    /**
+     * Kakareko never comes by chance (0.33.0). Whoever sleeps through the night with a Kakareko plush near the bed and a
+     * Nightmare Catcher in the inventory is taken into his nightmare (handled next tick, outside the wake-up loop). The
+     * catcher is what makes it safe: without one, the plush only stares, and the sleeper is told why nothing came.
+     */
     public static void wakeUp(PlayerWakeUpEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.wakeImmediately() || player.level().dimension() == LEVEL) return;
-        if (player.isCreative() || player.isSpectator() || player.getRandom().nextFloat() >= Config.number(Config.KAKAREKO_DREAM_CHANCE)) return;
+        if (player.isCreative() || player.isSpectator()) return;
+        BlockPos bed = player.getSleepingPos().orElse(player.blockPosition());
+        if (!net.megonha.ucdm.block.KakarekoPlush.near(player.level(), bed)) return;
+        if (!player.getInventory().contains(stack -> stack.is(UCDM.NIGHTMARE_CATCHER.get()))) {
+            player.displayClientMessage(Component.translatable("message.ucdm.kakareko_plush.no_catcher").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE), true);
+            return;
+        }
         player.getPersistentData().putBoolean(PENDING, true);
     }
 

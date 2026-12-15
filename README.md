@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.32.2.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.35.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.32.2**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.32.3**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.33.0**) e uma atualização
+Versão atual: **0.35.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.35.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.36.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -796,31 +796,37 @@ explícitos e independentes de `mobGriefing`.
 
 ## Penasyd — Demônio da Areia Dourada
 
-### Ritual do husk dourado — versão 0.0.15
+### Forja Dourada — versão 0.34.0
 
-**1% dos husks que nascem naturalmente** (incluindo geração de chunks) recebem
-a variante dourada: contorno brilhante, partículas de poeira dourada e pequenos
-brilhos de end rod. A marca é salva com o husk e mantida ao recarregar o mundo.
-Husks criados por spawn egg ou spawner não recebem essa chance.
+Desde a 0.34.0, Penasyd só vem pela **Forja Dourada**. O antigo husk dourado (1% dos husks naturais, que abria a
+pergunta ao morrer) saiu do mod; husks que ainda tenham a marca em mundos antigos a perdem, junto com o brilho.
 
-Ao matar essa variante, o jogador responsável recebe uma tela com a pergunta
-**“Eu pareço brilhante?”** em português (desde **0.0.16**), ou
-**“Do I look shiny?”** em inglês, e os botões **Sim** e **Não**:
+1. Num **deserto**, monte um quadrado **3×3 de blocos de ouro**.
+2. Acenda o **bloco do meio** com um **isqueiro** (clicando no topo dele). Fora do deserto a chama não pega e um
+   aviso explica por quê.
+3. O fogo se mantém sozinho sobre o ouro por **5 segundos**, com poeira dourada e chamas subindo do altar. Se o
+   altar for desfeito ou o fogo for abafado por um bloco, nada acontece.
+4. Quem acendeu recebe a pergunta **"Eu pareço brilhante?"**:
+   - **Sim:** o ouro derrete numa **poça de Ouro Derretido** bem maior que o altar, com uns 9 blocos de diâmetro,
+     funda onde o ouro estava e mais rasa nas bordas. Penasyd emerge do meio dela em 2 s, com título na tela
+     (**"O OURO DERRETEU"**) e uma fala sobre como todo aquele ouro estava lindo sob a luz do sol. À noite a fala
+     muda.
+   - **Não**, ou fechar a tela: o fogo se apaga e o ouro fica.
+5. Se já houver um Penasyd a até 128 blocos, ou se o altar não estiver mais inteiro, nada vem e o ouro fica.
 
-- **Sim:** invoca Penasyd em areia ou areia vermelha a aproximadamente **8–32
-  blocos** do jogador. Ele começa submerso e emerge durante **2 segundos**, com
-  partículas douradas, antes de iniciar o combate. O terreno é preservado.
-- **Não**, ou fechar a tela: não invoca nada e consome a confirmação.
+**Ouro Derretido:** um líquido raso e brilhante, de 1 a 8 camadas, que não escorre. Ele **esfria aos poucos**, uma
+camada a cada 3 a 6 segundos e as bordas rasas primeiro, até sumir (o centro leva menos de um minuto), soltando
+fumaça e chiados. Quem entra fica lento e pega fogo; criaturas imunes a fogo, como Penasyd, só ficam lentas. Não
+tem item nem drop. As texturas animadas são a lava do Minecraft (asset da Mojang) repintada de dourado por
+`Recursos/penasyd_forja/texturas.py`.
 
-A resposta é validada no servidor, só pode ser usada uma vez e expira em
-**5 minutos**. Precisa ser respondida na mesma dimensão em que o husk morreu.
-Se não houver areia com espaço livre para o corpo, uma mensagem avisa o jogador.
-Os desafios de Penasyd e Zasworder são mutuamente exclusivos; abrir um substitui
-a autorização do outro. O movimento de emergência de Penasyd é salvo em NBT.
+A resposta é validada no servidor, só pode ser usada uma vez e expira em **5 minutos**. Os desafios de Penasyd e
+Zasworder são mutuamente exclusivos; abrir um substitui a autorização do outro. O movimento de emergência de
+Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
 padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
-e os botões legíveis. O protocolo de rede atual é **4** (desde 0.0.26); use o mesmo JAR no
+e os botões legíveis. O protocolo de rede atual é **18** (desde 0.35.0); use o mesmo JAR no
 cliente e no servidor.
 
 Disponível pelo ovo na aba criativa e pelos comandos:
@@ -994,8 +1000,9 @@ deixar de existir, qualquer jogador que tenha ficado na dimensão volta em até 
 
 ### Pesadelo após dormir e Apanhador de Pesadelos
 
-Quando um jogador dorme até o amanhecer, há **5% de chance** (configurável em
-`kakareko.nightmare.dream_chance`) de, ao acordar, ser levado à dimensão do
+Desde a **0.33.0** o pesadelo nunca vem por acaso (antes havia 5% de chance a cada noite dormida). Quem dorme
+até o amanhecer com uma **Pelúcia de Kakareko** a até 4 blocos da cama (2 para cima ou para baixo) **e** um
+**Apanhador de Pesadelos** no inventário é sempre levado, ao acordar, à dimensão do
 pesadelo, onde o Kakareko aparece a 18 blocos. Nos primeiros **8 s** ele apenas
 se aproxima devagar, sem atacar; depois luta de verdade (com o bônus de 5× da
 dimensão). O pesadelo dura **45 s**:
@@ -1668,16 +1675,32 @@ sempre um tempo atrás do corpo.
 /summon ucdm:scathrax ~ ~ ~
 ```
 
-**Invocação (0.0.52):** o **cheiro de sangue** o atrai. Quando um jogador mata **aldeões em sequência**
-(cada morte a até 3 minutos da anterior; senão a sequência recomeça), o **sétimo** faz uma
-**poça enorme de sangue negro** (5,5 blocos de raio) se abrir no chão a 6–11 blocos dele. Scathrax
-**emerge do solo** através dela em 3 s, invulnerável enquanto sobe e já caçando o jogador. A tela
-mostra **"O CHEIRO DE SANGUE ACORDOU ALGO"** / *"sete corações pararam... e ele veio beber o que
-restou"*, e o chat diz: *"Scathrax: Sete gargantas abertas, e ainda assim você não matou a sede de
-ninguém. Deixe-me terminar o banquete pela sua."* Junto toca um som sintetizado para o mod: um
-coração batendo cada vez mais devagar até parar, sob um borbulhar de sangue grosso, esguichos
-tocados ao contrário e um grito distorcido no fim. Os valores ficam em `scathrax.summoning`
-(`villager_kills` e `kill_window_seconds`).
+**Invocação: Pentagrama de Sangue (0.35.0).** Matar aldeões em sequência não o chama mais. Agora ele vem por um
+ritual:
+
+1. Faça a **Adaga Ritualística** (2 barras de ferro na diagonal, graveto no cabo e corante vermelho ao lado dele).
+   Ela também é uma arma leve: 4 de dano e ataque rápido.
+2. **Agachado, use a adaga num chão sólido:** você corta a mão (**2 corações** de dano, que ignoram armadura) e
+   deixa uma **poça de sangue** no bloco de cima. Entre um corte e outro há 1 s de espera.
+3. **Use a adaga na poça** (sem agachar) para **desenhar um pentagrama** nela.
+4. Nove pentagramas num **3×3** se juntam num **único pentagrama grande**, um círculo com a estrela de cinco
+   pontas cobrindo os nove blocos.
+5. Ponha uma **vela preta acesa** a 2 blocos do meio, ao **norte, sul, leste e oeste** (logo fora do 3×3).
+6. **Mate um animal ou um jogador em cima do pentagrama.** Quem matou (ou, se não foi um jogador, o jogador mais
+   perto até 16 blocos) recebe a pergunta **"Você vai matar a minha sede?"**:
+   - **Sim:** as velas se apagam, o pentagrama **fica negro** e, 2 s depois, **derrete numa poça de sangue negro**
+     maior que ele. Mais 2 s e Scathrax **emerge do meio dela** em 3 s, invulnerável enquanto sobe e já caçando
+     quem o chamou. A tela mostra **"O SANGUE NEGRO RESPONDEU"** / *"o pentagrama escureceu... e algo sobe dele"*,
+     e o chat diz: *"Scathrax: Você cortou a própria mão, desenhou a minha estrela e ainda me serviu um coração
+     quente. Que anfitrião generoso. Agora fique parado... a sobremesa é você."* Junto toca o som dele: um coração
+     batendo cada vez mais devagar até parar. A poça seca aos poucos depois que ele sai.
+   - **Não**, ou fechar a tela: as velas se apagam e o pentagrama fica. Para tentar de novo, acenda as velas e faça
+     outro sacrifício.
+
+Se já houver um Scathrax a até 128 blocos, ou se o pentagrama tiver sido desfeito antes da resposta, nada vem. A
+resposta vale por 5 minutos e só na mesma dimensão. Os blocos da poça e do pentagrama não dropam nada e somem se o
+chão embaixo sair. As texturas da adaga e dos pentagramas foram desenhadas para o mod
+(`Recursos/scathrax_pentagrama/texturas.py`); as velas são as velas pretas do Minecraft.
 
 | Atributo | Valor |
 | --- | --- |
@@ -1960,6 +1983,64 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 `absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## Pentagrama de Sangue do Scathrax — versão 0.35.0
+
+- Scathrax não vem mais quando alguém mata 7 aldeões em sequência. Agora ele é chamado pelo **Pentagrama de
+  Sangue**:
+  - corte a mão com a nova **Adaga Ritualística** para fazer poças de sangue;
+  - desenhe pentagramas nelas;
+  - junte nove num 3×3;
+  - acenda 4 velas pretas ao redor;
+  - sacrifique um animal ou um jogador em cima.
+
+  Aceitar a pergunta deixa o pentagrama negro, derrete-o numa poça de sangue negro, e ele sobe do meio dela.
+  Detalhes na seção do Scathrax.
+- Item novo **Adaga Ritualística** (lâmina de ferro, guarda com gema e cabo enrolado em vermelho), com receita.
+- Bloco novo **Pentagrama de Sangue**: a poça, o pentagrama pequeno e as nove partes do grande, vermelhas e negras.
+- Tipo de dano novo, o corte ritual, com mensagens de morte próprias.
+- A config `scathrax.summoning` (`villager_kills` e `kill_window_seconds`) saiu.
+- O Bestiário Torto e o banco de dados explicam o ritual novo.
+- GameTests: o teste dos 7 aldeões agora confere que eles não chamam mais nada. Três testes novos:
+  - a adaga corta, desenha e junta os nove pentagramas;
+  - o sacrifício pergunta; Não mantém o pentagrama; Sim escurece, derrete, ele sobe e a poça seca;
+  - sem as 4 velas acesas ou fora do pentagrama, nada acontece.
+- Protocolo de rede **18** (a pergunta do Scathrax é um pacote novo): use o mesmo JAR no cliente e no servidor.
+
+## Forja Dourada do Penasyd — versão 0.34.0
+
+- Penasyd não vem mais do husk dourado (que saiu do mod). Agora ele é chamado pela **Forja Dourada**: um 3×3 de
+  blocos de ouro no deserto com o bloco do meio aceso por um isqueiro. Depois de 5 s queimando vem a pergunta
+  **"Eu pareço brilhante?"**. **Sim** derrete o ouro numa poça bem maior que o altar e ele emerge do meio dela,
+  falando do quanto aquele ouro brilhava sob o sol. Detalhes na seção do Penasyd.
+- Bloco novo **Ouro Derretido**: a poça, que esfria e some aos poucos, das bordas para o centro.
+- Penasyd agora é **imune a fogo**: ele sai da poça de ouro derretido e luta dentro dela sem se queimar (só fica lento).
+- O Bestiário Torto e o banco de dados explicam o ritual novo.
+- GameTests: os três do husk dourado viraram três da forja: o altar queima, pergunta, recusa, derrete e chama
+  Penasyd uma vez só; fora do deserto a chama não pega; o ouro derretido esfria camada por camada.
+
+## Pelúcia de Kakareko — versão 0.33.0
+
+Kakareko era o único chefe que podia aparecer sem querer só por dormir (5% de chance por noite). Agora ele só vem
+para quem chama:
+
+- **Pelúcia de Kakareko:** um bloco feito com 6 lãs pretas em volta de um **olho do Ender** (` W ` / `WEW` /
+  `WWW`). O modelo é o da pelúcia do Bad Dreamer II (o mod do autor): sentada, cabeça inclinada, bracinhos para a
+  frente e o olho vermelho brilhando de leve no escuro.
+  - Fica virada para quem a colocou, tem som de lã e quebra na mão, caindo inteira.
+  - **Clique com o botão direito** para apertar: ela faz um "squeak" (com o tom variando um pouco), achata, abre
+    os braços e volta ao normal com um balanço. O som é o que o autor enviou (`squeaky-dog-toy.mp3`), convertido
+    para Ogg mono por `Recursos/kakareko_plush/converter_som.py`.
+  - Aparece na aba de chefes, entre o Apanhador de Pesadelos e o Totem de Kakareko.
+- **O pesadelo:** dormir a noite toda com a pelúcia a até 4 blocos da cama e um **Apanhador de Pesadelos** no
+  inventário leva sempre ao pesadelo. O apanhador continua sendo o que traz o Kakareko real ao mundo, então
+  ninguém entra no pesadelo despreparado.
+  - Com a pelúcia, mas sem o apanhador, nada acontece e aparece o aviso *"A pelúcia te encarou a noite toda... sem
+    um Apanhador de Pesadelos, você não ousou sonhar com ela."*
+  - A opção `kakareko.nightmare.dream_chance` saiu da configuração.
+- O Bestiário Torto e o banco de dados do computador explicam o novo jeito.
+- 4 GameTests novos: pelúcia mais apanhador leva ao pesadelo; sem apanhador, não; sem pelúcia, nunca (60 noites);
+  e o bloco (som de lã, aperto, receita).
 
 ## Capacete do Anker — versão 0.32.2
 

@@ -74,10 +74,8 @@ public final class Config {
     /** Rocket Tyrant stands outside the hierarchy (no universal rules); his numbers are configured like any boss's. */
     public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
-    public static final ModConfigSpec.DoubleValue SCATHRAX_VILLAGER_KILLS, SCATHRAX_KILL_WINDOW;
     public static final ModConfigSpec.DoubleValue LUSHFIEND_AXOLOTL_KILLS;
     public static final ModConfigSpec.DoubleValue DRYOSKEL_JUNGLE_KILLS, RAINBOW_CHANCE;
-    public static final ModConfigSpec.DoubleValue KAKAREKO_DREAM_CHANCE;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
@@ -102,12 +100,6 @@ public final class Config {
         RAINBOW_CHANCE = BUILDER.comment("Chance (0 a 1) de um arco-iris aparecer quando a chuva para durante o dia; onde ele toca o chao surge o pedestal de Monochromatic.")
                 .defineInRange("rainbow_chance", 0.3, 0.0, 1.0);
         BUILDER.pop(2);
-        BUILDER.push("scathrax").push("summoning");
-        SCATHRAX_VILLAGER_KILLS = BUILDER.comment("Aldeoes mortos em sequencia por um jogador para Scathrax emergir do chao perto dele.")
-                .defineInRange("villager_kills", 7.0, 1.0, 1000.0);
-        SCATHRAX_KILL_WINDOW = BUILDER.comment("Segundos maximos entre duas mortes para a sequencia continuar.")
-                .defineInRange("kill_window_seconds", 180.0, 5.0, 86400.0);
-        BUILDER.pop(2);
         BUILDER.push("electronite").push("summoning");
         ELECTRONITE_CHANNELING_THROWS = BUILDER.comment("Arremessos de tridente com Canalizacao durante chuva/tempestade para Electronite surgir no horizonte.")
                 .defineInRange("channeling_throws", 10.0, 1.0, 1000.0);
@@ -122,10 +114,6 @@ public final class Config {
         BUILDER.push("aerocolossus").push("summoning");
         AEROCOLOSSUS_FLIGHT_SECONDS = BUILDER.comment("Segundos (somados) que um jogador precisa planar de elitro acima da altura 200 durante uma tempestade para Aerocolossus surgir.")
                 .defineInRange("storm_flight_seconds", 30.0, 1.0, 3600.0);
-        BUILDER.pop(2);
-        BUILDER.push("kakareko").push("nightmare");
-        KAKAREKO_DREAM_CHANCE = BUILDER.comment("Chance de Kakareko aparecer num pesadelo quando um jogador dorme a noite toda (0 a 1).")
-                .defineInRange("dream_chance", 0.05, 0.0, 1.0);
         BUILDER.pop(2);
         BUILDER.comment("Regras universais dos chefes. Hierarquia: Demonios do Pentagono -> Demonios Primordiais -> Ancioes -> Anomalias",
                 "-> Guardioes Elementares -> Sentinelas Defensores. Um chefe nao aplica o dano percentual a um chefe de nivel acima",

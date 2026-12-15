@@ -249,7 +249,7 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> MONOCHROMATIC_EGG = ITEMS.register("monochromatic_spawn_egg",
             () -> new DeferredSpawnEggItem(MONOCHROMATIC, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<PenasydEntity>> PENASYD = ENTITIES.register("penasyd",
-            () -> EntityType.Builder.of(PenasydEntity::new, MobCategory.MONSTER).sized(2.1F, 5.8F)
+            () -> EntityType.Builder.of(PenasydEntity::new, MobCategory.MONSTER).sized(2.1F, 5.8F).fireImmune()   // he rises out of molten gold
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:penasyd"));
     public static final DeferredHolder<EntityType<?>, EntityType<GoldSpearEntity>> GOLD_SPEAR = ENTITIES.register("gold_spear",
             () -> EntityType.Builder.<GoldSpearEntity>of(GoldSpearEntity::new, MobCategory.MISC).sized(0.5F, 0.5F)
@@ -612,9 +612,9 @@ public class UCDM {
                 // Bosses from the weakest to the strongest, each followed by what summons it and what it leaves behind;
                 // every spawn egg comes last, in the same order.
                 output.accept(BOSS_GUIDE.get());                                                                    // the guide comes first
-                output.accept(NIGHTMARE_CATCHER.get()); output.accept(KAKAREKO_TOTEM.get());                         // Kakareko
+                output.accept(NIGHTMARE_CATCHER.get()); output.accept(net.megonha.ucdm.block.KakarekoPlush.ITEM.get()); output.accept(KAKAREKO_TOTEM.get());                         // Kakareko
                 output.accept(PENASYD_TOTEM.get());                                                                     // Penasyd
-                output.accept(SCATHRAX_TOTEM.get());                                                             // Scathrax
+                output.accept(net.megonha.ucdm.ritual.BloodPentagram.DAGGER.get()); output.accept(SCATHRAX_TOTEM.get());                                                             // Scathrax
                 output.accept(DRYOSKEL_TOTEM.get());                                                                 // Dryoskel
                 output.accept(COLD_MAGMA_ITEM.get()); output.accept(COLD_FIRE_TOTEM.get());                         // Vankyu
                 output.accept(RUSTED_SWORD.get()); output.accept(RUST.get()); output.accept(RUSTED_METAL_ITEM.get()); output.accept(RUST_GEM.get());   // Zasworder
@@ -669,6 +669,9 @@ public class UCDM {
                 {"dryoskel_seed", "dryoskel_totem"}, {"electric_fin", "bogaras_scale"}})
             ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, alias[0]), ResourceLocation.fromNamespaceAndPath(MODID, alias[1]));
         BLOCK_ENTITIES.register(bus);
+        net.megonha.ucdm.block.KakarekoPlush.register(bus);
+        net.megonha.ucdm.block.MoltenGold.register(bus);
+        net.megonha.ucdm.ritual.BloodPentagram.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);
         SOUNDS.register(bus);
@@ -719,9 +722,9 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::login);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::clone);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.GoldRitual::spawn);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.GoldRitual::killed);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GoldRitual::ignite);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GoldRitual::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GoldRitual::forget);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.item.SauronEquipment::invulnerability);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.item.SauronEquipment::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteCall::tridentThrown);
@@ -733,7 +736,8 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteEntity::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.RegenerativeBondEffect::onHeal);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.ScathraxEntity::onDeath);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.ScathraxCall::villagerKilled);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.BloodPentagram::sacrifice);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.BloodPentagram::tick);
         NeoForge.EVENT_BUS.addListener(Config::joined);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.item.FieldGuideItem::playerJoined);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.FieldGuideDiscovery::playerJoined);
@@ -775,7 +779,7 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("17");
+        var registrar = event.registrar("18");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,
@@ -813,6 +817,12 @@ public class UCDM {
         registrar.playToServer(net.megonha.ucdm.network.GaiaChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GaiaChallengeAnswerPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) net.megonha.ucdm.ritual.GroveAltar.answer(player, payload.accepted());
+                }));
+        registrar.playToClient(net.megonha.ucdm.network.ScathraxChallengePromptPayload.TYPE, net.megonha.ucdm.network.ScathraxChallengePromptPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openScathraxChallenge()));
+        registrar.playToServer(net.megonha.ucdm.network.ScathraxChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.ScathraxChallengeAnswerPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) net.megonha.ucdm.ritual.BloodPentagram.answer(player, payload.accepted());
                 }));
         registrar.playToClient(DreadLookPayload.TYPE, DreadLookPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.dread(payload)));

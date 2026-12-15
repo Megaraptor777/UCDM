@@ -1,0 +1,70 @@
+{
+  "variants": {
+    "black=false,sigil=0": {
+      "model": "ucdm:block/blood_sigil_puddle"
+    },
+    "black=false,sigil=1": {
+      "model": "ucdm:block/blood_sigil_pentagram"
+    },
+    "black=false,sigil=2": {
+      "model": "ucdm:block/blood_sigil_great_0"
+    },
+    "black=false,sigil=3": {
+      "model": "ucdm:block/blood_sigil_great_1"
+    },
+    "black=false,sigil=4": {
+      "model": "ucdm:block/blood_sigil_great_2"
+    },
+    "black=false,sigil=5": {
+      "model": "ucdm:block/blood_sigil_great_3"
+    },
+    "black=false,sigil=6": {
+      "model": "ucdm:block/blood_sigil_great_4"
+    },
+    "black=false,sigil=7": {
+      "model": "ucdm:block/blood_sigil_great_5"
+    },
+    "black=false,sigil=8": {
+      "model": "ucdm:block/blood_sigil_great_6"
+    },
+    "black=false,sigil=9": {
+      "model": "ucdm:block/blood_sigil_great_7"
+    },
+    "black=false,sigil=10": {
+      "model": "ucdm:block/blood_sigil_great_8"
+    },
+    "black=true,sigil=0": {
+      "model": "ucdm:block/blood_sigil_puddle"
+    },
+    "black=true,sigil=1": {
+      "model": "ucdm:block/blood_sigil_pentagram"
+    },
+    "black=true,sigil=2": {
+      "model": "ucdm:block/blood_sigil_great_black_0"
+    },
+    "black=true,sigil=3": {
+      "model": "ucdm:block/blood_sigil_great_black_1"
+    },
+    "black=true,sigil=4": {
+      "model": "ucdm:block/blood_sigil_great_black_2"
+    },
+    "black=true,sigil=5": {
+      "model": "ucdm:block/blood_sigil_great_black_3"
+    },
+    "black=true,sigil=6": {
+      "model": "ucdm:block/blood_sigil_great_black_4"
+    },
+    "black=true,sigil=7": {
+      "model": "ucdm:block/blood_sigil_great_black_5"
+    },
+    "black=true,sigil=8": {
+      "model": "ucdm:block/blood_sigil_great_black_6"
+    },
+    "black=true,sigil=9": {
+      "model": "ucdm:block/blood_sigil_great_black_7"
+    },
+    "black=true,sigil=10": {
+      "model": "ucdm:block/blood_sigil_great_black_8"
+    }
+  }
+}

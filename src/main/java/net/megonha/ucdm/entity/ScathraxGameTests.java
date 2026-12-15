@@ -166,30 +166,15 @@ public class ScathraxGameTests {
         player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(pos))); return player;
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "scathrax_summon")
-    public static void sevenVillagersKilledInARowSummonIt(GameTestHelper helper) {
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "scathrax_summon")
+    public static void killingVillagersNoLongerCallsIt(GameTestHelper helper) {
+        // 0.35.0: Scathrax only comes through the Blood Pentagram (ritual/BloodPentagram); the villager streak is gone.
         floor(helper);
         var level = helper.getLevel();
         var player = player(helper, new BlockPos(32, 2, 32));
-        for (int i = 0; i < 6; i++) helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(28 + i, 2, 26)).hurt(level.damageSources().playerAttack(player), 1000);
-        helper.assertTrue(player.getPersistentData().getInt(ScathraxCall.KILLS) == 6
-                && level.getEntitiesOfClass(ScathraxEntity.class, helper.getBounds().inflate(20)).isEmpty(), "Six villagers must not be enough");
-        helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(34, 2, 26)).hurt(level.damageSources().playerAttack(player), 1000);
-        var bosses = level.getEntitiesOfClass(ScathraxEntity.class, player.getBoundingBox().inflate(20));
-        helper.assertTrue(bosses.size() == 1 && bosses.get(0).isEmerging() && bosses.get(0).getTarget() == player
-                && player.getPersistentData().getInt(ScathraxCall.KILLS) == 0, "The seventh villager in a row must make Scathrax rise against the player");
-        helper.assertTrue(!level.getEntitiesOfClass(BloodPoolEntity.class, bosses.get(0).getBoundingBox().inflate(4), pool -> pool.radius() > 4).isEmpty(), "A huge pool of black blood opens first");
-        var boss = bosses.get(0);
-        double buried = boss.getY();
-        helper.runAtTickTime(ScathraxEntity.EMERGE_TICKS + 10, () -> {
-            helper.assertTrue(!boss.isEmerging() && boss.getY() > buried + 2 && !boss.noPhysics && !boss.isCasting(), "Scathrax must finish climbing out of the pool");
-            // A streak broken by time starts over.
-            player.getPersistentData().putLong(ScathraxCall.LAST, level.getGameTime() - 20 * 600);
-            player.getPersistentData().putInt(ScathraxCall.KILLS, 5);
-            helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(30, 2, 20)).hurt(level.damageSources().playerAttack(player), 1000);
-            helper.assertTrue(player.getPersistentData().getInt(ScathraxCall.KILLS) == 1, "Too long between kills breaks the sequence");
-            player.discard(); boss.discard(); helper.succeed();
-        });
+        for (int i = 0; i < 8; i++) helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(28 + i, 2, 26)).hurt(level.damageSources().playerAttack(player), 1000);
+        helper.assertTrue(level.getEntitiesOfClass(ScathraxEntity.class, helper.getBounds().inflate(20)).isEmpty(), "Villagers killed in a row must not summon Scathrax any more");
+        player.discard(); helper.succeed();
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "scathrax_cautious")

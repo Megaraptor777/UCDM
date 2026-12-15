@@ -1490,5 +1490,11 @@
         "attenuation_distance": 256
       }
     ]
+  },
+  "kakareko_plush_squeak": {
+    "subtitle": "subtitles.ucdm.kakareko_plush_squeak",
+    "sounds": [
+      "ucdm:kakareko_plush_squeak"
+    ]
   }
 }
