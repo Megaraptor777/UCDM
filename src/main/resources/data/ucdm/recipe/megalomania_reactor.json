@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "TCT",
+    "UMU",
+    "TCT"
+  ],
+  "key": {
+    "T": {
+      "item": "ucdm:tungsten_ingot"
+    },
+    "C": {
+      "item": "ucdm:californium_ingot"
+    },
+    "U": {
+      "item": "ucdm:ultracarbon_ingot"
+    },
+    "M": {
+      "item": "ucdm:meganium_block"
+    }
+  },
+  "result": {
+    "id": "ucdm:megalomania_reactor",
+    "count": 2
+  }
+}

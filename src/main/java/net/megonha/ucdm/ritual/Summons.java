@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -20,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Three more bosses that can be called in survival: Dryoskel (the hunted jungle, {@link DryoskelCall}), Xal'thurion
+ * Three more bosses that can be called in survival: Dryoskel (the Poisoned Sapling, {@link DryoskelCall}), Xal'thurion
  * (the {@link ForbiddenBookItem Forbidden Book}) and Monochromatic (the end of the rainbow, {@link RainbowCall}).
  */
 public final class Summons {
@@ -43,8 +42,8 @@ public final class Summons {
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, DryoskelCall::killed);
-        NeoForge.EVENT_BUS.addListener(DryoskelCall::playerTick);
+        NeoForge.EVENT_BUS.addListener(DryoskelCall::potionImpact);
+        NeoForge.EVENT_BUS.addListener(DryoskelCall::tick);
         NeoForge.EVENT_BUS.addListener(ForbiddenBookItem::lootTables);
         NeoForge.EVENT_BUS.addListener(RainbowCall::levelTick);
         NeoForge.EVENT_BUS.addListener(RainbowCall::playerTick);

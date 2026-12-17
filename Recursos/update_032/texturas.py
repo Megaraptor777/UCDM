@@ -64,6 +64,8 @@ def californium():
 
 # --- Ultracarbono ---
 OUTLINE = (6, 6, 9, 255)   # the dark outline of the other metals' textures, a shade under ultracarbon's darkest grey
+# Titanium's handle greys, darkest to lightest, and the whites ultracarbon's handles take in their place.
+HANDLE_WHITE = {(13, 13, 16): (150, 152, 160), (20, 20, 23): (196, 198, 204), (29, 29, 34): (226, 228, 232), (43, 43, 49): (250, 250, 252)}
 def whitish(c): return c[3] and min(c[:3]) >= 200
 def ultracarbon():
     for name in ("ingot", "sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"):
@@ -71,6 +73,12 @@ def ultracarbon():
         for x in range(im.width):
             for y in range(im.height):
                 if whitish(p[x, y]): p[x, y] = OUTLINE
+        if name in ("sword", "pickaxe", "axe", "shovel", "hoe"):
+            # 0.37.0: the handles are white. They are the grey pixels of titanium's drawing (the metal is pink there).
+            ti = Image.open(os.path.join(R, "update2/item/titanium_%s.png" % name)).convert("RGBA").load()
+            for x in range(im.width):
+                for y in range(im.height):
+                    if ti[x, y][:3] in HANDLE_WHITE: p[x, y] = HANDLE_WHITE[ti[x, y][:3]] + (255,)
         im.save(os.path.join(R, "boss_update/item/ultracarbon_%s.png" % name))
     for layer in (1, 2):
         im = Image.open(os.path.join(ORIG, "ultracarbon_layer_%d.png" % layer)).convert("RGBA"); p = im.load()

@@ -8,6 +8,7 @@
     "ucdm:cobalt_block",
     "ucdm:tungsten_block",
     "ucdm:californium_block",
-    "ucdm:ultracarbon_block"
+    "ucdm:ultracarbon_block",
+    "ucdm:niobium_block"
   ]
 }

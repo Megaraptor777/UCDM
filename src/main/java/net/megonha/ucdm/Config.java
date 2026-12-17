@@ -75,7 +75,7 @@ public final class Config {
     public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
     public static final ModConfigSpec.DoubleValue LUSHFIEND_AXOLOTL_KILLS;
-    public static final ModConfigSpec.DoubleValue DRYOSKEL_JUNGLE_KILLS, RAINBOW_CHANCE;
+    public static final ModConfigSpec.DoubleValue RAINBOW_CHANCE;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
@@ -91,10 +91,6 @@ public final class Config {
         BUILDER.push("lushfiend").push("summoning");
         LUSHFIEND_AXOLOTL_KILLS = BUILDER.comment("Axolotes que um jogador precisa matar para Lushfiend surgir quando ele estiver numa caverna verdejante.")
                 .defineInRange("axolotl_kills", 10.0, 1.0, 1000.0);
-        BUILDER.pop(2);
-        BUILDER.push("dryoskel").push("summoning");
-        DRYOSKEL_JUNGLE_KILLS = BUILDER.comment("Monstros que um jogador precisa matar numa selva para Dryoskel subir da terra.")
-                .defineInRange("jungle_kills", 20.0, 1.0, 1000.0);
         BUILDER.pop(2);
         BUILDER.push("monochromatic").push("summoning");
         RAINBOW_CHANCE = BUILDER.comment("Chance (0 a 1) de um arco-iris aparecer quando a chuva para durante o dia; onde ele toca o chao surge o pedestal de Monochromatic.")

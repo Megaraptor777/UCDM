@@ -46,6 +46,7 @@ public class UcdmJeiPlugin implements IModPlugin {
     public static final RecipeType<net.megonha.ucdm.tech.PressBlockEntity.Press> COMPRESSING = RecipeType.create(UCDM.MODID, "tungsten_compressing", net.megonha.ucdm.tech.PressBlockEntity.Press.class);
     public static final RecipeType<net.megonha.ucdm.tech.PressBlockEntity.Press> COMBINING = RecipeType.create(UCDM.MODID, "nuclear_combining", net.megonha.ucdm.tech.PressBlockEntity.Press.class);
     public static final RecipeType<net.megonha.ucdm.tech.PressBlockEntity.Press> TRANSFORMING = RecipeType.create(UCDM.MODID, "carbon_transforming", net.megonha.ucdm.tech.PressBlockEntity.Press.class);
+    public static final RecipeType<ReactorCategory.Fusion> REACTOR_FUSING = RecipeType.create(UCDM.MODID, "reactor_fusing", ReactorCategory.Fusion.class);
 
     @Override public ResourceLocation getPluginUid() { return ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "jei_plugin"); }
 
@@ -54,7 +55,8 @@ public class UcdmJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new CrushingCategory(gui), new EnergyCategory(gui),
                 new PressCategory(gui, COMPRESSING, "jei.ucdm.compressing", TechContent.TUNGSTEN_COMPRESSOR_ITEM.get(), net.megonha.ucdm.tech.PressBlockEntity.Press.TUNGSTEN),
                 new PressCategory(gui, COMBINING, "jei.ucdm.combining", TechContent.NUCLEAR_COMBINER_ITEM.get(), net.megonha.ucdm.tech.PressBlockEntity.Press.CALIFORNIUM),
-                new PressCategory(gui, TRANSFORMING, "jei.ucdm.transforming", TechContent.CARBON_TRANSFORMER_ITEM.get(), net.megonha.ucdm.tech.PressBlockEntity.Press.ULTRACARBON));
+                new PressCategory(gui, TRANSFORMING, "jei.ucdm.transforming", TechContent.CARBON_TRANSFORMER_ITEM.get(), net.megonha.ucdm.tech.PressBlockEntity.Press.ULTRACARBON),
+                new ReactorCategory(gui));
     }
 
     @Override public void registerRecipes(IRecipeRegistration registration) {
@@ -63,6 +65,7 @@ public class UcdmJeiPlugin implements IModPlugin {
         registration.addRecipes(COMPRESSING, List.of(net.megonha.ucdm.tech.PressBlockEntity.Press.TUNGSTEN));
         registration.addRecipes(COMBINING, List.of(net.megonha.ucdm.tech.PressBlockEntity.Press.CALIFORNIUM));
         registration.addRecipes(TRANSFORMING, List.of(net.megonha.ucdm.tech.PressBlockEntity.Press.ULTRACARBON));
+        registration.addRecipes(REACTOR_FUSING, List.of(new ReactorCategory.Fusion()));
         // Where the new ores are found and what the crusher is for.
         registration.addItemStackInfo(List.of(new ItemStack(Materials.MEGANIUM_ORE.get()), new ItemStack(Materials.DEEPSLATE_MEGANIUM_ORE.get())),
                 Component.translatable("jei.ucdm.info.meganium_ore"));
@@ -76,7 +79,12 @@ public class UcdmJeiPlugin implements IModPlugin {
         registration.addItemStackInfo(new ItemStack(net.megonha.ucdm.ritual.Summons.FORBIDDEN_BOOK.get()), Component.translatable("jei.ucdm.info.forbidden_book"));
         registration.addItemStackInfo(new ItemStack(net.megonha.ucdm.ritual.Summons.PRISMATIC_PEDESTAL_ITEM.get()), Component.translatable("jei.ucdm.info.prismatic_pedestal"));
         registration.addItemStackInfo(new ItemStack(TechContent.NUCLEAR_GENERATOR_ITEM.get()), Component.translatable("jei.ucdm.info.nuclear_generator",
-                EnergyBuffer.format(GeneratorBlockEntity.FUSION_RATE)));
+                EnergyBuffer.format(GeneratorBlockEntity.NUCLEAR_RATE)));
+        registration.addItemStackInfo(new ItemStack(TechContent.REACTOR_ITEM.get()), Component.translatable("jei.ucdm.info.megalomania_reactor",
+                EnergyBuffer.format(net.megonha.ucdm.tech.ReactorBlockEntity.USAGE), net.megonha.ucdm.tech.ReactorBlockEntity.TICKS / 20,
+                net.megonha.ucdm.tech.ReactorBlockEntity.WASTE_LIMIT, net.megonha.ucdm.tech.ReactorBlockEntity.MELTDOWN_TICKS / 20));
+        registration.addItemStackInfo(new ItemStack(TechContent.NUCLEAR_WASTE.get()), Component.translatable("jei.ucdm.info.nuclear_waste"));
+        registration.addItemStackInfo(new ItemStack(Materials.NIOBIUM_INGOT.get()), Component.translatable("jei.ucdm.info.niobium_ingot"));
         registration.addItemStackInfo(new ItemStack(Materials.CARBON_FIBER_ROD.get()), Component.translatable("jei.ucdm.info.carbon_fiber_rod"));
         registration.addItemStackInfo(new ItemStack(TechContent.CRUSHER_ITEM.get()),
                 Component.translatable("jei.ucdm.info.crusher", Crushing.RAW_DUSTS, Crushing.METAL_ORE_DUSTS, Crushing.GEM_ORE_DUSTS, CrusherBlockEntity.USAGE));
@@ -98,7 +106,7 @@ public class UcdmJeiPlugin implements IModPlugin {
         entries.add(entry(TechContent.FUSION_GENERATOR_ITEM.get().getDefaultInstance(), "fusion",
                 makes(GeneratorBlockEntity.FUSION_RATE), stores(GeneratorBlockEntity.Tier.FUSION.capacity), output(GeneratorBlockEntity.Tier.FUSION.output)));
         entries.add(entry(TechContent.NUCLEAR_GENERATOR_ITEM.get().getDefaultInstance(), "nuclear",
-                makes(GeneratorBlockEntity.FUSION_RATE), stores(GeneratorBlockEntity.Tier.NUCLEAR.capacity), output(GeneratorBlockEntity.Tier.NUCLEAR.output)));
+                makes(GeneratorBlockEntity.NUCLEAR_RATE), stores(GeneratorBlockEntity.Tier.NUCLEAR.capacity), output(GeneratorBlockEntity.Tier.NUCLEAR.output)));
         entries.add(entry(TechContent.BATTERY_ITEM.get().getDefaultInstance(), "battery",
                 stores(BatteryBlockEntity.CAPACITY), Component.translatable("jei.ucdm.energy.transfer", EnergyBuffer.format(BatteryBlockEntity.TRANSFER))));
         entries.add(entry(TechContent.CRUSHER_ITEM.get().getDefaultInstance(), "crusher",
@@ -109,6 +117,8 @@ public class UcdmJeiPlugin implements IModPlugin {
                 uses(net.megonha.ucdm.tech.PressBlockEntity.Press.CALIFORNIUM.usage), stores(net.megonha.ucdm.tech.PressBlockEntity.Press.CALIFORNIUM.capacity)));
         entries.add(entry(TechContent.CARBON_TRANSFORMER_ITEM.get().getDefaultInstance(), "carbon_transformer",
                 uses(net.megonha.ucdm.tech.PressBlockEntity.Press.ULTRACARBON.usage), stores(net.megonha.ucdm.tech.PressBlockEntity.Press.ULTRACARBON.capacity)));
+        entries.add(entry(TechContent.REACTOR_ITEM.get().getDefaultInstance(), "megalomania_reactor",
+                uses(net.megonha.ucdm.tech.ReactorBlockEntity.USAGE), stores(net.megonha.ucdm.tech.ReactorBlockEntity.CAPACITY)));
         entries.add(entry(TechContent.ENERGY_CABLE_ITEM.get().getDefaultInstance(), "energy_cable",
                 Component.translatable("jei.ucdm.energy.transfer", EnergyBuffer.format(net.megonha.ucdm.tech.CableNetwork.ENERGY_RATE))));
         entries.add(entry(TechContent.COMPUTER_ITEM.get().getDefaultInstance(), "computer",
@@ -134,6 +144,7 @@ public class UcdmJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(TechContent.NUCLEAR_COMBINER_ITEM.get(), COMBINING, ENERGY);
         registration.addRecipeCatalyst(TechContent.CARBON_TRANSFORMER_ITEM.get(), TRANSFORMING, ENERGY);
         registration.addRecipeCatalyst(TechContent.NUCLEAR_GENERATOR_ITEM.get(), ENERGY);
+        registration.addRecipeCatalyst(TechContent.REACTOR_ITEM.get(), REACTOR_FUSING, ENERGY);
         for (var machine : List.of(TechContent.GEOTHERMAL_GENERATOR_ITEM.get(), TechContent.FUSION_GENERATOR_ITEM.get(), TechContent.BATTERY_ITEM.get(),
                 TechContent.ENERGY_CABLE_ITEM.get(), TechContent.COMPUTER_ITEM.get(), TechContent.TERMINAL.get())) registration.addRecipeCatalyst(machine, ENERGY);
     }
@@ -150,6 +161,7 @@ public class UcdmJeiPlugin implements IModPlugin {
                     case COMPRESSOR -> areas.add(IGuiClickableArea.createBasic(MachineMenu.COMPRESSOR_ARROW_X, MachineMenu.SLOT_Y + 3, MachineMenu.COMPRESSOR_ARROW_W + 5, 10, COMPRESSING));
                     case COMBINER -> areas.add(IGuiClickableArea.createBasic(MachineMenu.COMPRESSOR_ARROW_X, MachineMenu.SLOT_Y + 3, MachineMenu.COMPRESSOR_ARROW_W + 5, 10, COMBINING));
                     case TRANSFORMER -> areas.add(IGuiClickableArea.createBasic(MachineMenu.COMPRESSOR_ARROW_X, MachineMenu.SLOT_Y + 3, MachineMenu.COMPRESSOR_ARROW_W + 5, 10, TRANSFORMING));
+                    case REACTOR -> areas.add(IGuiClickableArea.createBasic(MachineMenu.REACTOR_ARROW_X, MachineMenu.SLOT_Y + 3, MachineMenu.REACTOR_ARROW_W + 5, 10, REACTOR_FUSING));
                     default -> { }
                 }
                 return areas;
@@ -166,7 +178,7 @@ public class UcdmJeiPlugin implements IModPlugin {
         };
     }
 
-    /** The "+" in JEI moves ores from the inventory into the crusher. */
+    /** The "+" in JEI moves ores from the inventory into the crusher, and the five ingredients into the reactor. */
     @Override public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         registration.addRecipeTransferHandler(new IRecipeTransferInfo<MachineMenu, Crushing.Recipe>() {
             @Override public Class<? extends MachineMenu> getContainerClass() { return MachineMenu.class; }
@@ -175,6 +187,14 @@ public class UcdmJeiPlugin implements IModPlugin {
             @Override public boolean canHandle(MachineMenu menu, Crushing.Recipe recipe) { return menu.kind() == MachineMenu.Kind.CRUSHER; }
             @Override public List<Slot> getRecipeSlots(MachineMenu menu, Crushing.Recipe recipe) { return List.of(menu.getSlot(CrusherBlockEntity.INPUT)); }
             @Override public List<Slot> getInventorySlots(MachineMenu menu, Crushing.Recipe recipe) { return menu.slots.subList(MachineMenu.Kind.CRUSHER.slots, menu.slots.size()); }
+        });
+        registration.addRecipeTransferHandler(new IRecipeTransferInfo<MachineMenu, ReactorCategory.Fusion>() {
+            @Override public Class<? extends MachineMenu> getContainerClass() { return MachineMenu.class; }
+            @Override public Optional<MenuType<MachineMenu>> getMenuType() { return Optional.of(TechContent.MACHINE_MENU.get()); }
+            @Override public RecipeType<ReactorCategory.Fusion> getRecipeType() { return REACTOR_FUSING; }
+            @Override public boolean canHandle(MachineMenu menu, ReactorCategory.Fusion recipe) { return menu.kind() == MachineMenu.Kind.REACTOR; }
+            @Override public List<Slot> getRecipeSlots(MachineMenu menu, ReactorCategory.Fusion recipe) { return menu.slots.subList(0, net.megonha.ucdm.tech.ReactorBlockEntity.INPUTS); }
+            @Override public List<Slot> getInventorySlots(MachineMenu menu, ReactorCategory.Fusion recipe) { return menu.slots.subList(MachineMenu.Kind.REACTOR.slots, menu.slots.size()); }
         });
     }
 }

@@ -8,6 +8,7 @@
     "ucdm:cobalt_ingot",
     "ucdm:tungsten_ingot",
     "ucdm:californium_ingot",
-    "ucdm:ultracarbon_ingot"
+    "ucdm:ultracarbon_ingot",
+    "ucdm:niobium_ingot"
   ]
 }

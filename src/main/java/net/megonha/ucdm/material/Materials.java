@@ -69,7 +69,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * </ul>
  * Who mines what is written in block tags: {@code ucdm:needs_adamantite_tool} (platinum and titanium) is out of reach for
  * every vanilla tier and for meganium, {@code ucdm:needs_platinum_tool} (titanium) for adamantite too.
- * Every metal from adamantite on has a storage block of nine ingots; ultracarbon's came last, in 0.26.0.
+ * Every metal from adamantite on has a storage block of nine ingots; ultracarbon's came in 0.26.0.
+ * <p>
+ * Transcendental Ore Update VI (0.37.0): <b>niobium</b>, made in the Megalomania Reactor (an eight-block multiblock,
+ * {@link net.megonha.ucdm.tech.ReactorBlockEntity}) from titanium, tungsten, californium, ultracarbon and a block of
+ * meganium. Its gear (80000 uses, efficiency 600) is crafted on top of ultracarbon gear, keeping its enchantments.
  * The crusher, the dusts and the carbon fibre live in {@link Crushing} and {@code TechContent}.
  */
 public final class Materials {
@@ -113,6 +117,11 @@ public final class Materials {
     public static final float ULTRACARBON_SPEED = 400;
     public static final Tier ULTRACARBON_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, ULTRACARBON_USES, ULTRACARBON_SPEED, 10, 30,
             () -> Ingredient.of(Materials.ULTRACARBON_INGOT.get()));
+    /** Ore Update VI: niobium, from the Megalomania Reactor. */
+    public static final int NIOBIUM_USES = 80000;
+    public static final float NIOBIUM_SPEED = 600;
+    public static final Tier NIOBIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, NIOBIUM_USES, NIOBIUM_SPEED, 11, 32,
+            () -> Ingredient.of(Materials.NIOBIUM_INGOT.get()));
 
     // --- armour ---
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> MEGANIUM_ARMOR = ARMOR_MATERIALS.register("meganium",
@@ -131,6 +140,8 @@ public final class Materials {
             () -> armor("californium", 25, 55, 50, 25, 28, SoundEvents.ARMOR_EQUIP_NETHERITE, 25, 0.4F, () -> Ingredient.of(Materials.CALIFORNIUM_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ULTRACARBON_ARMOR = ARMOR_MATERIALS.register("ultracarbon",
             () -> armor("ultracarbon", 35, 75, 67, 35, 30, SoundEvents.ARMOR_EQUIP_NETHERITE, 30, 0.5F, () -> Ingredient.of(Materials.ULTRACARBON_INGOT.get())));
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> NIOBIUM_ARMOR = ARMOR_MATERIALS.register("niobium",
+            () -> armor("niobium", 50, 120, 110, 50, 32, SoundEvents.ARMOR_EQUIP_NETHERITE, 40, 0.6F, () -> Ingredient.of(Materials.NIOBIUM_INGOT.get())));
     private static ArmorMaterial armor(String name, int helmet, int chestplate, int leggings, int boots, int enchantment, Holder<net.minecraft.sounds.SoundEvent> sound,
                                        float toughness, float knockbackResistance, java.util.function.Supplier<Ingredient> repair) {
         var defense = new EnumMap<ArmorItem.Type, Integer>(ArmorItem.Type.class);
@@ -142,7 +153,7 @@ public final class Materials {
     }
     /** Durability multipliers (diamond is 33, netherite 37). */
     static final int MEGANIUM_DURABILITY = 40, ADAMANTITE_DURABILITY = 50, PLATINUM_DURABILITY = 65, TITANIUM_DURABILITY = 75,
-            COBALT_DURABILITY = 65, TUNGSTEN_DURABILITY = 100, CALIFORNIUM_DURABILITY = 130, ULTRACARBON_DURABILITY = 200;
+            COBALT_DURABILITY = 65, TUNGSTEN_DURABILITY = 100, CALIFORNIUM_DURABILITY = 130, ULTRACARBON_DURABILITY = 200, NIOBIUM_DURABILITY = 300;
 
     // --- blocks ---
     public static final DeferredBlock<DropExperienceBlock> MEGANIUM_ORE = BLOCKS.register("meganium_ore", () -> new DropExperienceBlock(UniformInt.of(3, 7),
@@ -185,6 +196,9 @@ public final class Materials {
     /** Nine ultracarbon ingots; the hardest of the metal blocks. */
     public static final DeferredBlock<Block> ULTRACARBON_BLOCK = BLOCKS.registerSimpleBlock("ultracarbon_block",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(80, 1200).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK));
+    /** Nine niobium ingots: harder still, with a faint golden gleam. */
+    public static final DeferredBlock<Block> NIOBIUM_BLOCK = BLOCKS.registerSimpleBlock("niobium_block",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(100, 1200).requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).lightLevel(state -> 6));
 
     public static final DeferredItem<net.minecraft.world.item.BlockItem> MEGANIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(MEGANIUM_ORE);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> DEEPSLATE_MEGANIUM_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_MEGANIUM_ORE);
@@ -204,6 +218,8 @@ public final class Materials {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> CALIFORNIUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(CALIFORNIUM_BLOCK,
             new Item.Properties().fireResistant().rarity(Rarity.EPIC));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ULTRACARBON_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ULTRACARBON_BLOCK,
+            new Item.Properties().fireResistant().rarity(Rarity.EPIC));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> NIOBIUM_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(NIOBIUM_BLOCK,
             new Item.Properties().fireResistant().rarity(Rarity.EPIC));
 
     // --- materials ---
@@ -227,10 +243,11 @@ public final class Materials {
     /** Carbon dust smelted into a bar; one of the four parts of ultracarbon. */
     public static final DeferredItem<Item> CARBON_INGOT = ITEMS.registerSimpleItem("carbon_ingot");
     public static final DeferredItem<Item> ULTRACARBON_INGOT = ITEMS.registerSimpleItem("ultracarbon_ingot", new Item.Properties().fireResistant().rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> NIOBIUM_INGOT = ITEMS.registerSimpleItem("niobium_ingot", new Item.Properties().fireResistant().rarity(Rarity.EPIC));
     /** Nuggets (0.32.0): nine to an ingot, and what tools and armour of these metals melt down to. */
-    public static final List<String> NUGGETS = List.of("adamantite", "platinum", "cobalt", "titanium", "tungsten", "californium", "ultracarbon");
+    public static final List<String> NUGGETS = List.of("adamantite", "platinum", "cobalt", "titanium", "tungsten", "californium", "ultracarbon", "niobium");
     public static final List<DeferredItem<Item>> NUGGET_ITEMS = NUGGETS.stream().map(name -> ITEMS.registerSimpleItem(name + "_nugget",
-            name.equals("platinum") ? new Item.Properties() : name.equals("tungsten") || name.equals("californium") || name.equals("ultracarbon")
+            name.equals("platinum") ? new Item.Properties() : name.equals("tungsten") || name.equals("californium") || name.equals("ultracarbon") || name.equals("niobium")
                     ? new Item.Properties().fireResistant().rarity(Rarity.EPIC) : new Item.Properties().fireResistant())).toList();
     /** Crushed ores: the crusher's output, smelted back into ingots or gems. Coal becomes carbon dust. */
     public static final List<String> DUSTS = List.of("iron", "gold", "copper", "diamond", "emerald", "lapis", "quartz", "netherite_scrap", "meganium", "adamantite",
@@ -328,6 +345,16 @@ public final class Materials {
             () -> new AxeItem(ULTRACARBON_TIER, epic(AxeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 62), -3.0F))));
     public static final DeferredItem<HoeItem> ULTRACARBON_HOE = ITEMS.register("ultracarbon_hoe",
             () -> new HoeItem(ULTRACARBON_TIER, epic(HoeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 1), 0.0F))));
+    public static final DeferredItem<SwordItem> NIOBIUM_SWORD = ITEMS.register("niobium_sword",
+            () -> new SwordItem(NIOBIUM_TIER, epic(SwordItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 80), -2.4F))));
+    public static final DeferredItem<ShovelItem> NIOBIUM_SHOVEL = ITEMS.register("niobium_shovel",
+            () -> new ShovelItem(NIOBIUM_TIER, epic(ShovelItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 78.5F), -3.0F))));
+    public static final DeferredItem<PickaxeItem> NIOBIUM_PICKAXE = ITEMS.register("niobium_pickaxe",
+            () -> new PickaxeItem(NIOBIUM_TIER, epic(PickaxeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 78), -2.8F))));
+    public static final DeferredItem<AxeItem> NIOBIUM_AXE = ITEMS.register("niobium_axe",
+            () -> new AxeItem(NIOBIUM_TIER, epic(AxeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 82), -3.0F))));
+    public static final DeferredItem<HoeItem> NIOBIUM_HOE = ITEMS.register("niobium_hoe",
+            () -> new HoeItem(NIOBIUM_TIER, epic(HoeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 1), 0.0F))));
     private static Item.Properties epic(net.minecraft.world.item.component.ItemAttributeModifiers attributes) { return tool(true, attributes).rarity(Rarity.EPIC); }
 
     public static final DeferredItem<ArmorItem> MEGANIUM_HELMET = armorItem("meganium_helmet", MEGANIUM_ARMOR, ArmorItem.Type.HELMET, MEGANIUM_DURABILITY, false);
@@ -362,6 +389,10 @@ public final class Materials {
     public static final DeferredItem<ArmorItem> ULTRACARBON_CHESTPLATE = armorItem("ultracarbon_chestplate", ULTRACARBON_ARMOR, ArmorItem.Type.CHESTPLATE, ULTRACARBON_DURABILITY, true);
     public static final DeferredItem<ArmorItem> ULTRACARBON_LEGGINGS = armorItem("ultracarbon_leggings", ULTRACARBON_ARMOR, ArmorItem.Type.LEGGINGS, ULTRACARBON_DURABILITY, true);
     public static final DeferredItem<ArmorItem> ULTRACARBON_BOOTS = armorItem("ultracarbon_boots", ULTRACARBON_ARMOR, ArmorItem.Type.BOOTS, ULTRACARBON_DURABILITY, true);
+    public static final DeferredItem<ArmorItem> NIOBIUM_HELMET = armorItem("niobium_helmet", NIOBIUM_ARMOR, ArmorItem.Type.HELMET, NIOBIUM_DURABILITY, true);
+    public static final DeferredItem<ArmorItem> NIOBIUM_CHESTPLATE = armorItem("niobium_chestplate", NIOBIUM_ARMOR, ArmorItem.Type.CHESTPLATE, NIOBIUM_DURABILITY, true);
+    public static final DeferredItem<ArmorItem> NIOBIUM_LEGGINGS = armorItem("niobium_leggings", NIOBIUM_ARMOR, ArmorItem.Type.LEGGINGS, NIOBIUM_DURABILITY, true);
+    public static final DeferredItem<ArmorItem> NIOBIUM_BOOTS = armorItem("niobium_boots", NIOBIUM_ARMOR, ArmorItem.Type.BOOTS, NIOBIUM_DURABILITY, true);
     private static DeferredItem<ArmorItem> armorItem(String name, Holder<ArmorMaterial> material, ArmorItem.Type type, int durability, boolean fire) {
         return ITEMS.register(name, () -> {
             Item.Properties properties = new Item.Properties().durability(type.getDurability(durability));
@@ -394,10 +425,13 @@ public final class Materials {
                         CALIFORNIUM_HELMET, CALIFORNIUM_CHESTPLATE, CALIFORNIUM_LEGGINGS, CALIFORNIUM_BOOTS,
                         ULTRACARBON_SWORD, ULTRACARBON_SHOVEL, ULTRACARBON_PICKAXE, ULTRACARBON_AXE, ULTRACARBON_HOE,
                         ULTRACARBON_HELMET, ULTRACARBON_CHESTPLATE, ULTRACARBON_LEGGINGS, ULTRACARBON_BOOTS,
+                        NIOBIUM_SWORD, NIOBIUM_SHOVEL, NIOBIUM_PICKAXE, NIOBIUM_AXE, NIOBIUM_HOE,
+                        NIOBIUM_HELMET, NIOBIUM_CHESTPLATE, NIOBIUM_LEGGINGS, NIOBIUM_BOOTS,
                         MEGANIUM_BLOCK_ITEM, ADAMANTITE_BLOCK_ITEM, PLATINUM_BLOCK_ITEM, COBALT_BLOCK_ITEM, TITANIUM_BLOCK_ITEM,
                         TUNGSTEN_BLOCK_ITEM, URANIUM_BLOCK_ITEM, CALIFORNIUM_BLOCK_ITEM, ULTRACARBON_BLOCK_ITEM,
                         MEGANIUM, ADAMANTITE_INGOT, PLATINUM_INGOT, COBALT_INGOT, TITANIUM_INGOT,
                         TUNGSTEN_INGOT, URANIUM_INGOT, CALIFORNIUM_INGOT, ULTRACARBON_INGOT,
+                        NIOBIUM_BLOCK_ITEM, NIOBIUM_INGOT,
                         MEGANIUM_ORE_ITEM, DEEPSLATE_MEGANIUM_ORE_ITEM, ADAMANTITE_ORE_ITEM, PLATINUM_ORE_ITEM, COBALT_ORE_ITEM,
                         TITANIUM_ORE_ITEM, URANIUM_ORE_ITEM, DEEPSLATE_URANIUM_ORE_ITEM, LIGHTNING_SHARD,
                         RAW_ADAMANTITE, RAW_PLATINUM, RAW_COBALT, RAW_TITANIUM, RAW_URANIUM,

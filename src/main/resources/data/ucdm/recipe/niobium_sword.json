@@ -1,0 +1,19 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:ultracarbon_sword"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:niobium_sword",
+    "count": 1
+  }
+}

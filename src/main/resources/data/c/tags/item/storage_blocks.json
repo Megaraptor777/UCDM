@@ -9,6 +9,7 @@
     "#c:storage_blocks/tungsten",
     "#c:storage_blocks/californium",
     "#c:storage_blocks/uranium",
-    "#c:storage_blocks/ultracarbon"
+    "#c:storage_blocks/ultracarbon",
+    "#c:storage_blocks/niobium"
   ]
 }

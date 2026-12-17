@@ -1,0 +1,22 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:ultracarbon_pickaxe"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:niobium_pickaxe",
+    "count": 1
+  }
+}

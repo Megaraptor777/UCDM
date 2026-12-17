@@ -1,0 +1,16 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:ultracarbon_shovel"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:niobium_shovel",
+    "count": 1
+  }
+}

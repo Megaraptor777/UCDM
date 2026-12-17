@@ -1,0 +1,37 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:ultracarbon_chestplate"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    },
+    {
+      "item": "ucdm:niobium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:niobium_chestplate",
+    "count": 1
+  }
+}

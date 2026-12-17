@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:niobium_ingot"
+    }
+  },
+  "result": {
+    "id": "ucdm:niobium_block",
+    "count": 1
+  }
+}

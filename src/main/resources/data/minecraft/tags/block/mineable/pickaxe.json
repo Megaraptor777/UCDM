@@ -39,12 +39,14 @@
     "ucdm:tungsten_compressor",
     "ucdm:californium_block",
     "ucdm:ultracarbon_block",
+    "ucdm:niobium_block",
     "ucdm:uranium_ore",
     "ucdm:deepslate_uranium_ore",
     "ucdm:uranium_block",
     "ucdm:nuclear_combiner",
     "ucdm:nuclear_generator",
     "ucdm:maximus_computer",
-    "ucdm:carbon_transformer"
+    "ucdm:carbon_transformer",
+    "ucdm:megalomania_reactor"
   ]
 }

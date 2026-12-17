@@ -152,6 +152,30 @@ public class DryoskelEntity extends Monster {
     Vec3 palm(boolean right) { return local(right ? -1.1 : 1.1, 2.3, 1.2); }
     Vec3 heart() { return local(0, 3.2, 0.4); }
 
+    // --- Ritual emergence (0.36.0) ---
+    public static final int EMERGE_TICKS = 50;
+    private Vec3 emergeSurface;
+    private int emergeTicks;
+    /** Called by the Poisoned Sapling ritual: it starts buried under the altar and tears its way up out of the soil. */
+    public void beginEmergence(ServerPlayer player) {
+        emergeSurface = position(); emergeTicks = EMERGE_TICKS;
+        setNoGravity(true); noPhysics = true; setDeltaMovement(Vec3.ZERO);
+        setPos(emergeSurface.add(0, -getBbHeight() - 1, 0));
+        getPersistentData().putUUID("UcdmRevealedAggressor", player.getUUID()); setTarget(player);
+    }
+    public boolean isEmerging() { return emergeTicks > 0; }
+    private void tickEmergence(ServerLevel server) {
+        getNavigation().stop(); setDeltaMovement(Vec3.ZERO);
+        double depth = (getBbHeight() + 1) * --emergeTicks / (double) EMERGE_TICKS;
+        setPos(emergeSurface.add(0, -depth, 0)); hurtMarked = true;
+        Vec3 s = emergeSurface;
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), s.x, s.y + 0.2, s.z, 14, 1.4, 0.2, 1.4, 0.15);
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSS_BLOCK.defaultBlockState()), s.x, s.y + 0.2, s.z, 6, 1.2, 0.2, 1.2, 0.1);
+        server.sendParticles(VENOM, s.x, s.y + 0.4, s.z, 6, 1.5, 0.3, 1.5, 0);
+        if (emergeTicks % 10 == 0) { playSound(SoundEvents.ROOTED_DIRT_BREAK, 3, 0.5F); playSound(SoundEvents.WARDEN_DIG, 2, 0.6F); }
+        if (emergeTicks == 0) { setPos(emergeSurface); emergeSurface = null; noPhysics = false; setNoGravity(false); globalCooldown = 40; }
+    }
+
     // --- Main loop ---
     @Override public void tick() {
         if (isCasting() || dodgeTicks > 0) { getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); }
@@ -161,6 +185,7 @@ public class DryoskelEntity extends Monster {
         if (!isAlive()) { pursuit.clear(); return; }
         ServerLevel server = (ServerLevel) level();
         bossBar.setName(getDisplayName()); bossBar.setProgress(getHealth() / getMaxHealth());
+        if (emergeTicks > 0 && emergeSurface != null) { tickEmergence(server); return; }
         if (tickCount % 20 == 0) heal(Config.DRYOSKEL.regeneration());
         if (overchargeTicks > 0 && --overchargeTicks == 0) setOvercharged(false);
         if (dodgeCooldown > 0) dodgeCooldown--;
@@ -530,6 +555,7 @@ public class DryoskelEntity extends Monster {
 
     // --- Damage, passives and sounds ---
     @Override public boolean hurt(DamageSource source, float damage) {
+        if (emergeTicks > 0 && !source.is(DamageTypes.GENERIC_KILL)) return false;   // untouchable while it climbs out
         if (source.is(DamageTypes.GENERIC_KILL) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, damage);
         Entity attacker = source.getEntity(), direct = source.getDirectEntity();
         // Its own skills, vines and the monsters it controls never hurt it.
@@ -573,6 +599,10 @@ public class DryoskelEntity extends Monster {
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putIntArray("AbilityCooldowns", cooldowns); tag.putInt("GlobalCooldown", globalCooldown); tag.putInt("Overcharge", overchargeTicks);
+        if (emergeSurface != null) {
+            tag.putInt("EmergeTicks", emergeTicks);
+            tag.putDouble("EmergeX", emergeSurface.x); tag.putDouble("EmergeY", emergeSurface.y); tag.putDouble("EmergeZ", emergeSurface.z);
+        }
         if (swingEnd != null) { tag.putDouble("SwingX", swingEnd.x); tag.putDouble("SwingY", swingEnd.y); tag.putDouble("SwingZ", swingEnd.z); }
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
@@ -580,6 +610,8 @@ public class DryoskelEntity extends Monster {
         int[] saved = tag.getIntArray("AbilityCooldowns"); System.arraycopy(saved, 0, cooldowns, 0, Math.min(saved.length, cooldowns.length));
         globalCooldown = tag.getInt("GlobalCooldown");
         if (tag.getInt("Overcharge") > 0) { setOvercharged(true); overchargeTicks = tag.getInt("Overcharge"); }
+        emergeTicks = tag.getInt("EmergeTicks");
+        if (emergeTicks > 0) { emergeSurface = new Vec3(tag.getDouble("EmergeX"), tag.getDouble("EmergeY"), tag.getDouble("EmergeZ")); setNoGravity(true); noPhysics = true; }
         if (tag.contains("SwingX")) { setPos(tag.getDouble("SwingX"), tag.getDouble("SwingY"), tag.getDouble("SwingZ")); setNoGravity(false); noPhysics = false; }
     }
 }

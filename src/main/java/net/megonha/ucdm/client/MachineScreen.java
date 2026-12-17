@@ -72,6 +72,36 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 g.fillGradient(ax, ay, ax + done, ay + 8, 0xFFE8EEF4, 0xFF7C8894);
             }
             for (int i = 0; i < 4; i++) g.fill(ax + aw + 1, ay + i, ax + aw + 2 + i, ay + 8 - i, 0xFF373F47);
+        } else if (menu.kind() == MachineMenu.Kind.REACTOR) {
+            for (int i = 0; i < net.megonha.ucdm.tech.ReactorBlockEntity.INPUTS; i++) {
+                int sx = x + MachineMenu.REACTOR_IN_X + i * 18;
+                slot(g, sx, y + MachineMenu.SLOT_Y);
+                if (menu.getSlot(i).getItem().isEmpty()) {
+                    g.renderFakeItem(new net.minecraft.world.item.ItemStack(net.megonha.ucdm.tech.ReactorBlockEntity.INGREDIENTS.get(i).get()), sx, y + MachineMenu.SLOT_Y);
+                    g.pose().pushPose(); g.pose().translate(0, 0, 200);
+                    g.fill(sx, y + MachineMenu.SLOT_Y, sx + 16, y + MachineMenu.SLOT_Y + 16, 0xA08B8B8B);
+                    g.pose().popPose();
+                }
+            }
+            slot(g, x + MachineMenu.REACTOR_OUT_X, y + MachineMenu.SLOT_Y);
+            int ax = x + MachineMenu.REACTOR_ARROW_X, ay = y + MachineMenu.SLOT_Y + 4, aw = MachineMenu.REACTOR_ARROW_W;
+            g.fill(ax - 1, ay - 1, ax + aw + 1, ay + 9, 0xFF373F47);
+            g.fill(ax, ay, ax + aw, ay + 8, 0xFF1A1F24);
+            if (menu.second() > 0 && menu.first() > 0) {
+                int done = Math.max(1, Math.round((float) aw * menu.first() / menu.second()));
+                g.fillGradient(ax, ay, ax + done, ay + 8, 0xFFB8FF9A, 0xFF2E9A2C);
+            }
+            for (int i = 0; i < 4; i++) g.fill(ax + aw + 1, ay + i, ax + aw + 2 + i, ay + 8 - i, 0xFF373F47);
+            // The waste container: its slot, framed in hazard yellow (red and blinking in a meltdown), and a fill bar.
+            int wx = x + MachineMenu.REACTOR_WASTE_X, wy = y + MachineMenu.REACTOR_WASTE_Y;
+            boolean alarm = menu.meltdown() > 0 && (System.currentTimeMillis() / 250) % 2 == 0;
+            g.fill(wx - 3, wy - 3, wx + 19, wy + 19, alarm ? 0xFFE8301E : 0xFFE8C21E);
+            g.fill(wx - 2, wy - 2, wx + 18, wy + 18, 0xFF2A2A2A);
+            slot(g, wx, wy);
+            int bar = 16, full = Math.round(bar * Mth.clamp(menu.waste() / (float) net.megonha.ucdm.tech.ReactorBlockEntity.WASTE_LIMIT, 0, 1));
+            g.fill(wx - 7, wy - 1, wx - 3, wy + 17, 0xFF373F47);
+            g.fill(wx - 6, wy, wx - 4, wy + 16, 0xFF1A1F24);
+            if (full > 0) g.fillGradient(wx - 6, wy + 16 - full, wx - 4, wy + 16, 0xFFFFE07A, menu.waste() * 4 >= net.megonha.ucdm.tech.ReactorBlockEntity.WASTE_LIMIT * 3 ? 0xFFE8301E : 0xFF7FD21E);
         } else if (menu.kind().slot()) slot(g, x + MachineMenu.SLOT_X, y + MachineMenu.SLOT_Y);
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) slot(g, x + 8 + col * 18, y + 84 + row * 18);
         for (int col = 0; col < 9; col++) slot(g, x + 8 + col * 18, y + 142);
@@ -125,6 +155,14 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 line(g, menu.rate() > 0 ? Component.translatable("tech.ucdm.machine." + doing, menu.rate())
                         : Component.translatable(menu.energy() < press.usage ? "tech.ucdm.machine.no_power" : "tech.ucdm.machine." + hint), tx, ty + 10);
             }
+            case REACTOR -> {
+                Component status;
+                if (menu.meltdown() > 0) status = Component.translatable("tech.ucdm.reactor.meltdown", (menu.meltdown() + 19) / 20).withStyle(net.minecraft.ChatFormatting.DARK_RED);
+                else if (menu.rate() > 0) status = Component.translatable("tech.ucdm.reactor.fusing", menu.rate());
+                else status = Component.translatable(menu.energy() < net.megonha.ucdm.tech.ReactorBlockEntity.USAGE ? "tech.ucdm.machine.no_power" : "tech.ucdm.reactor.hint");
+                line(g, status, tx, ty + 8);
+                line(g, Component.translatable("tech.ucdm.reactor.waste", menu.waste(), net.megonha.ucdm.tech.ReactorBlockEntity.WASTE_LIMIT), tx, ty + 15);
+            }
             case NUCLEAR -> {
                 line(g, menu.rate() > 0 ? Component.translatable("tech.ucdm.machine.making", menu.rate()) : Component.translatable("tech.ucdm.machine.idle"), tx, ty + 10);
                 small(g, Component.translatable("tech.ucdm.machine.nuclear_fuel"), MachineMenu.SLOT_X + 20, MachineMenu.SLOT_Y + 5);
@@ -133,7 +171,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     }
     /** A status line at 80% size, shrunk further if it would run past the panel's right edge (long ingredient lists). */
     private void line(GuiGraphics g, Component text, int x, int y) {
-        float scale = Math.min(0.8F, (imageWidth - x - 6) / (float) Math.max(1, font.width(text)));
+        int right = menu.kind() == MachineMenu.Kind.REACTOR ? MachineMenu.REACTOR_WASTE_X - 12 : imageWidth - 6;   // clear of the waste container
+        float scale = Math.min(0.8F, (right - x) / (float) Math.max(1, font.width(text)));
         g.pose().pushPose(); g.pose().translate(x, y + (0.8F - scale) * 4, 0); g.pose().scale(scale, scale, 1);
         g.drawString(font, text, 0, 0, INK, false);
         g.pose().popPose();

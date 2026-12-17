@@ -435,6 +435,10 @@ tasks.named('processResources').configure {
     from('Recursos/boss_update/block') { include '*.png'; into 'assets/ucdm/textures/block' }
     from('Recursos/boss_update/armor') { include '*.png'; into 'assets/ucdm/textures/models/armor' }
     from('Recursos/boss_update/entity') { include '*.png'; into 'assets/ucdm/textures/entity' }
+    // Transcendental Ore Update VI: niobium, the Megalomania Reactor and nuclear waste (Recursos/update6/gerar_texturas.py)
+    from('Recursos/update6/item') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/update6/block') { include '*.png'; into 'assets/ucdm/textures/block' }
+    from('Recursos/update6/armor') { include '*.png'; into 'assets/ucdm/textures/models/armor' }
     from('Recursos') {
         include 'cold_fire_totem.png', 'mothok_heart.png', 'lushfiend_flower.png'
         into 'assets/ucdm/textures/item'

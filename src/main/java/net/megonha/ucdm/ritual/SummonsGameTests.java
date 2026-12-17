@@ -1,7 +1,6 @@
 package net.megonha.ucdm.ritual;
 
 import net.megonha.ucdm.UCDM;
-import net.megonha.ucdm.entity.DryoskelEntity;
 import net.megonha.ucdm.entity.MonochromaticEntity;
 import net.megonha.ucdm.entity.XalthurionEntity;
 import net.minecraft.core.BlockPos;
@@ -24,7 +23,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The summonings of Dryoskel (the hunted jungle), Xal'thurion (the Forbidden Book) and Monochromatic (the end of the rainbow). */
+/** The summonings of Xal'thurion (the Forbidden Book) and Monochromatic (the end of the rainbow). */
 @GameTestHolder(UCDM.MODID)
 @PrefixGameTestTemplate(false)
 public class SummonsGameTests {
@@ -35,33 +34,12 @@ public class SummonsGameTests {
     private static ServerPlayer player(GameTestHelper helper, BlockPos at, String name) {
         ServerPlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
         player.setGameMode(GameType.SURVIVAL);
-        player.getPersistentData().remove(DryoskelCall.KILLS);
         player.removeAllEffects();
         Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(at));
         player.moveTo(pos.x, pos.y, pos.z);
         return player;
     }
     private static AABB area(GameTestHelper helper) { return new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(80); }
-
-    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "summon_dryoskel")
-    public static void dryoskelRisesAfterTwentyJungleKills(GameTestHelper helper) {
-        floor(helper);
-        ServerPlayer player = player(helper, new BlockPos(32, 2, 32), "ucdm_jungle_hunter");
-        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(20, 2, 20));
-        helper.assertTrue(!DryoskelCall.counts(zombie), "A monster killed outside the jungle does not count");
-        zombie.discard();
-        // Dryoskels left behind by other tests nearby would keep a new one from rising.
-        helper.getLevel().getEntitiesOfClass(DryoskelEntity.class, player.getBoundingBox().inflate(130)).forEach(DryoskelEntity::discard);
-        for (int i = 0; i < 19; i++) DryoskelCall.record(player);
-        helper.assertTrue(helper.getLevel().getEntitiesOfClass(DryoskelEntity.class, area(helper)).isEmpty() && player.getPersistentData().getInt(DryoskelCall.KILLS) == 19,
-                "Nineteen are not enough");
-        DryoskelCall.record(player);
-        var bosses = helper.getLevel().getEntitiesOfClass(DryoskelEntity.class, area(helper));
-        helper.assertTrue(bosses.size() == 1 && bosses.get(0).getTarget() == player && player.getPersistentData().getInt(DryoskelCall.KILLS) == 0,
-                "The twentieth makes Dryoskel rise beside the player, and the count starts over: bosses " + bosses.size()
-                        + (bosses.isEmpty() ? "" : ", target " + bosses.get(0).getTarget()) + ", count " + player.getPersistentData().getInt(DryoskelCall.KILLS));
-        bosses.forEach(DryoskelEntity::discard); helper.succeed();
-    }
 
     @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "summon_xalthurion")
     public static void theForbiddenBookCallsXalthurionAtAnEnchantingTable(GameTestHelper helper) {

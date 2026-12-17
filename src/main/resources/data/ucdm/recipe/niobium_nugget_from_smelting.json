@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "ucdm:niobium_sword"
+    },
+    {
+      "item": "ucdm:niobium_shovel"
+    },
+    {
+      "item": "ucdm:niobium_pickaxe"
+    },
+    {
+      "item": "ucdm:niobium_axe"
+    },
+    {
+      "item": "ucdm:niobium_hoe"
+    },
+    {
+      "item": "ucdm:niobium_helmet"
+    },
+    {
+      "item": "ucdm:niobium_chestplate"
+    },
+    {
+      "item": "ucdm:niobium_leggings"
+    },
+    {
+      "item": "ucdm:niobium_boots"
+    }
+  ],
+  "result": {
+    "id": "ucdm:niobium_nugget"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

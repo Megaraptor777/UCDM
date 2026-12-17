@@ -30,7 +30,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * Faces set to pull ({@link CableBlockEntity}) never get anything delivered.
  */
 public final class CableNetwork {
-    public static final int ENERGY_RATE = 4_000, LIMIT = 4_096;
+    public static final int ENERGY_RATE = 16_000, LIMIT = 4_096;
 
     private CableNetwork() { }
 

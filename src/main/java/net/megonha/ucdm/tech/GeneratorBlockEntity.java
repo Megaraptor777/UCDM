@@ -27,16 +27,18 @@ import org.jetbrains.annotations.Nullable;
  * <li>{@link Tier#COMBUSTION Combustion}: burns anything a furnace burns, {@value #COMBUSTION_RATE} FE/t while lit;</li>
  * <li>{@link Tier#GEOTHERMAL Geothermal}: {@value #LAVA_RATE} FE/t for each touching lava block and
  * {@value #HEAT_RATE} for each magma block, fire or campfire, no fuel needed;</li>
- * <li>{@link Tier#FUSION Fusion}: a contained Electronite core, {@value #FUSION_RATE} FE/t forever.</li>
- * <li>{@link Tier#NUCLEAR Nuclear}: as much as the fusion generator, {@value #FUSION_RATE} FE/t, while it burns atomic
+ * <li>{@link Tier#FUSION Fusion}: a contained Electronite core, {@value #FUSION_RATE} FE/t forever (since 0.37.0;
+ * it made 400 before), enough to run the tungsten compressor, the nuclear combiner, the carbon transformer and the
+ * Megalomania Reactor together.</li>
+ * <li>{@link Tier#NUCLEAR Nuclear}: {@value #NUCLEAR_RATE} FE/t while it burns atomic
  * fuel: uranium, lightning or californium ingots, or any mod's plutonium, polonium or thorium ingots (see
  * {@link #nuclearFuel}).</li>
  * </ul>
  */
 public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
-    public static final int COMBUSTION_RATE = 40, LAVA_RATE = 30, HEAT_RATE = 8, FUSION_RATE = 400;
+    public static final int COMBUSTION_RATE = 40, LAVA_RATE = 30, HEAT_RATE = 8, FUSION_RATE = 6_000, NUCLEAR_RATE = 400;
     public enum Tier {
-        COMBUSTION(100_000, 200), GEOTHERMAL(400_000, 800), FUSION(2_000_000, 4_000), NUCLEAR(2_000_000, 4_000);
+        COMBUSTION(100_000, 200), GEOTHERMAL(400_000, 800), FUSION(20_000_000, 16_000), NUCLEAR(2_000_000, 4_000);
         /** The two generators that burn fuel from a slot. */
         public boolean burns() { return this == COMBUSTION || this == NUCLEAR; }
         public final int capacity, output;
@@ -120,19 +122,19 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
         return COMBUSTION_RATE;
     }
 
-    /** Like burning, with atomic fuel and the fusion generator's output. */
+    /** Like burning, with atomic fuel. */
     private int fission() {
         if (burn <= 0) {
             ItemStack fuel = items.getStackInSlot(0);
             int time = nuclearFuel(fuel);
-            if (time <= 0 || energy.room() < FUSION_RATE) { burnTotal = 0; return 0; }
+            if (time <= 0 || energy.room() < NUCLEAR_RATE) { burnTotal = 0; return 0; }
             burn = burnTotal = time;
             fuel.shrink(1);
             items.setStackInSlot(0, fuel);
         }
         burn--;
         setChanged();
-        return FUSION_RATE;
+        return NUCLEAR_RATE;
     }
 
     /** Counted again once a second, since the neighbours rarely change. */

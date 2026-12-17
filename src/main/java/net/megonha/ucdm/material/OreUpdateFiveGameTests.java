@@ -130,7 +130,7 @@ public class OreUpdateFiveGameTests {
         helper.assertTrue(generator.items() != null && !generator.items().isItemValid(0, new ItemStack(Items.COAL)), "Coal does not go in");
         generator.items().setStackInSlot(0, new ItemStack(Materials.URANIUM_INGOT.get(), 2));
         helper.runAfterDelay(5, () -> {
-            helper.assertTrue(generator.rate() == GeneratorBlockEntity.FUSION_RATE && generator.items().getStackInSlot(0).getCount() == 1,
+            helper.assertTrue(generator.rate() == GeneratorBlockEntity.NUCLEAR_RATE && generator.items().getStackInSlot(0).getCount() == 1,
                     "As much as the fusion generator, burning one ingot at a time; rate " + generator.rate());
             helper.succeed();
         });

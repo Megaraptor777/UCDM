@@ -27,11 +27,15 @@
     "ucdm:tungsten_boots",
     "ucdm:californium_helmet",
     "ucdm:ultracarbon_helmet",
+    "ucdm:niobium_helmet",
     "ucdm:californium_chestplate",
     "ucdm:ultracarbon_chestplate",
+    "ucdm:niobium_chestplate",
     "ucdm:californium_leggings",
     "ucdm:ultracarbon_leggings",
+    "ucdm:niobium_leggings",
     "ucdm:californium_boots",
-    "ucdm:ultracarbon_boots"
+    "ucdm:ultracarbon_boots",
+    "ucdm:niobium_boots"
   ]
 }

@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.35.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.37.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.35.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.35.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.36.0**) e uma atualização
+Versão atual: **0.37.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.37.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.38.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -826,7 +826,7 @@ Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
 padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
-e os botões legíveis. O protocolo de rede atual é **18** (desde 0.35.0); use o mesmo JAR no
+e os botões legíveis. O protocolo de rede atual é **19** (desde 0.36.0); use o mesmo JAR no
 cliente e no servidor.
 
 Disponível pelo ovo na aba criativa e pelos comandos:
@@ -1930,8 +1930,34 @@ musgo, com nós ocos de olhos verdes pelo corpo e um coração em espiral que br
 **capuz** rasgado de musgo e folhas mortas (com bico no topo, uma ponta caindo sobre a testa e um manto pelas
 costas), e o rosto é um **crânio de madeira afundado na sombra do capuz**: olhos estreitos e inclinados em verde
 tóxico, sem nariz, e uma mandíbula escancarada com presas tortas e a garganta brilhando lá no fundo.
-Desde a 0.17.0 é invocado matando 20 monstros numa selva (veja **Invocações**); também
+Desde a 0.36.0 é invocado pela **Muda Envenenada** (veja abaixo); também
 surge pelo **Ovo Gerador de Dryoskel** (aba de chefes, logo antes de Vankyu). Ao morrer deixa a **Semente da Selva Mortal** e faz a mata crescer onde caiu.
+
+### Invocação: Muda Envenenada — versão 0.36.0
+
+Matar monstros na selva não o chama mais. Agora é preciso um ritual:
+
+1. **À noite**, numa **selva** (selva comum, esparsa ou de bambu), monte um **3×3 de blocos de musgo ou de folhas**
+   (pode misturar).
+2. Plante uma **muda qualquer no bloco do centro**. No Minecraft, muda só se planta em terra ou musgo, então esse
+   bloco do meio precisa ser de **musgo**.
+3. **Arremesse uma poção de veneno** (de arremesso ou persistente) na muda. Por 3 s o veneno escorre por ela, com
+   bolhas e gosma verde.
+4. Quem arremessou recebe a pergunta **"Você deixa a selva me alimentar?"**:
+   - **Sim:** em 3 s, **toda a flora num raio de 6 blocos é sugada para a muda**, de fora para dentro, com rastros
+     de veneno correndo até ela:
+     - árvores (troncos e folhas), flores, mato, plantações, trepadeiras, bambu e cactos somem;
+     - grama e musgo viram terra;
+     - o altar vai por último.
+
+     Depois a muda estoura e o Dryoskel **rasga o solo** onde ela estava, subindo em 2,5 s, intocável enquanto
+     sobe e já caçando quem o chamou. A tela mostra **"A SELVA FOI SUGADA"** / *"tudo o que era verde virou
+     veneno... e o veneno se levantou"*, e o chat diz: *"Dryoskel: Uma muda envenenada, oferecida no escuro... que
+     gentileza. Bebi a sua selva inteira e ainda estou com sede."*
+   - **Não**, ou fechar a tela: o veneno se perde, e a muda e o altar ficam.
+
+De dia ou fora da selva, um aviso explica que nada vai beber. Se já houver um Dryoskel a até 128 blocos, ou se a
+muda ou o altar forem desfeitos antes da resposta, nada vem. A resposta vale por 5 minutos e só na mesma dimensão.
 
 ### Ajustes — versão 0.0.61
 
@@ -1983,6 +2009,73 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 `absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## Reator no JEI — versão 0.37.1
+
+- O JEI ganhou a categoria **Reator de Megalomania**: os 5 ingredientes, a seta, o lingote de nióbio e o resíduo
+  nuclear que sobra (o tooltip avisa que com 16 no recipiente o reator derrete), com a energia e o tempo por lingote.
+- No painel do reator, clicar na **seta** abre essa receita no JEI, e o **"+"** do JEI leva os ingredientes do
+  inventário para os espaços certos.
+- A dica do painel parado ficou mais curta ("Coloque os 5 ingredientes"), que antes encolhia até ficar ilegível.
+
+## Transcendental Ore Update VI (Nióbio) — versão 0.37.0
+
+- **Nióbio**, o metal acima do ultracarbono. Feito só no **Reator de Megalomania**, com um lingote de titânio, um de
+  tungstênio, um de califórnio, um de ultracarbono e um **bloco de megânio** para cada lingote de nióbio.
+- **Reator de Megalomania**, uma máquina de **8 blocos**:
+  - receita `TCT` / `UMU` / `TCT` (tungstênio, califórnio, ultracarbono, bloco de megânio), que dá 2 blocos;
+  - coloque os 8 num cubo **2×2×2**: eles se juntam num reator só, com uma única textura que atravessa os blocos
+    (aro de faixas de perigo e um grande visor redondo com o núcleo verde em cada lado). Faíscas e partículas marcam a
+    junção;
+  - com 7 blocos ou com algum fora do lugar, clicar avisa que falta completar o cubo. Quebrar qualquer bloco desfaz o
+    reator, e o que estava dentro cai no chão;
+  - qualquer um dos 8 blocos recebe cabos de energia e canos ou funis, e tudo vai para o núcleo. Cada ingrediente
+    entra no seu espaço; o nióbio e os resíduos podem ser retirados;
+  - gasta **3.000 FE/t** por **25 s** por lingote, guarda 20.000.000 FE e recebe até 60.000 FE/t. Trabalhando, o
+    visor acende, sobe vapor e brilho verde do topo e ele zumbe;
+  - **resíduo nuclear:** cada lingote deixa 1 resíduo no **recipiente de resíduos**, o espaço com moldura amarela no
+    canto do painel, com uma barra que vai ficando vermelha. Ele só esvazia (à mão, por cano ou por funil);
+  - **derretimento:** com **16** resíduos o reator para, a moldura pisca em vermelho, um alarme toca e sai fumaça e
+    faíscas. Se os resíduos não forem retirados em **10 s**, os 8 blocos se despedaçam numa explosão forte
+    (potência 10) que deixa uma **nuvem radioativa** (veneno e wither) por 30 s. Tirar resíduo a tempo cancela tudo.
+- **Resíduo Nuclear** (item): carregar no inventário envenena e enfraquece a cada 2 s (não no criativo). Jogue fora.
+- **Equipamento de nióbio**, todo resistente a fogo e épico:
+  - ferramentas com **80.000 de durabilidade** e **eficiência 600**: espada **80** de dano, pá **78,5**,
+    picareta **78**, machado **82** e enxada **1**;
+  - armadura: capacete **50**, peitoral **120**, calças **110** e botas **50** de armadura, todas com **40** de
+    resistência e **0,6** de resistência a repulsão;
+  - tudo é feito na mesa de trabalho **por cima da peça de ultracarbono**, com a mesma quantidade de lingotes da
+    receita dela, **mantendo os encantamentos**;
+  - **bloco de nióbio** (9 lingotes, dureza 100, base de sinalizador, brilha de leve) e **pepita** (9 por lingote;
+    as peças derretem em pepitas na fornalha e no alto-forno).
+- Texturas: as do titânio repintadas no verde **#29782b**, com os **cabos dourados** (o bloco de titânio vem do bloco
+  de netherita e a pepita da pepita de ouro, assets da Mojang). O reator e o resíduo são desenhados pixel a pixel.
+  Gerador: `Recursos/update6/gerar_texturas.py`.
+- **Ultracarbono:** os cabos das ferramentas ficaram **brancos** em vez de pretos.
+- **Gerador de Fusão:** agora gera **6.000 FE/t** (era 400), guarda 20.000.000 FE e entrega até 16.000 FE/t. Sozinho,
+  alimenta ao mesmo tempo o compressor de tungstênio (100), o combinador nuclear (400), o transformador de carbono
+  (1.200) e o Reator de Megalomania (3.000). O Gerador Nuclear continua em 400 FE/t.
+- **Cabo de Energia:** leva até **16.000 FE/t** por envio (era 4.000), para dar vazão ao gerador de fusão.
+- JEI: páginas do reator, do resíduo e do lingote de nióbio.
+- GameTests novos: números e receita do nióbio (mantendo Afiação V), formação e separação do cubo, o reator fazendo
+  nióbio e resíduo, o derretimento explodindo, a retirada de resíduo cancelando o derretimento e o gerador de fusão
+  dando conta das quatro máquinas.
+
+## Muda Envenenada do Dryoskel — versão 0.36.0
+
+- O Dryoskel não vem mais quando alguém mata 20 monstros na selva. Agora ele é chamado pela **Muda Envenenada**:
+  à noite, numa selva, uma muda no centro de um 3×3 de musgo ou folhas, atingida por uma poção de veneno
+  arremessada. Aceitar a pergunta faz a muda sugar toda a vegetação num raio de 6 blocos, e ele sobe do solo onde
+  ela estava. Detalhes na seção do Dryoskel.
+- O Dryoskel ganhou uma **emergência do solo**: sobe enterrado, entre terra, musgo e veneno, sem levar dano.
+- A config `dryoskel.summoning.jungle_kills` saiu.
+- O Bestiário Torto e o banco de dados explicam o ritual novo.
+- GameTests: o teste dos 20 monstros saiu. Três testes novos:
+  - o veneno arremessado na muda pergunta; Não mantém tudo; Sim suga a mata num raio de 6 (e deixa o que está mais
+    longe) e ele sobe do meio;
+  - só à noite e com o 3×3 inteiro (musgo e folhas misturados valem);
+  - fora da selva, nada acontece.
+- Protocolo de rede **19** (a pergunta do Dryoskel é um pacote novo): use o mesmo JAR no cliente e no servidor.
 
 ## Pentagrama de Sangue do Scathrax — versão 0.35.0
 
@@ -3363,7 +3456,8 @@ Três chefes que só vinham pelo ovo agora têm uma invocação própria no modo
   chefes não contam; até a 0.17.1 precisavam estar envenenados e ser de noite). Na vigésima morte, Dryoskel rasga a terra a 6–11 blocos de você, com terra, raízes,
   folhas e uma nuvem de veneno, e vem direto para cima de quem roubou as presas dele. A contagem é por jogador e
   recomeça depois da invocação; se ele já estiver a até 128 blocos, ou não houver espaço, ela espera.
-  Configurável em `ucdm-bosses.toml`: `dryoskel.summoning.jungle_kills` (padrão 20).
+  Configurável em `ucdm-bosses.toml`: `dryoskel.summoning.jungle_kills` (padrão 20). *(Substituído na 0.36.0 pela
+  Muda Envenenada; a opção saiu.)*
 - **Xal'thurion — o Livro Proibido:** um livro preto-violeta, encantado, com um pentagrama dourado na capa.
   Aparece às vezes em baús de **mansões da floresta** (1 em 5) e de **cidades antigas** (1 em 8). Use-o numa
   **mesa de encantamento**: o livro se perde, cai um raio, a risada dele ecoa, você fica sob **Escuridão** por
@@ -3410,7 +3504,7 @@ bloco (que também brilha). **Não tem ferramentas, armas nem armadura**: serve 
 
 ### Gerador Nuclear
 
-Gera **400 FE/t, tanto quanto o Gerador de Fusão** (o do Electronite), enquanto queima **combustível atômico** no seu
+Gera **400 FE/t** (até a 0.36.0, tanto quanto o Gerador de Fusão) enquanto queima **combustível atômico** no seu
 espaço de combustível (a barra dele fica verde):
 
 | Combustível | Dura |
@@ -4587,7 +4681,7 @@ Todos podem ser puxados por cabos de outros mods. O supercomputador dos laborat�
 | --- | --- | --- | --- | --- | --- |
 | Gerador a Combustão (tier 1) | Queima qualquer combustível de fornalha (o balde de lava devolve o balde) | 40 FE/t | 100.000 FE | 200 FE/t | `III` / `IFI` / `CRC` (ferro, fornalha, cobre, redstone) |
 | Gerador Geotérmico (tier 2) | Sem combustível: 30 FE/t por lava encostada e 8 FE/t por bloco de magma, fogo ou fogueira acesa | até 180 FE/t | 400.000 FE | 800 FE/t | `CMC` / `IGI` / `CBC` (bloco de cobre, magma, ferro, gerador a combustão, alto-forno) |
-| Gerador de Fusão (tier 3) | Um núcleo de Electronite contido, sem combustível | 400 FE/t | 2.000.000 FE | 4.000 FE/t | `DED` / `NGN` / `DRD` (diamante, CPU de Electronite, netherita, gerador geotérmico, bloco de redstone) |
+| Gerador de Fusão (tier 3) | Um núcleo de Electronite contido, sem combustível | 6.000 FE/t (400 até a 0.36) | 20.000.000 FE | 16.000 FE/t | `DED` / `NGN` / `DRD` (diamante, CPU de Electronite, netherita, gerador geotérmico, bloco de redstone) |
 | Bateria UCDM | Guarda e repassa | — | 1.000.000 FE | 4.000 FE/t (entrada e saída) | `ICI` / `RBR` / `ICI` (ferro, cobre, redstone, bloco de redstone) |
 
 - Clicar num gerador ou na bateria abre o painel com a barra de energia e o que a máquina está fazendo. O gerador a

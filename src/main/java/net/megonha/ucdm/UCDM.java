@@ -779,7 +779,7 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("18");
+        var registrar = event.registrar("19");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,
@@ -823,6 +823,12 @@ public class UCDM {
         registrar.playToServer(net.megonha.ucdm.network.ScathraxChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.ScathraxChallengeAnswerPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) net.megonha.ucdm.ritual.BloodPentagram.answer(player, payload.accepted());
+                }));
+        registrar.playToClient(net.megonha.ucdm.network.DryoskelChallengePromptPayload.TYPE, net.megonha.ucdm.network.DryoskelChallengePromptPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openDryoskelChallenge()));
+        registrar.playToServer(net.megonha.ucdm.network.DryoskelChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.DryoskelChallengeAnswerPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) net.megonha.ucdm.ritual.DryoskelCall.answer(player, payload.accepted());
                 }));
         registrar.playToClient(DreadLookPayload.TYPE, DreadLookPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.dread(payload)));

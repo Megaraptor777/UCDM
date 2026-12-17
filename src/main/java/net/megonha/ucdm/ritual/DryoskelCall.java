@@ -1,94 +1,198 @@
 package net.megonha.ucdm.ritual;
 
-import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
-import net.megonha.ucdm.entity.BossCategory;
-import net.megonha.ucdm.entity.BossMovement;
 import net.megonha.ucdm.entity.DryoskelEntity;
+import net.megonha.ucdm.network.DryoskelChallengePromptPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 
 /**
- * Dryoskel's summoning, the hunted jungle: a player who kills monsters in a jungle is stealing the
- * Demon of the Deadly Jungle's prey. At the twentieth (configurable) it rises out of the ground beside them.
+ * Dryoskel's summoning (0.36.0), the Poisoned Sapling. At night, in a jungle (sparse and bamboo jungles too), a
+ * sapling planted on the middle of a 3x3 of moss blocks or leaves is hit by a thrown poison potion. The poison soaks
+ * in for a few seconds, then the one who threw it is asked; "yes" makes the sapling suck in every plant within 6
+ * blocks (trees, grass, flowers, the altar itself) and Dryoskel tears its way up out of the soil where it stood.
  */
 public final class DryoskelCall {
-    public static final String KILLS = "UcdmPoisonedJungleKills";   // the old name, kept so counts in progress survive
+    static final String PENDING = "UcdmDryoskelChallengeUntil", DIMENSION = "UcdmDryoskelChallengeDimension", ALTAR = "UcdmDryoskelChallengeAltar";
+    public static final int SOAK_TICKS = 60, DRAIN_TICKS = 60, RADIUS = 6;
+    private static final DustParticleOptions VENOM = new DustParticleOptions(new Vector3f(0.35F, 0.9F, 0.15F), 1.4F);
     private DryoskelCall() { }
 
-    /** A monster (never a boss) dying in a jungle, at any hour. */
-    public static boolean counts(LivingEntity victim) {
-        return victim instanceof Enemy && BossCategory.of(victim) == null
-                && victim.level() instanceof ServerLevel level && level.getBiome(victim.blockPosition()).is(BiomeTags.IS_JUNGLE);
+    // ---------------------------------------------------------------------------------------------- the altar
+
+    private static boolean altarBlock(BlockState state) { return state.is(Blocks.MOSS_BLOCK) || state.is(BlockTags.LEAVES); }
+    /** A sapling (any kind) on the middle of a 3x3 of moss blocks and/or leaves. */
+    public static boolean altar(Level level, BlockPos sapling) {
+        if (!level.getBlockState(sapling).is(BlockTags.SAPLINGS)) return false;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (!altarBlock(level.getBlockState(sapling.offset(dx, -1, dz)))) return false;
+        return true;
     }
-    public static void killed(LivingDeathEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator() && counts(event.getEntity())) record(player);
+    public static boolean jungle(Level level, BlockPos pos) { return level.getBiome(pos).is(BiomeTags.IS_JUNGLE); }
+    public static boolean night(Level level) { return !level.dimensionType().hasFixedTime() && level.getDayTime() % 24000 >= 13000 && level.getDayTime() % 24000 < 23000; }
+    private static boolean poison(ThrownPotion potion) {
+        PotionContents contents = potion.getItem().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        for (var effect : contents.getAllEffects()) if (effect.getEffect().value() == MobEffects.POISON.value()) return true;
+        return false;
     }
-    /** One more stolen prey; at the last one Dryoskel comes (or the next time there is room around the player). */
-    public static void record(ServerPlayer player) {
+
+    private record Soaking(ResourceKey<Level> dimension, BlockPos sapling, UUID player, int[] ticks) { }
+    private record Draining(ResourceKey<Level> dimension, BlockPos sapling, UUID player, List<BlockPos> plants, int[] ticks) { }
+    private static final List<Soaking> SOAKING = new ArrayList<>();
+    private static final List<Draining> DRAINING = new ArrayList<>();
+
+    /** A poison potion thrown by a player shatters on (or right beside) the sapling of an altar. */
+    public static void potionImpact(ProjectileImpactEvent event) {
+        if (!(event.getProjectile() instanceof ThrownPotion potion) || !(potion.level() instanceof ServerLevel level)
+                || !(potion.getOwner() instanceof ServerPlayer player) || !poison(potion)) return;
+        BlockPos hit = BlockPos.containing(event.getRayTraceResult().getLocation()), found = null;
+        for (BlockPos pos : BlockPos.betweenClosed(hit.offset(-2, -2, -2), hit.offset(2, 2, 2)))
+            if (altar(level, pos) && (found == null || pos.distSqr(hit) < found.distSqr(hit))) found = pos.immutable();
+        if (found != null) soak(level, found, player);
+    }
+    /** Starts the poison soaking in (also the entry point for tests). Returns false when the place or the hour is wrong. */
+    public static boolean soak(ServerLevel level, BlockPos sapling, ServerPlayer player) {
+        if (!jungle(level, sapling)) { player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.not_jungle").withStyle(ChatFormatting.DARK_GREEN), true); return false; }
+        if (!night(level)) { player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.not_night").withStyle(ChatFormatting.DARK_GREEN), true); return false; }
+        if (SOAKING.stream().anyMatch(s -> s.sapling().equals(sapling) && s.dimension() == level.dimension())) return false;
+        SOAKING.add(new Soaking(level.dimension(), sapling, player.getUUID(), new int[1]));
+        level.playSound(null, sapling, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.5F, 0.5F);
+        return true;
+    }
+
+    public static void openChallenge(ServerPlayer player, BlockPos sapling) {
         var data = player.getPersistentData();
-        data.putInt(KILLS, data.getInt(KILLS) + 1);
-        trySummon(player);
+        data.putLong(PENDING, player.serverLevel().getGameTime() + 6000);
+        data.putString(DIMENSION, player.level().dimension().location().toString());
+        data.putLong(ALTAR, sapling.asLong());
+        PacketDistributor.sendToPlayer(player, new DryoskelChallengePromptPayload());
     }
-    public static void playerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) trySummon(player);
-    }
-    static void trySummon(ServerPlayer player) {
-        if (player.getPersistentData().getInt(KILLS) < (int) Config.number(Config.DRYOSKEL_JUNGLE_KILLS) || player.isCreative() || player.isSpectator()) return;
+
+    /** Yes starts the great drinking; no lets the poison fade. Returns true when Dryoskel is coming. */
+    public static boolean answer(ServerPlayer player, boolean accepted) {
+        var data = player.getPersistentData();
+        if (!data.contains(PENDING)) return false;
+        long until = data.getLong(PENDING); String dimension = data.getString(DIMENSION); BlockPos sapling = BlockPos.of(data.getLong(ALTAR));
+        data.remove(PENDING); data.remove(DIMENSION); data.remove(ALTAR);
         ServerLevel level = player.serverLevel();
-        if (!level.getEntitiesOfClass(DryoskelEntity.class, player.getBoundingBox().inflate(128)).isEmpty()) return;
+        if (!accepted || level.getGameTime() > until || !level.dimension().location().toString().equals(dimension)) return false;
+        if (!altar(level, sapling)) { player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.broken").withStyle(ChatFormatting.DARK_GREEN), true); return false; }
+        if (!level.getEntitiesOfClass(DryoskelEntity.class, new AABB(sapling).inflate(128)).isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.already").withStyle(ChatFormatting.DARK_GREEN), true); return false;
+        }
+        // Every plant around, nearest first; they are taken from the end, so the withering sweeps in toward the sapling and the altar goes last.
+        List<BlockPos> plants = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(sapling.offset(-RADIUS, -RADIUS, -RADIUS), sapling.offset(RADIUS, RADIUS, RADIUS))) {
+            if (pos.equals(sapling) || pos.distSqr(sapling) > RADIUS * RADIUS || !level.hasChunkAt(pos) || level.getBlockEntity(pos) != null) continue;
+            if (DryoskelEntity.isPlant(level.getBlockState(pos))) plants.add(pos.immutable());
+        }
+        plants.sort(Comparator.comparingDouble(pos -> pos.distSqr(sapling)));
+        DRAINING.add(new Draining(level.dimension(), sapling, player.getUUID(), plants, new int[1]));
+        level.playSound(null, sapling, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 3, 0.5F);
+        level.playSound(null, sapling, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.5F, 0.6F);
+        return true;
+    }
+
+    // ---------------------------------------------------------------------------------------------- the ritual in motion
+
+    public static void tick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || SOAKING.isEmpty() && DRAINING.isEmpty()) return;
+        SOAKING.removeIf(s -> {
+            if (s.dimension() != level.dimension()) return false;
+            if (!altar(level, s.sapling())) return true;
+            int t = ++s.ticks()[0]; Vec3 c = Vec3.atBottomCenterOf(s.sapling());
+            level.sendParticles(VENOM, c.x, c.y + 0.4, c.z, 3, 0.25, 0.3, 0.25, 0);
+            level.sendParticles(ParticleTypes.ITEM_SLIME, c.x, c.y + 0.1, c.z, 1, 1.2, 0.05, 1.2, 0);
+            if (t % 15 == 0) level.playSound(null, s.sapling(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 1, 0.6F);
+            if (t < SOAK_TICKS) return false;
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(s.player());
+            if (player != null && player.level() == level && player.distanceToSqr(c) < 48 * 48) openChallenge(player, s.sapling());
+            return true;
+        });
+        DRAINING.removeIf(d -> {
+            if (d.dimension() != level.dimension()) return false;
+            int t = ++d.ticks()[0]; BlockPos sapling = d.sapling(); Vec3 heart = Vec3.atBottomCenterOf(sapling).add(0, 0.4, 0);
+            // The jungle is sucked into the sapling, a share every tick.
+            int share = (int) Math.ceil(d.plants().size() / (double) Math.max(1, DRAIN_TICKS - t + 1));
+            for (int i = 0; i < share && !d.plants().isEmpty(); i++) {
+                BlockPos pos = d.plants().removeLast();
+                BlockState state = level.getBlockState(pos);
+                if (!DryoskelEntity.isPlant(state)) continue;
+                BlockState after = state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MOSS_BLOCK) ? Blocks.DIRT.defaultBlockState()
+                        : !state.getFluidState().isEmpty() || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                level.setBlock(pos, after, 3);
+                Vec3 from = Vec3.atCenterOf(pos), step = heart.subtract(from);
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), from.x, from.y, from.z, 4, 0.3, 0.3, 0.3, 0.05);
+                if (i % 3 == 0) for (int k = 1; k <= 5; k++) {
+                    Vec3 p = from.add(step.scale(k / 6.0));
+                    level.sendParticles(VENOM, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0);
+                }
+            }
+            level.sendParticles(VENOM, heart.x, heart.y, heart.z, 6, 0.3, 0.3, 0.3, 0.02);
+            if (t % 8 == 0) level.playSound(null, sapling, SoundEvents.GRASS_BREAK, SoundSource.HOSTILE, 2, 0.5F);
+            if (t % 20 == 0) level.playSound(null, sapling, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2, 0.6F);
+            if (t < DRAIN_TICKS) return false;
+            rise(level, sapling, level.getServer().getPlayerList().getPlayer(d.player()));
+            return true;
+        });
+    }
+
+    /** The bloated sapling bursts and Dryoskel claws its way up out of the soil beneath it. */
+    private static void rise(ServerLevel level, BlockPos sapling, ServerPlayer player) {
+        BlockState state = level.getBlockState(sapling);
+        if (state.is(BlockTags.SAPLINGS)) level.removeBlock(sapling, false);
+        Vec3 c = Vec3.atBottomCenterOf(sapling);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), c.x, c.y + 0.3, c.z, 80, 1.5, 0.4, 1.5, 0.25);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.JUNGLE_LEAVES.defaultBlockState()), c.x, c.y + 1, c.z, 60, 1.5, 1, 1.5, 0.2);
+        level.sendParticles(VENOM, c.x, c.y + 0.5, c.z, 60, 1.5, 0.5, 1.5, 0.05);
+        level.playSound(null, sapling, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 4, 0.7F);
+        level.playSound(null, sapling, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 4, 0.5F);
         DryoskelEntity boss = UCDM.DRYOSKEL.get().create(level);
         if (boss == null) return;
-        Vec3 spot = null;
-        for (int attempt = 0; attempt < 12 && spot == null; attempt++) {
-            double angle = player.getRandom().nextDouble() * Math.PI * 2, distance = 6 + player.getRandom().nextDouble() * 5;
-            spot = BossMovement.nearbyLanding(level, boss, player.position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
-        }
-        if (spot == null) return;   // no room yet; try again on a later tick
-        player.getPersistentData().putInt(KILLS, 0);
-        float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - spot.z, player.getX() - spot.x)) - 90;
-        boss.moveTo(spot.x, spot.y, spot.z, yaw, 0);
+        float yaw = player == null ? 0 : (float) Math.toDegrees(Math.atan2(player.getZ() - c.z, player.getX() - c.x)) - 90;
+        boss.moveTo(c.x, c.y, c.z, yaw, 0);
+        boss.finalizeSpawn(level, level.getCurrentDifficultyAt(sapling), MobSpawnType.EVENT, null);
         level.addFreshEntity(boss);
-        boss.setTarget(player);
-        rise(level, spot);
-        announce(player, level, spot);
-    }
-    /** It tears out of the ground: earth, roots and leaves bursting up, a cloud of venom and a ring of vines. */
-    private static void rise(ServerLevel level, Vec3 spot) {
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), spot.x, spot.y + 0.3, spot.z, 80, 1.5, 0.4, 1.5, 0.25);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.JUNGLE_LEAVES.defaultBlockState()), spot.x, spot.y + 2, spot.z, 60, 1.5, 1.5, 1.5, 0.2);
-        level.sendParticles(ParticleTypes.ITEM_SLIME, spot.x, spot.y + 1, spot.z, 40, 1.2, 1, 1.2, 0.1);
-        level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, spot.x, spot.y + 2, spot.z, 40, 3, 2, 3, 0);
-        for (int i = 0; i < 16; i++) {
-            double a = i * Math.PI / 8;
-            BlockPos ring = BlockPos.containing(spot.x + Math.cos(a) * 3, spot.y, spot.z + Math.sin(a) * 3);
-            level.sendParticles(ParticleTypes.COMPOSTER, ring.getX() + 0.5, ring.getY() + 0.5, ring.getZ() + 0.5, 4, 0.2, 0.6, 0.2, 0);
+        ServerPlayer target = player != null && player.isAlive() && player.level() == level ? player
+                : level.getNearestPlayer(c.x, c.y, c.z, 64, false) instanceof ServerPlayer near ? near : null;
+        if (target != null) boss.beginEmergence(target);
+        for (ServerPlayer near : level.getPlayers(p -> p.distanceToSqr(c) < 64 * 64)) {
+            near.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 30));
+            near.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.ucdm.dryoskel.subtitle").withStyle(ChatFormatting.GREEN)));
+            near.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.ucdm.dryoskel.title").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.BOLD)));
+            near.sendSystemMessage(Component.translatable("message.ucdm.dryoskel.chat").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC));
         }
-    }
-    private static void announce(ServerPlayer player, ServerLevel level, Vec3 spot) {
-        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 30));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.ucdm.dryoskel.subtitle").withStyle(ChatFormatting.GREEN)));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.ucdm.dryoskel.title").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.BOLD)));
-        player.sendSystemMessage(Component.translatable("message.ucdm.dryoskel.chat").withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC));
-        level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 4, 0.7F);
-        level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 4, 0.5F);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.5F, 0.6F);
     }
 }

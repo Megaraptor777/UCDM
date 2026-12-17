@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:niobium_ingot"
+    }
+  ],
+  "result": {
+    "id": "ucdm:niobium_nugget",
+    "count": 9
+  }
+}

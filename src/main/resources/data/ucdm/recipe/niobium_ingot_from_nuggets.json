@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "niobium_ingot",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:niobium_nugget"
+    }
+  },
+  "result": {
+    "id": "ucdm:niobium_ingot",
+    "count": 1
+  }
+}

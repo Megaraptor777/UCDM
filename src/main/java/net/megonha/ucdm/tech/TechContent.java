@@ -80,6 +80,13 @@ public final class TechContent {
     /** The carbon transformer's blueprint, found only in the chests of the Black Fire Rock Cave (and on Rocket Tyrant). */
     public static final DeferredItem<net.minecraft.world.item.Item> ULTRACARBON_BLUEPRINT = ITEMS.registerSimpleItem("carbon_transformer_blueprint",
             new net.minecraft.world.item.Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE));
+    /** Ore Update VI: the Megalomania Reactor, eight blocks in a 2x2x2 cube that make niobium (and nuclear waste). */
+    public static final DeferredBlock<ReactorBlock> REACTOR = BLOCKS.register("megalomania_reactor",
+            () -> new ReactorBlock(machine(MapColor.COLOR_GREEN).strength(12, 1200).lightLevel(state -> state.getValue(ReactorBlock.LIT) ? 15 : state.getValue(ReactorBlock.FORMED) ? 5 : 0)));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> REACTOR_ITEM = ITEMS.registerSimpleBlockItem(REACTOR,
+            new net.minecraft.world.item.Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+    public static final DeferredItem<NuclearWasteItem> NUCLEAR_WASTE = ITEMS.register("nuclear_waste",
+            () -> new NuclearWasteItem(new net.minecraft.world.item.Item.Properties().stacksTo(16)));
     public static final DeferredBlock<PressBlock> NUCLEAR_COMBINER = BLOCKS.register("nuclear_combiner",
             () -> new PressBlock(PressBlockEntity.Press.CALIFORNIUM, machine(MapColor.COLOR_YELLOW).strength(8, 1200).lightLevel(state -> state.getValue(PressBlock.LIT) ? 14 : 3)));
     public static final DeferredBlock<GeneratorBlock> NUCLEAR_GENERATOR = BLOCKS.register("nuclear_generator",
@@ -141,6 +148,9 @@ public final class TechContent {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PressBlockEntity>> CARBON_TRANSFORMER_ENTITY = BLOCK_ENTITIES.register("carbon_transformer",
             () -> BlockEntityType.Builder.of(PressBlockEntity::new, CARBON_TRANSFORMER.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ReactorBlockEntity>> REACTOR_ENTITY = BLOCK_ENTITIES.register("megalomania_reactor",
+            () -> BlockEntityType.Builder.of(ReactorBlockEntity::new, REACTOR.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CableBlockEntity>> CABLE_ENTITY = BLOCK_ENTITIES.register("cable",
             () -> BlockEntityType.Builder.of(CableBlockEntity::new, ENERGY_CABLE.get(), ITEM_CABLE.get()).build(null));
 
@@ -158,6 +168,7 @@ public final class TechContent {
                 output.accept(NUCLEAR_GENERATOR_ITEM.get());
                 output.accept(CRUSHER_ITEM.get()); output.accept(TUNGSTEN_COMPRESSOR_ITEM.get()); output.accept(NUCLEAR_COMBINER_ITEM.get());
                 output.accept(ULTRACARBON_BLUEPRINT.get()); output.accept(CARBON_TRANSFORMER_ITEM.get());
+                output.accept(REACTOR_ITEM.get()); output.accept(NUCLEAR_WASTE.get());
                 output.accept(ENERGY_CABLE_ITEM.get()); output.accept(ITEM_CABLE_ITEM.get()); output.accept(WRENCH.get());
                 ItemStack full = BATTERY_ITEM.get().getDefaultInstance(); full.set(ENERGY.get(), BatteryBlockEntity.CAPACITY); output.accept(full);
                 output.accept(COMPUTER_ITEM.get());
@@ -190,6 +201,9 @@ public final class TechContent {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, NUCLEAR_COMBINER_ENTITY.get(), (combiner, side) -> combiner.automation());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CARBON_TRANSFORMER_ENTITY.get(), (transformer, side) -> transformer.energy());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CARBON_TRANSFORMER_ENTITY.get(), (transformer, side) -> transformer.automation());
+        // Every block of a formed reactor hands cables and pipes over to the core (the master block).
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, REACTOR_ENTITY.get(), (reactor, side) -> { var core = reactor.core(); return core == null ? null : core.energy(); });
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, REACTOR_ENTITY.get(), (reactor, side) -> { var core = reactor.core(); return core == null ? null : core.automation(); });
         event.registerBlock(Capabilities.EnergyStorage.BLOCK, (level, pos, state, entity, side) -> new CableNetwork.Energy(level, pos, side), ENERGY_CABLE.get());
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, entity, side) -> new CableNetwork.Items(level, pos, side), ITEM_CABLE.get());
         event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ComponentEnergyStorage(stack, ENERGY.get(), TerminalItem.CAPACITY, TerminalItem.CHARGE_RATE, 0), TERMINAL.get());

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The yes-or-no question before a summoned boss fight: Zasworder (rust), Penasyd (gold) and Gaia (the grove altar). */
 public class RustChallengeScreen extends Screen {
-    public enum Kind { RUST, GOLD, GAIA, SCATHRAX }
+    public enum Kind { RUST, GOLD, GAIA, SCATHRAX, DRYOSKEL }
     private boolean answered;
     private final Kind kind;
     public RustChallengeScreen() { this(Kind.RUST); }
@@ -32,6 +32,7 @@ public class RustChallengeScreen extends Screen {
                 case GOLD -> PacketDistributor.sendToServer(new net.megonha.ucdm.network.GoldChallengeAnswerPayload(yes));
                 case GAIA -> PacketDistributor.sendToServer(new net.megonha.ucdm.network.GaiaChallengeAnswerPayload(yes));
                 case SCATHRAX -> PacketDistributor.sendToServer(new net.megonha.ucdm.network.ScathraxChallengeAnswerPayload(yes));
+                case DRYOSKEL -> PacketDistributor.sendToServer(new net.megonha.ucdm.network.DryoskelChallengeAnswerPayload(yes));
                 default -> PacketDistributor.sendToServer(new ChallengeAnswerPayload(yes));
             }
         }
@@ -46,7 +47,7 @@ public class RustChallengeScreen extends Screen {
         graphics.fill(0, 0, width, height, 0xA0000000);
         int left = Math.max(8, width / 2 - 180), right = Math.min(width - 8, width / 2 + 180);
         graphics.fill(left, height / 2 - 60, right, height / 2 + 60, 0xFF171310);
-        int accent = switch (kind) { case GOLD -> 0xFFFFD56A; case GAIA -> 0xFF6FCF5A; case SCATHRAX -> 0xFFB01020; default -> 0xFFD99B78; };
+        int accent = switch (kind) { case GOLD -> 0xFFFFD56A; case GAIA -> 0xFF6FCF5A; case SCATHRAX -> 0xFFB01020; case DRYOSKEL -> 0xFF5BAA2A; default -> 0xFFD99B78; };
         graphics.fill(left, height / 2 - 60, right, height / 2 - 58, accent);
     }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -56,7 +57,7 @@ public class RustChallengeScreen extends Screen {
         var lines = font.split(title, textWidth);
         int y = height / 2 - 35;
         for (var line : lines) {
-            graphics.drawString(font, line, (width - font.width(line)) / 2, y, switch (kind) { case GOLD -> 0xFFFFE59A; case GAIA -> 0xFFC8F5B0; case SCATHRAX -> 0xFFFF9A9A; default -> 0xFFFFD9C2; }, true);
+            graphics.drawString(font, line, (width - font.width(line)) / 2, y, switch (kind) { case GOLD -> 0xFFFFE59A; case GAIA -> 0xFFC8F5B0; case SCATHRAX -> 0xFFFF9A9A; case DRYOSKEL -> 0xFFCDF2A6; default -> 0xFFFFD9C2; }, true);
             y += font.lineHeight + 2;
         }
     }

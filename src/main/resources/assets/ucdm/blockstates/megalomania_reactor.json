@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "formed=true,lit=false,part=0": {
+      "model": "ucdm:block/megalomania_reactor_part0"
+    },
+    "formed=true,lit=true,part=0": {
+      "model": "ucdm:block/megalomania_reactor_part0_on"
+    },
+    "formed=true,lit=false,part=1": {
+      "model": "ucdm:block/megalomania_reactor_part1"
+    },
+    "formed=true,lit=true,part=1": {
+      "model": "ucdm:block/megalomania_reactor_part1_on"
+    },
+    "formed=true,lit=false,part=2": {
+      "model": "ucdm:block/megalomania_reactor_part2"
+    },
+    "formed=true,lit=true,part=2": {
+      "model": "ucdm:block/megalomania_reactor_part2_on"
+    },
+    "formed=true,lit=false,part=3": {
+      "model": "ucdm:block/megalomania_reactor_part3"
+    },
+    "formed=true,lit=true,part=3": {
+      "model": "ucdm:block/megalomania_reactor_part3_on"
+    },
+    "formed=true,lit=false,part=4": {
+      "model": "ucdm:block/megalomania_reactor_part4"
+    },
+    "formed=true,lit=true,part=4": {
+      "model": "ucdm:block/megalomania_reactor_part4_on"
+    },
+    "formed=true,lit=false,part=5": {
+      "model": "ucdm:block/megalomania_reactor_part5"
+    },
+    "formed=true,lit=true,part=5": {
+      "model": "ucdm:block/megalomania_reactor_part5_on"
+    },
+    "formed=true,lit=false,part=6": {
+      "model": "ucdm:block/megalomania_reactor_part6"
+    },
+    "formed=true,lit=true,part=6": {
+      "model": "ucdm:block/megalomania_reactor_part6_on"
+    },
+    "formed=true,lit=false,part=7": {
+      "model": "ucdm:block/megalomania_reactor_part7"
+    },
+    "formed=true,lit=true,part=7": {
+      "model": "ucdm:block/megalomania_reactor_part7_on"
+    },
+    "formed=false,lit=false,part=0": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=0": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=1": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=1": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=2": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=2": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=3": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=3": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=4": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=4": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=5": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=5": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=6": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=6": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=false,part=7": {
+      "model": "ucdm:block/megalomania_reactor"
+    },
+    "formed=false,lit=true,part=7": {
+      "model": "ucdm:block/megalomania_reactor"
+    }
+  }
+}
