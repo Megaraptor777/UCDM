@@ -45,6 +45,7 @@ public final class AerocolossusCall {
     static boolean summon(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         if (!level.getEntitiesOfClass(AerocolossusEntity.class, player.getBoundingBox().inflate(256)).isEmpty()) return false;
+        if (!BossProgression.mayCall(player, UCDM.AEROCOLOSSUS.get())) return false;   // the storm waits until the player climbs the ladder
         var boss = UCDM.AEROCOLOSSUS.get().create(level); if (boss == null) return false;
         Vec3 look = player.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : look.normalize();

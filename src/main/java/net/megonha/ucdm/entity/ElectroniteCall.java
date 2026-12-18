@@ -50,6 +50,7 @@ public final class ElectroniteCall {
         if (player.isCreative() || player.isSpectator()) return false;
         ServerLevel level = player.serverLevel();
         if (!level.getEntitiesOfClass(ElectroniteEntity.class, player.getBoundingBox().inflate(256)).isEmpty()) return false;
+        if (!BossProgression.mayCall(player, UCDM.ELECTRONITE.get())) return false;
         var boss = UCDM.ELECTRONITE.get().create(level); if (boss == null) return false;
         Vec3 look = player.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : look.normalize();

@@ -78,6 +78,7 @@ public final class GroveAltar {
 
     /** Takes one apple off the item and asks the player. */
     public static void offer(ServerPlayer player, ServerLevel level, BlockPos moss, ItemEntity item) {
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.GAIA.get())) return;   // the altar leaves the apple alone
         returnPending(player);   // an older, unanswered offer gives its apple back first
         ItemStack stack = item.getItem().copy(); stack.shrink(1);
         if (stack.isEmpty()) item.discard(); else item.setItem(stack);

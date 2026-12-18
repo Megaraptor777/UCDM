@@ -136,6 +136,7 @@ public final class NightmareRealm {
             player.displayClientMessage(Component.translatable("message.ucdm.kakareko_plush.no_catcher").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE), true);
             return;
         }
+        if (!BossProgression.mayCall(player, UCDM.KAKAREKO.get())) return;
         player.getPersistentData().putBoolean(PENDING, true);
     }
 

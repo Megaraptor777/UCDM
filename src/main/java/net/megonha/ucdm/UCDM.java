@@ -577,6 +577,12 @@ public class UCDM {
                     .clientTrackingRange(8).updateInterval(1).build("ucdm:ice_cube"));
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.ParalysisEffect> PARALYSIS = MOB_EFFECTS.register("paralysis",
             net.megonha.ucdm.entity.ParalysisEffect::new);
+    // Chemical U Update: Upscale (from four scales and fragments) + Potion of Strength II in a brewing stand = Chemical U
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.CosmicTranscendenceEffect> COSMIC_TRANSCENDENCE = MOB_EFFECTS.register("cosmic_transcendence",
+            net.megonha.ucdm.entity.CosmicTranscendenceEffect::new);
+    public static final DeferredItem<Item> UPSCALE = ITEMS.registerSimpleItem("upscale", new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<net.megonha.ucdm.item.ChemicalUItem> CHEMICAL_U = ITEMS.register("chemical_u",
+            () -> new net.megonha.ucdm.item.ChemicalUItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final DeferredRegister<net.minecraft.world.item.alchemy.Potion> POTIONS = DeferredRegister.create(Registries.POTION, MODID);
     public static final DeferredHolder<net.minecraft.world.item.alchemy.Potion, net.minecraft.world.item.alchemy.Potion> PARALYSIS_POTION = POTIONS.register("paralysis",
             () -> new net.minecraft.world.item.alchemy.Potion("paralysis", new net.minecraft.world.effect.MobEffectInstance(PARALYSIS, 200)));
@@ -625,7 +631,7 @@ public class UCDM {
                 output.accept(FIELD_GUIDE.get());
                 output.accept(CABBAGE.get()); output.accept(PINEAPPLE.get());
                 output.accept(CHUPACABRA_FANG.get()); output.accept(CHUPACABRA_DAGGER.get());
-                output.accept(FERTILIZER.get()); output.accept(BOGARAS_SCALE.get()); output.accept(PANCAKE.get()); output.accept(PANCAKE_AXE.get()); output.accept(ORANGE_JUICE.get());
+                output.accept(FERTILIZER.get()); output.accept(BOGARAS_SCALE.get()); output.accept(UPSCALE.get()); output.accept(CHEMICAL_U.get()); output.accept(PANCAKE.get()); output.accept(PANCAKE_AXE.get()); output.accept(ORANGE_JUICE.get());
                 for (var potion : java.util.List.of(PARALYSIS_POTION, LONG_PARALYSIS_POTION, TOXIC_PARALYSIS_POTION))
                     for (var bottle : java.util.List.of(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.Items.SPLASH_POTION, net.minecraft.world.item.Items.LINGERING_POTION))
                         output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(bottle, potion));
@@ -776,6 +782,12 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.RegenerativeBondEffect::onHeal);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.ScathraxEntity::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.SagekiRules::onDeath);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.BossProgression::guard);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.BossProgression::remember);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.BossProgression::credit);   // only deaths nobody cancelled
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, net.megonha.ucdm.entity.BossProgression::eggs);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.BossProgression::login);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.BossProgression::earned);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.SagekiRules::protectCourt);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.BloodPentagram::sacrifice);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.BloodPentagram::tick);
@@ -814,6 +826,7 @@ public class UCDM {
     private void brewing(net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent event) {
         var builder = event.getBuilder();
         builder.addMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, BOGARAS_SCALE.get(), PARALYSIS_POTION);
+        builder.addRecipe(new net.megonha.ucdm.item.ChemicalUBrewing());
         builder.addMix(net.minecraft.world.item.alchemy.Potions.THICK, BOGARAS_SCALE.get(), net.minecraft.world.item.alchemy.Potions.POISON);
         builder.addMix(PARALYSIS_POTION, net.minecraft.world.item.Items.REDSTONE, LONG_PARALYSIS_POTION);
         builder.addMix(PARALYSIS_POTION, net.minecraft.world.item.Items.SPIDER_EYE, TOXIC_PARALYSIS_POTION);
@@ -883,6 +896,8 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
         registrar.playToClient(NightmareBeamPayload.TYPE, NightmareBeamPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.BossProgressPayload.TYPE, net.megonha.ucdm.network.BossProgressPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.BossProgressClient.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.FieldGuideDiscoveryPayload.TYPE, net.megonha.ucdm.network.FieldGuideDiscoveryPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.FieldGuideToast.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.SupercomputerScreenPayload.TYPE, net.megonha.ucdm.network.SupercomputerScreenPayload.STREAM_CODEC,

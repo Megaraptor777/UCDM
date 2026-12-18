@@ -24,6 +24,7 @@ public class RustedSwordItem extends Item {
     public static boolean selfCut(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof RustedSwordItem) || !player.isAlive()) return false;
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, net.megonha.ucdm.UCDM.ZASWORDER.get())) return false;   // no cut, no wear: Zasworder is above this player's step
         Item sword = stack.getItem();
         player.invulnerableTime = 0;
         if (!player.hurt(player.damageSources().magic(), 2)) return false;

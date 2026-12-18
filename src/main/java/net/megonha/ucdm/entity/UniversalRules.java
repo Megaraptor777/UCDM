@@ -5,6 +5,9 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
@@ -51,11 +54,35 @@ public final class UniversalRules {
         if (attackerTier < 0 || attacker == victim || victimTier > attackerTier) return 0;
         return victim.getMaxHealth() * percent(attackerTier) / 100F;
     }
-    /** Whether the cap protects this boss from this source: not against kill commands, nor against a boss of a higher tier. */
+    /**
+     * Whether the cap protects this boss from this source: not against kill commands, nor against a boss of a higher
+     * tier, nor against a player striking with a UCDM weapon or tool (or anything else under Cosmic Transcendence).
+     */
     public static boolean capped(LivingEntity victim, DamageSource source) {
         int victimTier = tier(victim);
         if (victimTier < 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if (source.getEntity() instanceof Player player && (player.hasEffect(net.megonha.ucdm.UCDM.COSMIC_TRANSCENDENCE) || modWeapon(player, source))) return false;
         return tier(source.getEntity()) <= victimTier;
+    }
+
+    /** The hit came from this mod: a UCDM weapon or tool in hand, or a projectile the mod made. */
+    public static boolean modWeapon(Player player, DamageSource source) {
+        ItemStack weapon = source.getWeaponItem();
+        if ((weapon == null || weapon.isEmpty()) && source.getDirectEntity() == player) weapon = player.getMainHandItem();
+        if (weapon != null && !weapon.isEmpty() && weaponOrTool(weapon)
+                && BuiltInRegistries.ITEM.getKey(weapon.getItem()).getNamespace().equals(net.megonha.ucdm.UCDM.MODID)) return true;
+        Entity direct = source.getDirectEntity();
+        return direct != null && direct != player && BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()).getNamespace().equals(net.megonha.ucdm.UCDM.MODID);
+    }
+    /** Swords, axes, pickaxes, bows, tridents and anything else that adds attack damage; not books, scales or blocks. */
+    public static boolean weaponOrTool(ItemStack stack) {
+        var item = stack.getItem();
+        if (item instanceof net.minecraft.world.item.TieredItem || item instanceof net.minecraft.world.item.ProjectileWeaponItem
+                || item instanceof net.minecraft.world.item.TridentItem || item instanceof net.minecraft.world.item.MaceItem
+                || item instanceof net.minecraft.world.item.ShearsItem) return true;
+        for (var entry : stack.getAttributeModifiers().modifiers())
+            if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()) return true;
+        return false;
     }
 
     /** Runs late (LOW) so bosses that set their skill damage on this event are already accounted for. */

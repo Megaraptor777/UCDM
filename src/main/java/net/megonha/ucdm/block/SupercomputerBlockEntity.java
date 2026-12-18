@@ -91,6 +91,7 @@ public class SupercomputerBlockEntity extends BlockEntity {
     public void answer(ServerPlayer player, String answer) {
         if (!on || transforming() || player.distanceToSqr(worldPosition.getCenter()) > 64) return;
         if (puzzle().accepts(answer)) {
+            if (stage + 1 >= SupercomputerPuzzles.STAGES && !net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.NEXUS_DRAKE.get())) return;   // the last lock holds
             stage++;
             setChanged();
             level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.5F, 1.2F);

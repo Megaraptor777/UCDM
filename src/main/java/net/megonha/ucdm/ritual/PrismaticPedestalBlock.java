@@ -54,6 +54,7 @@ public class PrismaticPedestalBlock extends Block {
             player.displayClientMessage(Component.translatable("message.ucdm.monochromatic.already").withStyle(ChatFormatting.YELLOW), true);
             return false;
         }
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.MONOCHROMATIC.get())) return false;   // the pedestal stays for later
         MonochromaticEntity boss = UCDM.MONOCHROMATIC.get().create(level);
         if (boss == null) return false;
         Vec3 spot = null;

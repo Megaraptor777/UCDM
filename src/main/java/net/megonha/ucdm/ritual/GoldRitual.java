@@ -71,6 +71,7 @@ public final class GoldRitual {
             player.displayClientMessage(Component.translatable("message.ucdm.gold_forge.not_desert").withStyle(ChatFormatting.GOLD), true);
             return;
         }
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.PENASYD.get())) return;   // the gold does not catch
         BURNING.removeIf(burn -> burn.dimension() == level.dimension() && burn.center().equals(center));
         BURNING.add(new Ignition(level.dimension(), center.immutable(), player.getUUID(), level.getGameTime()));
         level.playSound(null, center, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1, 0.7F);
@@ -131,6 +132,7 @@ public final class GoldRitual {
             player.displayClientMessage(Component.translatable("message.ucdm.gold_forge.already").withStyle(ChatFormatting.GOLD), false);
             return false;
         }
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.PENASYD.get())) return false;
         var boss = UCDM.PENASYD.get().create(level);
         if (boss == null) return false;
         melt(level, center);

@@ -60,6 +60,7 @@ public final class MaximusLab {
         MadeInSauronEntity sauron = level.getEntitiesOfClass(MadeInSauronEntity.class, new AABB(pos).inflate(24), MadeInSauronEntity::isFrozen)
                 .stream().findFirst().orElse(null);
         if (sauron == null) return false;
+        if (waker instanceof ServerPlayer player && !net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.SAURON.get())) return true;   // the computer refuses (not "empty")
         sauron.thaw(waker);
         // The cage shatters: every pane around it (it is long, so look well beyond the hitbox), with ice and glass flying.
         AABB around = sauron.getBoundingBox().inflate(6, 4, 13);

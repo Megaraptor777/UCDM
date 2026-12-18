@@ -86,6 +86,7 @@ public final class Config {
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
     public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[6];
     public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
+    public static final ModConfigSpec.BooleanValue PROGRESSION;
     public static final ModConfigSpec.BooleanValue UNIVERSAL_RULES;
     public static final ModConfigSpec SPEC;
     static {
@@ -127,6 +128,11 @@ public final class Config {
         BUILDER.pop();
         DAMAGE_CAP = BUILDER.comment("Teto de dano que um chefe recebe por golpe, em % da propria vida maxima, depois da armadura. Nao vale contra /kill.")
                 .defineInRange("damage_cap_percent", 3.0, 0.1, 100.0);
+        BUILDER.pop();
+        BUILDER.comment("Hierarquia cosmica: Bosses Comuns -> Demonios do Pentagono -> Demonios Primordiais -> Anciaos -> Anomalias",
+                "-> Guardioes Elementares -> Sentinelas Defensores. Para invocar ou ferir um chefe de um degrau e preciso ter derrotado",
+                "pelo menos um chefe do degrau anterior (o Criativo e livre).").push("progression");
+        PROGRESSION = BUILDER.comment("true ativa a progressao por degraus.").define("enabled", true);
         BUILDER.pop(); SPEC = BUILDER.build();
     }
     private Config() { }

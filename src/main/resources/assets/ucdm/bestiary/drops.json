@@ -1,0 +1,394 @@
+{
+ "rocket_tyrant": [
+  {
+   "item": "ucdm:seal_fragment",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "ucdm:carbon_transformer_blueprint",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "ucdm:carbon_dust",
+   "min": 4,
+   "max": 10,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:obsidian",
+   "min": 2,
+   "max": 6,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "kakareko": [
+  {
+   "item": "ucdm:kakareko_totem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "penasyd": [
+  {
+   "item": "ucdm:penasyd_totem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "scathrax": [
+  {
+   "item": "ucdm:scathrax_totem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "dryoskel": [
+  {
+   "item": "ucdm:dryoskel_totem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "vankyu": [
+  {
+   "item": "ucdm:cold_fire_totem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "zasworder": [
+  {
+   "item": "ucdm:rust_gem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "mothok": [
+  {
+   "item": "ucdm:mothok_heart",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "lushfiend": [
+  {
+   "item": "ucdm:lushfiend_flower",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "king_lurker": [
+  {
+   "item": "ucdm:king_lurker_crown",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:string",
+   "min": 8,
+   "max": 16,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:spider_eye",
+   "min": 3,
+   "max": 6,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "xalthurion": [
+  {
+   "item": "ucdm:xalthurion_horn",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:gold_ingot",
+   "min": 6,
+   "max": 12,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:wither_rose",
+   "min": 1,
+   "max": 3,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "lord_golem": [
+  {
+   "item": "ucdm:ideal_core",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:iron_block",
+   "min": 4,
+   "max": 8,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:diamond",
+   "min": 3,
+   "max": 6,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:redstone_block",
+   "min": 2,
+   "max": 4,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "saurophaganax": [
+  {
+   "item": "ucdm:scorching_heart",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:magma_block",
+   "min": 6,
+   "max": 12,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:blaze_rod",
+   "min": 4,
+   "max": 8,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:bone_block",
+   "min": 3,
+   "max": 6,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "nexus_drake": [
+  {
+   "item": "ucdm:nexus_processor",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:iron_block",
+   "min": 4,
+   "max": 8,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:redstone_block",
+   "min": 4,
+   "max": 8,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:glowstone",
+   "min": 6,
+   "max": 12,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:amethyst_shard",
+   "min": 8,
+   "max": 16,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:netherite_scrap",
+   "min": 1,
+   "max": 3,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "made_in_sauron": [
+  {
+   "item": "ucdm:made_in_sauron_eye",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "ucdm:made_in_sauron_scale",
+   "min": 18,
+   "max": 27,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "sageki_kyiozaki": [
+  {
+   "item": "ucdm:chupacabra_fang",
+   "min": 6,
+   "max": 10,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:bone_block",
+   "min": 8,
+   "max": 16,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:netherite_scrap",
+   "min": 2,
+   "max": 4,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:rotten_flesh",
+   "min": 16,
+   "max": 32,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "aerocolossus": [
+  {
+   "item": "ucdm:steel_feather",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:phantom_membrane",
+   "min": 8,
+   "max": 16,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:feather",
+   "min": 16,
+   "max": 32,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:iron_block",
+   "min": 2,
+   "max": 5,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:amethyst_shard",
+   "min": 6,
+   "max": 12,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "pyrotitan": [
+  {
+   "item": "ucdm:chaotic_orb",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:magma_block",
+   "min": 8,
+   "max": 16,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:blaze_rod",
+   "min": 6,
+   "max": 12,
+   "chance": 1.0,
+   "player": false
+  },
+  {
+   "item": "minecraft:netherite_scrap",
+   "min": 1,
+   "max": 3,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "electronite": [
+  {
+   "item": "ucdm:electronite_cpu",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "monochromatic": [
+  {
+   "item": "ucdm:chromatic_spike",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ],
+ "gaia": [
+  {
+   "item": "ucdm:gaia_gem",
+   "min": 1,
+   "max": 1,
+   "chance": 1.0,
+   "player": false
+  }
+ ]
+}

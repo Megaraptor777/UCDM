@@ -35,7 +35,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * JEI (Just Enough Items), when installed: the crusher's recipes, the tungsten compressor's and the nuclear combiner's,
+ * JEI (Just Enough Items), when installed: the crusher's recipes, the tungsten compressor's and the nuclear combiner's, the Chemical U's brewing,
  * a page of energy numbers for every UCDM machine, the fuels of the combustion generator, and clickable areas on the machines' panels that open them. Only JEI loads this
  * class, so the mod runs fine without it.
  */
@@ -66,34 +66,48 @@ public class UcdmJeiPlugin implements IModPlugin {
         registration.addRecipes(COMBINING, List.of(net.megonha.ucdm.tech.PressBlockEntity.Press.CALIFORNIUM));
         registration.addRecipes(TRANSFORMING, List.of(net.megonha.ucdm.tech.PressBlockEntity.Press.ULTRACARBON));
         registration.addRecipes(REACTOR_FUSING, List.of(new ReactorCategory.Fusion()));
+        // Chemical U: the brewing stand turns a Strength II potion into it with an Upscale (a custom brewing recipe, so JEI
+        // cannot find it by itself).
+        registration.addRecipes(RecipeTypes.BREWING, List.of(registration.getVanillaRecipeFactory().createBrewingRecipe(
+                List.of(new ItemStack(UCDM.UPSCALE.get())),
+                net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.STRONG_STRENGTH),
+                new ItemStack(UCDM.CHEMICAL_U.get()), ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "brewing/chemical_u"))));
+        info(registration, List.of(new ItemStack(UCDM.CHEMICAL_U.get()), new ItemStack(UCDM.UPSCALE.get())),
+                Component.translatable("jei.ucdm.info.chemical_u", net.megonha.ucdm.item.ChemicalUItem.DURATION / 20 / 60));
         // Where the new ores are found and what the crusher is for.
-        registration.addItemStackInfo(List.of(new ItemStack(Materials.MEGANIUM_ORE.get()), new ItemStack(Materials.DEEPSLATE_MEGANIUM_ORE.get())),
+        info(registration, List.of(new ItemStack(Materials.MEGANIUM_ORE.get()), new ItemStack(Materials.DEEPSLATE_MEGANIUM_ORE.get())),
                 Component.translatable("jei.ucdm.info.meganium_ore"));
-        registration.addItemStackInfo(new ItemStack(Materials.ADAMANTITE_ORE.get()), Component.translatable("jei.ucdm.info.adamantite_ore"));
-        registration.addItemStackInfo(new ItemStack(Materials.PLATINUM_ORE.get()), Component.translatable("jei.ucdm.info.platinum_ore"));
-        registration.addItemStackInfo(new ItemStack(Materials.TITANIUM_ORE.get()), Component.translatable("jei.ucdm.info.titanium_ore"));
-        registration.addItemStackInfo(new ItemStack(Materials.COBALT_ORE.get()), Component.translatable("jei.ucdm.info.cobalt_ore"));
-        registration.addItemStackInfo(List.of(new ItemStack(Materials.URANIUM_ORE.get()), new ItemStack(Materials.DEEPSLATE_URANIUM_ORE.get())),
+        info(registration, new ItemStack(Materials.ADAMANTITE_ORE.get()), Component.translatable("jei.ucdm.info.adamantite_ore"));
+        info(registration, new ItemStack(Materials.PLATINUM_ORE.get()), Component.translatable("jei.ucdm.info.platinum_ore"));
+        info(registration, new ItemStack(Materials.TITANIUM_ORE.get()), Component.translatable("jei.ucdm.info.titanium_ore"));
+        info(registration, new ItemStack(Materials.COBALT_ORE.get()), Component.translatable("jei.ucdm.info.cobalt_ore"));
+        info(registration, List.of(new ItemStack(Materials.URANIUM_ORE.get()), new ItemStack(Materials.DEEPSLATE_URANIUM_ORE.get())),
                 Component.translatable("jei.ucdm.info.uranium_ore"));
-        registration.addItemStackInfo(new ItemStack(Materials.LIGHTNING_SHARD.get()), Component.translatable("jei.ucdm.info.lightning_shard"));
-        registration.addItemStackInfo(new ItemStack(net.megonha.ucdm.ritual.Summons.FORBIDDEN_BOOK.get()), Component.translatable("jei.ucdm.info.forbidden_book"));
-        registration.addItemStackInfo(new ItemStack(net.megonha.ucdm.ritual.Summons.PRISMATIC_PEDESTAL_ITEM.get()), Component.translatable("jei.ucdm.info.prismatic_pedestal"));
-        registration.addItemStackInfo(new ItemStack(TechContent.NUCLEAR_GENERATOR_ITEM.get()), Component.translatable("jei.ucdm.info.nuclear_generator",
+        info(registration, new ItemStack(Materials.LIGHTNING_SHARD.get()), Component.translatable("jei.ucdm.info.lightning_shard"));
+        info(registration, new ItemStack(net.megonha.ucdm.ritual.Summons.FORBIDDEN_BOOK.get()), Component.translatable("jei.ucdm.info.forbidden_book"));
+        info(registration, new ItemStack(net.megonha.ucdm.ritual.Summons.PRISMATIC_PEDESTAL_ITEM.get()), Component.translatable("jei.ucdm.info.prismatic_pedestal"));
+        info(registration, new ItemStack(TechContent.NUCLEAR_GENERATOR_ITEM.get()), Component.translatable("jei.ucdm.info.nuclear_generator",
                 EnergyBuffer.format(GeneratorBlockEntity.NUCLEAR_RATE)));
-        registration.addItemStackInfo(new ItemStack(TechContent.REACTOR_ITEM.get()), Component.translatable("jei.ucdm.info.megalomania_reactor",
+        info(registration, new ItemStack(TechContent.REACTOR_ITEM.get()), Component.translatable("jei.ucdm.info.megalomania_reactor",
                 EnergyBuffer.format(net.megonha.ucdm.tech.ReactorBlockEntity.USAGE), net.megonha.ucdm.tech.ReactorBlockEntity.TICKS / 20,
                 net.megonha.ucdm.tech.ReactorBlockEntity.WASTE_LIMIT, net.megonha.ucdm.tech.ReactorBlockEntity.MELTDOWN_TICKS / 20));
-        registration.addItemStackInfo(new ItemStack(TechContent.NUCLEAR_WASTE.get()), Component.translatable("jei.ucdm.info.nuclear_waste"));
-        registration.addItemStackInfo(new ItemStack(Materials.NIOBIUM_INGOT.get()), Component.translatable("jei.ucdm.info.niobium_ingot"));
-        registration.addItemStackInfo(new ItemStack(Materials.CARBON_FIBER_ROD.get()), Component.translatable("jei.ucdm.info.carbon_fiber_rod"));
-        registration.addItemStackInfo(new ItemStack(TechContent.CRUSHER_ITEM.get()),
+        info(registration, new ItemStack(TechContent.NUCLEAR_WASTE.get()), Component.translatable("jei.ucdm.info.nuclear_waste"));
+        info(registration, new ItemStack(Materials.NIOBIUM_INGOT.get()), Component.translatable("jei.ucdm.info.niobium_ingot"));
+        info(registration, new ItemStack(Materials.CARBON_FIBER_ROD.get()), Component.translatable("jei.ucdm.info.carbon_fiber_rod"));
+        info(registration, new ItemStack(TechContent.CRUSHER_ITEM.get()),
                 Component.translatable("jei.ucdm.info.crusher", Crushing.RAW_DUSTS, Crushing.METAL_ORE_DUSTS, Crushing.GEM_ORE_DUSTS, CrusherBlockEntity.USAGE));
-        registration.addItemStackInfo(new ItemStack(TechContent.ENERGY_CABLE_ITEM.get()),
+        info(registration, new ItemStack(TechContent.ENERGY_CABLE_ITEM.get()),
                 Component.translatable("jei.ucdm.info.energy_cable", EnergyBuffer.format(net.megonha.ucdm.tech.CableNetwork.ENERGY_RATE)));
-        registration.addItemStackInfo(new ItemStack(TechContent.ITEM_CABLE_ITEM.get()),
+        info(registration, new ItemStack(TechContent.ITEM_CABLE_ITEM.get()),
                 Component.translatable("jei.ucdm.info.item_cable", net.megonha.ucdm.tech.CableBlockEntity.BATCH, net.megonha.ucdm.tech.CableBlockEntity.INTERVAL));
-        registration.addItemStackInfo(new ItemStack(TechContent.WRENCH.get()), Component.translatable("jei.ucdm.info.wrench"));
+        info(registration, new ItemStack(TechContent.WRENCH.get()), Component.translatable("jei.ucdm.info.wrench"));
     }
+
+    /** An information page that follows the game's language (see {@link LiveInfo}). */
+    private static void info(IRecipeRegistration registration, List<ItemStack> stacks, Component text) {
+        registration.addRecipes(RecipeTypes.INFORMATION, List.of(LiveInfo.of(registration.getIngredientManager(), stacks, text)));
+    }
+    private static void info(IRecipeRegistration registration, ItemStack stack, Component text) { info(registration, List.of(stack), text); }
 
     /** One page per machine that makes, stores or uses energy. */
     static List<EnergyCategory.Entry> energyEntries() {

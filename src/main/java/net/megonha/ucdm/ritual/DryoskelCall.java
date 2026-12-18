@@ -87,6 +87,7 @@ public final class DryoskelCall {
         if (!jungle(level, sapling)) { player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.not_jungle").withStyle(ChatFormatting.DARK_GREEN), true); return false; }
         if (!night(level)) { player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.not_night").withStyle(ChatFormatting.DARK_GREEN), true); return false; }
         if (SOAKING.stream().anyMatch(s -> s.sapling().equals(sapling) && s.dimension() == level.dimension())) return false;
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.DRYOSKEL.get())) return false;   // the sapling does not drink the poison
         SOAKING.add(new Soaking(level.dimension(), sapling, player.getUUID(), new int[1]));
         level.playSound(null, sapling, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.5F, 0.5F);
         return true;
@@ -109,6 +110,7 @@ public final class DryoskelCall {
         ServerLevel level = player.serverLevel();
         if (!accepted || level.getGameTime() > until || !level.dimension().location().toString().equals(dimension)) return false;
         if (!altar(level, sapling)) { player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.broken").withStyle(ChatFormatting.DARK_GREEN), true); return false; }
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.DRYOSKEL.get())) return false;
         if (!level.getEntitiesOfClass(DryoskelEntity.class, new AABB(sapling).inflate(128)).isEmpty()) {
             player.displayClientMessage(Component.translatable("message.ucdm.dryoskel_ritual.already").withStyle(ChatFormatting.DARK_GREEN), true); return false;
         }

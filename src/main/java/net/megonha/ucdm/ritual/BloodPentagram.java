@@ -231,7 +231,7 @@ public final class BloodPentagram {
                 if (candidate != victim && !candidate.isSpectator() && distance < best) { best = distance; player = candidate; }
             }
         }
-        if (player == null) return;
+        if (player == null || !net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.SCATHRAX.get())) return;
         Vec3 c = Vec3.atBottomCenterOf(center);
         level.sendParticles(BLOOD, c.x, c.y + 0.3, c.z, 60, 1.2, 0.2, 1.2, 0);
         for (int[] o : CANDLES) level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, center.getX() + o[0] + 0.5, center.getY() + 0.7, center.getZ() + o[1] + 0.5, 8, 0.05, 0.2, 0.05, 0.01);
@@ -259,6 +259,7 @@ public final class BloodPentagram {
         ServerLevel level = player.serverLevel();
         if (level.getGameTime() > until || !level.dimension().location().toString().equals(dimension)) return false;
         if (!accepted) { snuffCandles(level, center); return false; }
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.SCATHRAX.get())) return false;
         if (!great(level, center)) { player.displayClientMessage(Component.translatable("message.ucdm.blood_pentagram.broken").withStyle(ChatFormatting.DARK_RED), true); return false; }
         if (!level.getEntitiesOfClass(ScathraxEntity.class, new AABB(center).inflate(128)).isEmpty()) {
             player.displayClientMessage(Component.translatable("message.ucdm.blood_pentagram.already").withStyle(ChatFormatting.DARK_RED), true); return false;

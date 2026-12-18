@@ -54,6 +54,7 @@ public final class RustRitual {
         long expires = player.getPersistentData().getLong(PENDING);
         player.getPersistentData().remove(PENDING);
         if (!accepted || !player.isAlive() || expires <= player.serverLevel().getGameTime()) return false;
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.ZASWORDER.get())) return false;
         ServerLevel level = player.serverLevel();
         ZasworderEntity boss = UCDM.ZASWORDER.get().create(level);
         if (boss == null) return false;

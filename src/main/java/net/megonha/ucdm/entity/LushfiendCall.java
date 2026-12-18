@@ -76,6 +76,7 @@ public final class LushfiendCall {
         ServerLevel level = player.serverLevel();
         if (!level.getBiome(player.blockPosition()).is(Biomes.LUSH_CAVES)) return;
         if (!level.getEntitiesOfClass(LushfiendEntity.class, player.getBoundingBox().inflate(128)).isEmpty()) return;
+        if (!BossProgression.mayCall(player, UCDM.LUSHFIEND.get())) return;
         var boss = UCDM.LUSHFIEND.get().create(level); if (boss == null) return;
         Vec3 spot = null;
         for (int attempt = 0; attempt < 12 && spot == null; attempt++) {

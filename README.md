@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.38.3.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.39.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.38.3**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.38.4**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.39.0**) e uma atualização
+Versão atual: **0.39.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.39.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.40.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2009,6 +2009,85 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 `absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## JEI: Químico U e tradução — versão 0.39.1
+
+- O JEI mostra a receita do **Químico U** na categoria de poções (Upscale sobre uma Poção de Força II) e uma página de
+  informação no Químico U e no Upscale, com a receita do Upscale e o que a Transcendência Cósmica faz. A receita do
+  Upscale já aparecia sozinha na mesa de trabalho.
+- **Páginas de informação do UCDM no JEI seguem o idioma:** os textos (onde achar cada minério, máquinas, cabos,
+  Livro Proibido, Pedestal Prismático, Químico U etc.) já tinham tradução, mas o JEI transformava as páginas em texto
+  fixo no idioma em que o jogo estava quando ele carregou. Quem trocava o idioma depois de entrar no mundo continuava
+  vendo o idioma antigo. Agora as páginas (`LiveInfo`) buscam a tradução toda vez que são abertas.
+- **JEI em português:** o JEI 19.69 tinha **379 textos sem tradução** para pt_br (descrições dos atalhos, quase toda a
+  tela de configuração, avisos de servidor, sugestões de busca). O UCDM agora traz esses textos em
+  `assets/jei/lang/pt_br.json`, só com as chaves que faltavam, então não sobrescreve nenhuma tradução que o JEI já tem.
+  Os textos do próprio UCDM no JEI já estavam todos traduzidos.
+
+## Chemical U Update — versão 0.39.0
+
+**Armas do mod contra o teto de dano.** Qualquer arma ou ferramenta do UCDM na mão (e os projéteis e criaturas do
+mod que o jogador dispara) ignora o teto de dano dos chefes (3% da vida máxima por golpe). Itens de outros mods e
+do vanilla continuam limitados, a menos que o jogador esteja com a Transcendência Cósmica.
+
+**Químico U.** Uma poção só de beber (não vira arremessável, persistente nem flecha):
+- **Upscale** (raro): uma escama grande roxo-escura com núcleo dourado. Receita sem forma com **1 Fragmento de Asa
+  de Flighter, 1 Escama Rosa de Boongalong, 1 Escama de Bogaras e 1 Escama de Shogalla**, dá 1.
+- No **suporte de poções**, Upscale sobre uma **Poção de Força II** vira o **Químico U** (épico, brilhando).
+- Beber leva 1,6 s, toca um acorde de farol e ametista e deixa o frasco. Dá **3 minutos de Transcendência Cósmica**:
+  enquanto durar, **qualquer** golpe do jogador (de qualquer arma, de qualquer mod) ignora o teto de dano dos chefes.
+  O efeito solta faíscas roxas e brancas.
+- Texturas (Upscale, Químico U e ícone do efeito) em `Recursos/chemical_u/gerar_texturas.py`, sem ruído.
+
+**Progressão pela hierarquia cósmica.** Ninguém enfrenta um chefe de um degrau acima do seu: é preciso derrotar
+**pelo menos 1 chefe do degrau anterior** para abrir o próximo.
+
+| Degrau | Requisito | Chefes, do mais fraco ao mais forte |
+|---|---|---|
+| Bosses Comuns | nenhum | Rocket Tyrant |
+| Demônios do Pentágono | 1 Boss Comum | Kakareko, Penasyd, Scathrax, Dryoskel, Vankyu |
+| Demônios Primordiais | 1 Demônio do Pentágono | Zasworder |
+| Anciãos | 1 Demônio Primordial | Mothok, Lushfiend, King Lurker, Xal'Thurion, Lord Golem |
+| Anomalias | 1 Ancião | Royal Saurophaganax, Nexus Drake, Made In Sauron, Sageki Kyiozaki (em breve: Royal Nagatitan, Sauron Z) |
+| Guardiões Elementares | 1 Anomalia | Aerocolossus, Mater Natura Gaia, Pyrotitan, Electronite, Monochromatic (em breve: Geolichen, Cryoloft, Hydroterastios, Umbranodon) |
+| Sentinelas Defensores | 1 Guardião Elementar | em breve: Clorus, Thermius Avunsus, Dunkler |
+
+- A ordem é pela força: vida máxima primeiro, dano base para desempatar.
+- **Invocação:** rituais, altares, livros, pedestais, o supercomputador, o laboratório e os ovos geradores não
+  chamam um chefe bloqueado. O jogador recebe um aviso com o degrau que falta (com som de corrente) e **não perde a
+  oferenda**.
+- **Dano:** um chefe bloqueado não sofre nada do jogador, nem dos seus bichos e invocações; o golpe solta faíscas e
+  mostra o aviso. Isso cobre também os chefes que aparecem sozinhos (caverna do Vankyu, caverna do Mothok, o vidro
+  criogênico de Made In Sauron).
+- **Quem conta:** todos que ajudaram (causaram dano, ou estavam a até **64 blocos** quando o chefe morreu) ganham a
+  conquista do chefe, e é ela que conta. Mundos antigos aproveitam as conquistas que os jogadores já têm.
+- Clones e sonhos do Kakareko não contam.
+- **Modo criativo:** livre de tudo (invoca, fere e lê o bestiário inteiro).
+- Config `ucdm-bosses.toml`, seção `progression`, `enabled` (padrão `true`).
+
+**Novo Bestiário Torto.** O livro foi refeito do zero: capa de couro verde com bordas douradas, lombada vermelha e
+**páginas amarelo-claras**.
+- **Abas no topo:** Início + uma por degrau, nas cores do degrau. Degraus fechados aparecem escurecidos e com
+  cadeado.
+- **Início:** explica a progressão e mostra a escada cósmica com o seu progresso em cada degrau.
+- **Página esquerda:** os chefes do degrau na ordem de força, com ✔ para os já derrotados, "???" quando o degrau
+  está selado e "em breve" para os que ainda não estão no mod.
+- **Página direita:** nome, **o modelo do chefe girando**, vida, dano, armadura e velocidade, e seis seções com
+  ícones:
+  - **História:** do documento de entidades do UCDM;
+  - **Habilidades**, **Defesas e passivas**, **Onde encontrar e invocação** e **Táticas:** do banco de dados;
+  - **Drops:** itens, quantidades, chances e se precisa ser morto por jogador.
+- Os chefes que ainda não estão no mod ganham o carimbo **EM BREVE** e só a história.
+- Navegação: roda do mouse rola o texto (ou troca de chefe na página esquerda), setas ←/→ trocam de aba, ↑/↓ de
+  chefe e Tab de seção.
+- Os drops vêm das loot tables: rode `python Recursos/bestiario/gerar_drops.py` quando mudar alguma, que ele
+  reescreve `assets/ucdm/bestiary/drops.json`.
+- Os rabiscos antigos (`boss_guide.png`) não são mais usados pelo livro.
+
+Sons usados, todos da Mojang: acorde de farol (`beacon.power_select`), ressonância de ametista
+(`block.amethyst_block.resonate`), corrente (`block.chain.place`) e virar página (`item.book.page_turn`).
+`ChemicalUGameTests` confere o teto com armas do mod e com a Transcendência, a receita, a poção, a ordem da escada
+e o bloqueio por degrau, com a liberação após um chefe derrotado por perto.
 
 ## Sageki Kyiozaki, o Deus dos Chupacabras — versões 0.38.0 a 0.38.3
 
@@ -4926,7 +5005,9 @@ Penasyd, Vankyu, Scathrax, Dryoskel) → **Demônios Primordiais** (Zasworder) �
   (Anomalias), 4% (Guardiões) e 5% (Sentinelas). O extra entra **antes da armadura**, então armadura,
   encantamentos e resistência continuam reduzindo o golpe inteiro.
 - **Teto de dano (anti-oneshot):** um chefe nunca perde mais de **3% da própria vida máxima por golpe**
-  (depois da armadura), não importa a arma ou o atacante. `/kill` continua funcionando.
+  (depois da armadura), não importa a arma ou o atacante. `/kill` continua funcionando. Desde a **0.39.0**,
+  qualquer arma ou ferramenta do UCDM (e os projéteis do mod) passa por cima do teto, e a **Transcendência
+  Cósmica** do Químico U faz o mesmo para qualquer arma (veja "Chemical U Update").
 - **Hierarquia:** um chefe **não** soma o dano percentual contra um chefe acima dele, e o teto **não** protege
   um chefe de golpes de um chefe acima dele. Ou seja, demônios não causam dano extra em Anciãos para cima,
   mas Anciãos para cima causam dano extra nos demônios e podem derrubá-los de uma vez. Entre chefes da mesma

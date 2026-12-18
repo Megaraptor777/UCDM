@@ -347,6 +347,9 @@ tasks.named('processResources').configure {
     // Sageki Kyiozaki and the Bizarre Amalgam: the models' textures (Recursos/sageki/exportar.py and amalgama.py), eggs and the bloodbone block (gerar_extras.py)
     from('Recursos/sageki/texturas') { include '*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/sageki/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Chemical U Update: Upscale, Chemical U and the Cosmic Transcendence icon (Recursos/chemical_u/gerar_texturas.py)
+    from('Recursos/chemical_u/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/chemical_u/efeito') { include '*.png'; into 'assets/ucdm/textures/mob_effect' }
     from('Recursos/sageki/bloco') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Update 0.32.0: totems of the Pentagon demons, Bogaras scale, nuggets, lurker hide and the banana wood (Recursos/update_032/texturas.py)
     from('Recursos/update_032/item') { include '*.png'; into 'assets/ucdm/textures/item' }

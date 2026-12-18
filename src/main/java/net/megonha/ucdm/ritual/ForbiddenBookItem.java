@@ -64,6 +64,7 @@ public class ForbiddenBookItem extends Item {
             player.displayClientMessage(Component.translatable("message.ucdm.xalthurion.already").withStyle(ChatFormatting.DARK_PURPLE), true);
             return false;
         }
+        if (!net.megonha.ucdm.entity.BossProgression.mayCall(player, UCDM.XALTHURION.get())) return false;   // the pages stay silent and the book is kept
         XalthurionEntity boss = UCDM.XALTHURION.get().create(level);
         if (boss == null) return false;
         Vec3 spot = null;

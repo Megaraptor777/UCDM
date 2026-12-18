@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "ucdm:flighter_wing_fragment"},
+    {"item": "ucdm:boongalong_scale"},
+    {"item": "ucdm:bogaras_scale"},
+    {"item": "ucdm:shogalla_scale"}
+  ],
+  "result": {"id": "ucdm:upscale", "count": 1}
+}
