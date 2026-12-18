@@ -10,6 +10,8 @@ import net.minecraft.world.phys.Vec3;
 public record SlashVisualPayload(Vec3 origin, Vec3 direction, float reach, float halfWidth, boolean vertical, boolean circular, int style) implements CustomPacketPayload {
     /** Palettes: Zasworder's white-rimmed black tear, Scathrax's crimson-rimmed black blood, or Xal'thurion's gold-rimmed black cut. */
     public static final int VOID = 0, BLOOD = 1, DEMON = 2;
+    /** Sageki Kyiozaki's Invisible Dimensional Cuts: no blade is seen, only a faint seam left in the air where it passed. */
+    public static final int INVISIBLE = 3;
     public static final Type<SlashVisualPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "slash_visual"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SlashVisualPayload> STREAM_CODEC = new StreamCodec<>() {
         @Override public SlashVisualPayload decode(RegistryFriendlyByteBuf buffer) {

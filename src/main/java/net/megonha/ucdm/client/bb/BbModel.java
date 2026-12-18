@@ -1,0 +1,214 @@
+package net.megonha.ucdm.client.bb;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * A Blockbench model exported by Recursos/sageki/exportar.py and drawn directly, quad by quad: unlike ModelPart it keeps
+ * per-face UVs, cubes rotated on several axes and inflated cubes exactly as they were modelled. Bones follow ModelPart's
+ * conventions (pivot relative to the parent in pixels, rotation ZYX in radians), so it is drawn inside an ordinary
+ * MobRenderer; its animations are sampled like vanilla keyframe animations (rotation and scale as authored, position
+ * with y inverted) and added together on a {@link Pose}.
+ */
+public final class BbModel {
+    public static final int ONCE = 0, LOOP = 1, HOLD = 2;
+    private static final int ROTATION = 0, POSITION = 1, SCALE = 2, QUAD = 23;
+    private static final Map<ResourceLocation, BbModel> CACHE = new HashMap<>();
+
+    record Bone(String name, int parent, float px, float py, float pz, float rx, float ry, float rz, float[] quads, int[] children) { }
+    /** Keyframes of one channel: times, xyz values and interpolation (0 linear, 1 catmull-rom, 2 step). */
+    record Channel(float[] times, float[] values, int[] interpolation) { }
+    public record Animation(String name, float length, int loop, Channel[][] bones) { }
+
+    private final Bone[] bones;
+    private final int[] roots;
+    private final Map<String, Integer> index = new HashMap<>();
+    private final Map<String, Animation> animations = new HashMap<>();
+
+    private BbModel(Bone[] bones, Map<String, Animation> animations) {
+        this.bones = bones;
+        List<Integer> top = new ArrayList<>();
+        for (int i = 0; i < bones.length; i++) { index.put(bones[i].name, i); if (bones[i].parent < 0) top.add(i); }
+        roots = top.stream().mapToInt(Integer::intValue).toArray();
+        this.animations.putAll(animations);
+    }
+
+    /** The model at assets/ucdm/bbmodel/{name}.json, loaded once. */
+    public static BbModel get(ResourceLocation id) {
+        return CACHE.computeIfAbsent(id, BbModel::load);
+    }
+    private static BbModel load(ResourceLocation id) {
+        var resource = Minecraft.getInstance().getResourceManager().getResource(id);
+        if (resource.isEmpty()) throw new IllegalStateException("Missing Blockbench model " + id);
+        try (Reader reader = resource.get().openAsReader()) {
+            return parse(JsonParser.parseReader(reader).getAsJsonObject());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not read Blockbench model " + id, e);
+        }
+    }
+    static BbModel parse(JsonObject json) {
+        JsonArray list = json.getAsJsonArray("bones");
+        Bone[] bones = new Bone[list.size()];
+        List<List<Integer>> children = new ArrayList<>();
+        for (int i = 0; i < bones.length; i++) children.add(new ArrayList<>());
+        for (int i = 0; i < bones.length; i++) {
+            JsonObject bone = list.get(i).getAsJsonObject();
+            int parent = bone.get("parent").getAsInt();
+            if (parent >= 0) children.get(parent).add(i);
+        }
+        for (int i = 0; i < bones.length; i++) {
+            JsonObject bone = list.get(i).getAsJsonObject();
+            float[] pivot = floats(bone.getAsJsonArray("pivot")), rot = floats(bone.getAsJsonArray("rot"));
+            bones[i] = new Bone(bone.get("name").getAsString(), bone.get("parent").getAsInt(), pivot[0], pivot[1], pivot[2], rot[0], rot[1], rot[2],
+                    floats(bone.getAsJsonArray("quads")), children.get(i).stream().mapToInt(Integer::intValue).toArray());
+        }
+        Map<String, Integer> names = new HashMap<>();
+        for (int i = 0; i < bones.length; i++) names.put(bones[i].name, i);
+        Map<String, Animation> animations = new HashMap<>();
+        for (var entry : json.getAsJsonObject("animations").entrySet()) {
+            JsonObject animation = entry.getValue().getAsJsonObject();
+            Channel[][] channels = new Channel[bones.length][];
+            for (var bone : animation.getAsJsonObject("bones").entrySet()) {
+                Integer at = names.get(bone.getKey());
+                if (at == null) continue;
+                Channel[] three = new Channel[3];
+                String[] kinds = {"rotation", "position", "scale"};
+                for (int c = 0; c < 3; c++) {
+                    JsonArray frames = bone.getValue().getAsJsonObject().getAsJsonArray(kinds[c]);
+                    if (frames == null || frames.isEmpty()) continue;
+                    float[] times = new float[frames.size()], values = new float[frames.size() * 3];
+                    int[] interpolation = new int[frames.size()];
+                    for (int k = 0; k < frames.size(); k++) {
+                        float[] frame = floats(frames.get(k).getAsJsonArray());
+                        times[k] = frame[0]; values[k * 3] = frame[1]; values[k * 3 + 1] = frame[2]; values[k * 3 + 2] = frame[3];
+                        interpolation[k] = (int) frame[4];
+                    }
+                    three[c] = new Channel(times, values, interpolation);
+                }
+                channels[at] = three;
+            }
+            String loop = animation.get("loop").getAsString();
+            animations.put(entry.getKey(), new Animation(entry.getKey(), animation.get("length").getAsFloat(),
+                    loop.equals("loop") ? LOOP : loop.equals("hold") ? HOLD : ONCE, channels));
+        }
+        return new BbModel(bones, animations);
+    }
+    private static float[] floats(JsonArray array) {
+        float[] out = new float[array.size()];
+        for (int i = 0; i < out.length; i++) out[i] = array.get(i).getAsFloat();
+        return out;
+    }
+
+    public int bone(String name) { return index.getOrDefault(name, -1); }
+    public Animation animation(String name) { return animations.get(name); }
+    public float length(String name) { Animation a = animations.get(name); return a == null ? 0 : a.length; }
+    public Pose newPose() { return new Pose(bones.length); }
+
+    /** Animated offsets of every bone, summed from any number of animations; rotations in radians, positions in pixels. */
+    public static final class Pose {
+        final float[] rot, pos, scale;
+        Pose(int size) { rot = new float[size * 3]; pos = new float[size * 3]; scale = new float[size * 3]; reset(); }
+        public void reset() { java.util.Arrays.fill(rot, 0); java.util.Arrays.fill(pos, 0); java.util.Arrays.fill(scale, 1); }
+        public void rotate(int bone, float x, float y, float z) { if (bone < 0) return; rot[bone * 3] += x; rot[bone * 3 + 1] += y; rot[bone * 3 + 2] += z; }
+        public void move(int bone, float x, float y, float z) { if (bone < 0) return; pos[bone * 3] += x; pos[bone * 3 + 1] += y; pos[bone * 3 + 2] += z; }
+        public void scale(int bone, float x, float y, float z) { if (bone < 0) return; scale[bone * 3] *= x; scale[bone * 3 + 1] *= y; scale[bone * 3 + 2] *= z; }
+    }
+
+    /**
+     * Adds {@code animation} at {@code seconds} (looped, held or, past its end, dropped, by its loop mode) with
+     * {@code weight}. Returns false when there was nothing to apply (unknown, or a once-only animation already over).
+     */
+    public boolean apply(Pose pose, String name, float seconds, float weight) {
+        Animation animation = animations.get(name);
+        if (animation == null || weight <= 0) return false;
+        float t = seconds;
+        if (animation.loop == LOOP) t = animation.length > 0 ? t % animation.length : 0;
+        else if (animation.loop == HOLD) t = Math.min(t, animation.length);
+        else if (t > animation.length) return false;
+        Vector3f value = new Vector3f();
+        for (int b = 0; b < animation.bones.length; b++) {
+            Channel[] channels = animation.bones[b];
+            if (channels == null) continue;
+            if (channels[ROTATION] != null) {
+                sample(channels[ROTATION], t, value);
+                pose.rotate(b, value.x * Mth.DEG_TO_RAD * weight, value.y * Mth.DEG_TO_RAD * weight, value.z * Mth.DEG_TO_RAD * weight);
+            }
+            if (channels[POSITION] != null) { sample(channels[POSITION], t, value); pose.move(b, value.x * weight, value.y * weight, value.z * weight); }
+            if (channels[SCALE] != null) {
+                sample(channels[SCALE], t, value);
+                pose.scale(b, 1 + (value.x - 1) * weight, 1 + (value.y - 1) * weight, 1 + (value.z - 1) * weight);
+            }
+        }
+        return true;
+    }
+    private static void sample(Channel channel, float t, Vector3f out) {
+        float[] times = channel.times, v = channel.values;
+        int last = times.length - 1;
+        if (t <= times[0] || last == 0) { out.set(v[0], v[1], v[2]); return; }
+        if (t >= times[last]) { out.set(v[last * 3], v[last * 3 + 1], v[last * 3 + 2]); return; }
+        int i = 0;
+        while (i < last - 1 && times[i + 1] < t) i++;
+        int j = i + 1;
+        float span = times[j] - times[i], u = span > 0 ? (t - times[i]) / span : 0;
+        if (channel.interpolation[i] == 2) { out.set(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]); return; }
+        boolean smooth = channel.interpolation[i] == 1 || channel.interpolation[j] == 1;
+        int before = Math.max(0, i - 1), after = Math.min(last, j + 1);
+        for (int c = 0; c < 3; c++) {
+            float a = v[i * 3 + c], b = v[j * 3 + c];
+            float value = smooth ? Mth.catmullrom(u, v[before * 3 + c], a, b, v[after * 3 + c]) : Mth.lerp(u, a, b);
+            if (c == 0) out.x = value; else if (c == 1) out.y = value; else out.z = value;
+        }
+    }
+
+    /** Draws the whole model in the current (ModelPart-style) model space. */
+    public void render(PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) {
+        for (int root : roots) renderBone(root, stack, vertices, pose, light, overlay, color);
+    }
+    private void renderBone(int i, PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) {
+        Bone bone = bones[i];
+        stack.pushPose();
+        transform(i, stack, pose);
+        if (pose.scale[i * 3] != 0 || pose.scale[i * 3 + 1] != 0 || pose.scale[i * 3 + 2] != 0) {
+            PoseStack.Pose last = stack.last();
+            float[] q = bone.quads;
+            for (int k = 0; k < q.length; k += QUAD) {
+                for (int corner = 0; corner < 4; corner++) {
+                    int at = k + corner * 5;
+                    vertices.addVertex(last, q[at] / 16F, q[at + 1] / 16F, q[at + 2] / 16F).setColor(color).setUv(q[at + 3], q[at + 4])
+                            .setOverlay(overlay).setLight(light).setNormal(last, q[k + 20], q[k + 21], q[k + 22]);
+                }
+            }
+            for (int child : bone.children) renderBone(child, stack, vertices, pose, light, overlay, color);
+        }
+        stack.popPose();
+    }
+    private void transform(int i, PoseStack stack, Pose pose) {
+        Bone bone = bones[i];
+        stack.translate((bone.px + pose.pos[i * 3]) / 16F, (bone.py + pose.pos[i * 3 + 1]) / 16F, (bone.pz + pose.pos[i * 3 + 2]) / 16F);
+        float rx = bone.rx + pose.rot[i * 3], ry = bone.ry + pose.rot[i * 3 + 1], rz = bone.rz + pose.rot[i * 3 + 2];
+        if (rx != 0 || ry != 0 || rz != 0) stack.mulPose(new Quaternionf().rotationZYX(rz, ry, rx));
+        float sx = pose.scale[i * 3], sy = pose.scale[i * 3 + 1], sz = pose.scale[i * 3 + 2];
+        if (sx != 1 || sy != 1 || sz != 1) stack.scale(sx, sy, sz);
+    }
+    /** Moves {@code stack} to the pivot of {@code bone} (through all its parents), as posed. */
+    public void transformTo(PoseStack stack, Pose pose, int bone) {
+        if (bone < 0) return;
+        int[] chain = new int[bones.length];
+        int n = 0;
+        for (int b = bone; b >= 0; b = bones[b].parent) chain[n++] = b;
+        for (int k = n - 1; k >= 0; k--) transform(chain[k], stack, pose);
+    }
+}

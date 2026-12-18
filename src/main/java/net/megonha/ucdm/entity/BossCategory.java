@@ -9,7 +9,7 @@ public enum BossCategory {
     public static BossCategory of(Entity entity) {
         if (entity instanceof MaterNaturaGaiaEntity || entity instanceof MonochromaticEntity || entity instanceof ElectroniteEntity
                 || entity instanceof PyrotitanEntity || entity instanceof AerocolossusEntity) return ELEMENTAL_GUARDIANS;
-        if (entity instanceof MadeInSauronEntity || entity instanceof NexusDrakeEntity || entity instanceof SaurophaganaxEntity) return ANOMALIES;
+        if (entity instanceof MadeInSauronEntity || entity instanceof NexusDrakeEntity || entity instanceof SaurophaganaxEntity || entity instanceof SagekiEntity) return ANOMALIES;
         if (entity instanceof ZasworderEntity) return PRIMORDIAL_DEMONS;
         if (entity instanceof MothokEntity || entity instanceof LushfiendEntity || entity instanceof KingLurkerEntity
                 || entity instanceof XalthurionEntity || entity instanceof LordGolemEntity) return ELDERS;

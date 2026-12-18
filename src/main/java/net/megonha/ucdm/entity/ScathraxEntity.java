@@ -52,7 +52,7 @@ import org.joml.Vector3f;
  * seize from the surrounding pools. It regenerates fastest of the five Pentagon Demons, every victim it kills becomes
  * a pool of black blood it drains to heal, and every wound it deals binds the victim's regeneration to it.
  */
-public class ScathraxEntity extends Monster {
+public class ScathraxEntity extends Monster implements BloodCaster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.SCATHRAX, deathAnimation); }
@@ -128,7 +128,7 @@ public class ScathraxEntity extends Monster {
         return level().clip(new ClipContext(position().add(0, 2, 0), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
     /** Every wound Scathrax deals binds the victim's regeneration to it (Contamination). */
-    public boolean harm(LivingEntity victim, float damage) {
+    @Override public boolean harm(LivingEntity victim, float damage) {
         boolean hit = victim.hurt(damageSources().mobAttack(this), damage);
         if (hit && Config.SCATHRAX.passive("contamination")) RegenerativeBondEffect.apply(victim, this, BOND_TICKS);
         if (hit && level() instanceof ServerLevel server)

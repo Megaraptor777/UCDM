@@ -62,6 +62,21 @@ public final class SlashVisualRenderer {
 
         // The cut left in space: a black tear outlined in white, so it reads against both bright and dark backgrounds.
         Vec3 origin = payload.origin();
+        if (payload.style() == SlashVisualPayload.INVISIBLE) {   // nothing to see but a hairline seam where space was cut, and a shiver across it
+            if (travel > 0.3) {
+                Vec3[] path = new Vec3[17];
+                for (int i = 0; i < path.length; i++) path[i] = origin.add(forward.scale(travel * i / (path.length - 1)));
+                rift(vertices, matrix, camera, path, 0.025 * open, Math.min(1, open * 1.5F) * 0.5F, true, payload.style());
+            }
+            float shiver = Math.max(0, 1 - Math.abs(age - TRAVEL * 0.5F) / (TRAVEL * 0.6F));
+            if (shiver > 0) {
+                Vec3 at = origin.add(forward.scale(travel));
+                Vec3[] seam = new Vec3[9];
+                for (int i = 0; i < seam.length; i++) seam[i] = at.add(bladeAxis.scale(halfWidth * (-1 + 2.0 * i / (seam.length - 1))));
+                rift(vertices, matrix, camera, seam, 0.03, shiver * 0.35F, true, payload.style());
+            }
+            return;
+        }
         if (travel > 0.3) {
             Vec3[] path = new Vec3[17];
             for (int i = 0; i < path.length; i++) path[i] = origin.add(forward.scale(travel * i / (path.length - 1)));
@@ -103,6 +118,7 @@ public final class SlashVisualRenderer {
     private static int rim(int style, int layer) {
         if (style == SlashVisualPayload.BLOOD) return layer == 0 ? 0xC0101E : layer == 1 ? 0x780410 : 0x0A0003;
         if (style == SlashVisualPayload.DEMON) return layer == 0 ? 0xFFD21E : layer == 1 ? 0xE09A00 : 0x050403;
+        if (style == SlashVisualPayload.INVISIBLE) return layer == 0 ? 0xE6DCFF : layer == 1 ? 0x6A4A8A : 0x000000;
         return layer == 0 ? 0xFFFFFF : layer == 1 ? 0xFAFAFA : 0x000000;
     }
     /** A dimensional tear (or a gash of black blood): wide rim underneath, sharp dark core on top. */

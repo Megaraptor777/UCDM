@@ -1496,5 +1496,829 @@
     "sounds": [
       "ucdm:kakareko_plush_squeak"
     ]
+  },
+  "sageki_ambient": {
+    "subtitle": "subtitles.ucdm.sageki_ambient",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/ambient_1",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_2",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_3",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_4",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_5",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_6",
+        "pitch": 0.75,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/zoglin/idle1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/zoglin/idle2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/zoglin/idle3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "sageki_hurt": {
+    "subtitle": "subtitles.ucdm.sageki_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/hurt_1",
+        "pitch": 0.85,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/hurt_2",
+        "pitch": 0.85,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/hurt_3",
+        "pitch": 0.85,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/hurt_4",
+        "pitch": 0.85,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt1",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt2",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt3",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "sageki_death": {
+    "subtitle": "subtitles.ucdm.sageki_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/death_1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/death_2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/death3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "sageki_roar": {
+    "subtitle": "subtitles.ucdm.sageki_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/roar_1",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/roar_2",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/roar_4",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/roar_5",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/roar1",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/roar2",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/roar3",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/ravager/roar4",
+        "pitch": 0.55,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "sageki_bite": {
+    "subtitle": "subtitles.ucdm.sageki_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/attack1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/attack2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "sageki_slash": {
+    "subtitle": "subtitles.ucdm.sageki_slash",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "pitch": 1.6,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 1.6,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "pitch": 1.6,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "pitch": 1.6,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 1.8,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 1.8,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 1.8,
+        "volume": 0.7,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "sageki_bones": {
+    "subtitle": "subtitles.ucdm.sageki_bones",
+    "sounds": [
+      {
+        "name": "minecraft:block/bone_block/break1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/bone_block/break2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/bone_block/break3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/bone_block/break4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/bone_block/break5",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/cast1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/cast2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "sageki_spikes": {
+    "subtitle": "subtitles.ucdm.sageki_spikes",
+    "sounds": [
+      {
+        "name": "minecraft:block/bone_block/break1",
+        "pitch": 0.35,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:block/bone_block/break2",
+        "pitch": 0.35,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:block/bone_block/break3",
+        "pitch": 0.35,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:block/bone_block/break4",
+        "pitch": 0.35,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:block/bone_block/break5",
+        "pitch": 0.35,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/warden/attack_impact_1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:mob/warden/attack_impact_2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "sageki_puddle": {
+    "subtitle": "subtitles.ucdm.sageki_puddle",
+    "sounds": [
+      {
+        "name": "minecraft:block/mud/break1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break5",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break6",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "sageki_wings": {
+    "subtitle": "subtitles.ucdm.sageki_wings",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings4",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings6",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/flap1",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/flap2",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/flap3",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/flap4",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/flap5",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/phantom/flap6",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "sageki_domain": {
+    "subtitle": "subtitles.ucdm.sageki_domain",
+    "sounds": [
+      {
+        "name": "minecraft:block/sculk_shrieker/shriek1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:block/sculk_shrieker/shriek2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:block/sculk_shrieker/shriek3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "amalgam_ambient": {
+    "subtitle": "subtitles.ucdm.amalgam_ambient",
+    "sounds": [
+      {
+        "name": "minecraft:mob/zoglin/idle1",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/zoglin/idle2",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/zoglin/idle3",
+        "pitch": 0.45,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "amalgam_hurt": {
+    "subtitle": "subtitles.ucdm.amalgam_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/zoglin/hurt1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.7,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.7,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.7,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.7,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "amalgam_death": {
+    "subtitle": "subtitles.ucdm.amalgam_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/zoglin/death1",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/death2",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/zoglin/death3",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break1",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break2",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break3",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break4",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break5",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break6",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "amalgam_launch": {
+    "subtitle": "subtitles.ucdm.amalgam_launch",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.4,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/wither/shoot",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "amalgam_squelch": {
+    "subtitle": "subtitles.ucdm.amalgam_squelch",
+    "sounds": [
+      {
+        "name": "minecraft:block/honeyblock/break1",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/honeyblock/break2",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/honeyblock/break3",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/honeyblock/break4",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/honeyblock/break5",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break1",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break2",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break3",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break4",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break5",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:block/mud/break6",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "attenuation_distance": 96
+      }
+    ]
   }
 }

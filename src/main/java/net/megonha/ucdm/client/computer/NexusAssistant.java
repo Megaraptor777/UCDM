@@ -81,7 +81,7 @@ public final class NexusAssistant {
             case "monochromatic", "gaia", "rocket_tyrant" -> Face.SUSPICIOUS; case "made_in_sauron", "lord_golem", "xalthurion" -> Face.THINKING;
             case "aerocolossus" -> Face.SURPRISED; case "locked" -> Face.SUSPICIOUS; case "home" -> Face.ENERGIZED; case "search" -> Face.CONFUSED;
             case "repolhiso", "koko_seko", "abacaxitos", "pancake", "mm" -> Face.IRRITATED;
-            case "kakareko", "king_lurker", "zasworder", "scathrax", "saurophaganax", "pyrotitan" -> Face.FURIOUS;
+            case "kakareko", "king_lurker", "zasworder", "scathrax", "saurophaganax", "pyrotitan", "sageki_kyiozaki" -> Face.FURIOUS;
             default -> Face.NEUTRAL;
         };
     }

@@ -33,7 +33,7 @@ public final class BossDeath {
 
     public enum Style {
         SAURON(0xFF6020), ZASWORDER(0xFFFFFF), GAIA(0x60E060), MONOCHROMATIC(0xFFF6D8), PENASYD(0xFFD24A), KAKAREKO(0x900010),
-        VANKYU(0x64DCFF), MOTHOK(0xA01818), LUSHFIEND(0x6EC86E), ELECTRONITE(0xC88CFF), SCATHRAX(0x6A0010), NEXUS_DRAKE(0x9B4DFF), DRYOSKEL(0x5BD12E), KING_LURKER(0xFF8A1C), XALTHURION(0xFFC81E), LORD_GOLEM(0x3CF0FF), SAUROPHAGANAX(0xFF6A1C), PYROTITAN(0xFF7A1C), AEROCOLOSSUS(0xB48CFF), ROCKET_TYRANT(0x8A3CE0);
+        VANKYU(0x64DCFF), MOTHOK(0xA01818), LUSHFIEND(0x6EC86E), ELECTRONITE(0xC88CFF), SCATHRAX(0x6A0010), NEXUS_DRAKE(0x9B4DFF), DRYOSKEL(0x5BD12E), KING_LURKER(0xFF8A1C), XALTHURION(0xFFC81E), LORD_GOLEM(0x3CF0FF), SAUROPHAGANAX(0xFF6A1C), PYROTITAN(0xFF7A1C), AEROCOLOSSUS(0xB48CFF), ROCKET_TYRANT(0x8A3CE0), SAGEKI(0x8A0012);
         final int color;
         Style(int color) { this.color = color; }
     }
@@ -80,6 +80,7 @@ public final class BossDeath {
             case SAUROPHAGANAX -> new ParticleOptions[]{ParticleTypes.FLAME, ParticleTypes.LAVA, SaurophaganaxEntity.ASH, ParticleTypes.LARGE_SMOKE};
             case ROCKET_TYRANT -> new ParticleOptions[]{ParticleTypes.SOUL, ParticleTypes.SQUID_INK, ParticleTypes.REVERSE_PORTAL, ParticleTypes.LARGE_SMOKE};
             case AEROCOLOSSUS -> new ParticleOptions[]{ParticleTypes.CLOUD, ParticleTypes.END_ROD, AerocolossusEntity.VIOLET, ParticleTypes.SOUL_FIRE_FLAME};
+            case SAGEKI -> new ParticleOptions[]{BloodPoolEntity.BLACK_BLOOD, BLOOD, SagekiEntity.BONE, new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.BONE))};
             case PYROTITAN -> new ParticleOptions[]{ParticleTypes.FLAME, ParticleTypes.LAVA, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE,
                     PyrotitanEntity.DUST[PyrotitanEntity.BLACK]};
         };
@@ -99,7 +100,7 @@ public final class BossDeath {
         boss.playSound(SoundEvents.GENERIC_EXPLODE.value(), 3, 0.6F);
         switch (style) {   // a few deaths leave a mark on the world
             case GAIA, LUSHFIEND, DRYOSKEL -> NatureGrowth.grow(server, boss.blockPosition(), 6, 40, true);   // the jungle grows back where it fell
-            case SCATHRAX -> {
+            case SCATHRAX, SAGEKI -> {
                 var pool = UCDM.BLOOD_POOL.get().create(server);
                 if (pool != null) { pool.setup(Direction.UP, (float) (w * 1.2 + 1.5), 400, false, null); pool.moveTo(boss.getX(), boss.getY() + 0.05, boss.getZ()); server.addFreshEntity(pool); }
             }

@@ -19,6 +19,7 @@ public final class BossTargeting {
 
     public static boolean validVictim(Mob boss, LivingEntity victim) {
         return victim.isAlive() && victim.getType() != boss.getType() && !DryoskelRules.serves(victim, boss) && !XalthurionRules.bowsTo(boss, victim)
+                && !SagekiRules.allied(boss, victim)
                 && (!BossCategory.sameFamily(boss, victim) || isAggressor(boss, victim))
                 && (!(victim instanceof MonochromaticEntity) || !net.megonha.ucdm.Config.MONOCHROMATIC.passive("supremacy"))
                 && (victim instanceof Mob || victim instanceof Player)

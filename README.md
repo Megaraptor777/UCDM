@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.37.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.38.3.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.37.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.37.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.38.0**) e uma atualização
+Versão atual: **0.38.3**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.38.4**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.39.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -982,7 +982,7 @@ Decisões a cada 0,5 s, com 3 s iniciais de espera e 1,25 s de pausa global.
 | Prioridade / habilidade | Condição e chance | Recarga | Efeito |
 | --- | --- | --- | --- |
 | 1. Parede Falsa | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Ergue um portal vertical em elipse (7 × 10, contorno de blocos de carvão e interior de blocos de redstone) à sua frente, entra nele e sai de outro portal igual a 7 blocos à frente, atrás ou de um dos lados do alvo. Os blocos substituídos são restaurados. |
-| 2. Pesadelo Enigmático | Alvo a até 32 blocos; 10% | 45 s | Após 1,5 s, leva o alvo e a si mesmo para a dimensão `ucdm:nightmare` por **30 s**. Lá, todas as habilidades causam **5× mais dano**. Depois, ambos voltam às posições de origem; se o alvo morrer ou sair, Kakareko volta mais cedo, sozinho. |
+| 2. Pesadelo Enigmático | Só contra **jogadores**, a até 32 blocos; 10% | 45 s | Após 1,5 s, leva o alvo e a si mesmo para a dimensão `ucdm:nightmare` por **30 s**. Lá, todas as habilidades causam **5× mais dano**. Depois, ambos voltam às posições de origem; se o alvo morrer ou sair, Kakareko volta mais cedo, sozinho. |
 | 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Parede Falsa, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
 | 4. Tempestade do Terror | Alvo a até 40 blocos; 30% | 10 s | Lança dois tornados negros (5 × 10 blocos), com 1 s de intervalo e desvio de até ±18°. Seguem o relevo por 4,5 s; cada um causa **100 de dano** uma vez por vítima e a arremessa para cima numa direção aleatória. |
 | 5. Raio Laser Ocular | Alvo a até 64 blocos; 40% | 9 s | Após 1 s, dispara do olho um feixe vermelho-escuro por 4 s, causando **15 de dano por tick** e ignorando quadros de invulnerabilidade. Toca o som de feixe com pitch 0,6. |
@@ -2009,6 +2009,68 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 `absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## Sageki Kyiozaki, o Deus dos Chupacabras — versões 0.38.0 a 0.38.3
+
+Um chefe novo da família **Anomalias**, ainda **sem método de invocação** (só pelo ovo gerador, na aba de criativo).
+Um chupacabra colossal de carne vermelha vindo de outra dimensão, com pescoço comprido e tentáculos negros e podres nas
+costas. Tem **75% do tamanho do Made In Sauron** como desenhado (1,22× o modelo: ~5,6 blocos de altura e ~11 de
+comprimento) e hitbox de 4 × 5 blocos.
+
+- **Atributos:** 4200 de vida, 400 de dano, 20 de armadura, velocidade 0,5, resistência total a repulsão, rastreia a
+  512 blocos, alcance de 3 blocos. Quebra qualquer bloco menos bedrock para chegar ao alvo. Imune a fogo, explosões,
+  poções, queda, cactos e às próprias habilidades (e os chupacabras dele nunca o ferem, nem ele a eles).
+- **Passivas:** regenera **20/s** (como Gaia); **Absorção de Sangue**: toda vítima dele ou da sua corte vira uma poça
+  de sangue que ele drena a até 24 blocos (30 de cura a cada meio segundo por poça; o triplo enquanto inspira);
+  **Hematófago Interdimensional**: cura **10%** do dano que garras e mordidas realmente causaram; **voo supersônico** (só contra
+  jogadores; contra mobs ele segue a pé ou pelos portais): quando o jogador foge pelo alto, de élitro ou para longe, os tentáculos das costas viram asas, ele quebra a barreira do
+  som e alcança até quem voa de élitro; **corte**: chupacabras selvagens a até 32 blocos passam a servi-lo.
+- **Habilidades:**
+  - **Portais de Sangue:** afunda numa poça e reaparece atrás, dos lados, na frente, **por baixo** do alvo
+    (arremessando-o para cima) ou **caindo de uma poça no ar**.
+  - **Tentáculos Podres:** fica parado e controla **4 tentáculos negros**: chicote (**300**), agarrão (**12** a cada
+    meio segundo por 3 s) ou empurrão (**65** e arremesso).
+  - **Lanças de Sangue:** **8 a 12** lanças de sangue negro numa **coroa em semicírculo** ao redor do corpo, apontadas
+    para o alvo e disparadas uma a uma; **200** cada.
+  - **Cortes Invisíveis Dimensionais:** aponta a mão por **1,3 s** e solta **5 a 11 cortes invisíveis**, cada um
+    em linha reta da mão até o alvo (a mão acompanha o alvo se ele se mover; só se vê uma fenda fina no ar). Cortam
+    blocos (menos bedrock e os blocos do próprio domínio) e tudo no caminho: **500** cada.
+  - **Manipulação Óssea:** telecinese sobre até 8 mobs (nunca jogadores) com **até 100 de vida**: empurra, puxa,
+    arremessa longe, joga para cima ou **esmaga** (4 apertos matam).
+  - **Espinhos Ósseos:** espinhos gigantes de osso sob **até 20 alvos** (e um anel ao redor dele): **500** e paralisia.
+  - **Invocação de Chupacabras:** **8 a 16** chupacabras sobem de poças; sem bônus, imunes aos ataques dele.
+  - **Transfiguração Hematófaga:** mobs (nunca jogadores) com **50 de vida ou menos** viram chupacabras ao toque dele
+    (também nas garradas): um para cada 20 de vida base, **até 6**.
+  - **Defesa Perfeita:** reage a projéteis e golpes pesados virando uma **poça de sangue** por 3,5 s: desvia de
+    **todos os projéteis** e de **50%** dos golpes e anda **65%** mais rápido. Enquanto é poça, **não usa nenhuma
+    habilidade especial** (nem morde ou arranha): a habilidade em andamento é cancelada, os tentáculos que controlava
+    se desfazem e os espinhos da Forma Ideal param até ele se refazer.
+  - **Amálgama Bizarro:** puxa **8 dos seus chupacabras** pelo ar e os funde num **Amálgama** (no máximo 2 vivos).
+  - **Ato Final: Forma Ideal:** abaixo de metade da vida, junta as mãos num selo e fecha uma **esfera de raio 20** de
+    **Sangue-Osso**, um bloco indestrutível. Lá dentro ele fica **30% mais forte, rápido e resistente**. O chão
+    lá dentro vira **bloco de verruga do Nether**, espalhando-se a partir dele enquanto a esfera fecha, e a cada um ou dois
+    segundos de 1 a 3 espinhos de osso (300) brotam de **pontos aleatórios** desse chão (o chão borbulha um instante antes,
+    dá para desviar); só de vez em quando um mira bem embaixo de alguém. Os espinhos só ferem quem está dentro. Dura até **30 s** e acaba antes se todos lá dentro
+    morrerem; nenhuma habilidade dele quebra a casca nem o chão de verruga; os blocos que a esfera e o chão de verruga substituíram voltam ao normal (inclusive se o mundo fechar no meio).
+  - Também usa as animações originais do modelo: garra, mordida, investida, salto e o fôlego que suga as poças.
+- **Amálgama Bizarro** (320 de vida, 8 de armadura): um monte de carne em degraus com 8 cabeças de chupacabra
+  mordendo para fora, ossos atravessados e dois braços-tentáculo. Muito lento e **sem ataque físico**. Dispara
+  chupacabras **como morteiro** (a explosão causa **60** ao alvo e nunca fere o chupacabra), puxa com os tentáculos
+  **animais com menos de 40 de vida** para dentro da carne (vira munição) e **contamina** os mobs a até 6 blocos:
+  quem morrer contaminado volta como chupacabra da corte. Ao morrer, se desfaz em 3 chupacabras.
+- Danos configuráveis em `ucdm-bosses.toml`, seção `sageki_kyiozaki` (`tentacle_whip`, `tentacle_grab`,
+  `tentacle_push`, `blood_spear`, `invisible_slash`, `bone_spikes`, `domain_spikes`, `amalgam_mortar`,
+  `pool_absorption`, `hematophagy_percent`, `domain_bonus_percent`, `puddle_speed`, `bone_max_health`,
+  `transfigure_max_health`) e passivas `blood_absorption`, `hematophagy`, `supersonic_flight`, `chupacabra_court` e
+  `perfect_defense`.
+- **Modelo:** `Recursos/sageki/Sageki.bbmodel` (o modelo enviado, com a textura original intocada) ganhou 14
+  animações novas (`animacoes.py`: portal, lanças, corte, telecinese, espinhos, invocação, transfiguração, poça,
+  amálgama, selo, voo e morte). O Amálgama é gerado por `amalgama.py` (geometria, textura sem ruído e 7 animações).
+  `exportar.py` converte os dois para `assets/ucdm/bbmodel/*.json`, desenhados por um renderizador próprio
+  (`client/bb/BbModel`), que aceita UV por face e cubos girados em vários eixos. Barra de chefe, ovos, o bloco de
+  Sangue-Osso e o rabisco do Bestiário Torto saem de `gerar_extras.py`.
+- **Sons:** composições de sons do Minecraft (Mojang) com outro tom: warden, ravager, zoglin, slime, blocos de osso,
+  lama e mel, asas do Ender Dragon e do phantom, sculk shrieker, wither e evocador.
 
 ## Reator no JEI — versão 0.37.1
 

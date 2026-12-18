@@ -221,7 +221,7 @@ public class NexusDrakeGameTests {
     public static void everyBossHasAnAdvancement(GameTestHelper helper) {
         var advancements = helper.getLevel().getServer().getAdvancements();
         for (String id : new String[]{"root", "kakareko", "penasyd", "scathrax", "dryoskel", "vankyu", "zasworder", "mothok", "lushfiend", "king_lurker", "xalthurion", "lord_golem", "nexus_drake",
-                "saurophaganax", "made_in_sauron", "gaia", "electronite", "pyrotitan", "aerocolossus", "monochromatic", "rocket_tyrant"})
+                "saurophaganax", "made_in_sauron", "gaia", "electronite", "pyrotitan", "aerocolossus", "monochromatic", "rocket_tyrant", "sageki_kyiozaki"})
             helper.assertTrue(advancements.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "bosses/" + id)) != null, "Missing advancement bosses/" + id);
         helper.succeed();
     }

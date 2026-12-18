@@ -344,6 +344,10 @@ tasks.named('processResources').configure {
         include '*.png'
         into 'assets/ucdm/textures/item'
     }
+    // Sageki Kyiozaki and the Bizarre Amalgam: the models' textures (Recursos/sageki/exportar.py and amalgama.py), eggs and the bloodbone block (gerar_extras.py)
+    from('Recursos/sageki/texturas') { include '*.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/sageki/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/sageki/bloco') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Update 0.32.0: totems of the Pentagon demons, Bogaras scale, nuggets, lurker hide and the banana wood (Recursos/update_032/texturas.py)
     from('Recursos/update_032/item') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/update_032/wood') { include '**/*.png'; into 'assets/ucdm/textures' }

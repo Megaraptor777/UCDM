@@ -127,6 +127,9 @@ public final class Specimens {
                     "made_in_sauron", "nexus_drake", "lord_golem"),
             boss("made_in_sauron", UCDM.SAURON, "anomalies", 8, UCDM.SAURON_SPAWN_EGG, List.of(UCDM.SAURON_EYE, UCDM.SAURON_SCALE),
                     "nexus_drake", "zasworder", "vankyu"),
+            boss("sageki_kyiozaki", UCDM.SAGEKI, "anomalies", 10, UCDM.SAGEKI_EGG,
+                    List.of(UCDM.CHUPACABRA_FANG, () -> Items.BONE_BLOCK, () -> Items.NETHERITE_SCRAP, () -> Items.ROTTEN_FLESH),
+                    "chupacabra", "amalgam", "scathrax", "made_in_sauron"),
             boss("gaia", UCDM.GAIA, "elemental_guardians", 9, UCDM.GAIA_EGG, List.of(UCDM.GAIA_GEM), "monochromatic", "electronite", "lushfiend", "dryoskel"),
             boss("electronite", UCDM.ELECTRONITE, "elemental_guardians", 9, UCDM.ELECTRONITE_EGG, List.of(UCDM.ELECTRONITE_CPU),
                     "gaia", "monochromatic", "nexus_drake", "bogaras"),
@@ -142,6 +145,8 @@ public final class Specimens {
             boss("monochromatic", UCDM.MONOCHROMATIC, "elemental_guardians", 10, UCDM.MONOCHROMATIC_EGG, List.of(UCDM.CHROMATIC_SPIKE), "gaia", "electronite"),
             new Specimen("nexus_drone", UCDM.NEXUS_DRONE, Kind.MINION, "anomalies", 3, () -> Items.REDSTONE,
                     List.of(() -> Items.IRON_INGOT, () -> Items.REDSTONE, () -> Items.GLOWSTONE_DUST), List.of("nexus_drake", "electronite")),
+            new Specimen("amalgam", UCDM.AMALGAM, Kind.MINION, "anomalies", 6, UCDM.AMALGAM_EGG,
+                    List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, UCDM.CHUPACABRA_FANG), List.of("sageki_kyiozaki", "chupacabra")),
             new Specimen("megahorn", UCDM.MEGAHORN, Kind.MINION, "elders", 5, UCDM.MEGAHORN_EGG,
                     List.of(() -> Items.SPIDER_EYE, () -> Items.GUNPOWDER, () -> Items.LEATHER), List.of("king_lurker", "grim_lurker", "jumpy_lurker")));
 

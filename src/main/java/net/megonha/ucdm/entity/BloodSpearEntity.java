@@ -41,7 +41,8 @@ public class BloodSpearEntity extends Entity {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STATE, STAGED); builder.define(GREAT, false); builder.define(ORBIT_CENTER, -1); builder.define(ORBIT_PHASE, 0F);
     }
-    public void setup(ScathraxEntity caster, float damage, boolean great) { owner = caster.getUUID(); this.damage = damage; entityData.set(GREAT, great); }
+    /** {@code caster} is Scathrax or Sageki Kyiozaki (any {@link BloodCaster}). */
+    public void setup(net.minecraft.world.entity.Mob caster, float damage, boolean great) { owner = caster.getUUID(); this.damage = damage; entityData.set(GREAT, great); }
     public boolean isGreat() { return entityData.get(GREAT); }
     public int state() { return entityData.get(STATE); }
     public void orbit(ScathraxEntity center, double phase) {
@@ -67,6 +68,8 @@ public class BloodSpearEntity extends Entity {
         homingTarget = isGreat() && target != null ? target.getUUID() : null;
         aim(direction); hurtMarked = true;
     }
+    /** Held spears can be turned to face their prey before they fly. */
+    public void point(Vec3 direction) { if (direction.lengthSqr() > 1.0E-6) aim(direction); }
     private void aim(Vec3 direction) {
         yRotO = getYRot(); xRotO = getXRot();
         setYRot((float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90);
@@ -80,7 +83,7 @@ public class BloodSpearEntity extends Entity {
             if (state() == FLYING) { trail.addFirst(position()); while (trail.size() > TRAIL_LENGTH) trail.removeLast(); } else trail.clear();
             return;
         }
-        if (owner == null || !(server.getEntity(owner) instanceof ScathraxEntity caster) || !caster.isAlive()) { discard(); return; }
+        if (owner == null || !(server.getEntity(owner) instanceof net.minecraft.world.entity.Mob caster) || !(caster instanceof BloodCaster blood) || !caster.isAlive()) { discard(); return; }
         if (state() != FLYING) return;
         Vec3 motion = getDeltaMovement();
         if (homingTarget != null && server.getEntity(homingTarget) instanceof LivingEntity target && target.isAlive()) {
@@ -98,7 +101,7 @@ public class BloodSpearEntity extends Entity {
             var body = victim.getBoundingBox().inflate(reach);
             if (body.contains(start) || body.clip(start, end).isPresent()) {
                 victim.invulnerableTime = 0;
-                caster.harm(victim, damage);
+                blood.harm(victim, damage);
                 splash(server, victim.position().add(0, victim.getBbHeight() / 2, 0));
                 discard(); return;
             }
@@ -113,6 +116,7 @@ public class BloodSpearEntity extends Entity {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
             if (!server.hasChunkAt(pos)) continue;
             BlockState state = server.getBlockState(pos);
+            if (owner != null && server.getEntity(owner) instanceof SagekiEntity sageki && sageki.domainProtects(pos, state)) continue;   // never through his own domain
             if (ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null) server.destroyBlock(pos, false, this);
         }
     }

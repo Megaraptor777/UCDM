@@ -62,13 +62,13 @@ public final class ScathraxRenderers {
     }
 
     // --- Shared geometry helpers ---
-    private static float brightness(int light) { return 0.35F + 0.65F * Math.max(LightTexture.block(light), LightTexture.sky(light)) / 15F; }
+    static float brightness(int light) { return 0.35F + 0.65F * Math.max(LightTexture.block(light), LightTexture.sky(light)) / 15F; }
     /** Two axes perpendicular to {@code normal}. */
-    private static Vec3[] basis(Vec3 normal) {
+    static Vec3[] basis(Vec3 normal) {
         Vec3 a = Math.abs(normal.y) > 0.9 ? new Vec3(1, 0, 0) : normal.cross(new Vec3(0, 1, 0)).normalize();
         return new Vec3[]{a, normal.cross(a).normalize()};
     }
-    private static Vec3[] ring(Vec3 center, Vec3 direction, double radius, int sides, double twist) {
+    static Vec3[] ring(Vec3 center, Vec3 direction, double radius, int sides, double twist) {
         Vec3[] axes = basis(direction.normalize());
         Vec3[] points = new Vec3[sides];
         for (int i = 0; i < sides; i++) {
@@ -77,18 +77,18 @@ public final class ScathraxRenderers {
         }
         return points;
     }
-    private static void band(VertexConsumer vertices, Matrix4f matrix, Vec3[] a, Vec3[] b, int r, int g, int bl, int alpha) {
+    static void band(VertexConsumer vertices, Matrix4f matrix, Vec3[] a, Vec3[] b, int r, int g, int bl, int alpha) {
         for (int i = 0; i < a.length; i++) {
             int j = (i + 1) % a.length;
             vertex(vertices, matrix, a[i], r, g, bl, alpha); vertex(vertices, matrix, b[i], r, g, bl, alpha);
             vertex(vertices, matrix, b[j], r, g, bl, alpha); vertex(vertices, matrix, a[j], r, g, bl, alpha);
         }
     }
-    private static void vertex(VertexConsumer vertices, Matrix4f matrix, Vec3 p, int r, int g, int b, int alpha) {
+    static void vertex(VertexConsumer vertices, Matrix4f matrix, Vec3 p, int r, int g, int b, int alpha) {
         vertices.addVertex(matrix, (float) p.x, (float) p.y, (float) p.z).setColor(r, g, b, alpha);
     }
     /** A tapering tube along a polyline: radius from {@code r0} at the start to {@code r1} at the end. */
-    private static void tube(VertexConsumer vertices, Matrix4f matrix, Vec3[] path, double r0, double r1, float light, int glowEvery) {
+    static void tube(VertexConsumer vertices, Matrix4f matrix, Vec3[] path, double r0, double r1, float light, int glowEvery) {
         Vec3[] previous = null;
         for (int s = 0; s < path.length; s++) {
             Vec3 dir = path[Math.min(path.length - 1, s + 1)].subtract(path[Math.max(0, s - 1)]);
@@ -110,12 +110,17 @@ public final class ScathraxRenderers {
             float age = pool.tickCount + partial, life = pool.life();
             float open = Math.min(1, age / 8F) * Math.min(1, Math.max(0, (life - age) / 10F));
             if (open <= 0) return;
-            Direction dir = pool.normal();
-            Vec3 normal = Vec3.atLowerCornerOf(dir.getNormal());
+            drawPool(pose, buffers, Vec3.atLowerCornerOf(pool.normal().getNormal()), pool.radius() * open, age, pool.getId() * 31L);
+        }
+        @Override public ResourceLocation getTextureLocation(BloodPoolEntity entity) { return TEXTURE; }
+        @Override public boolean shouldRender(BloodPoolEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) { return true; }
+    }
+    /** A pool of black blood with a crimson rim and a glossy ripple, lying on the surface whose outward normal is given. */
+    static void drawPool(PoseStack pose, MultiBufferSource buffers, Vec3 normal, double radius, float age, long seed) {
+        {
             Vec3[] axes = basis(normal);
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE); Matrix4f matrix = pose.last().pose();
-            double radius = pool.radius() * open;
-            int sides = 24; long seed = pool.getId() * 31L;
+            int sides = 24;
             Vec3 center = normal.scale(0.03);
             Vec3[] edge = new Vec3[sides], inner = new Vec3[sides];
             for (int i = 0; i < sides; i++) {
@@ -148,8 +153,6 @@ public final class ScathraxRenderers {
                 vertex(vertices, matrix, wave2[j], 190, 30, 45, alpha); vertex(vertices, matrix, wave[j], 190, 30, 45, alpha);
             }
         }
-        @Override public ResourceLocation getTextureLocation(BloodPoolEntity entity) { return TEXTURE; }
-        @Override public boolean shouldRender(BloodPoolEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) { return true; }
     }
 
     // --- Spike ---

@@ -38,6 +38,7 @@ public final class BossBarStyles {
         style("lushfiend", 0x6EC86E, 0.2F);
         style("electronite", 0xC08CFF, 1.0F);   // current racing along the circuit
         style("scathrax", 0xD01428, 0.35F);     // black blood oozing
+        style("sageki_kyiozaki", 0x8A0012, 0.5F);   // black blood and bone
         style("nexus_drake", 0xB27CFF, 0.9F);   // pulses racing along the violet circuit
         style("dryoskel", 0x7BE04A, 0.25F);     // venom seeping along rotten bark
         style("king_lurker", 0xFFB43C, 0.5F);   // molten gold rippling under dark chitin

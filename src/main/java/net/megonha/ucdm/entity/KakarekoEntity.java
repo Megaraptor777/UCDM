@@ -194,7 +194,7 @@ public class KakarekoEntity extends Monster {
         double distance = distanceTo(target);
         boolean realBoss = !isClone(), canTravel = realBoss && !isDream() && level().dimension() != NightmareRealm.LEVEL;
         if ((distance > 20 || !super.hasLineOfSight(target)) && ready(FALSE_WALL) && random.nextFloat() < 0.6) begin(FALSE_WALL, 160);
-        else if (canTravel && distance <= 32 && ready(NIGHTMARE) && random.nextFloat() < 0.1) begin(NIGHTMARE, 900);
+        else if (canTravel && target instanceof Player && distance <= 32 && ready(NIGHTMARE) && random.nextFloat() < 0.1) begin(NIGHTMARE, 900);   // only players are dragged into the nightmare
         else if (realBoss && distance <= 40 && ready(CLONING) && random.nextFloat() < 0.2) begin(CLONING, 700);
         else if (distance <= 40 && ready(TORNADO) && random.nextFloat() < 0.3) begin(TORNADO, 200);
         else if (distance <= 64 && ready(LASER) && random.nextFloat() < 0.4) begin(LASER, 180);
@@ -228,7 +228,7 @@ public class KakarekoEntity extends Monster {
             case FALSE_WALL -> { if (castTicks == 5 && !startWall(server, target)) endCast(); }
             case NIGHTMARE -> {
                 if (castTicks % 2 == 0) server.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + 1, target.getZ(), 8, 0.6, 1, 0.6, 0.02);
-                if (castTicks == 30) { endCast(); startNightmare(server, target); }
+                if (castTicks == 30) { endCast(); if (target instanceof Player) startNightmare(server, target); }
             }
             default -> endCast();
         }
@@ -382,6 +382,7 @@ public class KakarekoEntity extends Monster {
 
     // --- Enigmatic Nightmare ---
     void startNightmare(ServerLevel server, LivingEntity target) {
+        if (!(target instanceof Player)) return;
         ServerLevel nightmare = server.getServer().getLevel(NightmareRealm.LEVEL); if (nightmare == null) return;
         BlockPos center = NightmareRealm.buildArena(nightmare, getUUID());
         NightmareRealm.rememberReturn(target, getUUID());

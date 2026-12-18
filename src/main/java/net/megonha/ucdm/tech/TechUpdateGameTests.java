@@ -208,7 +208,7 @@ public class TechUpdateGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "tech_specimens")
     public static void theDatabaseCatalogsEveryMobOfTheMod(GameTestHelper helper) {
-        helper.assertTrue(Specimens.ALL.size() == 63, "41 creatures, 20 bosses, the drone and the Megahorn, got " + Specimens.ALL.size());
+        helper.assertTrue(Specimens.ALL.size() == 65, "41 creatures, 21 bosses, the drone, the Megahorn and the Amalgam, got " + Specimens.ALL.size());
         for (var specimen : Specimens.ALL) {
             helper.assertTrue(Specimens.of(specimen.entityType()).orElseThrow() == specimen, "Lookup by type for " + specimen.id());
             for (String other : specimen.related()) helper.assertTrue(Specimens.byId(other).isPresent(), specimen.id() + " links to an unknown page " + other);

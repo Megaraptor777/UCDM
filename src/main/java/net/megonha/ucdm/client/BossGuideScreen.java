@@ -19,9 +19,9 @@ public class BossGuideScreen extends Screen {
     private static final ResourceLocation DOODLES = ResourceLocation.fromNamespaceAndPath("ucdm", "textures/gui/boss_guide.png");
     /** From the weakest to the strongest; CELLS gives each one's doodle in the atlas (4 per row). */
     private static final String[] BOSSES = {"rocket_tyrant", "kakareko", "penasyd", "scathrax", "dryoskel", "vankyu", "zasworder", "mothok", "lushfiend", "king_lurker",
-            "xalthurion", "lord_golem", "nexus_drake", "saurophaganax", "made_in_sauron", "gaia", "electronite", "pyrotitan", "aerocolossus", "monochromatic"};
-    private static final int[] CELLS = {18, 0, 1, 2, 12, 3, 4, 5, 6, 13, 14, 15, 7, 16, 8, 9, 10, 17, 19, 11};
-    private static final int CELL_W = 96, CELL_H = 64, ATLAS_W = 384, ATLAS_H = 320, TEXT_WIDTH = 114;
+            "xalthurion", "lord_golem", "nexus_drake", "saurophaganax", "made_in_sauron", "sageki_kyiozaki", "gaia", "electronite", "pyrotitan", "aerocolossus", "monochromatic"};
+    private static final int[] CELLS = {18, 0, 1, 2, 12, 3, 4, 5, 6, 13, 14, 15, 7, 16, 8, 20, 9, 10, 17, 19, 11};
+    private static final int CELL_W = 96, CELL_H = 64, ATLAS_W = 384, ATLAS_H = 384, TEXT_WIDTH = 114;
     private static final float SMALL = 0.8F;
     private int page;
     private PageButton forward, back;

@@ -437,6 +437,45 @@ public class UCDM {
             AEROCOLOSSUS_TORNADO_SOUND = electroniteSound("aerocolossus_tornado"),
             AEROCOLOSSUS_SOUL_TORNADO = electroniteSound("aerocolossus_soul_tornado"),
             AEROCOLOSSUS_SUMMON = electroniteSound("aerocolossus_summon");
+    // ---- Sageki Kyiozaki, an Anomaly, and his Bizarre Amalgam ----
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SagekiEntity>> SAGEKI = ENTITIES.register("sageki_kyiozaki",
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.SagekiEntity::new, MobCategory.MONSTER).sized(4.0F, 5.0F).eyeHeight(4.4F).fireImmune()
+                    .clientTrackingRange(32).updateInterval(1).build("ucdm:sageki_kyiozaki"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.AmalgamEntity>> AMALGAM = ENTITIES.register("amalgam",
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.AmalgamEntity::new, MobCategory.MONSTER).sized(3.2F, 3.6F).eyeHeight(3.0F)
+                    .clientTrackingRange(16).build("ucdm:amalgam"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.RottenTentacleEntity>> ROTTEN_TENTACLE = ENTITIES.register("rotten_tentacle",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.RottenTentacleEntity>of(net.megonha.ucdm.entity.RottenTentacleEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune()
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:rotten_tentacle"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BoneSpikeEntity>> BONE_SPIKE = ENTITIES.register("bone_spike",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.BoneSpikeEntity>of(net.megonha.ucdm.entity.BoneSpikeEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).fireImmune()
+                    .clientTrackingRange(16).updateInterval(20).build("ucdm:bone_spike"));
+    public static final DeferredItem<DeferredSpawnEggItem> SAGEKI_EGG = ITEMS.register("sageki_kyiozaki_spawn_egg",
+            () -> new DeferredSpawnEggItem(SAGEKI, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> AMALGAM_EGG = ITEMS.register("amalgam_spawn_egg",
+            () -> new DeferredSpawnEggItem(AMALGAM, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
+    /** The shell of Sageki's Ideal Form: unbreakable, and gone as soon as no domain holds it. */
+    public static final DeferredBlock<net.megonha.ucdm.entity.BloodboneBlock> BLOODBONE = BLOCKS.register("bloodbone",
+            () -> new net.megonha.ucdm.entity.BloodboneBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_RED)
+                    .strength(-1.0F, 3600000.0F).noLootTable().sound(net.minecraft.world.level.block.SoundType.BONE_BLOCK).lightLevel(state -> 3)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).isValidSpawn((state, level, pos, type) -> false)));
+    /** Vanilla sounds (the Warden, the Ravager, the Zoglin, slimes, bone blocks, the Ender Dragon's wings), pitched and layered in sounds.json. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAGEKI_AMBIENT = electroniteSound("sageki_ambient"),
+            SAGEKI_HURT = electroniteSound("sageki_hurt"),
+            SAGEKI_DEATH = electroniteSound("sageki_death"),
+            SAGEKI_ROAR = electroniteSound("sageki_roar"),
+            SAGEKI_BITE = electroniteSound("sageki_bite"),
+            SAGEKI_SLASH = electroniteSound("sageki_slash"),
+            SAGEKI_BONES = electroniteSound("sageki_bones"),
+            SAGEKI_SPIKES = electroniteSound("sageki_spikes"),
+            SAGEKI_PUDDLE = electroniteSound("sageki_puddle"),
+            SAGEKI_WINGS = electroniteSound("sageki_wings"),
+            SAGEKI_DOMAIN = electroniteSound("sageki_domain"),
+            AMALGAM_AMBIENT = electroniteSound("amalgam_ambient"),
+            AMALGAM_HURT = electroniteSound("amalgam_hurt"),
+            AMALGAM_DEATH = electroniteSound("amalgam_death"),
+            AMALGAM_LAUNCH = electroniteSound("amalgam_launch"),
+            AMALGAM_SQUELCH = electroniteSound("amalgam_squelch");
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.CarbonizedEffect> CARBONIZED = MOB_EFFECTS.register("carbonized",
             net.megonha.ucdm.entity.CarbonizedEffect::new);
     public static final DeferredHolder<SoundEvent, SoundEvent> SAUROPHAGANAX_AMBIENT = electroniteSound("saurophaganax_ambient"),
@@ -637,7 +676,7 @@ public class UCDM {
                 output.accept(STEEL_FEATHER.get());                                                                  // Aerocolossus
                 output.accept(net.megonha.ucdm.ritual.Summons.PRISMATIC_PEDESTAL_ITEM.get()); output.accept(CHROMATIC_SPIKE.get());                                                               // Monochromatic
                 for (var egg : byHealth(java.util.List.of(KAKAREKO_EGG, PENASYD_EGG, SCATHRAX_EGG, DRYOSKEL_EGG, VANKYU_EGG, ZASWORDER_EGG, MOTHOK_EGG, LUSHFIEND_EGG,
-                        KING_LURKER_EGG, MEGAHORN_EGG, XALTHURION_EGG, LORD_GOLEM_EGG, NEXUS_DRAKE_EGG, SAUROPHAGANAX_EGG, SAURON_SPAWN_EGG, GAIA_EGG, ELECTRONITE_EGG, PYROTITAN_EGG, AEROCOLOSSUS_EGG, MONOCHROMATIC_EGG, net.megonha.ucdm.entity.BossUpdate.ROCKET_TYRANT_EGG))) output.accept(egg.get());
+                        KING_LURKER_EGG, MEGAHORN_EGG, XALTHURION_EGG, LORD_GOLEM_EGG, NEXUS_DRAKE_EGG, SAUROPHAGANAX_EGG, SAURON_SPAWN_EGG, GAIA_EGG, ELECTRONITE_EGG, PYROTITAN_EGG, AEROCOLOSSUS_EGG, MONOCHROMATIC_EGG, net.megonha.ucdm.entity.BossUpdate.ROCKET_TYRANT_EGG, SAGEKI_EGG, AMALGAM_EGG))) output.accept(egg.get());
             }).build());
 
     /**
@@ -736,6 +775,8 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteEntity::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.RegenerativeBondEffect::onHeal);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.ScathraxEntity::onDeath);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.SagekiRules::onDeath);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.SagekiRules::protectCourt);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.ritual.BloodPentagram::sacrifice);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.BloodPentagram::tick);
         NeoForge.EVENT_BUS.addListener(Config::joined);
@@ -904,6 +945,8 @@ public class UCDM {
         event.put(SAUROPHAGANAX.get(), net.megonha.ucdm.entity.SaurophaganaxEntity.createAttributes().build());
         event.put(PYROTITAN.get(), net.megonha.ucdm.entity.PyrotitanEntity.createAttributes().build());
         event.put(AEROCOLOSSUS.get(), net.megonha.ucdm.entity.AerocolossusEntity.createAttributes().build());
+        event.put(SAGEKI.get(), net.megonha.ucdm.entity.SagekiEntity.createAttributes().build());
+        event.put(AMALGAM.get(), net.megonha.ucdm.entity.AmalgamEntity.createAttributes().build());
         event.put(REPOLHISO.get(), net.megonha.ucdm.entity.RepolhisoEntity.createAttributes().build());
         event.put(ABACAXITOS.get(), net.megonha.ucdm.entity.AbacaxitosEntity.createAttributes().build());
         event.put(CHUPACABRA.get(), net.megonha.ucdm.entity.ChupacabraEntity.createAttributes().build());

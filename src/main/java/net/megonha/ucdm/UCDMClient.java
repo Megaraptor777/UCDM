@@ -96,6 +96,10 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.BLOOD_SPIKE.get(), net.megonha.ucdm.client.ScathraxRenderers.Spike::new);
         event.registerEntityRenderer(UCDM.BLOOD_SPEAR.get(), net.megonha.ucdm.client.ScathraxRenderers.Spear::new);
         event.registerEntityRenderer(UCDM.BLOOD_TENTACLE.get(), net.megonha.ucdm.client.ScathraxRenderers.Tentacle::new);
+        event.registerEntityRenderer(UCDM.SAGEKI.get(), net.megonha.ucdm.client.SagekiRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.AMALGAM.get(), net.megonha.ucdm.client.SagekiRenderers.Amalgam::new);
+        event.registerEntityRenderer(UCDM.ROTTEN_TENTACLE.get(), net.megonha.ucdm.client.SagekiRenderers.Tentacle::new);
+        event.registerEntityRenderer(UCDM.BONE_SPIKE.get(), net.megonha.ucdm.client.SagekiRenderers.Spike::new);
         event.registerEntityRenderer(UCDM.ELECTRONITE.get(), net.megonha.ucdm.client.ElectroniteRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.NEXUS_DRAKE.get(), net.megonha.ucdm.client.NexusDrakeRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.NEXUS_DRONE.get(), net.megonha.ucdm.client.NexusDrakeRenderers.Drone::new);

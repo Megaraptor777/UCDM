@@ -71,6 +71,11 @@ public final class Config {
     public static final BossSettings AEROCOLOSSUS = boss("aerocolossus", 5000, 430, 50, 20,
             new Object[]{"steel_wings", 300, "eye_beam", 125, "cyclones", 200, "drill", 40, "soul_tornado", 500, "soul_heal_percent", 40});
     public static final ModConfigSpec.DoubleValue AEROCOLOSSUS_FLIGHT_SECONDS;
+    public static final BossSettings SAGEKI = boss("sageki_kyiozaki", 4200, 400, 20, 20,
+            new Object[]{"tentacle_whip", 300, "tentacle_grab", 12, "tentacle_push", 65, "blood_spear", 200, "invisible_slash", 500,
+                    "bone_spikes", 500, "domain_spikes", 300, "amalgam_mortar", 60, "pool_absorption", 60, "hematophagy_percent", 10,
+                    "domain_bonus_percent", 30, "puddle_speed", 1.65, "bone_max_health", 100, "transfigure_max_health", 50},
+            "blood_absorption", "hematophagy", "supersonic_flight", "chupacabra_court", "perfect_defense");
     /** Rocket Tyrant stands outside the hierarchy (no universal rules); his numbers are configured like any boss's. */
     public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
@@ -175,6 +180,7 @@ public final class Config {
         if (entity instanceof SaurophaganaxEntity) return SAUROPHAGANAX;
         if (entity instanceof PyrotitanEntity) return PYROTITAN;
         if (entity instanceof AerocolossusEntity) return AEROCOLOSSUS;
+        if (entity instanceof net.megonha.ucdm.entity.SagekiEntity) return SAGEKI;
         if (entity instanceof RocketTyrantEntity) return ROCKET_TYRANT;
         return null;
     }
