@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -70,7 +69,6 @@ public final class MonsterUpdate7 {
         bus.addListener(MonsterUpdate7::attributes);
         bus.addListener(MonsterUpdate7::spawnPlacements);
     }
-    public static void tabItems(CreativeModeTab.Output output) { output.accept(BOONGALONG_SCALE.get()); output.accept(FROZEN_SCALE.get()); }
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(BERINKONG.get(), BerinkongEntity.createAttributes().build());

@@ -6,7 +6,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.megonha.ucdm.block.PepperCropBlock;
@@ -69,8 +68,6 @@ public final class MonsterUpdate5 {
         bus.addListener(MonsterUpdate5::spawnPlacements);
         NeoForge.EVENT_BUS.addListener(MonsterUpdate5::dismount);
     }
-
-    public static void tabItems(CreativeModeTab.Output output) { output.accept(PEPPER.get()); output.accept(STRAWBERRY.get()); }
 
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(SNAKARROT.get(), SnakarrotEntity.createAttributes().build());

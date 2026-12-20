@@ -5,7 +5,6 @@ import java.util.List;
 import net.megonha.ucdm.UCDM;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -13,7 +12,6 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
@@ -80,7 +78,6 @@ public final class Materials {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(UCDM.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, UCDM.MODID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, UCDM.MODID);
     public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, UCDM.MODID);
     public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, GearUpgradeRecipe.Serializer> GEAR_UPGRADE =
             RECIPE_SERIALIZERS.register("gear_upgrade", GearUpgradeRecipe.Serializer::new);
@@ -400,49 +397,9 @@ public final class Materials {
         });
     }
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("materials", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.ucdm.materials"))
-            .withTabsBefore(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "tech"))
-            .icon(() -> MEGANIUM_PICKAXE.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                // Laid out on the tab's nine columns: one row of gear per metal, from meganium to ultracarbon (sword,
-                // shovel, pickaxe, axe, hoe, then the armour); then the storage blocks, and right under each block its
-                // ingot or gem; then the ores, the raw metals and parts, and last the crusher's dusts.
-                for (var item : List.of(
-                        MEGANIUM_SWORD, MEGANIUM_SHOVEL, MEGANIUM_PICKAXE, MEGANIUM_AXE, MEGANIUM_HOE,
-                        MEGANIUM_HELMET, MEGANIUM_CHESTPLATE, MEGANIUM_LEGGINGS, MEGANIUM_BOOTS,
-                        ADAMANTITE_SWORD, ADAMANTITE_SHOVEL, ADAMANTITE_PICKAXE, ADAMANTITE_AXE, ADAMANTITE_HOE,
-                        ADAMANTITE_HELMET, ADAMANTITE_CHESTPLATE, ADAMANTITE_LEGGINGS, ADAMANTITE_BOOTS,
-                        PLATINUM_SWORD, PLATINUM_SHOVEL, PLATINUM_PICKAXE, PLATINUM_AXE, PLATINUM_HOE,
-                        PLATINUM_HELMET, PLATINUM_CHESTPLATE, PLATINUM_LEGGINGS, PLATINUM_BOOTS,
-                        COBALT_SWORD, COBALT_SHOVEL, COBALT_PICKAXE, COBALT_AXE, COBALT_HOE,
-                        COBALT_HELMET, COBALT_CHESTPLATE, COBALT_LEGGINGS, COBALT_BOOTS,
-                        TITANIUM_SWORD, TITANIUM_SHOVEL, TITANIUM_PICKAXE, TITANIUM_AXE, TITANIUM_HOE,
-                        TITANIUM_HELMET, TITANIUM_CHESTPLATE, TITANIUM_LEGGINGS, TITANIUM_BOOTS,
-                        TUNGSTEN_SWORD, TUNGSTEN_SHOVEL, TUNGSTEN_PICKAXE, TUNGSTEN_AXE, TUNGSTEN_HOE,
-                        TUNGSTEN_HELMET, TUNGSTEN_CHESTPLATE, TUNGSTEN_LEGGINGS, TUNGSTEN_BOOTS,
-                        CALIFORNIUM_SWORD, CALIFORNIUM_SHOVEL, CALIFORNIUM_PICKAXE, CALIFORNIUM_AXE, CALIFORNIUM_HOE,
-                        CALIFORNIUM_HELMET, CALIFORNIUM_CHESTPLATE, CALIFORNIUM_LEGGINGS, CALIFORNIUM_BOOTS,
-                        ULTRACARBON_SWORD, ULTRACARBON_SHOVEL, ULTRACARBON_PICKAXE, ULTRACARBON_AXE, ULTRACARBON_HOE,
-                        ULTRACARBON_HELMET, ULTRACARBON_CHESTPLATE, ULTRACARBON_LEGGINGS, ULTRACARBON_BOOTS,
-                        NIOBIUM_SWORD, NIOBIUM_SHOVEL, NIOBIUM_PICKAXE, NIOBIUM_AXE, NIOBIUM_HOE,
-                        NIOBIUM_HELMET, NIOBIUM_CHESTPLATE, NIOBIUM_LEGGINGS, NIOBIUM_BOOTS,
-                        MEGANIUM_BLOCK_ITEM, ADAMANTITE_BLOCK_ITEM, PLATINUM_BLOCK_ITEM, COBALT_BLOCK_ITEM, TITANIUM_BLOCK_ITEM,
-                        TUNGSTEN_BLOCK_ITEM, URANIUM_BLOCK_ITEM, CALIFORNIUM_BLOCK_ITEM, ULTRACARBON_BLOCK_ITEM,
-                        MEGANIUM, ADAMANTITE_INGOT, PLATINUM_INGOT, COBALT_INGOT, TITANIUM_INGOT,
-                        TUNGSTEN_INGOT, URANIUM_INGOT, CALIFORNIUM_INGOT, ULTRACARBON_INGOT,
-                        NIOBIUM_BLOCK_ITEM, NIOBIUM_INGOT,
-                        MEGANIUM_ORE_ITEM, DEEPSLATE_MEGANIUM_ORE_ITEM, ADAMANTITE_ORE_ITEM, PLATINUM_ORE_ITEM, COBALT_ORE_ITEM,
-                        TITANIUM_ORE_ITEM, URANIUM_ORE_ITEM, DEEPSLATE_URANIUM_ORE_ITEM, LIGHTNING_SHARD,
-                        RAW_ADAMANTITE, RAW_PLATINUM, RAW_COBALT, RAW_TITANIUM, RAW_URANIUM,
-                        LIGHTNING_INGOT, CARBON_DUST, CARBON_INGOT, CARBON_FIBER_ROD)) output.accept(item.get());
-                NUGGET_ITEMS.forEach(nugget -> output.accept(nugget.get()));
-                DUST_ITEMS.forEach(dust -> output.accept(dust.get()));
-            }).build());
-
     private Materials() { }
 
     public static void register(IEventBus bus) {
-        BLOCKS.register(bus); ITEMS.register(bus); ARMOR_MATERIALS.register(bus); TABS.register(bus); RECIPE_SERIALIZERS.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); ARMOR_MATERIALS.register(bus); RECIPE_SERIALIZERS.register(bus);
     }
 }

@@ -8,7 +8,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.Rarity;
@@ -70,10 +69,6 @@ public final class MonsterUpdate6 {
         ENTITIES.register(bus); ITEMS.register(bus);
         bus.addListener(MonsterUpdate6::attributes);
         bus.addListener(MonsterUpdate6::spawnPlacements);
-    }
-
-    public static void tabItems(CreativeModeTab.Output output) {
-        output.accept(CLUB_FRAGMENT.get()); output.accept(ANKER_MACE.get()); output.accept(HORN_SHARD.get()); output.accept(GRAPPLING_HOOK.get());
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {

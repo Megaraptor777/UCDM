@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:item/californium_bow",
+  "textures": {
+    "layer0": "ucdm:item/californium_bow_pulling_2"
+  }
+}

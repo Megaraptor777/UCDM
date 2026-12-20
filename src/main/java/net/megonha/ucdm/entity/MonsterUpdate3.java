@@ -13,11 +13,9 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -143,14 +141,6 @@ public final class MonsterUpdate3 {
     }
 
     /** For the Monster Update creative tab, gentlest to deadliest like the rest of it. */
-    public static void tabItems(CreativeModeTab.Output output) {
-        output.accept(BANANA.get()); output.accept(BANANA_SAPLING_ITEM.get()); output.accept(BANANA_STEM_ITEM.get()); output.accept(BANANA_LEAVES_ITEM.get());
-        net.megonha.ucdm.block.BananaWood.tabItems(output);
-        output.accept(CHEWING_GUM.get()); output.accept(ARKARNIS_HIDE.get()); output.accept(LURKER_HIDE.get()); output.accept(WING_FRAGMENT.get());
-        for (var potion : java.util.List.of(LEVITATION_POTION, LONG_LEVITATION_POTION))
-            for (var bottle : java.util.List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW))
-                output.accept(PotionContents.createItemStack(bottle, potion));
-    }
 
     /**
      * Swimming as fast as walking: the ground movement formula (acceleration scaled by the friction it would have on

@@ -82,7 +82,7 @@ public class FieldGuideScreen extends Screen {
             new Entry("stonestake", net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, Disposition.HOSTILE, 5, 4.51F, 6.41F, -0.4F, -0.77F, List.of(() -> Items.COBBLESTONE, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.HORN_SHARD)),
             new Entry("bogaras", UCDM.BOGARAS, UCDM.BOGARAS_EGG, Disposition.HOSTILE, 5, 5.26F, 5.83F, 0.32F, -0.93F, List.of(() -> Items.COD, () -> Items.KELP, UCDM.BOGARAS_SCALE)),
             new Entry("arkarnis", net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG, Disposition.HOSTILE, 5, 5.93F, 5.4F, 0.42F, -0.73F,
-                    List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE)),
+                    List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE, net.megonha.ucdm.arsenal.Arsenal.ARKARNIS_FANG)),
             new Entry("grim_lurker", UCDM.GRIM_LURKER, UCDM.GRIM_LURKER_EGG, Disposition.HOSTILE, 5, 4.03F, 5.44F, 0.14F, -0.71F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)),
             new Entry("mogger", net.megonha.ucdm.entity.MonsterUpdate7.MOGGER, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, Disposition.HOSTILE, 2, 1.25F, 1.35F, -0F, -0.18F, List.of(() -> Items.ICE, () -> Items.SNOWBALL)),

@@ -31,7 +31,6 @@ import net.megonha.ucdm.network.SolarBeamPayload;
 import net.megonha.ucdm.network.ChromaticBeamPayload;
 import net.megonha.ucdm.network.GoldBeamPayload;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.phys.EntityHitResult;
@@ -40,7 +39,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -66,7 +64,6 @@ public class UCDM {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
     public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, MODID);
     public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, MODID);
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, net.minecraft.core.particles.SimpleParticleType> SLEEP_Z =
@@ -622,68 +619,6 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> CHUPACABRA_EGG = ITEMS.register("chupacabra_spawn_egg", () -> new DeferredSpawnEggItem(CHUPACABRA, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> HARKER_EGG = ITEMS.register("harker_spawn_egg", () -> new DeferredSpawnEggItem(HARKER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> GRIM_LURKER_EGG = ITEMS.register("grim_lurker_spawn_egg", () -> new DeferredSpawnEggItem(GRIM_LURKER, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MONSTERS_TAB = TABS.register("monsters", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.ucdm.monsters"))
-            .withTabsBefore(ResourceLocation.fromNamespaceAndPath(MODID, "bosses"))
-            .icon(() -> FIELD_GUIDE.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                // The field guide first, then each creature's drops from the gentlest to the deadliest, then the eggs.
-                output.accept(FIELD_GUIDE.get());
-                output.accept(CABBAGE.get()); output.accept(PINEAPPLE.get());
-                output.accept(CHUPACABRA_FANG.get()); output.accept(CHUPACABRA_DAGGER.get());
-                output.accept(FERTILIZER.get()); output.accept(BOGARAS_SCALE.get()); output.accept(UPSCALE.get()); output.accept(CHEMICAL_U.get()); output.accept(PANCAKE.get()); output.accept(PANCAKE_AXE.get()); output.accept(ORANGE_JUICE.get());
-                for (var potion : java.util.List.of(PARALYSIS_POTION, LONG_PARALYSIS_POTION, TOXIC_PARALYSIS_POTION))
-                    for (var bottle : java.util.List.of(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.Items.SPLASH_POTION, net.minecraft.world.item.Items.LINGERING_POTION))
-                        output.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(bottle, potion));
-                net.megonha.ucdm.entity.MonsterUpdate3.tabItems(output);
-                net.megonha.ucdm.entity.MonsterUpdate5.tabItems(output);
-                net.megonha.ucdm.entity.MonsterUpdate6.tabItems(output);
-                net.megonha.ucdm.entity.MonsterUpdate7.tabItems(output);
-                net.megonha.ucdm.entity.MonsterUpdate8.tabItems(output);
-                net.megonha.ucdm.entity.MonsterUpdate11.tabItems(output);
-                net.megonha.ucdm.entity.BossUpdate.tabItems(output);
-                for (var egg : byHealth(java.util.List.of(REPOLHISO_EGG, KOKO_SEKO_EGG, net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE_EGG, net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX_EGG, ABACAXITOS_EGG, SUKITO_EGG, JUMPY_LURKER_EGG, CHUPACABRA_EGG,
-                        net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS_EGG, net.megonha.ucdm.entity.MonsterUpdate3.MM_EGG, PANCAKE_EGG,
-                        net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK_EGG, net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON_EGG, HARKER_EGG, net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER_EGG, net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT_EGG,
-                        net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS_EGG, net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS_EGG, net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO_EGG, net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX_EGG, net.megonha.ucdm.entity.MonsterUpdate6.ANKER_EGG, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR_EGG, net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG_EGG, net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG_EGG, net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER_EGG, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, BOGARAS_EGG, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG,
-                        GRIM_LURKER_EGG, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG,
-                        net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_EGG, net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_EGG, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG,
-                        net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_EGG, net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD_EGG, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG))) output.accept(egg.get());
-            }).build());
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("bosses", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.ucdm"))
-            .icon(() -> SAURON_EYE.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                // Bosses from the weakest to the strongest, each followed by what summons it and what it leaves behind;
-                // every spawn egg comes last, in the same order.
-                output.accept(BOSS_GUIDE.get());                                                                    // the guide comes first
-                output.accept(NIGHTMARE_CATCHER.get()); output.accept(net.megonha.ucdm.block.KakarekoPlush.ITEM.get()); output.accept(KAKAREKO_TOTEM.get());                         // Kakareko
-                output.accept(PENASYD_TOTEM.get());                                                                     // Penasyd
-                output.accept(net.megonha.ucdm.ritual.BloodPentagram.DAGGER.get()); output.accept(SCATHRAX_TOTEM.get());                                                             // Scathrax
-                output.accept(DRYOSKEL_TOTEM.get());                                                                 // Dryoskel
-                output.accept(COLD_MAGMA_ITEM.get()); output.accept(COLD_FIRE_TOTEM.get());                         // Vankyu
-                output.accept(RUSTED_SWORD.get()); output.accept(RUST.get()); output.accept(RUSTED_METAL_ITEM.get()); output.accept(RUST_GEM.get());   // Zasworder
-                MOTHOK_BLOCK_ITEMS.forEach(item -> output.accept(item.get())); output.accept(MOTHOK_HEART.get());   // Mothok
-                output.accept(LUSHFIEND_FLOWER.get());                                                              // Lushfiend
-                output.accept(KING_LURKER_CROWN.get());                                                             // King Lurker
-                output.accept(net.megonha.ucdm.ritual.Summons.FORBIDDEN_BOOK.get()); output.accept(XALTHURION_HORN.get());   // Xal'thurion
-                output.accept(IDEAL_CORE.get());                                                                    // Lord Golem
-                output.accept(SCORCHING_HEART.get());                                                               // Royal Saurophaganax
-                output.accept(net.megonha.ucdm.lab.MaximusLab.COMPUTER_ITEM.get()); output.accept(net.megonha.ucdm.lab.MaximusLab.CRYO_GLASS_ITEM.get());   // Made In Sauron: its lab
-                output.accept(SAURON_EYE.get()); output.accept(SAURON_SCALE.get());
-                output.accept(SAURON_INGOT.get()); output.accept(SAURON_HELMET.get()); output.accept(SAURON_CHESTPLATE.get());
-                output.accept(SAURON_LEGGINGS.get()); output.accept(SAURON_BOOTS.get());
-                output.accept(net.megonha.ucdm.item.ExtinctionBladeItem.enchantedStack(parameters.holders()));
-                output.accept(GAIA_GEM.get());                                                                      // Mater Natura Gaia
-                output.accept(ELECTRONITE_CPU.get());                                                               // Electronite
-                output.accept(SUPERCOMPUTER_ITEM.get()); output.accept(VORTEX_COMPUTER_ITEM.get()); output.accept(VORTEX_SERVER_RACK_ITEM.get());   // Nexus Drake
-                output.accept(net.megonha.ucdm.tech.TechContent.NEXUS_PROCESSOR.get());
-                output.accept(CHAOTIC_ORB.get());                                                                    // Pyrotitan
-                output.accept(STEEL_FEATHER.get());                                                                  // Aerocolossus
-                output.accept(net.megonha.ucdm.ritual.Summons.PRISMATIC_PEDESTAL_ITEM.get()); output.accept(CHROMATIC_SPIKE.get());                                                               // Monochromatic
-                for (var egg : byHealth(java.util.List.of(KAKAREKO_EGG, PENASYD_EGG, SCATHRAX_EGG, DRYOSKEL_EGG, VANKYU_EGG, ZASWORDER_EGG, MOTHOK_EGG, LUSHFIEND_EGG,
-                        KING_LURKER_EGG, MEGAHORN_EGG, XALTHURION_EGG, LORD_GOLEM_EGG, NEXUS_DRAKE_EGG, SAUROPHAGANAX_EGG, SAURON_SPAWN_EGG, GAIA_EGG, ELECTRONITE_EGG, PYROTITAN_EGG, AEROCOLOSSUS_EGG, MONOCHROMATIC_EGG, net.megonha.ucdm.entity.BossUpdate.ROCKET_TYRANT_EGG, SAGEKI_EGG, AMALGAM_EGG))) output.accept(egg.get());
-            }).build());
 
     /**
      * Spawn eggs from the creature with the least health to the one with the most (base health, as configured for the
@@ -718,7 +653,7 @@ public class UCDM {
         net.megonha.ucdm.block.MoltenGold.register(bus);
         net.megonha.ucdm.ritual.BloodPentagram.register(bus);
         ENTITIES.register(bus);
-        TABS.register(bus);
+        UCDMTabs.register(bus);
         SOUNDS.register(bus);
         MOB_EFFECTS.register(bus);
         POTIONS.register(bus);
@@ -737,6 +672,7 @@ public class UCDM {
         net.megonha.ucdm.entity.BossUpdate.register(bus);
         net.megonha.ucdm.ritual.Summons.register(bus);
         net.megonha.ucdm.lab.MaximusLab.register(bus);
+        net.megonha.ucdm.arsenal.Arsenal.register(bus);
         bus.addListener(this::attributes);
         bus.addListener(this::setup);
         bus.addListener(this::payloads);

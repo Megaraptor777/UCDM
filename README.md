@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.39.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.41.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.39.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.39.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.40.0**) e uma atualização
+Versão atual: **0.41.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.41.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.42.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2009,6 +2009,98 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vi
 `absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
 Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
 `dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+
+## Abas do criativo — versão 0.41.1
+
+As cinco abas antigas (Chefes Primordiais, Monstros, Tecnologia, Materiais e Arsenal) viraram as **oito abas dos
+mods antigos**, nesta ordem: **UCDM: Blocos**, **UCDM: Itens**, **UCDM: Ferramentas**, **UCDM: Armaduras e Armas**,
+**UCDM: Mobs**, **UCDM: Bosses**, **UCDM: Comida** e **UCDM: Tecnologia** (em inglês: Blocks, Items, Tools, Armor and
+Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em linhas de 9, a largura da grade:
+
+- **Colunas dos metais:** em todas as abas os metais seguem a mesma ordem de colunas (meganium, adamantita, platina,
+  cobalto, titânio, tungstênio, califórnio, ultracarbono, nióbio).
+- **Blocos:** blocos de metal; minérios (e o bloco de urânio); a madeira de bananeira; as pedras de Mothok; magma
+  frio, metal enferrujado, runas do Fogo Negro, vidro criogênico e a pelúcia do Kakareko.
+- **Itens:** lingotes; pepitas logo abaixo do seu lingote; metais brutos abaixo da sua pepita (o urânio na primeira
+  coluna), raio e carbono; os drops das criaturas, da mais mansa à mais perigosa; e os pós do triturador.
+- **Ferramentas:** uma linha por ferramenta (picaretas, machados, pás, enxadas), uma coluna por metal; depois o
+  machado de panqueca e o gancho.
+- **Armaduras e Armas:** espadas, capacetes, peitorais, calças e botas, uma linha cada; depois a adaga de
+  Chupacabra, os sabres, a maça do Anker e os arcos, **cada arco debaixo da coluna do seu metal**; por fim a
+  armadura de Made In Sauron e a Lâmina da Extinção.
+- **Mobs:** o guia de campo e os ovos, da criatura com menos vida até a com mais.
+- **Bosses:** o guia de chefes; para cada chefe, do mais fraco ao mais forte (pela vida configurada), o que o invoca
+  e o que ele deixa; e os ovos na mesma ordem.
+- **Comida:** repolho, abacaxi, pimenta, morango, banana, chiclete, panqueca, suco de laranja e Químico U; depois uma
+  linha por poção (paralisia, veneno termojurássico e levitação), em versão normal, arremessável e prolongada.
+- **Tecnologia:** energia (geradores, bateria vazia e cheia, cabos, chave inglesa), máquinas, processadores,
+  rastreador, câmera e terminal (vazio e carregado).
+- Quatro itens aparecem em duas abas de propósito: a pelúcia do Kakareko e o magma frio (Blocos e Bosses), o
+  processador Nexus e a CPU do Electronite (Tecnologia e Bosses). As flechas com poção saíram das abas do UCDM: a aba
+  Combate do próprio Minecraft já lista uma para cada poção.
+- Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
+  porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Estruturas: Toca de Chupacabra e Ninho de Lurkers — versão 0.41.0
+
+Duas estruturas de verdade do Minecraft (molde NBT + *jigsaw*), feitas a partir das
+dungeons antigas da **UCDM Legacy 0.1.8c** (`chupacabra_den` e `lurker_burrow`).
+O `/locate structure` do Minecraft acha as duas.
+
+| Estrutura | Onde | Dentro | Baús |
+|---|---|---|---|
+| **Toca de Chupacabra** (`ucdm:chupacabra_den`) | Superfície de florestas e planícies (uma a cada ~48 chunks) | Morro de pedra e pedra musgosa com entrada; 2 geradores de Chupacabra pendurados em correntes | 2 baús: presas de Chupacabra, ossos, carne podre, pedregulho e um sorteio entre crânio de esqueleto, ferro ou a Adaga de Chupacabra |
+| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (y −32 a 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | Caverna oval cheia de teias, com montes de pedra musgosa; 1 gerador de Grim Lurker e 1 de Jumpy Lurker | 4 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
+
+- Os moldes vêm de `Recursos/estruturas/gerar_estruturas.py`, que lê as dungeons
+  originais em `Recursos/estruturas/legado/` e grava os moldes do mod. O script troca
+  os ids antigos pelos atuais, aponta os geradores e baús para os mobs e saques de
+  hoje e tira o bloco de estrutura. Também tira do molde o ar de fora da construção,
+  para ela não abrir buracos no terreno em volta. A construção em si é a original.
+- A toca nasce rente ao chão (o gramado do molde substitui a superfície) e o ninho
+  é envolvido por terreno (`encapsulate`).
+- O Bestiário agora cita as tocas no habitat do Chupacabra e os ninhos no do Grim
+  Lurker e do Jumpy Lurker.
+- Correção: a primeira flecha de califórnio de um mundo recém-criado não soltava
+  a nuvem nos primeiros 3 segundos.
+
+## Arsenal: arcos de metal e sabres de drops — versão 0.40.0 (texturas dos arcos: 0.40.1; armas removidas: 0.40.2)
+
+Nova aba criativa **UCDM — Arsenal**. Todas as armas são do mod, então ignoram o
+limite de dano dos chefes.
+
+**Arcos de metal** (3 lingotes + 3 linhas, no formato do arco). A flecha
+totalmente puxada tira cerca de 70% da espada do mesmo metal; os arcos aceitam os
+encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
+
+| Arco | Dano (puxado) | Efeito |
+|---|---|---|
+| Titânio | 21 | Precisão: puxa 15% mais rápido; flechas 35% mais rápidas, retas e sem desvio |
+| Tungstênio | 28 | Impacto: arremessa o alvo para longe e o atordoa (lentidão V) por 1 s |
+| Califórnio | 35 | Radiação: nuvem de veneno e fraqueza por 4 s onde a flecha cai (uma a cada 3 s; poupa o atirador) |
+| Ultracarbono | 42 | Perfuração: puxa 25% mais rápido; flechas atravessam até 3 criaturas |
+| Nióbio | 56 | Sobrecarga: segurado puxado por mais 1 s, a flecha solta uma descarga de 28 de dano num raio de 3 blocos (recarga de 2 s e 5 de durabilidade) |
+
+**Sabres de drops de monstros comuns:**
+
+| Arma | Receita | Dano / golpes por s | Habilidade |
+|---|---|---|---|
+| Sabre do Sauronyx | 2 dentes + escama do Sauronyx | 26 / 1,6 | Veneno termojurássico por 5 s a cada golpe |
+| Sabre do Arkarnis | 2 presas + couro do Arkarnis | 20 / 1,6 | +30% de dano à noite ou no escuro; críticos cegam por 1,5 s |
+
+- **Presa de Arkarnis**: novo drop do Arkarnis (50% de chance, mais com Pilhagem),
+  também listado no Guia de Campo.
+- **0.40.1:** as texturas dos arcos agora são o **arco do Minecraft (Mojang)
+  repintado**: a madeira vira metal na cor do lingote (com brilhos regulares) e a
+  empunhadura ganha a cor de detalhe do metal; corda e flecha ficam como no
+  original. O gerador lê o arco original do JAR de recursos do Minecraft baixado
+  pelo ModDevGradle (`build/moddev/artifacts`).
+- **0.40.2:** removidos a Espada Trovejante, a Lâmina Congelada, a Lança do
+  Gigahorn, o Martelo do Ulliemurus, o Escudo do Stegas e o Capacete do Turcrab
+  (com receitas, texturas e traduções). Ficam os cinco arcos, os dois sabres e a
+  Presa de Arkarnis.
+- As texturas são geradas por `Recursos/arsenal/gerar_texturas.py`. Os sons usam
+  eventos de som do Minecraft (Mojang), sem copiar arquivos.
 
 ## JEI: Químico U e tradução — versão 0.39.1
 

@@ -6,13 +6,9 @@ import net.megonha.ucdm.UCDM;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -39,7 +35,6 @@ public final class TechContent {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, UCDM.MODID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, UCDM.MODID);
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, UCDM.MODID);
-    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, UCDM.MODID);
 
     /** Stored FE: kept by a broken battery and carried by the terminal. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ENERGY = COMPONENTS.registerComponentType("energy",
@@ -156,33 +151,10 @@ public final class TechContent {
 
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::new));
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("tech", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.ucdm.tech"))
-            .withTabsBefore(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "monsters"))
-            .icon(() -> TERMINAL.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                // Early game first (guide and camera), then power from the weakest generator up, then the database.
-                output.accept(UCDM.FIELD_GUIDE.get()); output.accept(CAMERA.get());
-                output.accept(COMBUSTION_GENERATOR_ITEM.get()); output.accept(GEOTHERMAL_GENERATOR_ITEM.get()); output.accept(FUSION_GENERATOR_ITEM.get());
-                output.accept(BATTERY_ITEM.get());
-                output.accept(NUCLEAR_GENERATOR_ITEM.get());
-                output.accept(CRUSHER_ITEM.get()); output.accept(TUNGSTEN_COMPRESSOR_ITEM.get()); output.accept(NUCLEAR_COMBINER_ITEM.get());
-                output.accept(ULTRACARBON_BLUEPRINT.get()); output.accept(CARBON_TRANSFORMER_ITEM.get());
-                output.accept(REACTOR_ITEM.get()); output.accept(NUCLEAR_WASTE.get());
-                output.accept(ENERGY_CABLE_ITEM.get()); output.accept(ITEM_CABLE_ITEM.get()); output.accept(WRENCH.get());
-                ItemStack full = BATTERY_ITEM.get().getDefaultInstance(); full.set(ENERGY.get(), BatteryBlockEntity.CAPACITY); output.accept(full);
-                output.accept(COMPUTER_ITEM.get());
-                output.accept(BASIC_PROCESSOR.get()); output.accept(ADVANCED_PROCESSOR.get()); output.accept(ELITE_PROCESSOR.get());
-                output.accept(NEXUS_PROCESSOR.get()); output.accept(UCDM.ELECTRONITE_CPU.get());
-                output.accept(WIFI_ROUTER_ITEM.get()); output.accept(MAP_TRACKER_ITEM.get());
-                output.accept(TERMINAL.get());
-                ItemStack charged = TERMINAL.get().getDefaultInstance(); charged.set(ENERGY.get(), TerminalItem.CAPACITY); output.accept(charged);
-            }).build());
-
     private TechContent() { }
 
     public static void register(IEventBus bus) {
-        BLOCKS.register(bus); ITEMS.register(bus); BLOCK_ENTITIES.register(bus); MENUS.register(bus); COMPONENTS.register(bus); TABS.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); BLOCK_ENTITIES.register(bus); MENUS.register(bus); COMPONENTS.register(bus);
         bus.addListener(TechContent::capabilities);
         NeoForge.EVENT_BUS.addListener(TerminalItem::playerTick);
     }

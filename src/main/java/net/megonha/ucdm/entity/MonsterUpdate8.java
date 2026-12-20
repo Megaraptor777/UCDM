@@ -7,11 +7,9 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
@@ -83,13 +81,6 @@ public final class MonsterUpdate8 {
         bus.addListener(MonsterUpdate8::attributes);
         bus.addListener(MonsterUpdate8::spawnPlacements);
         NeoForge.EVENT_BUS.addListener(MonsterUpdate8::brewing);
-    }
-    public static void tabItems(CreativeModeTab.Output output) {
-        output.accept(SAURONYX_SCALE_ITEM.get()); output.accept(SAURONYX_TOOTH.get()); output.accept(SHOGALLA_SCALE_ITEM.get());
-        output.accept(STEGAS_PLATE_FRAGMENT.get()); output.accept(ULLIEMURUS_SCALE_ITEM.get());
-        for (var potion : java.util.List.of(VENOM_POTION, LONG_VENOM_POTION, STRONG_VENOM_POTION))
-            for (var bottle : java.util.List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW))
-                output.accept(PotionContents.createItemStack(bottle, potion));
     }
 
     /** Sauronyx teeth make awkward potions into thermojurassic venom; redstone makes it last, glowstone makes it stronger. */

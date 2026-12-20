@@ -2,14 +2,10 @@ package net.megonha.ucdm.entity;
 
 import net.megonha.ucdm.UCDM;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -78,10 +74,6 @@ public final class MonsterUpdate11 {
         bus.addListener(MonsterUpdate11::spawnPlacements);
         NeoForge.EVENT_BUS.addListener(MonsterUpdate11::brewing);
     }
-    public static void tabItems(CreativeModeTab.Output output) {
-        output.accept(PURPLE_CHITIN.get()); output.accept(GIGAHORN_HORN.get()); output.accept(TURCRAB_CARAPACE.get());
-    }
-    public static java.util.List<DeferredItem<DeferredSpawnEggItem>> eggs() { return java.util.List.of(GIGAHORN_EGG, LUSHZARD_EGG, TATTLETOAD_EGG, TERRACHIO_EGG, TURCRAB_EGG); }
 
     /** A Gigahorn's nasal horn, ground into an awkward potion, makes a potion of poison. */
     private static void brewing(RegisterBrewingRecipesEvent event) {

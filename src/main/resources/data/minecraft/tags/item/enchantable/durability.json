@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "ucdm:anker_mace"
+    "ucdm:anker_mace",
+    "ucdm:titanium_bow",
+    "ucdm:tungsten_bow",
+    "ucdm:californium_bow",
+    "ucdm:ultracarbon_bow",
+    "ucdm:niobium_bow"
   ]
 }

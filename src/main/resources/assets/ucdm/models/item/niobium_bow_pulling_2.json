@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:item/niobium_bow",
+  "textures": {
+    "layer0": "ucdm:item/niobium_bow_pulling_2"
+  }
+}

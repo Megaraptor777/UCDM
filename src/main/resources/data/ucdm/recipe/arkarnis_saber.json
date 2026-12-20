@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F",
+    "F",
+    "H"
+  ],
+  "key": {
+    "F": {
+      "item": "ucdm:arkarnis_fang"
+    },
+    "H": {
+      "item": "ucdm:arkarnis_hide"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "ucdm:arkarnis_saber"
+  }
+}

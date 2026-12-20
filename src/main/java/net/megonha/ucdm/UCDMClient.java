@@ -50,6 +50,9 @@ public class UCDMClient {
                         (stack, level, entity, seed) -> entity instanceof net.minecraft.world.entity.player.Player player
                                 && (player.getMainHandItem() == stack || player.getOffhandItem() == stack)
                                 && net.megonha.ucdm.entity.GrapplingHookItem.hookOf(player) != null ? 1 : 0)));
+        // Arsenal Update: the metal bows draw, the Stegas shield is raised, and the bows zoom like the vanilla one.
+        bus.addListener(net.megonha.ucdm.client.ArsenalClient::itemProperties);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ArsenalClient::fov);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.TerminalHud::tick);
         // The banana signs' textures (entity/signs/banana.png and entity/signs/hanging/banana.png).
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->

@@ -8,7 +8,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.SoundType;
@@ -77,9 +76,6 @@ public final class BossUpdate {
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::onDeath);
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::minionTick);
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::startTracking);
-    }
-    public static void tabItems(CreativeModeTab.Output output) {
-        output.accept(SEAL_FRAGMENT.get()); output.accept(SEALED_ROCK_ITEM.get()); output.accept(PURPLE_RUNE_ITEM.get()); output.accept(WHITE_RUNE_ITEM.get());
     }
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(ROCKET_TYRANT.get(), RocketTyrantEntity.createAttributes().build());

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:jigsaw",
+  "start_pool": "ucdm:lurker_nest",
+  "size": 1,
+  "max_distance_from_center": 32,
+  "biomes": "#ucdm:has_structure/lurker_nest",
+  "step": "underground_structures",
+  "terrain_adaptation": "encapsulate",
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": -32
+    },
+    "max_inclusive": {
+      "absolute": 16
+    }
+  },
+  "spawn_overrides": {},
+  "use_expansion_hack": false
+}

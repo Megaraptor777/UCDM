@@ -2,8 +2,6 @@ package net.megonha.ucdm.block;
 
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.entity.MonsterUpdate3;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
@@ -121,7 +119,4 @@ public final class BananaWood {
     }
 
     /** For the Monster Update creative tab, after the banana tree's own blocks. */
-    public static void tabItems(CreativeModeTab.Output output) {
-        for (var item : TAB_ITEMS) output.accept(item.get());
-    }
 }
