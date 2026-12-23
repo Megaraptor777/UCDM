@@ -32,12 +32,9 @@ def zasworderExport = layout.projectDirectory.file('Recursos/Zasworder.java')
 def zasworderAnimationExport = layout.projectDirectory.file('Recursos/zasworderanimations.java')
 def monochromaticExport = layout.projectDirectory.file('Recursos/Monochromatic.java')
 def monochromaticAnimationExport = layout.projectDirectory.file('Recursos/monochromaticanimation.java')
-def penasydExport = layout.projectDirectory.file('Recursos/Penasyd.java')
-def penasydAnimationExport = layout.projectDirectory.file('Recursos/Penasydanimation.java')
 def importBlockbench = tasks.register('importBlockbench') {
     inputs.files('Recursos/Zasworder.java', 'Recursos/zasworderanimations.java')
     inputs.files('Recursos/Monochromatic.java', 'Recursos/monochromaticanimation.java')
-    inputs.files('Recursos/Penasyd.java', 'Recursos/Penasydanimation.java')
     outputs.dir(importedSources)
     doLast {
         def destination = importedSources.get().dir('net/megonha/ucdm/client').asFile
@@ -115,71 +112,25 @@ import net.minecraft.resources.ResourceLocation;
                 .replace('AnimationDefinition idle =', 'AnimationDefinition IDLE =').replace('AnimationDefinition fly =', 'AnimationDefinition FLY =')
                 .replace('AnimationDefinition attack =', 'AnimationDefinition ATTACK =')
         new File(destination, 'MonochromaticAnimation.java').setText('package net.megonha.ucdm.client;\nimport net.minecraft.client.animation.*;\n' + monoAnimations, 'UTF-8')
-        def penasyd = penasydExport.asFile.getText('UTF-8')
-                .replace('Penasyd<T extends Entity> extends EntityModel<T>', 'PenasydModel extends HierarchicalModel<PenasydEntity>')
-                .replace('public Penasyd(', 'public PenasydModel(')
-                .replace('new ResourceLocation("modid", "penasyd")', 'ResourceLocation.fromNamespaceAndPath("ucdm", "penasyd")')
-                .replace('private final ModelPart Penasyd;', 'private final ModelPart root;\n\tprivate final ModelPart Penasyd;')
-                .replace('this.Penasyd =', 'this.root = root;\n\t\tthis.Penasyd =')
-        penasyd = penasyd.substring(0, penasyd.indexOf('\t@Override')) + '''
-    @Override public ModelPart root() { return root; }
-    @Override public void setupAnim(PenasydEntity entity, float swing, float amount, float age, float yaw, float pitch) {
-        root.getAllParts().forEach(ModelPart::resetPose);
-        var rig = new PenasydSkillAnimation.Rig(Penasyd, head, body, tail, arm1, arm2, arm3, arm4, leg1, leg2);
-        animate(entity.idleAnimation, PenasydAnimation.IDLE, age);
-        if (!entity.isChanneling()) animateWalk(amount > 0.3F ? PenasydAnimation.RUNNING : PenasydAnimation.WALK, swing, amount, 2F, 2.5F);
-        PenasydSkillAnimation.secondary(rig, age, amount);
-        PenasydSkillAnimation.attack(entity, rig, age);   // hand-made strike with wind-up and follow-through
-        PenasydSkillAnimation.skill(entity, rig, age);    // one animation per skill (the golden beam keeps its emitter pose)
-        animate(entity.deathAnimation, net.megonha.ucdm.client.BossDeathAnimation.DEATH, age);
-        head.yRot += net.minecraft.util.Mth.clamp(yaw, -35, 35) * ((float) Math.PI / 180F);
-        head.xRot += net.minecraft.util.Mth.clamp(pitch, -15, 15) * ((float) Math.PI / 180F);
-    }
-    public net.minecraft.world.phys.Vec3 armEmitterModelPosition(int index) {
-        ModelPart arm = new ModelPart[]{arm1, arm2, arm3, arm4}[index];
-        String child = new String[]{"cube_r9", "cube_r10", "cube_r11", "cube_r12"}[index];
-        com.mojang.blaze3d.vertex.PoseStack pose = new com.mojang.blaze3d.vertex.PoseStack();
-        root.translateAndRotate(pose); Penasyd.translateAndRotate(pose); arm.translateAndRotate(pose); arm.getChild(child).translateAndRotate(pose);
-        var point = net.megonha.ucdm.entity.PenasydArmGeometry.EMITTER_PIXELS;
-        org.joml.Vector3f value = new org.joml.Vector3f((float) point.x / 16, (float) point.y / 16, (float) point.z / 16);
-        pose.last().pose().transformPosition(value);
-        return new net.minecraft.world.phys.Vec3(value.x, value.y, value.z);
-    }
-}
-'''
-        new File(destination, 'PenasydModel.java').setText('''package net.megonha.ucdm.client;
-import net.megonha.ucdm.entity.PenasydEntity;
-import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.*;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-''' + penasyd, 'UTF-8')
-        def penasydAnimations = penasydAnimationExport.asFile.getText('UTF-8')
-                .replace('AnimationDefinition idle =', 'AnimationDefinition IDLE =').replace('AnimationDefinition walk =', 'AnimationDefinition WALK =')
-                .replace('AnimationDefinition running =', 'AnimationDefinition RUNNING =').replace('AnimationDefinition attack =', 'AnimationDefinition ATTACK =')
-        new File(destination, 'PenasydAnimation.java').setText('package net.megonha.ucdm.client;\nimport net.minecraft.client.animation.*;\n' + penasydAnimations, 'UTF-8')
+        // Penasyd's model and animations now come from Recursos/penasyd, as a Blockbench json.
         // The golden spear's model now lives in src/main/java (GoldSpearModel, remodelled by hand).
     }
 }
 sourceSets.main.java.srcDir(importedSources)
 tasks.named('compileJava').configure { dependsOn(importBlockbench) }
 tasks.named('processResources').configure {
-    from('Recursos') {
-        include 'Penasyd.png'
+    // Penasyd: the model's texture and its glowing eyes (Recursos/penasyd/exportar_modelo.py)
+    from('Recursos/penasyd') {
+        include 'penasyd.png', 'penasyd_glow.png'
         into 'assets/ucdm/textures/entity'
-        rename { 'penasyd.png' }
     }
     from('Recursos') {
         include 'gold_spear.png'
         into 'assets/ucdm/textures/entity'
     }
-    from('Recursos') {
-        include 'Kakareko.png'
-        into 'assets/ucdm/textures/entity'
-        rename { 'kakareko.png' }
-    }
-    from('Recursos') {
-        include 'kakareko_eye.png'
+    // Kakareko: the model's texture and its glowing eye and flesh (Recursos/kakareko/exportar_modelo.py)
+    from('Recursos/kakareko') {
+        include 'kakareko.png', 'kakareko_glow.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {

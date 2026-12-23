@@ -1,14 +1,64 @@
 package net.megonha.ucdm.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.megonha.ucdm.client.bb.BbEntityModel;
+import net.megonha.ucdm.client.bb.BbModel;
+import net.megonha.ucdm.entity.BossDeath;
 import net.megonha.ucdm.entity.PenasydEntity;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
-public class PenasydRenderer extends MobRenderer<PenasydEntity, PenasydModel> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/penasyd.png");
+/** Penasyd: a four-armed dragon skeleton at 1.1x, with the animations of its own model (Recursos/penasyd) and glowing eyes. */
+public class PenasydRenderer extends MobRenderer<PenasydEntity, BbEntityModel<PenasydEntity>> {
+    private static final ResourceLocation TEXTURE = texture("penasyd");
+    private static final RenderType GLOW = RenderType.eyes(texture("penasyd_glow"));
+    private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
+
     public PenasydRenderer(EntityRendererProvider.Context context) {
-        super(context, new PenasydModel(context.bakeLayer(PenasydModel.LAYER_LOCATION)), 1F); addLayer(new PenasydArmLayer(this));
+        super(context, new BbEntityModel<>(ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/penasyd.json"), PenasydRenderer::animate), 1.4F);
+        addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return GLOW; } });
+    }
+
+    static void animate(PenasydEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
+        float partial = age - entity.tickCount;
+        if (entity.isDeadOrDying()) { model.apply(pose, "morte", BossDeath.progress(entity, partial) * model.length("morte"), 1); return; }
+        // a skill fades in over whatever it was doing and, once over, back out; a blow takes the arms and is added to the gait of the rest
+        float acting = entity.acting(partial), calm = 1 - acting, gait = entity.overGait() ? 1 : calm;
+        String act = entity.lastAnimation();
+        if (act != null) model.apply(pose, act, Math.min(entity.lastAnimationTicks(partial) / 20F, model.length(act)), acting);
+        float moving = entity.moving(partial), running = entity.running(partial);
+        gait(model, pose, "parada", age / 20F, 1 - moving, gait, calm);
+        gait(model, pose, "andar", entity.stride(partial) % 1 * model.length("andar"), moving * (1 - running), gait, calm);
+        gait(model, pose, "correr", entity.run(partial) % 1 * model.length("correr"), moving * running, gait, calm);
+
+        if (entity.hurtTime > 0) {   // it flinches
+            float flinch = Mth.sin((entity.hurtTime - partial) / 10F * Mth.PI) * 0.1F;
+            pose.rotate(model.bone("torax"), -flinch, flinch * 0.7F, 0);
+            pose.rotate(model.bone("cabeca"), -flinch, 0, flinch * 1.4F);
+            pose.rotate(model.bone("mandibula"), flinch * 2.5F, 0, 0);
+        }
+        float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * calm, pitch = Mth.clamp(headPitch, -30, 30) * Mth.DEG_TO_RAD * Mth.lerp(acting, 1, 0.4F);
+        pose.rotate(model.bone("torax"), 0, yaw * 0.15F, 0);
+        for (String neck : new String[]{"pescoco_1", "pescoco_2", "pescoco_3"}) pose.rotate(model.bone(neck), 0, yaw * 0.15F, 0);
+        pose.rotate(model.bone("cabeca"), pitch, yaw * 0.4F, 0);
+    }
+    /** The arms' share of a gait is an animation of its own, so that a blow can take them over while the legs go on. */
+    private static void gait(BbModel model, BbModel.Pose pose, String name, float seconds, float weight, float body, float arms) {
+        model.apply(pose, name, seconds, weight * body);
+        model.apply(pose, name + "_bracos", seconds, weight * arms);
+    }
+
+    @Override protected void scale(PenasydEntity entity, PoseStack pose, float partialTick) { pose.scale(PenasydEntity.SCALE, PenasydEntity.SCALE, PenasydEntity.SCALE); }
+    /** It collapses with its own animation, not with the vanilla flip. */
+    @Override protected float getFlipDegrees(PenasydEntity entity) { return 0; }
+    /** The tail, the snout and the arms reach past the hitbox. */
+    @Override public boolean shouldRender(PenasydEntity entity, Frustum frustum, double x, double y, double z) {
+        return frustum.isVisible(entity.getBoundingBox().inflate(4, 2, 4)) || super.shouldRender(entity, frustum, x, y, z);
     }
     @Override public ResourceLocation getTextureLocation(PenasydEntity entity) { return TEXTURE; }
 }

@@ -62,8 +62,8 @@ public class PenasydGameTests {
         helper.assertTrue(boss.getHurtSound(boss.damageSources().generic()) == net.minecraft.sounds.SoundEvents.WITHER_SKELETON_HURT, "Penasyd must use wither skeleton hurt audio");
         var target = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(36, 2, 32)); target.setNoAi(true);
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); target.setHealth(1000);
-        boss.doHurtTarget(target); helper.assertTrue(target.getHealth() == 920, "Normal melee must cause 80 damage");
-        biome(helper, Biomes.DESERT); target.invulnerableTime = 0; boss.doHurtTarget(target);
+        boss.strike(target); helper.assertTrue(target.getHealth() == 920, "Normal melee must cause 80 damage");
+        biome(helper, Biomes.DESERT); target.invulnerableTime = 0; boss.strike(target);
         helper.assertTrue(boss.inDesert() && target.getHealth() == 800 && boss.scaledDamage(50) == 75
                 && boss.scaledDamage(30) == 45 && boss.scaledDamage(8) == 12 && boss.scaledDamage(100) == 150, "Every attack must gain 50 percent desert damage");
         helper.succeed();
@@ -91,7 +91,7 @@ public class PenasydGameTests {
     public static void midasReplacesNormalLootWithAbsorbableGold(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); var boss = penasyd(helper, new BlockPos(32, 2, 32));
         var target = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(36, 2, 32)); target.setNoAi(true);
-        boss.doHurtTarget(target);
+        boss.strike(target);
         var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, boss.getBoundingBox().inflate(8));
         int gold = drops.stream().filter(item -> item.getItem().is(Items.GOLD_INGOT)).mapToInt(item -> item.getItem().getCount()).sum();
         helper.assertTrue(gold == 5 && drops.stream().noneMatch(item -> item.getItem().is(Items.LEATHER) || item.getItem().is(Items.BEEF)), "Midas must replace ordinary death loot with gold");
@@ -176,5 +176,74 @@ public class PenasydGameTests {
             web[0].discard(); biome(helper, Biomes.DESERT); var desert = helper.spawn(UCDM.GREED_WEB.get(), new BlockPos(32, 2, 32)); desert.setOwner(boss);
         });
         helper.runAtTickTime(84, () -> { helper.assertTrue(target.getHealth() == 1650, "Desert web must deal 150 on entry"); target.discard(); helper.succeed(); });
+    }
+
+    private static net.minecraft.world.entity.animal.Pig pig(GameTestHelper helper, BlockPos pos) {
+        var pig = helper.spawnWithNoFreeWill(EntityType.PIG, pos); pig.setNoAi(true);
+        pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); pig.setHealth(1000); return pig;
+    }
+    /** Each blow lands on its own tick, not when it starts, and only on whoever is still there. */
+    @GameTest(template = "leap_arena", timeoutTicks = 180, batch = "penasyd_blows")
+    public static void blowsLandWithTheirAnimation(GameTestHelper helper) {
+        biome(helper, Biomes.PLAINS); floor(helper);
+        var boss = penasyd(helper, new BlockPos(32, 2, 28)); var victim = pig(helper, new BlockPos(32, 2, 31)); boss.setTarget(victim);
+        String[] animations = {"garra", "garra_m", "tesoura", "mordida", "rabada"}; int[] hits = {7, 7, 8, 7, 14};
+        for (int i = 0; i < 5; i++) {
+            int blow = i, start = 5 + i * 32;
+            float before = 1000 - 80 * i;
+            helper.runAtTickTime(start, () -> {
+                victim.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(32, 2, 31)))); victim.invulnerableTime = 0;
+                helper.assertTrue(boss.doHurtTarget(victim) && animations[blow].equals(boss.animation()), "Blow " + blow + " must be " + animations[blow] + ", is " + boss.animation());
+                helper.assertTrue(!boss.doHurtTarget(victim), "One blow at a time");
+            });
+            helper.runAtTickTime(start + hits[blow] - 2, () -> helper.assertTrue(victim.getHealth() == before, animations[blow] + " must not hurt before it lands"));
+            helper.runAtTickTime(start + hits[blow] + 2, () -> helper.assertTrue(victim.getHealth() == before - 80, animations[blow] + " must have landed, health " + victim.getHealth()));
+        }
+        helper.runAtTickTime(170, () -> { helper.assertTrue(boss.animation() == null, "The last blow must be over"); helper.succeed(); });
+    }
+
+    /** The club strikes everyone around, throws them outwards and leaves alone whoever is out of its reach. */
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "penasyd_tail")
+    public static void tailSweepsAllAroundAndTheBodyFollowsTheModel(GameTestHelper helper) {
+        biome(helper, Biomes.PLAINS); floor(helper);
+        var boss = penasyd(helper, new BlockPos(40, 2, 32));
+        var around = List.of(pig(helper, new BlockPos(44, 2, 32)), pig(helper, new BlockPos(36, 2, 32)), pig(helper, new BlockPos(40, 2, 36))); var far = pig(helper, new BlockPos(48, 2, 32));
+        boss.setTarget(around.getFirst());
+        helper.runAtTickTime(5, () -> {
+            Vec3 ahead = Vec3.directionFromRotation(0, boss.yBodyRot); var parts = boss.getParts();
+            Vec3 head = parts[0].position().subtract(boss.position()), tail = parts[1].position().subtract(boss.position()), club = parts[2].position().subtract(boss.position());
+            helper.assertTrue(head.dot(ahead) > 1 && head.y > 3.5 && tail.dot(ahead) < -1.4 && club.dot(ahead) < -3 && club.y < 1, "Head ahead, tail and club behind: " + head + " / " + tail + " / " + club);
+            float health = boss.getHealth();
+            helper.assertTrue(parts[2].hurt(helper.getLevel().damageSources().generic(), 20) && boss.getHealth() < health, "Hitting the club must hurt it");
+            boss.attack(PenasydEntity.TAIL);
+        });
+        helper.runAtTickTime(22, () -> {
+            helper.assertTrue(around.stream().allMatch(pig -> pig.getHealth() == 920) && far.getHealth() == 1000, "The club must strike everyone around it and nobody beyond");
+            helper.succeed();
+        });
+    }
+
+    /** The next spear leaps from its orbit to the hand that throws it. */
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "penasyd_spear_hand")
+    public static void spearsAreThrownFromTheHands(GameTestHelper helper) {
+        floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32)); var target = pig(helper, new BlockPos(52, 2, 32)); target.setInvulnerable(true);
+        boss.setTarget(target); boss.begin(PenasydEntity.SPEARS, 180);
+        helper.runAtTickTime(PenasydEntity.FIRST_THROW - 1, () -> {
+            Vec3 hand = boss.armEmitter(0, 1);
+            var spears = helper.getLevel().getEntitiesOfClass(GoldSpearEntity.class, boss.getBoundingBox().inflate(20));
+            helper.assertTrue("lancas".equals(boss.animation()) && spears.stream().allMatch(GoldSpearEntity::isStaged), "No spear may leave before its throw");
+            helper.assertTrue(spears.stream().anyMatch(spear -> spear.position().distanceTo(hand) < 1), "A spear must be in the hand about to throw it");
+            helper.succeed();
+        });
+    }
+
+    /** Called by the ritual, it climbs out, roars, and only then fights. */
+    @GameTest(template = "leap_arena", timeoutTicks = 90, batch = "penasyd_rising")
+    public static void risingEndsWithARoar(GameTestHelper helper) {
+        floor(helper); var player = player(helper, new BlockPos(50, 2, 32)); var boss = penasyd(helper, new BlockPos(32, 2, 32)); double ground = boss.getY();
+        boss.beginRitualEmergence(player);
+        helper.runAtTickTime(20, () -> helper.assertTrue(boss.getY() < ground - 1 && "emergir".equals(boss.animation()), "It must still be climbing"));
+        helper.runAtTickTime(PenasydEntity.CLIMB_TICKS + 8, () -> helper.assertTrue(Math.abs(boss.getY() - ground) < 0.1 && !boss.noPhysics && "emergir".equals(boss.animation()), "It must stand and roar"));
+        helper.runAtTickTime(PenasydEntity.CLIMB_TICKS + PenasydEntity.ROAR_TICKS + 5, () -> { helper.assertTrue(boss.animation() == null, "The roar must be over"); player.discard(); helper.succeed(); });
     }
 }

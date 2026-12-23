@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.51.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.53.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.51.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.51.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.52.0**) e uma atualização
+Versão atual: **0.53.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.53.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.54.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -782,6 +782,35 @@ explícitos e independentes de `mobGriefing`.
 
 ## Penasyd — Demônio da Areia Dourada
 
+Refeito do zero na **0.53.0**, a partir da imagem de referência (`Recursos/penasyd/referencia.png`): um esqueleto de dragão de
+quatro braços, cor de osso, com chifres, antebraços, mãos, pés e ponta da cauda em carvão, espinhos ao longo das costas e uma
+clava espinhosa no fim da cauda. São 236 caixas em 57 ossos, montadas no Blockbench pelo MCP; as cores saíram da própria imagem,
+reduzidas a poucos tons. Os olhos brilham no escuro (`penasyd_glow.png`).
+
+| Arquivo em `Recursos/penasyd` | O que faz |
+| --- | --- |
+| `medidas.json`, `modelo.py`, `camera.py`, `pintura.py` | Medidas ajustadas à imagem, ossos e caixas, a câmera calibrada por ela e a leitura das cores |
+| `animacoes.py` | As animações; braços e pernas são resolvidos por cinemática inversa, então os pés não escorregam |
+| `construir_modelo.py` | Monta tudo num projeto novo do Blockbench (MCP, porta 3000) e salva `penasyd.bbmodel` |
+| `exportar_modelo.py` | Leva o modelo ao jogo, com a posição das quatro palmas e das caixas de acerto em cada tique |
+
+Nenhuma animação antiga foi aproveitada:
+
+| Animação | Descrição |
+| --- | --- |
+| Parado | Respira, e o balanço corre do pescoço à ponta da cauda. |
+| Andar / Correr | Tocados pela distância percorrida, não pelo relógio. Na corrida o tronco deita, as garras vão para trás e a cauda faz contrapeso; cada pé faz som ao bater. |
+| Garras (esquerda e direita), Tesoura e Mordida | Só da cintura para cima: ele golpeia sem parar de correr. |
+| Rabada | Gira o corpo e varre tudo em volta com a clava. |
+| Tempestade de Areia | Junta a areia de um lado com as quatro mãos e a varre para a frente. |
+| Lanças Douradas | Ergue as mãos para elas surgirem; depois, um braço por lança, cada uma agarrada antes do arremesso. |
+| Feixes Dourados | Recolhe as mãos ao peito carregando por 1 s e as empurra para a frente, de palmas abertas. |
+| Verme da Areia | Mergulha de garras juntas e irrompe perto do alvo com um gancho duplo. |
+| Teia da Ganância | Sobe as quatro mãos e as crava no chão, de onde a teia se espalha. |
+| Ganância | Chama o ouro com as mãos e o engole, um bocado a cada meio segundo. |
+| Surgimento | No ritual, sobe do ouro de braços cruzados (2 s) e os abre com um rugido (mais 1 s). |
+| Morte | Vacila, cai de joelhos e desaba para a frente sobre as mãos. |
+
 ### Forja Dourada — versão 0.34.0
 
 Desde a 0.34.0, Penasyd só vem pela **Forja Dourada**. O antigo husk dourado (1% dos husks naturais, que abria a
@@ -794,7 +823,7 @@ pergunta ao morrer) saiu do mod; husks que ainda tenham a marca em mundos antigo
    altar for desfeito ou o fogo for abafado por um bloco, nada acontece.
 4. Quem acendeu recebe a pergunta **"Eu pareço brilhante?"**:
    - **Sim:** o ouro derrete numa **poça de Ouro Derretido** bem maior que o altar, com uns 9 blocos de diâmetro,
-     funda onde o ouro estava e mais rasa nas bordas. Penasyd emerge do meio dela em 2 s, com título na tela
+     funda onde o ouro estava e mais rasa nas bordas. Penasyd emerge do meio dela em 2 s e solta um rugido de 1 s, com título na tela
      (**"O OURO DERRETEU"**) e uma fala sobre como todo aquele ouro estava lindo sob a luz do sol. À noite a fala
      muda.
    - **Não**, ou fechar a tela: o fogo se apaga e o ouro fica.
@@ -833,7 +862,14 @@ Disponível pelo ovo na aba criativa e pelos comandos:
 | Resistência à repulsão | 1 |
 | Rastreamento | 512 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
-| Escala visual | Original do modelo |
+| Escala visual | 1,1× (cerca de 5,7 blocos de altura) |
+| Caixa de colisão | 2,2 × 5,7 blocos, no tronco |
+| Partes do corpo | Cabeça, meio da cauda e clava têm caixas de acerto próprias, que seguem a animação |
+
+**Golpes:** em sequência, garras esquerdas, garras direitas, tesoura, mordida e rabada, todos com o dano do atributo. O dano sai
+no tique em que o golpe chega (0,35 s nas garras e na mordida, 0,4 s na tesoura, 0,7 s na rabada) e só se o alvo ainda estiver ao
+alcance: dá para esquivar. A rabada para o chefe no lugar, atinge todos num raio de 5 blocos, inclusive atrás dele, e os joga
+para fora.
 
 Penasyd procura jogadores, monstros e animais com linha de visão, respeitando
 a Supremacia de Monochromatic. O último agressor que o feriu fica revelado,
@@ -875,11 +911,11 @@ durante as conjurações, exceto no movimento de submersão/emergência.
 
 | Prioridade / habilidade | Condição e chance por avaliação elegível | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Verme da Areia | Sobre areia/areia vermelha; alvo a mais de 18 blocos ou sem linha de visão; 65% | 8 s | Após 0,5 s, submerge e emerge em areia a cerca de 6 blocos à frente ou atrás do alvo, terminando em 2 s. Preserva a areia e restaura colisão e gravidade. |
-| 2. Teia da Ganância | Alvo a até 15 blocos; 25% | 15 s | Após 1 s, cria uma teia dourada orbicular (raios e espiral) num raio de 15 por 10 s. Contato causa 100 de dano (150 no deserto), uma vez por entrada; sair e retornar permite novo acerto. Poupa Penasyd. |
+| 1. Verme da Areia | Sobre areia/areia vermelha; alvo a mais de 18 blocos ou sem linha de visão; 65% | 8 s | Após 0,5 s, submerge e emerge, já virado para o alvo, em areia a cerca de 6 blocos à frente ou atrás do alvo, terminando em 2 s. Preserva a areia e restaura colisão e gravidade. |
+| 2. Teia da Ganância | Alvo a até 15 blocos; 25% | 15 s | Após 1 s, crava as quatro mãos no chão e cria uma teia dourada orbicular (raios e espiral) num raio de 15 por 10 s. Contato causa 100 de dano (150 no deserto), uma vez por entrada; sair e retornar permite novo acerto. Poupa Penasyd. |
 | 3. Lanças Douradas | Alvo a até 48 blocos; 35% | 9 s | Manifesta 5–8 lanças após 0,5 s; começa a lançá-las em 1,25 s, com intervalo de 0,4 s. Cada lança causa 30 de dano (45 no deserto). |
 | 4. Tempestade de Areia | Alvo a até 32 blocos; 30% | 6 s | Após 1 s, lança uma onda de 13 blocos de largura e 9 de altura. Causa 50 de dano (75 no deserto) uma vez por vítima e cegueira por 5 s. |
-| 5. Feixes Dourados | Alvo a até 64 blocos; 40% | 8 s | Após 1 s, dispara quatro feixes pelos braços durante cerca de 4 s. Causam **8 de dano combinado por tick** (12 no deserto), ignorando quadros de invulnerabilidade. |
+| 5. Feixes Dourados | Alvo a até 64 blocos; 40% | 8 s | Após 1 s, dispara quatro feixes, um de cada palma, durante cerca de 4 s. Causam **8 de dano combinado por tick** (12 no deserto), ignorando quadros de invulnerabilidade. |
 
 Os feixes têm quatro origens distintas, acompanham os olhos do alvo e são
 interrompidos por obstáculos. Monochromatic absorve sua energia como cura.
@@ -887,8 +923,9 @@ Recargas, conjuração, lanças e trajetória de submersão são salvas com a en
 
 Desde **0.0.25**, as Lanças Douradas **orbitam Penasyd** enquanto aguardam o
 arremesso: giram num raio de 3,2 blocos (uma volta a cada ~1,4 s), em duas
-alturas alternadas com leve oscilação, apontando no sentido do giro. Cada lança
-sai da órbita a partir da posição em que estiver no momento do arremesso.
+alturas alternadas com leve oscilação, apontando no sentido do giro. Desde a
+**0.53.0**, 0,3 s antes de cada arremesso a próxima lança salta da órbita para a
+mão que vai lançá-la e parte dali, uma mão de cada vez.
 Servidor e cliente calculam a órbita a partir do tempo do mundo, o que mantém o
 movimento suave. Em voo, as partículas foram substituídas por um **rastro
 dourado** desenhado no cliente: um brilho âmbar largo sob um núcleo dourado
@@ -905,21 +942,34 @@ fios, como na versão anterior em camadas.
 
 ## Kakareko — Demônio dos Pesadelos Enigmáticos (versão 0.0.26)
 
-Modelo, textura e animações vêm de `Recursos/Kakareko.bbmodel` (cópia do arquivo
-original do Blockbench; a textura embutida foi extraída para `Recursos/Kakareko.png`).
-O modelo Java (`KakarekoModel`) foi convertido do `.bbmodel` e as animações
-(`KakarekoAnimation`) foram feitas à mão para as partes `head`, `body`, `arm1`,
-`arm2` e `leg1`–`leg4`:
+Refeito do zero na **0.52.0**, a partir da imagem de referência (`Recursos/kakareko/referencia.png`): um centauro
+cadavérico negro, de chifres, crina e cauda em farrapos, espinhos no lombo, costelas abertas sobre carne vermelha e um único
+olho vermelho em cima da cabeça. São 101 caixas em 42 ossos, montadas no Blockbench pelo MCP; as cores foram lidas pixel a
+pixel da própria imagem, reduzidas a poucos tons e clareadas na medida em que o jogo escurece cada face. O olho e a carne brilham no escuro (`kakareko_glow.png`).
+
+| Arquivo em `Recursos/kakareko` | O que faz |
+| --- | --- |
+| `modelo.py`, `camera.py`, `pintura.py` | Ossos e caixas, a câmera calibrada pela imagem e a leitura das cores |
+| `animacoes.py` | As animações; as pernas são resolvidas por cinemática inversa, então os cascos não escorregam |
+| `construir_modelo.py` | Monta tudo num projeto novo do Blockbench (MCP, porta 3000) e salva `kakareko.bbmodel` |
+| `exportar_modelo.py` | Leva o modelo ao jogo, com a posição do olho e das caixas de acerto em cada tick |
+
+Nenhuma animação antiga foi aproveitada:
 
 | Animação | Descrição |
 | --- | --- |
-| Parado | Respiração lenta do torso, cabeça oscilando, braços se abrindo levemente. |
-| Caminhada | Passo em pares diagonais de patas, braços balançando, leve sobe e desce. |
-| Corrida | Galope: patas dianteiras e traseiras alternadas, torso balançando, braços bombeando. |
-| Ataque | Empina e ergue os dois braços, depois avança e os desce com força. |
-| Conjuração | Braços abertos e erguidos, torso inclinado para trás, cabeça para cima, tremendo. |
-
-O olho vermelho brilha no escuro por uma camada emissiva (`kakareko_eye.png`).
+| Parado | Respira, olha em volta, mexe os dedos e, de vez em quando, raspa o casco da frente no chão. |
+| Andar / Galope | Tocados pela distância percorrida, não pelo relógio. O galope tem os quatro tempos e o instante no ar; cada casco faz som ao bater. |
+| Espreita | A aproximação lenta do pesadelo após dormir: corpo baixo, pescoço esticado e garras abertas. |
+| Garra (esquerda e direita) e Mordida | Só da cintura para cima: ele golpeia sem parar de correr. |
+| Esmagar | Empina com as garras no alto e desaba no chão à frente. |
+| Olhar do laser | Recolhe a cabeça carregando o olho por 1 s, leva o tranco do disparo e treme segurando o feixe. |
+| Tempestade | Arranca um tornado do chão com cada garra e o arremessa. |
+| Clonagem | Encolhe-se tremendo e se abre de uma vez; os clones nascem já nessa pose, iguais ao original. |
+| Parede Falsa | Crava as garras no ar, rasga a passagem, salta para dentro e sai berrando do outro lado. |
+| Pesadelo Enigmático | A cabeça tomba aos estalos e as garras puxam o alvo. |
+| Riso | Os ombros sacodem e a mandíbula bate junto com a risada. |
+| Morte | Cambaleia, cai de joelhos, a garupa cede e o tronco tomba enquanto o olho se apaga. |
 
 ```mcfunction
 /give @s ucdm:kakareko_spawn_egg
@@ -938,8 +988,13 @@ O olho vermelho brilha no escuro por uma camada emissiva (`kakareko_eye.png`).
 | Resistência à repulsão | 1 |
 | Rastreamento | 512 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
-| Escala visual | 2× |
-| Caixa de colisão | 2,4 × 5,75 blocos |
+| Escala visual | 1,6× (cerca de 6,4 blocos até a ponta dos chifres) |
+| Caixa de colisão | 2,4 × 6 blocos, na metade de pé |
+| Partes do corpo | Cabeça e garupa têm caixas de acerto próprias, que seguem a animação |
+
+**Golpes:** em sequência, garra esquerda, garra direita, mordida e esmagar, todos com o dano do atributo. O dano sai no tique
+em que o golpe chega (0,35 s nas garras e na mordida, 0,8 s no esmagar) e só se o alvo ainda estiver ao alcance: dá para
+esquivar. O esmagar para o chefe no lugar, atinge todos num raio de 3,5 blocos à frente e os joga para cima.
 
 Imune a efeitos de poção, queda, cactos e ao dano das próprias habilidades
 (incluindo o dos clones e tornados). Quando fica bloqueado por pelo menos 3 s,
@@ -967,11 +1022,11 @@ Decisões a cada 0,5 s, com 3 s iniciais de espera e 1,25 s de pausa global.
 
 | Prioridade / habilidade | Condição e chance | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Parede Falsa | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Ergue um portal vertical em elipse (7 × 10, contorno de blocos de carvão e interior de blocos de redstone) à sua frente, entra nele e sai de outro portal igual a 7 blocos à frente, atrás ou de um dos lados do alvo. Os blocos substituídos são restaurados. |
+| 1. Parede Falsa | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Ergue um portal vertical em elipse (7 × 10, contorno de blocos de carvão e interior de blocos de redstone) à sua frente, rasgando o ar com as garras (0,7 s), salta para dentro e sai, 1,3 s depois, de outro portal igual a 7 blocos à frente, atrás ou de um dos lados do alvo. Os blocos substituídos são restaurados. |
 | 2. Pesadelo Enigmático | Só contra **jogadores**, a até 32 blocos; 10% | 45 s | Após 1,5 s, leva o alvo e a si mesmo para a dimensão `ucdm:nightmare` por **30 s**. Lá, todas as habilidades causam **5× mais dano**. Depois, ambos voltam às posições de origem; se o alvo morrer ou sair, Kakareko volta mais cedo, sozinho. |
-| 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Parede Falsa, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
-| 4. Tempestade do Terror | Alvo a até 40 blocos; 30% | 10 s | Lança dois tornados negros (5 × 10 blocos), com 1 s de intervalo e desvio de até ±18°. Seguem o relevo por 4,5 s; cada um causa **100 de dano** uma vez por vítima e a arremessa para cima numa direção aleatória. |
-| 5. Raio Laser Ocular | Alvo a até 64 blocos; 40% | 9 s | Após 1 s, dispara do olho um feixe vermelho-escuro por 4 s, causando **15 de dano por tick** e ignorando quadros de invulnerabilidade. Toca o som de feixe com pitch 0,6. |
+| 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Após 1 s, divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Parede Falsa, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
+| 4. Tempestade do Terror | Alvo a até 40 blocos; 30% | 10 s | Arremessa dois tornados negros (5 × 10 blocos), um com cada garra, com 1 s de intervalo e desvio de até ±18°. Seguem o relevo por 4,5 s; cada um causa **100 de dano** uma vez por vítima e a arremessa para cima numa direção aleatória. |
+| 5. Raio Laser Ocular | Alvo a até 64 blocos; 40% | 9 s | Após 1 s carregando, dispara um feixe vermelho-escuro por 4 s, que sai do olho do modelo mesmo com a cabeça em movimento, causando **15 de dano por tick** e ignorando quadros de invulnerabilidade. Toca o som de feixe com pitch 0,6. |
 
 Os danos ficam em `ucdm-bosses.toml`, seção `kakareko` (`eye_laser`, `terror_storm`).
 
@@ -4307,7 +4362,7 @@ no jogo, inclusive o que foi mudado em código depois do arquivo original (rearm
 Saurophaganax, o cubo do Lord Golem):
 
 `Bogaras`, `JumpyLurker`, `KingLurker`, `KokoSeko`, `LordGolem`, `MadeInSauron`, `MaterNaturaGaia`, `Megahorn`,
-`Monochromatic`, `NexusDrone`, `Pancake`, `Penasyd`, `RoyalSaurophaganax`, `Scathrax`, `Sukito`, `Xalthurion` e
+`Monochromatic`, `NexusDrone`, `Pancake`, `RoyalSaurophaganax`, `Scathrax`, `Sukito`, `Xalthurion` e
 `Zasworder`.
 
 - Formato **Modded Entity** com UV em caixa, a mesma resolução de textura do mod. Cada parte do modelo Java vira um
@@ -4315,7 +4370,7 @@ Saurophaganax, o cubo do Lord Golem):
   nas animações.
 - O script `Recursos/java2bbmodel.py` refaz os arquivos (rode na pasta do projeto depois de um build, que gera as
   texturas e os modelos importados): `python Recursos/java2bbmodel.py`.
-- Conferido contra os originais que existiam (Royal Saurophaganax, Lord Golem, Zasworder e Penasyd): todos os cubos
+- Conferido contra os originais que existiam (Royal Saurophaganax, Lord Golem, Zasworder e o Penasyd antigo): todos os cubos
   ficam no mesmo lugar. A única diferença é um cubo do Penasyd, porque o arquivo antigo de backup é uma versão um
   pouco diferente da que o mod usa.
 - Os que já estavam na pasta (Abacaxitos, Chupacabra, Dryoskel, Electronite, Grim Lurker, Harker, Kakareko,
@@ -5672,7 +5727,7 @@ Os arquivos originais estão em `Recursos/`:
 - `Monochromatic.java`, `Monochromatic.png` e `monochromaticanimation.java`:
   modelo, textura e animações idle, fly e attack do Guardião da Iluminação.
 - `Penasyd.java`, `Penasyd.png` e `Penasydanimation.java`: modelo, textura e
-  animações idle, walk, running e attack do Demônio da Areia Dourada.
+  animações antigas do Demônio da Areia Dourada, guardados mas sem uso desde a 0.53.0 (veja `Recursos/penasyd`).
 - `gold_spear.png`: textura das lanças douradas. Desde a 0.0.56 o modelo é feito à mão em
   `GoldSpearModel` (o antigo `gold_spear.java` não é mais importado).
 - Monster Update (0.0.56): `Repolhiso.bbmodel`, `Abacaxitos.bbmodel`, `Chupacabra.bbmodel`,

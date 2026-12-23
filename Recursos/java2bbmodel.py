@@ -22,7 +22,7 @@ MODELS = [  # (output name, Java model, skin)
     ("LordGolem", "LordGolemModel", "lord_golem"), ("MadeInSauron", "MadeInSauronModel", "made_in_sauron"),
     ("MaterNaturaGaia", "MaterNaturaGaiaModel", "mater_natura_gaia"), ("Megahorn", "MegahornModel", "megahorn"),
     ("Monochromatic", "MonochromaticModel", "monochromatic"), ("NexusDrone", "NexusDroneModel", "nexus_drone"),
-    ("Pancake", "PancakeModel", "pancake"), ("Penasyd", "PenasydModel", "penasyd"),
+    ("Pancake", "PancakeModel", "pancake"),
     ("RoyalSaurophaganax", "SaurophaganaxModel", "saurophaganax"), ("Scathrax", "ScathraxModel", "scathrax"),
     ("Sukito", "SukitoModel", "sukito"), ("Xalthurion", "XalthurionModel", "xalthurion"), ("Zasworder", "ZasworderModel", "zasworder"),
 ]

@@ -246,7 +246,7 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> MONOCHROMATIC_EGG = ITEMS.register("monochromatic_spawn_egg",
             () -> new DeferredSpawnEggItem(MONOCHROMATIC, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<PenasydEntity>> PENASYD = ENTITIES.register("penasyd",
-            () -> EntityType.Builder.of(PenasydEntity::new, MobCategory.MONSTER).sized(2.1F, 5.8F).fireImmune()   // he rises out of molten gold
+            () -> EntityType.Builder.of(PenasydEntity::new, MobCategory.MONSTER).sized(2.2F, 5.7F).fireImmune()   // he rises out of molten gold
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:penasyd"));
     public static final DeferredHolder<EntityType<?>, EntityType<GoldSpearEntity>> GOLD_SPEAR = ENTITIES.register("gold_spear",
             () -> EntityType.Builder.<GoldSpearEntity>of(GoldSpearEntity::new, MobCategory.MISC).sized(0.5F, 0.5F)
@@ -260,7 +260,7 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> PENASYD_EGG = ITEMS.register("penasyd_spawn_egg",
             () -> new DeferredSpawnEggItem(PENASYD, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<KakarekoEntity>> KAKAREKO = ENTITIES.register("kakareko",
-            () -> EntityType.Builder.of(KakarekoEntity::new, MobCategory.MONSTER).sized(2.4F, 5.75F)
+            () -> EntityType.Builder.of(KakarekoEntity::new, MobCategory.MONSTER).sized(2.4F, 6F)
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:kakareko"));
     public static final DeferredHolder<EntityType<?>, EntityType<TerrorTornadoEntity>> TERROR_TORNADO = ENTITIES.register("terror_tornado",
             () -> EntityType.Builder.<TerrorTornadoEntity>of(TerrorTornadoEntity::new, MobCategory.MISC).sized(5, 10)

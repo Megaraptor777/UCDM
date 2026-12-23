@@ -34,10 +34,10 @@ public class KakarekoGameTests {
         helper.assertTrue(boss.getMaxHealth() == 950 && boss.getHealth() == 950 && boss.getArmorValue() == 6, "Kakareko requires 950 health and 6 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 75 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.47
                 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Kakareko attributes");
-        helper.assertTrue(Math.abs(boss.getBbWidth() - 2.4F) < 0.01 && Math.abs(boss.getBbHeight() - 5.75F) < 0.01, "Kakareko must be twice the model size");
+        helper.assertTrue(Math.abs(boss.getBbWidth() - 2.4F) < 0.01 && Math.abs(boss.getBbHeight() - 6F) < 0.01, "The box must fit its upright half");
         helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && !boss.hurt(boss.damageSources().cactus(), 100)
                 && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "Kakareko must ignore falls, cacti and potions");
-        helper.assertTrue(boss.eyeEmitter(1).y - boss.getY() > 5.3 && boss.eyeEmitter(1).y - boss.getY() < 5.9, "The eye must sit on top of the head");
+        helper.assertTrue(boss.eyeEmitter(1).y - boss.getY() > 5.6 && boss.eyeEmitter(1).y - boss.getY() < 6.2, "The eye must sit on top of the head");
         helper.succeed();
     }
 
@@ -92,7 +92,7 @@ public class KakarekoGameTests {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(8, 2, 32)); var target = pig(helper, new BlockPos(52, 2, 32));
         boss.setTarget(target); boss.begin(KakarekoEntity.FALSE_WALL, 160);
-        helper.runAtTickTime(15, () -> {
+        helper.runAtTickTime(KakarekoEntity.WALL_OPEN + 4, () -> {
             int coal = 0, redstone = 0;
             for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(4, 2, 16)), helper.absolutePos(new BlockPos(60, 12, 48)))) {
                 var state = helper.getLevel().getBlockState(pos);
@@ -100,7 +100,7 @@ public class KakarekoGameTests {
             }
             helper.assertTrue(coal > 20 && redstone > 20, "Two coal-rimmed redstone portals must appear, got " + coal + "/" + redstone);
         });
-        helper.runAtTickTime(80, () -> {
+        helper.runAtTickTime(KakarekoEntity.WALL_END + 4, () -> {
             for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(4, 2, 16)), helper.absolutePos(new BlockPos(60, 12, 48)))) {
                 var state = helper.getLevel().getBlockState(pos);
                 helper.assertTrue(!state.is(Blocks.COAL_BLOCK) && !state.is(Blocks.REDSTONE_BLOCK), "Portal blocks must be restored");
@@ -108,6 +108,46 @@ public class KakarekoGameTests {
             helper.assertTrue(boss.distanceTo(target) < 12 && !boss.isInvisible() && !boss.noPhysics, "Kakareko must come out next to the target with collision restored");
             helper.succeed();
         });
+    }
+
+    /** Each blow lands on its own tick, not when it starts, and only on whoever is still there. */
+    @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "kakareko_blows")
+    public static void blowsLandWithTheirAnimation(GameTestHelper helper) {
+        floor(helper);
+        var boss = kakareko(helper, new BlockPos(32, 2, 32)); var victim = pig(helper, new BlockPos(32, 2, 35)); boss.setTarget(victim);
+        String[] animations = {"garra", "garra_m", "mordida", "esmagar"}; int[] hits = {7, 7, 7, 16};
+        for (int i = 0; i < 4; i++) {
+            int blow = i, start = 5 + i * 32;
+            float before = 1000 - 75 * i;
+            helper.runAtTickTime(start, () -> {
+                victim.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(32, 2, 35)))); victim.invulnerableTime = 0;
+                helper.assertTrue(boss.doHurtTarget(victim) && animations[blow].equals(boss.animation()), "Blow " + blow + " must be " + animations[blow] + ", is " + boss.animation());
+                helper.assertTrue(!boss.doHurtTarget(victim), "One blow at a time");
+            });
+            helper.runAtTickTime(start + hits[blow] - 2, () -> helper.assertTrue(victim.getHealth() == before, animations[blow] + " must not hurt before it lands"));
+            helper.runAtTickTime(start + hits[blow] + 2, () -> helper.assertTrue(victim.getHealth() == before - 75, animations[blow] + " must have landed, health " + victim.getHealth()));
+        }
+        helper.runAtTickTime(135, () -> { helper.assertTrue(boss.animation() == null, "The last blow must be over"); helper.succeed(); });
+    }
+
+    /** The beam leaves the eye the model shows, the head and the hindquarters can be hit, and the laser burns for its four seconds. */
+    @GameTest(template = "leap_arena", timeoutTicks = 130, batch = "kakareko_laser")
+    public static void laserLeavesTheEyeAndTheBodyFollowsTheModel(GameTestHelper helper) {
+        floor(helper);
+        var boss = kakareko(helper, new BlockPos(32, 2, 24)); var victim = pig(helper, new BlockPos(32, 2, 40)); boss.setTarget(victim);
+        boss.begin(KakarekoEntity.LASER, 180);
+        helper.runAtTickTime(17, () -> helper.assertTrue(victim.getHealth() == 1000 && "olhar_laser".equals(boss.animation()), "It must charge for a second first"));
+        helper.runAtTickTime(60, () -> {
+            Vec3 eye = boss.eyeEmitter(1).subtract(boss.position()), ahead = Vec3.directionFromRotation(0, boss.yBodyRot);
+            helper.assertTrue(victim.getHealth() < 1000 && boss.isFiringLaser(), "The beam must burn its target");
+            helper.assertTrue(eye.y > 4.5 && eye.y < 6 && eye.dot(ahead) > 1 && eye.dot(ahead) < 2.6, "The eye must lean over the front legs, is " + eye);
+            var parts = boss.getParts();
+            Vec3 head = parts[0].position().subtract(boss.position()), rump = parts[1].position().subtract(boss.position());
+            helper.assertTrue(head.dot(ahead) > 1.2 && head.y > 3.5 && rump.dot(ahead) < -1.4 && rump.y < 1, "The head must be ahead and the hindquarters behind, " + head + " / " + rump);
+            float health = boss.getHealth();
+            helper.assertTrue(parts[1].hurt(helper.getLevel().damageSources().generic(), 20) && boss.getHealth() < health, "Hitting the hindquarters must hurt it");
+        });
+        helper.runAtTickTime(118, () -> { helper.assertTrue(!boss.isChanneling() && boss.animation() == null, "The laser must be over"); helper.succeed(); });
     }
 
     /**

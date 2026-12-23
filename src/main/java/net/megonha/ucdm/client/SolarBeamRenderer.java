@@ -30,7 +30,6 @@ public final class SolarBeamRenderer {
     private static final Map<Integer, ChromaticBeam> CHROMATIC = new HashMap<>();
     private static final Map<Integer, ArmAnchor> ARMS = new HashMap<>();
     private static final Map<Integer, GoldBeam> GOLD = new HashMap<>();
-    private static final Map<Integer, GoldAnchor> GOLD_ARMS = new HashMap<>();
     private static final Map<Integer, NightmareBeam> NIGHTMARE = new HashMap<>();
     private SolarBeamRenderer() { }
     public static void receive(SolarBeamPayload payload) {
@@ -45,7 +44,7 @@ public final class SolarBeamRenderer {
         CHROMATIC.values().removeIf(beam -> beam.level != level || level.getGameTime() - beam.started >= 6);
         GOLD.values().removeIf(beam -> beam.level != level || level.getGameTime() - beam.started >= 6);
         NIGHTMARE.values().removeIf(beam -> beam.level != level || level.getGameTime() - beam.started >= 6);
-        if (level == null) { HEADS.clear(); ARMS.clear(); GOLD_ARMS.clear(); }
+        if (level == null) { HEADS.clear(); ARMS.clear(); }
     }
 
     public static void receive(ChromaticBeamPayload payload) {
@@ -68,9 +67,6 @@ public final class SolarBeamRenderer {
         if (NIGHTMARE.size() >= 64 && !NIGHTMARE.containsKey(payload.entityId())) NIGHTMARE.remove(NIGHTMARE.keySet().iterator().next());
         NIGHTMARE.put(payload.entityId(), new NightmareBeam(payload, level, level.getGameTime()));
     }
-    public static void attachGoldArms(PenasydEntity entity, List<Vec3> arms) {
-        var level = Minecraft.getInstance().level; if (level != null) GOLD_ARMS.put(entity.getId(), new GoldAnchor(List.copyOf(arms), level));
-    }
 
     /** vertexPosition already includes the actual entity translation, yaw, scale, and animated head transforms. */
     public static void attachHead(MaterNaturaGaiaEntity gaia, Vec3 vertexPosition) {
@@ -80,7 +76,7 @@ public final class SolarBeamRenderer {
 
     public static void render(RenderLevelStageEvent event) {
         // Never reuse a vertex-space point from a previous camera frame.
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) { HEADS.clear(); ARMS.clear(); GOLD_ARMS.clear(); return; }
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) { HEADS.clear(); ARMS.clear(); return; }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || BEAMS.isEmpty() && CHROMATIC.isEmpty() && GOLD.isEmpty() && NIGHTMARE.isEmpty()) return;
         var minecraft = Minecraft.getInstance(); if (minecraft.level == null) return;
         Vec3 camera = event.getCamera().getPosition();
@@ -142,12 +138,11 @@ public final class SolarBeamRenderer {
         }
         for (GoldBeam beam : GOLD.values()) {
             if (beam.level != minecraft.level) continue;
-            var anchor = GOLD_ARMS.get(beam.payload.entityId()); var caster = minecraft.level.getEntity(beam.payload.entityId());
+            var caster = minecraft.level.getEntity(beam.payload.entityId());
             var target = minecraft.level.getEntity(beam.payload.targetId());
             for (int arm = 0; arm < 4; arm++) {
-                Vec3 startWorld = beam.payload.origins().get(arm), startVertex;
-                if (anchor != null && anchor.level == minecraft.level) { startVertex = anchor.points.get(arm); startWorld = transform(inverseWorldPose, startVertex).add(camera); }
-                else { if (caster instanceof PenasydEntity penasyd) startWorld = penasyd.armEmitter(arm, partialTick); startVertex = transform(worldPose, startWorld.subtract(camera)); }
+                Vec3 startWorld = caster instanceof PenasydEntity penasyd ? penasyd.armEmitter(arm, partialTick) : beam.payload.origins().get(arm);
+                Vec3 startVertex = transform(worldPose, startWorld.subtract(camera));
                 Vec3 endWorld = beam.payload.ends().get(arm);
                 if (target instanceof LivingEntity living && living.isAlive()) endWorld = SolarBeamGeometry.visualEnd(minecraft.level, startWorld, living.getEyePosition(partialTick));
                 Vec3 endVertex = transform(worldPose, endWorld.subtract(camera)); if (startVertex.distanceToSqr(endVertex) < 0.000001) continue;
@@ -202,6 +197,5 @@ public final class SolarBeamRenderer {
     private record ChromaticBeam(ChromaticBeamPayload payload, ClientLevel level, long started) { }
     private record ArmAnchor(Vec3 left, Vec3 right, ClientLevel level) { }
     private record GoldBeam(GoldBeamPayload payload, ClientLevel level, long started) { }
-    private record GoldAnchor(List<Vec3> points, ClientLevel level) { }
     private record NightmareBeam(NightmareBeamPayload payload, ClientLevel level, long started) { }
 }

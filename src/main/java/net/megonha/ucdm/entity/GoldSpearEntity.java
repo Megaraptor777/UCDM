@@ -23,6 +23,8 @@ public class GoldSpearEntity extends Entity {
     private static final EntityDataAccessor<Integer> ORBIT_CENTER = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> ORBIT_PHASE = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ORBIT_HEIGHT = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.FLOAT);
+    /** The hand (0 to 3) that has caught it to throw it, or -1 while it circles. */
+    private static final EntityDataAccessor<Integer> HAND = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.INT);
     static final double ORBIT_RADIUS = 3.2, ORBIT_SPEED = 0.22;
     public static final int TRAIL_LENGTH = 7;
     /** Client only: recent flight positions, newest first, for the golden trail. */
@@ -43,7 +45,13 @@ public class GoldSpearEntity extends Entity {
         if (!(center instanceof PenasydEntity) && owner != null && level() instanceof ServerLevel server && server.getEntity(owner) instanceof PenasydEntity penasyd) {
             center = penasyd; entityData.set(ORBIT_CENTER, penasyd.getId());   // ids change after a reload
         }
-        if (!(center instanceof PenasydEntity)) return;
+        if (!(center instanceof PenasydEntity boss)) return;
+        if (entityData.get(HAND) >= 0) {   // it leaps to the hand and goes with it
+            Vec3 at = position().lerp(boss.armEmitter(entityData.get(HAND), 1), 0.5);
+            setPos(at.x, at.y, at.z); yRotO = getYRot(); xRotO = getXRot();
+            setYRot(net.minecraft.util.Mth.rotLerp(0.5F, getYRot(), boss.yBodyRot)); setXRot(0);
+            return;
+        }
         double angle = entityData.get(ORBIT_PHASE) + level().getGameTime() * ORBIT_SPEED;
         double bob = Math.sin(angle * 2) * 0.15;
         setPos(center.getX() + Math.cos(angle) * ORBIT_RADIUS, center.getY() + entityData.get(ORBIT_HEIGHT) + bob, center.getZ() + Math.sin(angle) * ORBIT_RADIUS);
@@ -51,13 +59,15 @@ public class GoldSpearEntity extends Entity {
         yRotO = getYRot(); xRotO = getXRot();
         setYRot((float) Math.toDegrees(angle)); setXRot(0);
     }
+    /** Called to a hand, which will throw it a few ticks later. */
+    public void hold(int hand) { entityData.set(HAND, hand); }
     public void launch(Vec3 direction) {
         setStaged(false); setDeltaMovement(direction.normalize().scale(2));
         setYRot((float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90);
         setXRot((float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()))); hurtMarked = true;
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(STAGED, true); builder.define(ORBIT_CENTER, -1); builder.define(ORBIT_PHASE, 0F); builder.define(ORBIT_HEIGHT, 3.5F);
+        builder.define(STAGED, true); builder.define(ORBIT_CENTER, -1); builder.define(ORBIT_PHASE, 0F); builder.define(ORBIT_HEIGHT, 3.5F); builder.define(HAND, -1);
     }
     @Override public void tick() {
         super.tick();

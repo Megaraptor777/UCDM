@@ -108,7 +108,7 @@ public class BossConfigGameTests {
             var penasyd = helper.spawn(UCDM.PENASYD.get(), new BlockPos(44, 2, 32)); penasyd.setNoAi(true); penasyd.setHealth(500);
             var gold = helper.spawnItem(Items.GOLD_INGOT, new BlockPos(44, 2, 32));
             helper.assertTrue(!PenasydGold.consumeOne(penasyd) && !gold.isRemoved() && penasyd.getHealth() == 500, "Disabled greed must not consume gold");
-            var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(48, 2, 32)); penasyd.doHurtTarget(cow);
+            var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(48, 2, 32)); penasyd.strike(cow);
             var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, cow.getBoundingBox().inflate(2));
             helper.assertTrue(drops.stream().anyMatch(item -> item.getItem().is(Items.BEEF)), "Disabled Midas must preserve ordinary animal loot");
             mono.discard(); sauron.discard(); penasyd.discard(); helper.succeed();
