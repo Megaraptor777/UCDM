@@ -6,6 +6,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.GameType;
@@ -109,5 +110,61 @@ public class BossPursuitGameTests {
         boss.setNoAi(false); target.discard(); activity.update(boss, target);
         helper.assertTrue(!activity.isActive(), "A dead or removed target must release pursuit activity");
         boss.discard(); helper.succeed();
+    }
+
+    /** Every boss: a player it has seen is chased through walls however long they hide; one it never saw is not. */
+    @GameTest(template = "pursuit_arena", timeoutTicks = 30, batch = "boss_memory")
+    public static void noBossForgetsAPlayerItHasSeen(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var seen = player(helper, new BlockPos(70, 2, 24)); var stranger = player(helper, new BlockPos(74, 2, 24));
+        var types = java.util.List.of(UCDM.SAURON.get(), UCDM.ZASWORDER.get(), UCDM.GAIA.get(), UCDM.MONOCHROMATIC.get(), UCDM.PENASYD.get(), UCDM.KAKAREKO.get(), UCDM.VANKYU.get(),
+                UCDM.MOTHOK.get(), UCDM.LUSHFIEND.get(), UCDM.NEXUS_DRAKE.get(), UCDM.SCATHRAX.get(), UCDM.DRYOSKEL.get(), UCDM.KING_LURKER.get(), UCDM.XALTHURION.get(),
+                UCDM.LORD_GOLEM.get(), UCDM.SAUROPHAGANAX.get(), UCDM.ELECTRONITE.get(), UCDM.PYROTITAN.get(), UCDM.AEROCOLOSSUS.get(), UCDM.SAGEKI.get());
+        for (EntityType<? extends Mob> type : types) {
+            wall(helper, Blocks.AIR);
+            Mob boss = helper.spawn(type, new BlockPos(20, 2, 24)); boss.setNoGravity(true); boss.setNoAi(false);
+            String name = type.getDescriptionId();
+            boss.setTarget(seen); BossTargeting.validateCurrent(boss);
+            helper.assertTrue(boss.getTarget() == seen, name + " must accept a player in plain sight");
+            wall(helper, Blocks.OBSIDIAN);
+            helper.assertTrue(!BossTargeting.canTrack(boss, seen), name + " must not see through the wall");
+            boss.getPersistentData().putLong(BossTargeting.SEEN_AT, level.getGameTime() - 12000);   // ten minutes in hiding
+            BossTargeting.validateCurrent(boss);
+            helper.assertTrue(boss.getTarget() == seen, name + " must not forget the player behind the wall");
+            helper.assertTrue(!BossTargeting.switchToVisiblePlayer(boss, level), name + " has nobody in sight to switch to");
+            stranger.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(36, 2, 24))));
+            helper.assertTrue(BossTargeting.switchToVisiblePlayer(boss, level) && boss.getTarget() == stranger, name + " must turn to another player in plain sight");
+            stranger.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(74, 2, 24))));
+            boss.setTarget(seen); BossTargeting.validateCurrent(boss);
+            helper.assertTrue(boss.getTarget() == null, name + " must not know of a player it is not after and cannot see");
+            boss.getPersistentData().putUUID("UcdmRevealedAggressor", seen.getUUID());
+            boss.setTarget(seen); BossTargeting.validateCurrent(boss);
+            helper.assertTrue(boss.getTarget() == seen, name + " must know who hurt it, even behind a wall");
+            boss.discard();
+        }
+        seen.discard(); stranger.discard(); helper.succeed();
+    }
+    private static void wall(GameTestHelper helper, net.minecraft.world.level.block.Block block) {
+        for (int y = 1; y <= 25; y++) for (int z = 0; z <= 47; z++) helper.setBlock(new BlockPos(48, y, z), block);
+    }
+
+    /** With her own AI: Gaia sees a player, trees and a wall come between them, and she still gets to them. */
+    @GameTest(template = "leap_arena", timeoutTicks = 400, batch = "gaia_memory")
+    public static void gaiaChasesAPlayerThroughTreesAndWalls(GameTestHelper helper) {
+        var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(10, 3, 32));
+        var player = player(helper, new BlockPos(54, 2, 32));
+        suppressAbilities(gaia);
+        helper.runAtTickTime(25, () -> {
+            helper.assertTrue(gaia.getTarget() == player, "Gaia must notice a player in plain sight");
+            for (int x = 38; x <= 40; x++) for (int y = 1; y <= 18; y++) for (int z = 14; z <= 50; z++)
+                helper.setBlock(new BlockPos(x, y, z), x == 38 ? Blocks.OBSIDIAN : Blocks.OAK_LEAVES);
+        });
+        boolean[] hidden = {false};
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 27 || !player.isAlive()) return;
+            hidden[0] |= !gaia.hasLineOfSight(player);
+            helper.assertTrue(gaia.getTarget() == player, "Gaia must not lose the player behind the trees (tick " + helper.getTick() + ", at " + helper.relativeVec(gaia.position()) + ")");
+        });
+        helper.succeedWhen(() -> helper.assertTrue(hidden[0] && !player.isAlive(), "She must have lost sight of the player and still reached them: hidden " + hidden[0] + ", at " + helper.relativeVec(gaia.position())));
     }
 }

@@ -23,7 +23,7 @@ public class LongRangeMeleeAttackGoal extends MeleeAttackGoal {
     @Override public boolean canContinueToUse() { return canPursue(); }
     private boolean canPursue() {
         LivingEntity target = mob.getTarget();
-        return !mob.isNoAi() && canMove.getAsBoolean() && target != null && BossTargeting.canTrack(mob, target);
+        return !mob.isNoAi() && canMove.getAsBoolean() && target != null && BossTargeting.keepsTracking(mob, target);
     }
     @Override public void start() { mob.setAggressive(true); pathCooldown = 0; attackCooldown = 0; waypoint = null; }
     @Override public void stop() { super.stop(); waypoint = null; }

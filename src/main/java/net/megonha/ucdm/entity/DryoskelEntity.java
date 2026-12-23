@@ -228,6 +228,7 @@ public class DryoskelEntity extends Monster {
         if (isNoAi()) return;
         if (BossTargeting.afraid(this)) { setTarget(null); return; }
         BossTargeting.validateCurrent(this);
+        if (BossTargeting.switchToVisiblePlayer(this, server)) return;
         LivingEntity current = getTarget();
         boolean stale = current != null && DryoskelRules.weakling(current) && chaseTicks > 200 && !BossTargeting.isAggressor(this, current);
         if (current != null && !DryoskelRules.weakling(current) || current != null && !stale && chaseTicks < 200) return;

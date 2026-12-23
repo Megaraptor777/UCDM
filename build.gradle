@@ -30,15 +30,12 @@ sourceSets.main.resources {
 def importedSources = layout.buildDirectory.dir('generated/sources/blockbench')
 def zasworderExport = layout.projectDirectory.file('Recursos/Zasworder.java')
 def zasworderAnimationExport = layout.projectDirectory.file('Recursos/zasworderanimations.java')
-def gaiaExport = layout.projectDirectory.file('Recursos/MaterNaturaGaia.java')
-def gaiaAnimationExport = layout.projectDirectory.file('Recursos/gaiaanimation.java')
 def monochromaticExport = layout.projectDirectory.file('Recursos/Monochromatic.java')
 def monochromaticAnimationExport = layout.projectDirectory.file('Recursos/monochromaticanimation.java')
 def penasydExport = layout.projectDirectory.file('Recursos/Penasyd.java')
 def penasydAnimationExport = layout.projectDirectory.file('Recursos/Penasydanimation.java')
 def importBlockbench = tasks.register('importBlockbench') {
     inputs.files('Recursos/Zasworder.java', 'Recursos/zasworderanimations.java')
-    inputs.files('Recursos/MaterNaturaGaia.java', 'Recursos/gaiaanimation.java')
     inputs.files('Recursos/Monochromatic.java', 'Recursos/monochromaticanimation.java')
     inputs.files('Recursos/Penasyd.java', 'Recursos/Penasydanimation.java')
     outputs.dir(importedSources)
@@ -77,50 +74,7 @@ import net.minecraft.resources.ResourceLocation;
                 .replace('zasworder.idle', 'IDLE').replace('zasworder.walk', 'WALK')
                 .replace('zasworder.run', 'RUN').replace('zasworder.attack', 'ATTACK')
         new File(destination, 'ZasworderAnimation.java').setText('package net.megonha.ucdm.client;\nimport net.minecraft.client.animation.*;\n' + zasworderAnimations, 'UTF-8')
-        def gaia = gaiaExport.asFile.getText('UTF-8')
-                .replace('MaterNaturaGaia<T extends Entity> extends EntityModel<T>', 'MaterNaturaGaiaModel extends HierarchicalModel<MaterNaturaGaiaEntity>')
-                .replace('public MaterNaturaGaia(', 'public MaterNaturaGaiaModel(')
-                .replace('new ResourceLocation("modid", "maternaturagaia")', 'ResourceLocation.fromNamespaceAndPath("ucdm", "mater_natura_gaia")')
-                .replace('private final ModelPart gaia;', 'private final ModelPart root;\n\tprivate final ModelPart gaia;')
-                .replace('this.gaia =', 'this.root = root;\n\t\tthis.gaia =')
-        gaia = gaia.substring(0, gaia.indexOf('\t@Override')) + '''
-    @Override public ModelPart root() { return root; }
-    @Override public void setupAnim(MaterNaturaGaiaEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        root.getAllParts().forEach(ModelPart::resetPose);
-        animate(entity.idleAnimation, MaterNaturaGaiaAnimation.IDLE, ageInTicks);
-        animate(entity.flyAnimation, MaterNaturaGaiaAnimation.FLY, ageInTicks);
-        if (!entity.isCastingSolar()) animate(entity.attackAnimation, MaterNaturaGaiaAnimation.ATTACK, ageInTicks);
-        if (entity.isCastingSolar()) {
-            netHeadYaw = net.megonha.ucdm.entity.GaiaHeadGeometry.clampSolarYaw(netHeadYaw);
-            headPitch = net.megonha.ucdm.entity.GaiaHeadGeometry.clampSolarPitch(headPitch);
-        }
-        animate(entity.deathAnimation, net.megonha.ucdm.client.BossDeathAnimation.DEATH, ageInTicks);
-        head.yRot += netHeadYaw * ((float) Math.PI / 180F);
-        head.xRot += headPitch * ((float) Math.PI / 180F);
-    }
-    public net.minecraft.world.phys.Vec3 headEmitterModelPosition() {
-        com.mojang.blaze3d.vertex.PoseStack pose = new com.mojang.blaze3d.vertex.PoseStack();
-        root.translateAndRotate(pose);
-        gaia.translateAndRotate(pose);
-        head.translateAndRotate(pose);
-        var muzzle = net.megonha.ucdm.entity.GaiaHeadGeometry.EMITTER_PIXELS;
-        org.joml.Vector3f point = new org.joml.Vector3f((float) muzzle.x / 16F, (float) muzzle.y / 16F, (float) muzzle.z / 16F);
-        pose.last().pose().transformPosition(point);
-        return new net.minecraft.world.phys.Vec3(point.x, point.y, point.z);
-    }
-}
-'''
-        new File(destination, 'MaterNaturaGaiaModel.java').setText('''package net.megonha.ucdm.client;
-import net.megonha.ucdm.entity.MaterNaturaGaiaEntity;
-import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.*;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-''' + gaia, 'UTF-8')
-        def gaiaAnimations = gaiaAnimationExport.asFile.getText('UTF-8')
-                .replace('AnimationDefinition idle =', 'AnimationDefinition IDLE =').replace('AnimationDefinition walk =', 'AnimationDefinition WALK =')
-                .replace('AnimationDefinition fly =', 'AnimationDefinition FLY =').replace('AnimationDefinition attack =', 'AnimationDefinition ATTACK =')
-        new File(destination, 'MaterNaturaGaiaAnimation.java').setText('package net.megonha.ucdm.client;\nimport net.minecraft.client.animation.*;\n' + gaiaAnimations, 'UTF-8')
+        // Mater Natura Gaia's model and animations now come from Recursos/gaia, as a Blockbench json.
         def mono = monochromaticExport.asFile.getText('UTF-8')
                 .replace('Monochromatic<T extends Entity> extends EntityModel<T>', 'MonochromaticModel extends HierarchicalModel<MonochromaticEntity>')
                 .replace('public Monochromatic(', 'public MonochromaticModel(')
@@ -254,10 +208,10 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/textures/entity'
         rename { 'monochromatic.png' }
     }
-    from('Recursos') {
-        include 'mater_natura_gaia_wood.png'
+    // Mater Natura Gaia: the model's texture and its glowing eyes (Recursos/gaia/exportar_modelo.py)
+    from('Recursos/gaia') {
+        include 'mater_natura_gaia.png', 'mater_natura_gaia_glow.png'
         into 'assets/ucdm/textures/entity'
-        rename { 'mater_natura_gaia.png' }
     }
     from('Recursos') {
         include 'gaia_song.ogg'
@@ -467,7 +421,7 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
-        include 'mater_natura_gaia_glow.png', 'floral_bomb.png', 'floral_bomb_glow.png'
+        include 'floral_bomb.png', 'floral_bomb_glow.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {

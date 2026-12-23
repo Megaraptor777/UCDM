@@ -9,7 +9,6 @@ import net.megonha.ucdm.client.ZasworderClientPayloads;
 import net.megonha.ucdm.client.SlashVisualRenderer;
 import net.megonha.ucdm.client.GaiaRenderer;
 import net.megonha.ucdm.client.FloralBombRenderer;
-import net.megonha.ucdm.client.MaterNaturaGaiaModel;
 import net.megonha.ucdm.client.SolarBeamRenderer;
 import net.megonha.ucdm.client.MonochromaticRenderer;
 import net.megonha.ucdm.client.MonochromaticModel;
@@ -199,7 +198,6 @@ public class UCDMClient {
     private void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(net.megonha.ucdm.client.KakarekoPlushRenderer.LAYER, net.megonha.ucdm.client.KakarekoPlushRenderer::createLayer);
         event.registerLayerDefinition(ZasworderModel.LAYER_LOCATION, ZasworderModel::createBodyLayer);
-        event.registerLayerDefinition(MaterNaturaGaiaModel.LAYER_LOCATION, MaterNaturaGaiaModel::createBodyLayer);
         event.registerLayerDefinition(MonochromaticModel.LAYER_LOCATION, MonochromaticModel::createBodyLayer);
         event.registerLayerDefinition(PenasydModel.LAYER_LOCATION, PenasydModel::createBodyLayer);
         event.registerLayerDefinition(GoldSpearModel.LAYER_LOCATION, GoldSpearModel::createBodyLayer);

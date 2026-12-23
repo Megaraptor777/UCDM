@@ -54,21 +54,19 @@ public class GaiaRecoveryGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 50, batch = "gaia_stable_solar_head")
+    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "gaia_stable_solar_head")
     public static void solarHeadRemainsRaisedDuringChargeAndFiring(GameTestHelper helper) {
         var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(32, 20, 32)); gaia.setNoAi(true);
-        var target = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(36, 2, 32));
+        var target = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(44, 2, 32));
         target.setNoAi(true); target.setNoGravity(true); target.setInvulnerable(true);
         gaia.hurt(gaia.damageSources().mobAttack(target), 10); gaia.begin(MaterNaturaGaiaEntity.SOLAR, 160);
         double[] heights = {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
-        for (int tick : new int[]{1, 5, 10, 20, 30}) helper.runAtTickTime(tick, () -> {
-            helper.assertTrue(gaia.isCastingSolar() && Math.abs(gaia.getXRot()) <= 8.001,
-                    "Solar aiming must not force the head sharply down into the body");
+        for (int tick : new int[]{2, 5, 10, 20, 30, 45, 60, 75, 90}) helper.runAtTickTime(tick, () -> {
             double height = gaia.getHeadEmitterPosition(1).y - gaia.getY();
-            helper.assertTrue(height > 9.5 && height < 11, "Solar head must remain above the torso during the entire charge and shot");
-            heights[0] = Math.min(heights[0], height); heights[1] = Math.max(heights[1], height);
-            if (tick == 30) {
-                helper.assertTrue(heights[1] - heights[0] < 0.3, "Attack animation translations must not drop the head during charging");
+            helper.assertTrue(gaia.isCastingSolar() && height > 7.5 && height < 13, "The jaws must stay above the torso during the entire charge and shot, even aiming down: " + height + " at " + tick);
+            if (tick >= 30) { heights[0] = Math.min(heights[0], height); heights[1] = Math.max(heights[1], height); }
+            if (tick == 90) {
+                helper.assertTrue(heights[1] - heights[0] < 0.8, "The jaws must hold steady while the beam comes out of them: " + (heights[1] - heights[0]));
                 helper.succeed();
             }
         });

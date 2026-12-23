@@ -47,16 +47,26 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class MaterNaturaGaiaEntity extends Monster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
-    @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.GAIA, deathAnimation); }
+    @Override protected void tickDeath() {
+        BossDeath.tick(this, BossDeath.Style.GAIA, deathAnimation);
+        // its wings fail: whatever the height, it comes down before it withers
+        if (!level().isClientSide && !isRemoved()) { move(MoverType.SELF, new Vec3(0, -Math.min(1.2, BossDeath.ticks(this) * 0.05), 0)); hurtMarked = true; }
+    }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return net.megonha.ucdm.UCDM.GAIA_DEATH.get(); }
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.INT);
+    /** Bite or claw (negative: the left paw), and whether it is coming down from the sky. */
+    private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DESCENT = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SHIELD = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.BOOLEAN);
     static final int SOLAR = 1, ULTRA = 2, FLORAL = 3, SUPERSONIC = 4, NATURAL_SHIELD = 5, SONG = 6, CAMOUFLAGE = 7;
-    public final AnimationState idleAnimation = new AnimationState(), flyAnimation = new AnimationState(), attackAnimation = new AnimationState();
+    public static final float SCALE = 1.4F;
+    static final int BITE = 1, CLAW = 2, BITE_HIT = 8, CLAW_HIT = 9;
+    /** How far from its centre the jaws reach down to a victim. */
+    private static final double REACH = 7.4;
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.NOTCHED_20);
     private final int[] cooldowns = new int[8];
     private final HashSet<BlockPos> solarFires = new HashSet<>();
-    private int castTicks, globalCooldown = 60, shieldTicks, ultraTicks, camouflageTicks, meleeCooldown, meleeAnimationTicks;
+    private int castTicks, globalCooldown = 60, shieldTicks, ultraTicks, camouflageTicks, meleeCooldown, attackTicks, choices;
     private int blockedFlightTicks, flightDetourSide = 1;
     private long nextObstacleBreakTick;
     private double lastFlightProgressDistance = Double.NaN;
@@ -75,6 +85,90 @@ public class MaterNaturaGaiaEntity extends Monster {
     public MaterNaturaGaiaEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level); setNoGravity(true); setPersistenceRequired(); xpReward = 1500;
         Config.initialize(this);
+        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);   // the parts take the ids after its own, as the Ender Dragon's do
+    }
+
+    // --- The body: what can be hit is the dragon itself, piece by piece; the tall box around it only keeps it out of walls ---
+    private final BodyPart[] parts = {new BodyPart(this, 2.2F, 1.7F), new BodyPart(this, 1.6F, 2F), new BodyPart(this, 2F, 2.2F), new BodyPart(this, 2.6F, 3.2F), new BodyPart(this, 2.6F, 3F),
+            new BodyPart(this, 3.4F, 2.3F), new BodyPart(this, 3.2F, 2.3F), new BodyPart(this, 1.8F, 1.6F), new BodyPart(this, 1.5F, 1.3F), new BodyPart(this, 1.8F, 1.6F)};
+    @Override public void setId(int id) {
+        super.setId(id);
+        for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
+    }
+    @Override public boolean isMultipartEntity() { return true; }
+    @Override public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() { return parts; }
+    @Override public boolean isPickable() { return false; }
+    private void placeParts() {
+        for (int i = 0; i < parts.length; i++) {
+            Vec3 at = Vec3.ZERO;
+            float still = standing, down = descending * (1 - still), fast = flying * (1 - still) * (1 - down), calm = isDeadOrDying() ? 0 : 1 - acting;
+            if (isDeadOrDying()) at = part(at, "morte", i, BossDeath.ticks(this), 1);
+            else if (lastAnimation != null) at = part(at, lastAnimation, i, lastAnimationTicks(0), acting);
+            at = part(at, "parada", i, tickCount, calm * still);
+            at = part(at, "descida", i, tickCount, calm * down);
+            at = part(at, "voar", i, tickCount, calm * fast);
+            at = part(at, "pairar", i, tickCount, calm * (1 - still - down - fast));
+            parts[i].place(at.x, at.y, at.z);
+        }
+    }
+    private static Vec3 part(Vec3 sum, String animation, int part, float tick, float weight) {
+        if (weight <= 0) return sum;
+        GaiaPaths.Path path = GaiaPaths.of(animation);
+        return sum.add(path.at(path.parts()[part], tick).scale(weight));
+    }
+
+    // --- What it is doing, on both sides, for the renderer, the jaws and the hitboxes ---
+    private int castStarted = -200, attackStarted = -200, lastAnimationStarted;
+    private String lastAnimation;
+    private boolean overFloor;
+    private float acting, actingO, standing, standingO, flying, flyingO, descending, descendingO;
+    /** 0..1: how much of it an attack or skill moves, how much it stands on the ground, flies ahead, or comes down from the sky. */
+    public float acting(float partial) { return Mth.lerp(partial, actingO, acting); }
+    public float standing(float partial) { return smooth(Mth.lerp(partial, standingO, standing)); }
+    public float flying(float partial) { return smooth(Mth.lerp(partial, flyingO, flying)); }
+    public float descending(float partial) { return smooth(Mth.lerp(partial, descendingO, descending)); }
+    private static float smooth(float x) { return x * x * (3 - 2 * x); }
+
+    /** The animation of the attack or skill under way (null: none), and how many ticks into it it is. */
+    public String animation() {
+        int attack = entityData.get(ATTACK);
+        if (attack != 0) return Math.abs(attack) == BITE ? "ataque_mordida" : attack > 0 ? "ataque_garra" : "ataque_garra_m";
+        return switch (entityData.get(CAST)) {
+            case SOLAR -> "raio_solar"; case ULTRA -> "ultra"; case FLORAL -> "bomba_floral";
+            case SUPERSONIC -> tickCount - castStarted < 20 ? "supersonico" : "disparada";
+            case NATURAL_SHIELD -> "escudo_natural"; case SONG -> "cancao"; case CAMOUFLAGE -> "camuflagem";
+            default -> null;
+        };
+    }
+    public float animationTicks(float partial) {
+        int started = entityData.get(ATTACK) != 0 ? attackStarted : castStarted;
+        return tickCount - started + partial - (entityData.get(ATTACK) == 0 && entityData.get(CAST) == SUPERSONIC && tickCount - castStarted >= 20 ? 20 : 0);
+    }
+    /** The same, but remembering the one that has just ended, which fades out from its last frame. */
+    public String lastAnimation() { return lastAnimation; }
+    public float lastAnimationTicks(float partial) { return tickCount - lastAnimationStarted + partial; }
+    /** What it mostly does while neither attacking nor casting. */
+    String stance() { return standing > 0.5F ? "parada" : descending > 0.5F ? "descida" : flying > 0.5F ? "voar" : "pairar"; }
+
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CAST.equals(key) && entityData.get(CAST) != 0) castStarted = tickCount;
+        if (ATTACK.equals(key) && entityData.get(ATTACK) != 0) attackStarted = tickCount;
+    }
+    private void updateStance() {
+        actingO = acting; standingO = standing; flyingO = flying; descendingO = descending;
+        String animation = animation();
+        if (animation != null) { lastAnimation = animation; lastAnimationStarted = tickCount - (int) animationTicks(0); }
+        acting = Mth.approach(acting, animation != null ? 1 : 0, animation != null ? 0.25F : 0.17F);
+        double dx = getX() - xo, dz = getZ() - zo, moved = Math.sqrt(dx * dx + dz * dz);
+        flying = Mth.approach(flying, moved > 0.12 ? 1 : 0, 0.1F);
+        descending = Mth.approach(descending, entityData.get(DESCENT) ? 1 : 0, 0.1F);
+        if (tickCount % 5 == 1 || moved > 0.01 || getY() != yo) overFloor = !level().noCollision(this, getBoundingBox().move(0, -0.35, 0));
+        // it only sets its paws down where there is a floor and nothing to do
+        standing = Mth.approach(standing, overFloor && animation == null && moved < 0.05 && !entityData.get(DESCENT) ? 1 : 0, 0.1F);
+        // each downstroke is heard; not under the camouflage
+        if (level().isClientSide && isAlive() && !isInvisible() && standing < 0.5F && tickCount % 24 == 6)
+            level().playLocalSound(getX(), getY() + 5, getZ(), SoundEvents.ENDER_DRAGON_FLAP, getSoundSource(), 1.6F, 0.55F + random.nextFloat() * 0.1F, false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -84,23 +178,20 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(SHIELD, false);
+        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(ATTACK, 0); builder.define(DESCENT, false); builder.define(SHIELD, false);
     }
     @Override protected void registerGoals() { }
 
     @Override public void tick() {
-        // Hovering is still flight: never stop the supplied wing animation just because velocity is zero.
-        flyAnimation.animateWhen(isAlive(), tickCount);
-        idleAnimation.stop();
         setNoGravity(true); super.tick();
+        act(); updateStance(); placeParts();
+    }
+    private void act() {
         if (level().isClientSide) {
             boolean moving = position().distanceToSqr(new Vec3(xo, yo, zo)) > 0.001 || entityData.get(CAST) == SUPERSONIC;
             // Manual server flight has zero vanilla velocity; use the synchronized facing instead of walking body control.
             yBodyRot = getYRot();
             if (moving) setYHeadRot(getYRot());
-            if (isCastingSolar()) attackAnimation.stop();
-            else if (entityData.get(CAST) != 0 && entityData.get(CAST) != ULTRA) attackAnimation.startIfStopped(tickCount);
-            else if (--meleeAnimationTicks <= 0) attackAnimation.stop();
             return;
         }
         if (!isAlive()) { pursuitActivity.clear(); return; }
@@ -117,7 +208,8 @@ public class MaterNaturaGaiaEntity extends Monster {
                 server.sendParticles(ParticleTypes.ASH, getX(), getY() + 4, getZ(), 10, 2, 3, 2, 0.02);
                 if (descent.lengthSqr() <= 4) judgmentDescentTicks = 1;
             }
-            judgmentDescentTicks--; globalCooldown = 40; return;
+            judgmentDescentTicks--; globalCooldown = 40;
+            entityData.set(DESCENT, judgmentDescentTicks > 0); return;
         }
         if (ultraTicks > 0) { ultraTicks--; if (ultraTicks % 4 == 0) server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 2, getZ(), 4, 2, 2, 2, 0); }
         if (isShielded() && tickCount % 3 == 0) ring(server, LEAF_GREEN, 4.5, 3 + Math.sin(tickCount * 0.1) * 2, 8, tickCount * 0.15);
@@ -137,26 +229,46 @@ public class MaterNaturaGaiaEntity extends Monster {
         pursuitActivity.update(this, target);
         // Recovery must also run during ranged casts; otherwise casting repeatedly prevents the break timer from advancing.
         if (!isNoAi() && target != null && BossTargeting.validVictim(this, target)) recoverBlockedPursuit(server, target);
+        if (entityData.get(ATTACK) != 0) tickAttack(server, target);
         if (entityData.get(CAST) != 0) { tickCast(server, target); return; }
         if (target == null || !BossTargeting.validVictim(this, target) || isNoAi()) return;
         faceTarget(target);
         flyToward(server, target, 0.4);
-        if (meleeCooldown == 0 && withinReach(target) && clearAttackPath(server, target)) { doHurtTarget(target); meleeCooldown = 20; }
-        if (tickCount % 10 == 0 && globalCooldown == 0) chooseAbility(target);
+        // A chance for an ability every half second; the ones that come up during a blow wait for it to end.
+        if (tickCount % 10 == 0 && globalCooldown == 0) choices = Math.min(2, choices + 1);
+        if (entityData.get(ATTACK) != 0) return;
+        for (; choices > 0 && entityData.get(CAST) == 0; choices--) chooseAbility(target);
+        if (entityData.get(CAST) == 0 && meleeCooldown == 0 && withinReach(target) && clearAttackPath(server, target)) strike(target);
     }
 
     private boolean withinReach(LivingEntity target) {
-        return getBoundingBox().inflate(3).intersects(target.getBoundingBox())
-                && distanceToSqr(target) <= Math.pow(3 + getBbWidth() / 2 + target.getBbWidth() / 2, 2);
+        return getBoundingBox().inflate(REACH - getBbWidth() / 2, 3, REACH - getBbWidth() / 2).intersects(target.getBoundingBox())
+                && distanceToSqr(target) <= Math.pow(REACH + target.getBbWidth() / 2, 2);
+    }
+    /** Starts a bite, or a swipe of the paw on the victim's side; the wound comes when the jaws or the claws get there. */
+    void strike(LivingEntity target) {
+        boolean bite = entityData.get(CAST) == SUPERSONIC || distanceTo(target) > 5.5F || random.nextFloat() < 0.5F;
+        double right = BodyPart.offset(yBodyRot, 1, 0, 0).dot(target.position().subtract(position()));
+        entityData.set(ATTACK, bite ? BITE : Math.abs(right) < 0.5 && random.nextBoolean() || right < 0 ? -CLAW : CLAW);
+        attackTicks = 0; meleeCooldown = 20;
+        playSound(SoundEvents.RAVAGER_AMBIENT, 2.5F, 0.6F);
+    }
+    private void tickAttack(ServerLevel server, LivingEntity target) {
+        int attack = entityData.get(ATTACK);
+        boolean bite = attack == BITE;
+        if (++attackTicks == (bite ? BITE_HIT : CLAW_HIT)) {
+            Vec3 at = bite ? getHeadEmitterPosition(1) : position().add(BodyPart.offset(yBodyRot, attack > 0 ? 1 : -1, 2.5, 4.5));
+            server.sendParticles(bite ? ParticleTypes.CRIT : ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, bite ? 20 : 5, 0.8, 0.6, 0.8, bite ? 0.4 : 0);
+            server.sendParticles(ParticleTypes.CHERRY_LEAVES, at.x, at.y, at.z, 8, 0.8, 0.6, 0.8, 0.05);
+            playSound(bite ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.PLAYER_ATTACK_SWEEP, 2.5F, 0.6F);
+            // the prey may have stepped back while the blow was coming
+            if (target != null && target.isAlive() && distanceToSqr(target) <= Math.pow(REACH + 2 + target.getBbWidth() / 2, 2) && clearAttackPath(server, target)) doHurtTarget(target);
+        }
+        if (attackTicks >= (bite ? 18 : 19)) entityData.set(ATTACK, 0);
     }
     @Override public boolean doHurtTarget(Entity target) {
         if (!(target instanceof LivingEntity victim) || !BossTargeting.validVictim(this, victim)) return false;
-        level().broadcastEntityEvent(this, (byte) 4);
         return super.doHurtTarget(target);
-    }
-    @Override public void handleEntityEvent(byte event) {
-        if (event == 4) { attackAnimation.start(tickCount); meleeAnimationTicks = 15; }
-        else super.handleEntityEvent(event);
     }
 
     private void chooseAbility(LivingEntity target) {
@@ -171,7 +283,7 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
     private boolean ready(int ability) { return cooldowns[ability] == 0; }
     void begin(int ability, int cooldown) {
-        entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = cooldown; setDeltaMovement(Vec3.ZERO);
+        entityData.set(CAST, ability); castStarted = tickCount; castTicks = 0; cooldowns[ability] = cooldown; setDeltaMovement(Vec3.ZERO);
     }
     private void tickCast(ServerLevel server, LivingEntity target) {
         castTicks++;
@@ -189,7 +301,7 @@ public class MaterNaturaGaiaEntity extends Monster {
                 if (castTicks >= 20) {
                     flyToward(server, target, Math.min(6, Math.max(3.2, target.getDeltaMovement().length() + 1)));
                     server.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 3, getZ(), 12, 2, 1, 2, 0.05);
-                    if (meleeCooldown == 0 && withinReach(target) && clearAttackPath(server, target)) { doHurtTarget(target); meleeCooldown = 20; }
+                    if (meleeCooldown == 0 && withinReach(target) && clearAttackPath(server, target)) strike(target);
                 }
             }
             case NATURAL_SHIELD -> { if (castTicks == 20) activateShield(100); }
@@ -275,11 +387,13 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
     private void endCast() {
         if (entityData.get(CAST) == SOLAR && castTicks >= 20 && castTicks < 100) EnergyBeams.stopSound(this);
-        entityData.set(CAST, 0); globalCooldown = 30;
+        entityData.set(CAST, 0); globalCooldown = 30; choices = 0;
     }
     void activateShield(int ticks) { shieldTicks = ticks; entityData.set(SHIELD, true); setGlowingTag(true); }
     public boolean isShielded() { return entityData.get(SHIELD); }
     public boolean isCastingSolar() { return entityData.get(CAST) == SOLAR; }
+    /** Aiming its jaws at someone: the Solar Ray or the Floral Bombs. */
+    public boolean isSpitting() { return entityData.get(ATTACK) == 0 && (isCastingSolar() || entityData.get(CAST) == FLORAL); }
     @Override public int getTeamColor() { return isShielded() ? 0xFFE05C : super.getTeamColor(); }
 
     void flyToward(ServerLevel server, LivingEntity target, double speed) {
@@ -389,9 +503,8 @@ public class MaterNaturaGaiaEntity extends Monster {
     void faceTarget(LivingEntity target) {
         Vec3 horizontal = target.position().subtract(position()).multiply(1, 0, 1);
         faceDirection(horizontal);
-        Vec3 look = target.getEyePosition().subtract(getEyePosition());
-        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
-        setXRot(isCastingSolar() ? GaiaHeadGeometry.clampSolarPitch(pitch) : Mth.clamp(pitch, -60, 60));
+        Vec3 look = target.getEyePosition().subtract(isSpitting() ? getHeadEmitterPosition(1) : getEyePosition());
+        setXRot(Mth.clamp((float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())), -60, 60));
     }
 
     private void faceDirection(Vec3 direction) {
@@ -401,15 +514,8 @@ public class MaterNaturaGaiaEntity extends Monster {
         setXRot(Mth.clamp((float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance())), -45, 45));
     }
 
-    public Vec3 getHeadEmitterPosition(float partialTick) {
-        float headYaw = Mth.wrapDegrees(Mth.rotLerp(partialTick, yHeadRotO, yHeadRot) - Mth.rotLerp(partialTick, yBodyRotO, yBodyRot));
-        float pitch = Mth.lerp(partialTick, xRotO, getXRot());
-        float attackSeconds = entityData.get(CAST) != 0 && entityData.get(CAST) != ULTRA ? castTicks / 20F : -1;
-        Vec3 modelPoint = isCastingSolar()
-                ? GaiaHeadGeometry.solarEmitterModelPosition(tickCount + partialTick, headYaw, pitch)
-                : GaiaHeadGeometry.emitterModelPosition(tickCount + partialTick, attackSeconds, headYaw, pitch);
-        return GaiaHeadGeometry.modelToWorld(this, modelPoint, partialTick);
-    }
+    /** Its jaws, where the animation under way has them. */
+    public Vec3 getHeadEmitterPosition(float partialTick) { return GaiaHeadGeometry.mouthInWorld(this, partialTick); }
     void solarRay(ServerLevel server, LivingEntity target) {
         faceTarget(target);
         Vec3 origin = getHeadEmitterPosition(1), direction = target.getEyePosition().subtract(origin).normalize(), end = origin;
@@ -502,7 +608,7 @@ public class MaterNaturaGaiaEntity extends Monster {
         shieldTicks = tag.getInt("ShieldTicks"); ultraTicks = tag.getInt("UltraTicks"); camouflageTicks = tag.getInt("CamouflageTicks");
         entityData.set(SHIELD, shieldTicks > 0); setGlowingTag(shieldTicks > 0); setInvisible(camouflageTicks > 0);
         int ability = tag.getInt("Ability"); if (ability >= 0 && ability <= 7) entityData.set(CAST, ability);
-        castTicks = tag.getInt("CastTicks"); setNoGravity(true);
+        castTicks = tag.getInt("CastTicks"); castStarted = tickCount - castTicks; setNoGravity(true);
         solarFires.clear(); for (long pos : tag.getLongArray("SolarFires")) solarFires.add(BlockPos.of(pos));
         judgmentDescentTicks = tag.getInt("JudgmentDescentTicks");
         judgmentPlayer = tag.hasUUID("JudgmentPlayer") ? tag.getUUID("JudgmentPlayer") : null;

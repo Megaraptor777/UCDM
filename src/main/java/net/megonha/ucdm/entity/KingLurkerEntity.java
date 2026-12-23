@@ -206,6 +206,7 @@ public class KingLurkerEntity extends Monster {
     private void hunt(ServerLevel server) {
         if (isNoAi()) return;
         if (BossTargeting.afraid(this)) { setTarget(null); return; }
+        if (BossTargeting.switchToVisiblePlayer(this, server)) return;
         LivingEntity current = getTarget();
         if (current != null && current.isAlive() && (current instanceof Player || !hasNearbyPlayer(server))) return;   // a player nearby is worth switching to
         LivingEntity best = null; double bestScore = Double.MAX_VALUE;

@@ -210,6 +210,7 @@ public class SaurophaganaxEntity extends Monster {
     private void hunt(ServerLevel server) {
         if (isNoAi()) return;
         if (BossTargeting.afraid(this)) { setTarget(null); return; }
+        if (BossTargeting.switchToVisiblePlayer(this, server)) return;
         LivingEntity current = getTarget();
         if (current != null && current.isAlive() && (current instanceof Player || !hasNearbyPlayer(server))) return;
         LivingEntity best = null; double bestScore = Double.MAX_VALUE;

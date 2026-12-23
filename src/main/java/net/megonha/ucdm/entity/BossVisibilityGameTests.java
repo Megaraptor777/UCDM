@@ -44,7 +44,7 @@ public class BossVisibilityGameTests {
 
         boss.setTarget(hidden);
         BossTargeting.validateCurrent(boss);
-        helper.assertTrue(boss.getTarget() == null && boss.getNavigation().isDone(), "An occluded target must be forgotten and pursuit stopped");
+        helper.assertTrue(boss.getTarget() == null && boss.getNavigation().isDone(), "A target it has never seen must be dropped and pursuit stopped");
         boss.invulnerableTime = 0;
         boss.hurt(boss.damageSources().mobAttack(hidden), 1);
         helper.assertTrue(boss.getTarget() == hidden && boss.hasLineOfSight(hidden), "Taking damage must reveal and target the hidden attacker");
@@ -55,9 +55,13 @@ public class BossVisibilityGameTests {
         hidden.setNoGravity(true);
 
         boss.setTarget(visible);
+        BossTargeting.validateCurrent(boss);
         for (int y = 1; y <= 15; y++) for (int x = 2; x < 18; x++) helper.setBlock(new BlockPos(x, y, 23), Blocks.OBSIDIAN);
         BossTargeting.validateCurrent(boss);
-        helper.assertTrue(boss.getTarget() == null, "Boss must lose an acquired target when a wall blocks the view");
+        helper.assertTrue(boss.getTarget() == visible, "A creature it has just seen must still be chased when a wall blocks the view");
+        boss.getPersistentData().putLong(BossTargeting.SEEN_AT, helper.getLevel().getGameTime() - BossTargeting.CREATURE_MEMORY - 1);
+        BossTargeting.validateCurrent(boss);
+        helper.assertTrue(boss.getTarget() == null, "After ten seconds out of sight a creature is given up");
         BossTargeting.acquire(boss, helper.getLevel());
         helper.assertTrue(boss.getTarget() == null, "Boss must not hunt creatures through either wall");
 

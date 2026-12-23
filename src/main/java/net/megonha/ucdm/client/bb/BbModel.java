@@ -187,7 +187,9 @@ public final class BbModel {
             PoseStack.Pose last = stack.last();
             float[] q = bone.quads;
             for (int k = 0; k < q.length; k += QUAD) {
-                for (int corner = 0; corner < 4; corner++) {
+                // from the last corner to the first: seen from outside they must run counterclockwise, or the render types that
+                // cull back faces (the glowing eyes) drop them
+                for (int corner = 3; corner >= 0; corner--) {
                     int at = k + corner * 5;
                     vertices.addVertex(last, q[at] / 16F, q[at + 1] / 16F, q[at + 2] / 16F).setColor(color).setUv(q[at + 3], q[at + 4])
                             .setOverlay(overlay).setLight(light).setNormal(last, q[k + 20], q[k + 21], q[k + 22]);

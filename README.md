@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.46.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.47.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.46.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.46.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.47.0**) e uma atualização
+Versão atual: **0.47.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.47.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.48.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -141,9 +141,9 @@ por distância nem no Pacífico e concede 1.000 pontos de experiência ao morrer
 Jogadores no Criativo e Espectador são ignorados pela seleção de alvos e pelas áreas das habilidades.
 **Made In Sauron e Zasworder atacam jogadores, monstros, outros chefes e animais** em chunks
 carregados, procurando o alvo elegível mais próximo **com linha de visão** dentro
-de 512 blocos. A seleção natural e a manutenção de alvos desconhecidos verificam
-paredes: quando a visão é bloqueada, o alvo é descartado e a navegação para ele
-é interrompida no próximo tick. **A partir da versão 0.0.5, os três bosses revelam
+de 512 blocos. Para **avistar** um alvo é preciso linha de visão; depois disso, desde a
+**0.47.1**, árvores e paredes não fazem nenhum boss esquecer um jogador (ver
+[Memória do alvo](#memória-do-alvo--versão-0471)). **A partir da versão 0.0.5, os três bosses revelam
 o último agressor que efetivamente os feriu** e conseguem acompanhá-lo através
 de paredes, respeitando o limite de 512 blocos e suas restrições de alvo. Essa
 memória é salva com a entidade e é substituída quando outro agressor causa dano.
@@ -154,12 +154,23 @@ Natureza também revela temporariamente o jogador aos mobs comandados.
 A seleção natural e as áreas de ataque excluem a
 própria espécie. Made In Sauron e Zasworder podem lutar um contra o outro.
 
+### Memória do alvo — versão 0.47.1
+
+- **Jogadores:** depois de avistado, o jogador continua sendo o alvo mesmo atrás de árvores, paredes ou debaixo da terra,
+  por quanto tempo for. Só escapa morrendo, mudando de dimensão ou ficando a mais de 512 blocos.
+- **Mais de um jogador:** se o alvo passar 5 s escondido e houver outro jogador à vista, o boss troca para ele.
+- **Outras criaturas:** são esquecidas depois de 10 s fora de vista, para o boss não ficar preso atrás de um animal numa caverna.
+- **Quem o feriu** é sempre lembrado, mesmo sem nunca ter sido visto. King Lurker, Lord Golem, Saurophaganax, Xalthurion,
+  Pyrotitan e Aerocolossus não tinham essa regra.
+- Vale para os 20 bosses que usam `BossTargeting`. O Rocket Tyrant já tinha regra própria: mantém o alvo sem precisar vê-lo,
+  até 128 blocos.
+
 ### Perseguição de longa distância — versão 0.0.11
 
 Os bosses usam visão com alcance real de **512 blocos**, substituindo o
-limite oculto de 128 blocos da implementação vanilla. Paredes continuam bloqueando
-alvos desconhecidos; a exceção do agressor revelado é preservada. Um alvo válido
-é mantido até morrer, mudar de dimensão, ficar inelegível ou sair dos 512 blocos.
+limite oculto de 128 blocos da implementação vanilla. Paredes continuam escondendo
+quem o boss ainda não viu; a exceção do agressor revelado é preservada. Um jogador já
+visto é mantido até morrer, mudar de dimensão, ficar inelegível ou sair dos 512 blocos.
 
 Made In Sauron e Zasworder refazem trajetos por etapas de até **16 blocos**, com
 busca de caminho limitada a uma região local de 32 blocos, sem abandonar o alvo
@@ -564,9 +575,10 @@ dela no inventário. Assim ninguém chama um dragão de madeira gigante sem quer
 | Velocidade | 0,4 |
 | Resistência à repulsão | 1 |
 | Rastreamento | 512 blocos |
-| Alcance corpo a corpo | 3 blocos além do corpo |
-| Escala visual | 3× |
-| Caixa de colisão | 3,6 × 12,6 blocos |
+| Alcance corpo a corpo | 7,4 blocos do centro do corpo (até onde a cabeça chega) |
+| Escala visual | 1,4× (modelo da 0.47.0) |
+| Caixa de colisão | 3,6 × 12,6 blocos, só para não atravessar paredes |
+| Caixas de acerto | 10, sobre a cabeça, o pescoço, o tronco, as patas e a cauda |
 
 Gaia **busca naturalmente apenas jogadores** no Sobrevivência/Aventura. Quando
 uma criatura a fere, ela passa a retaliar esse agressor, mesmo sendo animal,
@@ -588,8 +600,8 @@ movimento horizontal do alvo, evitando perseguir uma previsão abaixo do solo.
 A colisão continua ativa.
 Na versão **0.0.8**, corpo e cabeça são orientados pela direção real do voo,
 incluindo o supersônico, para impedir deslocamento visual de costas. A animação
-de voo continua em loop mesmo quando Gaia está parada pairando no ar. A textura
-atual de `Recursos/Mater_Natura_Gaia.png` é copiada para o mod durante a compilação.
+de voo continua em loop mesmo quando Gaia está parada pairando no ar; com chão sob as
+patas e nada para fazer, ela pousa e fica de pé (0.47.0).
 Não despawna por distância ou no Pacífico e concede 1.500 de experiência.
 
 É imune a efeitos de poção, queda, cactos e aos danos das próprias habilidades.
@@ -631,40 +643,44 @@ Floral usa a mesma origem na face da cabeça. Na versão **0.0.9**, uma camada d
 renderizador captura a matriz real do osso `head` enquanto Gaia está sendo
 desenhada, incluindo a translação, rotação e escala já aplicadas ao modelo. Essa
 origem é usada diretamente nos vértices do feixe, sem reconstruir o posicionamento
-visual a partir da entidade. O destino acompanha os olhos interpolados do alvo
+visual a partir da entidade (desde a 0.47.0, o osso é `cabeca` e a origem é a boca). O destino acompanha os olhos interpolados do alvo
 a cada quadro, mantendo o limite de 64 blocos e a interrupção por obstáculos
 fortes. O feixe tem núcleo e halo volumétricos, evitando sumir ou achatar quando
 aponta diretamente para a câmera. O pacote inclui o ID do alvo; cliente e servidor
 devem usar o mesmo JAR atualizado, com protocolo de rede versão 2. A Bomba
-Floral continua usando a origem da cabeça. Desde **0.0.10**, durante a carga e a
-emissão do laser, a cabeça mantém a pose conectada de voo sem os deslocamentos
-bruscos da animação de ataque. A mira da cabeça é limitada a ±8° na vertical e
-±35° em relação ao corpo na horizontal. O laser aponta diretamente ao alvo
-independentemente dessa inclinação suave, evitando dobrar a cabeça através do
-próprio torso. A Bomba
+Floral também sai da boca. Desde a **0.47.0**, na carga e no disparo a cabeça vira para baixo ou para
+cima até ficar de frente para o alvo (de 25° acima a 40° abaixo da pose da animação) e o servidor usa
+o mesmo ponto que aparece na tela (`GaiaPaths.java` e `GaiaHeadGeometry.java`). A Bomba
 Floral destrói blocos fracos num raio de 5 e espalha musgo, flores, grama e
 carvalhos numa área de raio 8, preservando bedrock, blocos indestrutíveis e
 blocos com inventários nas substituições de vegetação. As modificações de terreno
 são efeitos explícitos, independentes de `mobGriefing`. O controle da canção
 termina ao expirar, morrer o jogador ou deixar de existir um alvo válido.
 
-### Visual e feedback — versão 0.0.50
+### Modelo e animações — versão 0.47.0
 
-**Dragão de madeira:** a textura foi refeita a partir da original (`Recursos/Mater_Natura_Gaia.png`,
-intacta) em `Recursos/mater_natura_gaia_wood.png`, face por face e sem mover UVs:
+**Dragão de madeira, musgo e folhas**, feito no Blockbench a partir de uma imagem de referência: 44 ossos, 290 cubos e
+textura própria de 512×256. Tábuas de casca com veios regulares no corpo; musgo escorrendo pelo dorso; galhada com ramos
+e folhas; asas de folhagem entre dedos de madeira; samambaias na crista e na ponta da cauda; garras escuras e olhos em
+brasa, que brilham no escuro (o brilho some durante a camuflagem).
 
-- **Corpo:** **casca de árvore** com veios verticais, sulcos fundos, cristas, nós e musgo nas
-  superfícies de cima, atravessada por **raízes verdes** que serpenteiam pelo corpo com
-  folhinhas brotando.
-- **Asas e painéis verdes:** **folhagem** densa de folhas sobrepostas, com nervuras e esporos que
-  brilham.
-- **Chifres de galho e espinhas** da crista e do pescoço: **raízes verdes torcidas** com
-  **folhas** brotando.
-- **Pontas dos membros:** anéis de tronco nas faces cortadas.
-- **Garras e olhos:** garras de madeira carbonizada e olhos verdes.
+| Animação | Quando |
+| --- | --- |
+| `parada` | De pé no chão, sem nada para fazer |
+| `pairar`, `voar`, `descida` | Parada no ar, em voo e na chegada pelo Altar do Bosque |
+| `ataque_mordida` | Golpe corpo a corpo; fere no tick 8, quando a boca alcança o alvo |
+| `ataque_garra` (e espelhada) | Golpe em alvos próximos, com a pata do lado deles; fere no tick 9 |
+| `raio_solar`, `ultra`, `bomba_floral`, `escudo_natural`, `cancao`, `camuflagem` | Uma por habilidade, com o ápice no instante do efeito |
+| `supersonico`, `disparada` | Preparação de 1 s e voo supersônico |
+| `morte` | Se estiver no ar, cai até o chão e desaba |
 
-Olhos e esporos brilham no escuro (`mater_natura_gaia_glow.png`), mas o brilho some durante a
-camuflagem.
+O golpe corpo a corpo não fere mais no instante em que começa: dá para recuar antes de a boca ou a garra chegar. Continua
+sendo um golpe por segundo, e as habilidades são escolhidas entre um golpe e outro.
+
+O modelo, a textura e as animações são gerados por `Recursos/gaia/construir_modelo.py`, que os monta no Blockbench aberto
+pelo Blockbench MCP (porta 3000), e exportados por `Recursos/gaia/exportar_modelo.py`.
+
+### Efeitos das habilidades — versão 0.0.50
 
 **Feedback das habilidades:**
 
@@ -2010,6 +2026,25 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Bosses não perdem mais o jogador de vista — versão 0.47.1
+
+- **Gaia** esquecia o jogador assim que uma árvore ou parede ficava entre os dois. O mesmo acontecia com outros 19 bosses.
+  Agora, quem já foi avistado continua sendo perseguido. As regras estão em [Memória do alvo](#memória-do-alvo--versão-0471).
+- Testes: `BossPursuitGameTests` confere os 20 bosses com uma parede no meio e a Gaia, com a própria IA, alcançando um
+  jogador atrás de um muro e de folhas.
+
+## Mater Natura Gaia refeita — versão 0.47.0
+
+- **Mater Natura Gaia:** modelo, textura, animações, golpes e hitboxes novos. Os detalhes estão em
+  [Modelo e animações](#modelo-e-animações--versão-0470).
+- **Alcance:** a mordida chega a 7,4 blocos do centro dela (antes, 4,8), porque o pescoço do modelo é longo; em troca, o
+  golpe só fere quando a boca ou a garra chega.
+- **Brilho no escuro:** os olhos do Anker e do Terrachio e os olhos e o magma do Made In Sauron não brilhavam desde que
+  ganharam os modelos novos. O leitor de modelos do Blockbench desenhava as faces ao contrário e o jogo descartava a
+  camada de brilho. Corrigido para todos.
+- Testes: `GaiaFlightPresentationGameTests` confere a pose no chão e no ar, o tick em que o golpe fere, as habilidades entre
+  os golpes e as caixas de acerto sobre o corpo; `GaiaRecoveryGameTests`, a cabeça firme e erguida durante o raio.
 
 ## Made In Sauron refeito e domínio do Sageki — versão 0.46.0
 
@@ -5528,8 +5563,9 @@ Os arquivos originais estão em `Recursos/`:
 - `Zasworder.java`, `Zasworder.png` e `zasworderanimations.java`: modelo, textura
   e animações idle, walk, run e attack do novo chefe.
 - `zasworder.ogg`: som ambiente do Zasworder, registrado como `ucdm:zasworder_ambient`.
-- `MaterNaturaGaia.java`, `Mater_Natura_Gaia.png` e `gaiaanimation.java`: modelo,
-  textura e animações da Gaia, importados pelo mesmo fluxo de Blockbench.
+- `gaia/`: modelo, textura, animações e exportador da Gaia desde a 0.47.0.
+- `MaterNaturaGaia.java`, `Mater_Natura_Gaia.png`, `mater_natura_gaia_wood.png`, `mater_natura_gaia_glow.png` e
+  `gaiaanimation.java`: modelo antigo da Gaia (fora do mod desde a 0.47.0).
 - `gaia_song.ogg`: Canção da Natureza, registrada como `ucdm:gaia_song` e
   reproduzida por streaming com pitch 0,65.
 - `Monochromatic.java`, `Monochromatic.png` e `monochromaticanimation.java`:

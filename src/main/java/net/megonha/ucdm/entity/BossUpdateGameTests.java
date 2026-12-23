@@ -126,6 +126,8 @@ public class BossUpdateGameTests {
         helper.assertTrue(risen.stream().anyMatch(mob -> mob.getType() == EntityType.SHEEP), "The sheep that died beside him rose first");
         helper.assertTrue(risen.stream().map(Mob::getType).distinct().count() == risen.size(), "All of different kinds");
         for (Mob mob : risen) {
+            // vanilla makes 5% of the zombies "leaders", with extra health of their own
+            mob.getAttribute(Attributes.MAX_HEALTH).removeModifier(net.minecraft.resources.ResourceLocation.withDefaultNamespace("leader_zombie_bonus"));
             double base = mob.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
             helper.assertTrue(mob.hasEffect(BossUpdate.NECROMANCY) && Math.abs(mob.getMaxHealth() - base * 0.5) < 0.01
                     && mob.getAttributeValue(Attributes.MOVEMENT_SPEED) < mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue(), mob + " is marked, has half its health and is slower");

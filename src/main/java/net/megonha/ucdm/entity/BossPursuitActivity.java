@@ -19,7 +19,7 @@ public final class BossPursuitActivity {
 
     public void update(Mob boss, LivingEntity target) {
         if (!(boss.level() instanceof ServerLevel level) || !boss.isAlive() || boss.isNoAi()
-                || !(target instanceof ServerPlayer) || !BossTargeting.canTrack(boss, target)) { clear(); return; }
+                || !(target instanceof ServerPlayer) || !BossTargeting.keepsTracking(boss, target)) { clear(); return; }
         ChunkPos next = boss.chunkPosition();
         if (world != level || !next.equals(center) || !boss.getUUID().equals(owner)) {
             clear(); world = level; center = next; owner = boss.getUUID(); refreshed = Long.MIN_VALUE;
