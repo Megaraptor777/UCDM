@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "ucdm:green_crystal_block"
+    }
+  ],
+  "result": {
+    "id": "ucdm:green_crystal_cluster",
+    "count": 4
+  }
+}

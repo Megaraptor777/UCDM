@@ -49,7 +49,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * A building of one template standing on the ground, set up by its worldgen/structure json: which template, which of its
  * layers lies level with the grass, where its way in is and how uneven the ground under it may be. The templates come from
- * Recursos/estruturas/gerar_construcoes.py and gerar_subterraneos.py. It measures the ground around its chunk, takes the flattest dry place where the
+ * Recursos/estruturas/gerar_construcoes.py, gerar_subterraneos.py, gerar_ninhos.py and gerar_grandes.py. It measures the ground around its chunk, takes the flattest dry place where the
  * whole building fits, and fills in the gaps left under its floor.
  */
 public final class SurfaceSiteStructure extends Structure {
@@ -60,7 +60,7 @@ public final class SurfaceSiteStructure extends Structure {
             BlockPos.CODEC.fieldOf("entrance").forGetter(site -> site.entrance),
             Codec.intRange(0, 64).fieldOf("ground_layer").forGetter(site -> site.groundLayer),
             Codec.intRange(0, 16).fieldOf("max_step").forGetter(site -> site.maxStep),
-            Codec.intRange(0, 8).optionalFieldOf("max_water", 0).forGetter(site -> site.maxWater)
+            Codec.intRange(0, 20).optionalFieldOf("max_water", 0).forGetter(site -> site.maxWater)
     ).apply(instance, SurfaceSiteStructure::new));
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, UCDM.MODID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, UCDM.MODID);
@@ -76,7 +76,9 @@ public final class SurfaceSiteStructure extends Structure {
     /** How much more uneven than allowed the rough shape of the ground may look before a place is given up without measuring it. */
     private static final int ROUGH_MARGIN = 5;
     /** How deep the filling under the floor may go. */
-    private static final int FOUNDATION = 10;
+    private static final int FOUNDATION = 18;
+    /** Water deeper than this may only be under one side of a building: it stands on the shore, not in the sea. */
+    private static final int DEEP = 8;
 
     private final ResourceLocation template;
     /** The template's size, known here so that measuring the ground does not have to load it. */
@@ -84,7 +86,7 @@ public final class SurfaceSiteStructure extends Structure {
     /** Right in front of its way in, as x and z in the template. */
     final BlockPos entrance;
     final int groundLayer, maxStep;
-    /** How deep the water it may be built over is, as in a swamp: its floor is then level with the water. */
+    /** How deep the water it may be built over is, as in a swamp or on a beach: its floor is then level with the water. */
     private final int maxWater;
 
     public SurfaceSiteStructure(StructureSettings settings, ResourceLocation template, Vec3i size, BlockPos entrance, int groundLayer, int maxStep, int maxWater) {
@@ -107,7 +109,7 @@ public final class SurfaceSiteStructure extends Structure {
         List<Place> places = new ArrayList<>();
         for (int i = -REACH; i <= REACH; i++) for (int k = -REACH; k <= REACH; k++) {
             BlockPos center = middle.offset(i * GRID, 0, k * GRID);
-            double spread = roughSpread(context.randomState(), center, halfX, halfZ);
+            double spread = roughSpread(context.randomState(), center, halfX, halfZ, maxWater);
             if (spread <= 2 * maxStep + ROUGH_MARGIN) places.add(new Place(center, spread));
         }
         places.sort(Comparator.comparingDouble(Place::spread));
@@ -133,25 +135,32 @@ public final class SurfaceSiteStructure extends Structure {
     public static boolean inBiome(ChunkPos chunk, BiomeSource biomes, RandomState terrain, Predicate<Holder<Biome>> wanted) {
         return wanted.test(biomes.getNoiseBiome(QuartPos.fromBlock(chunk.getMiddleBlockX()), QuartPos.fromBlock(HIGH), QuartPos.fromBlock(chunk.getMiddleBlockZ()), terrain.sampler()));
     }
-    /** How many blocks the ground goes up and down there, by the generator's own rough shape of it (its "depth"), without the noise on top. */
-    private static double roughSpread(RandomState terrain, BlockPos center, int halfX, int halfZ) {
+    /** How many blocks the ground goes up and down there, by the generator's own rough shape of it (its "depth"), without the noise on top. For what may stand in
+     * shallow water it is the water that counts and not the bottom, unless that is far too deep. */
+    private static double roughSpread(RandomState terrain, BlockPos center, int halfX, int halfZ, int maxWater) {
         double lowest = Double.MAX_VALUE, highest = -Double.MAX_VALUE;
+        int deep = 0;
         for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) {
             // In the overworld the depth falls by 1 every 128 blocks up.
             double rough = 128 * terrain.router().depth().compute(new DensityFunction.SinglePointContext(center.getX() + i * halfX / 2, 64, center.getZ() + k * halfZ / 2));
             lowest = Math.min(lowest, rough); highest = Math.max(highest, rough);
+            if (rough < -DEEP - ROUGH_MARGIN) deep++;
+        }
+        if (maxWater > 0) {   // as measured from 64, right over the sea
+            if (lowest < -maxWater - ROUGH_MARGIN || deep > 25 / 3) return Double.MAX_VALUE;
+            return Math.max(highest, -1) - Math.max(lowest, -1);
         }
         return highest - lowest;
     }
     /** The ground's height in the building's corners, sides and middle, sorted; null as soon as one is under deeper water than allowed or it is too uneven. */
     private static int[] heights(GenerationContext context, BlockPos center, int halfX, int halfZ, int maxStep, int maxWater) {
         int[] heights = new int[9];
-        int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE, n = 0;
+        int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE, n = 0, deep = 0;
         // From the corners inwards, where the ground differs the most.
         for (int ring = 2; ring >= 0; ring--) for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) {
             if (Math.abs(i) + Math.abs(k) != ring) continue;
-            int height = ground(context, center.getX() + i * halfX, center.getZ() + k * halfZ, maxWater);
-            if (height == WATER) return null;
+            int x = center.getX() + i * halfX, z = center.getZ() + k * halfZ, height = ground(context, x, z, Math.min(maxWater, DEEP));
+            if (height == WATER && (maxWater <= DEEP || ++deep > 3 || (height = ground(context, x, z, maxWater)) == WATER)) return null;
             lowest = Math.min(lowest, height); highest = Math.max(highest, height);
             if (highest - lowest > 2 * maxStep) return null;
             heights[n++] = height;
@@ -200,7 +209,7 @@ public final class SurfaceSiteStructure extends Structure {
 
         @Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pos) {
             super.postProcess(level, structures, generator, random, box, chunk, pos);
-            // Where the ground was lower than the floor, the gap below is filled: earth under earth, sweets under sweets, ice under snow, stone under the rest.
+            // Where the ground was lower than the floor, the gap below is filled: earth under earth, sweets under sweets, ice under snow, sandstone under sand, stone under the rest.
             Vec3i size = template.getSize();
             var at = new BlockPos.MutableBlockPos();
             for (int x = 0; x < size.getX(); x++) for (int z = 0; z < size.getZ(); z++) {
@@ -208,7 +217,7 @@ public final class SurfaceSiteStructure extends Structure {
                 if (!box.isInside(at)) continue;
                 BlockState floor = level.getBlockState(at);
                 if (!floor.blocksMotion()) continue;
-                BlockState filling = (floor.is(BlockTags.DIRT) || floor.is(Blocks.DIRT_PATH) || floor.is(Blocks.FARMLAND) ? Blocks.DIRT : floor.is(CandyBlocks.ICING) || floor.is(CandyBlocks.GINGERBREAD) ? floor.getBlock() : floor.is(BlockTags.ICE) || floor.is(Blocks.SNOW_BLOCK) ? Blocks.PACKED_ICE : Blocks.COBBLESTONE).defaultBlockState();
+                BlockState filling = (floor.is(BlockTags.DIRT) || floor.is(Blocks.DIRT_PATH) || floor.is(Blocks.FARMLAND) ? Blocks.DIRT : floor.is(CandyBlocks.ICING) || floor.is(CandyBlocks.GINGERBREAD) ? floor.getBlock() : floor.is(BlockTags.ICE) || floor.is(Blocks.SNOW_BLOCK) ? Blocks.PACKED_ICE : floor.is(BlockTags.SAND) || floor.is(BlockTags.TERRACOTTA) || floor.is(Blocks.SMOOTH_SANDSTONE) ? Blocks.SANDSTONE : Blocks.COBBLESTONE).defaultBlockState();
                 for (int down = 0; down < FOUNDATION; down++) {
                     at.move(0, -1, 0);
                     if (!box.isInside(at) || level.getBlockState(at).blocksMotion()) break;
@@ -221,5 +230,7 @@ public final class SurfaceSiteStructure extends Structure {
 
     /** The buildings this mod has, in the order /ucdm locate offers them. */
     public static final List<String> SITES = List.of("flighter_mill", "hunter_cabin", "carrot_farm", "candy_house", "roadside_diner", "explorer_camp",
-            "ice_lurker_glacier", "giga_lurker_pit", "terrachio_mud_cave", "arkarnis_crypt");
+            "ice_lurker_glacier", "giga_lurker_pit", "terrachio_mud_cave", "arkarnis_crypt",
+            "megaloraptor_nest", "sauronyx_nest", "anker_valley", "stegas_grove", "shogalla_craters", "terrashark_pool",
+            "pepper_factory", "strawberry_greenhouse", "jungle_winery", "beach_resort", "flooded_power_plant", "stone_arena", "saurian_sanctuary");
 }

@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * cobblestone's (2) and base blast resistance at most cobblestone's (6). That is earth, sand, gravel, wood, leaves,
  * glass, wool, stone and cobblestone, but not deepslate, bricks of stone, metal blocks or obsidian.
  * <p>
- * Never a block with contents (chests, furnaces), never one the wither cannot break, never with mob griefing off, and
+ * Never a block with contents (chests, furnaces), never the egg of a monster, never one the wither cannot break, never with mob griefing off, and
  * never by a tamed or ridden mob. With no path to its prey and the prey out of sight (walled in), a heavyweight walks
  * straight at it, into the wall. Checked every half second; the Sauronyx rams with its own headbutt instead, by the same
  * rule.
@@ -56,7 +56,8 @@ public final class WallBreaking {
 
     /** A block weak enough to break: not air, solid, no contents, and no harder or blast-proofer than cobblestone. */
     public static boolean weak(BlockGetter level, BlockPos pos, BlockState state) {
-        if (state.isAir() || state.getCollisionShape(level, pos).isEmpty() || state.is(BlockTags.WITHER_IMMUNE) || level.getBlockEntity(pos) != null) return false;
+        if (state.isAir() || state.getCollisionShape(level, pos).isEmpty() || state.is(BlockTags.WITHER_IMMUNE) || level.getBlockEntity(pos) != null
+                || state.getBlock() instanceof net.megonha.ucdm.structure.MonsterEgg) return false;
         float hardness = state.getDestroySpeed(level, pos);
         return hardness >= 0 && hardness <= Blocks.COBBLESTONE.defaultDestroyTime()
                 && state.getBlock().getExplosionResistance() <= Blocks.COBBLESTONE.getExplosionResistance();

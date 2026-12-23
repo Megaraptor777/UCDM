@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "hatch=0": [
+      {
+        "model": "ucdm:block/boongalong_egg"
+      },
+      {
+        "model": "ucdm:block/boongalong_egg",
+        "y": 90
+      },
+      {
+        "model": "ucdm:block/boongalong_egg",
+        "y": 180
+      },
+      {
+        "model": "ucdm:block/boongalong_egg",
+        "y": 270
+      }
+    ],
+    "hatch=1": [
+      {
+        "model": "ucdm:block/boongalong_egg_1"
+      },
+      {
+        "model": "ucdm:block/boongalong_egg_1",
+        "y": 90
+      },
+      {
+        "model": "ucdm:block/boongalong_egg_1",
+        "y": 180
+      },
+      {
+        "model": "ucdm:block/boongalong_egg_1",
+        "y": 270
+      }
+    ],
+    "hatch=2": [
+      {
+        "model": "ucdm:block/boongalong_egg_2"
+      },
+      {
+        "model": "ucdm:block/boongalong_egg_2",
+        "y": 90
+      },
+      {
+        "model": "ucdm:block/boongalong_egg_2",
+        "y": 180
+      },
+      {
+        "model": "ucdm:block/boongalong_egg_2",
+        "y": 270
+      }
+    ]
+  }
+}

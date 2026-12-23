@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/monster_egg_small",
+  "textures": {
+    "egg": "ucdm:block/megaloraptor_egg_1"
+  }
+}

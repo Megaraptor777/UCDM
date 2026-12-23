@@ -165,8 +165,10 @@ public class TerrasharkEntity extends Monster {
     }
 
     public static boolean canSpawn(EntityType<TerrasharkEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.getBiome(pos).is(BIOMES));
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.getBiome(pos).is(BIOMES) && level.getFluidState(pos).isEmpty());
     }
+    /** At home in the water, so a spawner may make one there; by itself it only appears on land. */
+    @Override public boolean checkSpawnObstruction(net.minecraft.world.level.LevelReader level) { return level.isUnobstructed(this); }
 
     @Override protected SoundEvent getAmbientSound() { return isInWater() ? SoundEvents.DOLPHIN_AMBIENT_WATER : SoundEvents.TURTLE_AMBIENT_LAND; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.DOLPHIN_HURT; }

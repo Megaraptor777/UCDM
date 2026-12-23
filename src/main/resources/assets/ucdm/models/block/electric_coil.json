@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ucdm:block/electric_coil_top",
+    "side": "ucdm:block/electric_coil"
+  }
+}

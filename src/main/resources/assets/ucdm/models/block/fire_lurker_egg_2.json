@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/monster_egg_medium",
+  "textures": {
+    "egg": "ucdm:block/fire_lurker_egg_2"
+  }
+}

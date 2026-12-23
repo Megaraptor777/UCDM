@@ -175,7 +175,7 @@ public class PipimentoxEntity extends Monster {
                 for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(path.minX, path.minY, path.minZ), BlockPos.containing(path.maxX, path.maxY, path.maxZ))) {
                     BlockState state = server.getBlockState(pos);
                     float hardness = state.getDestroySpeed(server, pos);
-                    if (!state.isAir() && hardness >= 0 && hardness <= BREAKABLE_HARDNESS && !state.getCollisionShape(server, pos).isEmpty())
+                    if (!state.isAir() && hardness >= 0 && hardness <= BREAKABLE_HARDNESS && !state.hasBlockEntity() && !state.getCollisionShape(server, pos).isEmpty())
                         server.destroyBlock(pos.immutable(), true, this);
                 }
             }

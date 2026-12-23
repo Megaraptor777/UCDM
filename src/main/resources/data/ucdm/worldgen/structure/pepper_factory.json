@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/pepper_factory",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:pepper_factory",
+  "size": [
+    61,
+    34,
+    57
+  ],
+  "entrance": [
+    30,
+    0,
+    3
+  ],
+  "ground_layer": 4,
+  "max_step": 3
+}

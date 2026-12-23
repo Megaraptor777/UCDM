@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/stegas_grove",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:stegas_grove",
+  "size": [
+    63,
+    24,
+    63
+  ],
+  "entrance": [
+    31,
+    0,
+    2
+  ],
+  "ground_layer": 4,
+  "max_step": 4
+}

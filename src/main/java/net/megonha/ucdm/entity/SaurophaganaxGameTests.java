@@ -117,6 +117,8 @@ public class SaurophaganaxGameTests {
         boss.begin(SaurophaganaxEntity.FIREBALLS, 160);
         helper.assertTrue(boss.fireballCount() >= 3 && boss.fireballCount() <= 5, "A volley of 3 to 5 fireballs");
         var ball = boss.spit(helper.getLevel(), pig);
+        // Its aim is a little off on purpose; here it is the hit that is tested, so this one flies straight.
+        ball.setup(boss, false, pig.getBoundingBox().getCenter().subtract(ball.position()).normalize().scale(1.6));
         helper.runAfterDelay(25, () -> {
             helper.assertTrue(ball.isRemoved() && 5000 - pig.getHealth() >= 35, "35 damage on impact, then it explodes; lost " + (5000 - pig.getHealth()));
             helper.assertTrue(boss.getHealth() == 3200, "Its own fireballs never hurt it");

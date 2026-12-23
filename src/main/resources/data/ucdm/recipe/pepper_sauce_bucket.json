@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "item": "ucdm:pepper"
+    },
+    {
+      "item": "ucdm:pepper"
+    },
+    {
+      "item": "ucdm:pepper"
+    },
+    {
+      "item": "ucdm:pepper"
+    }
+  ],
+  "result": {
+    "id": "ucdm:pepper_sauce_bucket",
+    "count": 1
+  }
+}

@@ -3,17 +3,17 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:slime_block"
+      "item": "minecraft:vine"
     },
     {
-      "item": "minecraft:spider_eye"
+      "item": "minecraft:sweet_berries"
     },
     {
-      "item": "minecraft:spider_eye"
+      "item": "minecraft:purple_dye"
     }
   ],
   "result": {
-    "id": "ucdm:venom",
+    "id": "ucdm:grape_vine",
     "count": 2
   }
 }

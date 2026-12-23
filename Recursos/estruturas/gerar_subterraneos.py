@@ -96,6 +96,11 @@ def cantos_com_teia(m, teia, quanto, sal, minimo=2, onde=lambda x, y, z: True):
         m.por(*p, teia)
 
 
+def ovo(bicho):
+    """O ovo de verdade de um monstro (MonsterEgg), ainda sem rachadura."""
+    return 'ucdm:%s_egg[hatch=0]' % bicho
+
+
 def deitado(eixo):
     return 'bone_block[axis=%s]' % eixo
 
@@ -167,11 +172,9 @@ def geleira():
             m.por(x, y + 2, z, 'skeleton_skull[powered=false,rotation=8]')
     # ovos em ninhos de teia
     for x, z in ((19, 34), (33, 35), (27, 39)):
-        for i, (dx, dz) in enumerate(((0, 0), (2, 1), (-1, 2), (1, -2))):
-            y = m.chao(x + dx, z + dz)
-            if y and y < 6:
-                m.por(x + dx, y, z + dz, 'snow_block')
-                m.por(x + dx, y + 1, z + dz, 'light_blue_stained_glass' if i % 2 else 'snow_block')
+        y = m.chao(x, z)
+        m.por(x, y, z, 'snow_block')
+        m.por(x, y + 1, z, ovo('ice_lurker'))
         for dx in range(-3, 4):
             for dz in range(-3, 4):
                 y = m.chao(x + dx, z + dz)
@@ -241,30 +244,26 @@ def poco():
         m.por(c + k, F, c + (k // 2) % 2, 'mossy_cobblestone')
         m.por(c + k, F, c + (k // 2 + k % 2) % 2, 'mossy_cobblestone')
 
-    # os ovos gigantes: lisos e claros, com pintas verdes que brilham; o aberto guarda um bau
-    pintas = [(math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b))
-              for b, quantas, gira in ((-0.45, 3, 0.5), (0.3, 4, 0.0), (0.95, 3, 0.9)) for a in (2 * math.pi * k / quantas + gira for k in range(quantas))]
-
-    def ovo(cx, cz, rx, ry, aberto=0):
-        """rx e ry terminam em ,5 para o ovo sair simetrico; `aberto` diz para que lado de x fica o rombo."""
-        cy = F + ry + 0.5
-
-        def casca(x, y, z, d):
-            if aberto and (d < 0.55 or y > cy + 0.5 + (x + z) % 2 or (x - cx) * aberto > 0 and abs(z - cz) <= 1 and y <= F + 3):
-                return AR
-            n = math.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rx) ** 2) or 1
-            v = ((x - cx) / rx / n, (y - cy) / ry / n, (z - cz) / rx / n)
-            return 'verdant_froglight[axis=y]' if not aberto and max(sum(a * b for a, b in zip(v, p)) for p in pintas) > 0.95 else 'smooth_quartz'
-        bola(m, cx, cy, cz, rx, ry, rx, casca)
-
-    for n, graus in enumerate((20, 75, 128, 180, 232, 322)):
+    # os ovos, cada um num ninho de pedra, musgo e teias; num deles o que ha e um bau
+    for graus in (20, 75, 128, 180, 232, 322):
         a = math.radians(graus)
-        x, z = round(c + math.cos(a) * 12.8), round(c + math.sin(a) * 12.8)
+        x0, z0 = round(c + math.cos(a) * 12.8), round(c + math.sin(a) * 12.8)
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                d, x, z = math.hypot(dx, dz), x0 + dx, z0 + dz
+                if d < 3.4 and m.ver(x, F, z) != VENENO and m.ar(x, F + 1, z):
+                    if d < 1.6:
+                        m.por(x, F + 1, z, 'moss_block' if (dx + dz) % 2 else 'mossy_cobblestone')
+                    elif d < 2.4:
+                        m.por(x, F + 1, z, 'mossy_cobblestone_slab[type=bottom,waterlogged=false]')
+                    elif acaso(x, F, z, 52) < 0.6:
+                        m.por(x, F + 1, z, 'cobweb')
         if graus == 232:
-            ovo(x, z, 3.5, 4.5, aberto=1)
-            m.bau_em(x - 1, F + 1, z, 'east', 'ucdm:chests/giga_lurker_pit')
-        else:
-            ovo(x, z, 2.5, (3.5, 4.5)[n % 2])
+            m.bau_em(x0, F + 2, z0, 'east', 'ucdm:chests/giga_lurker_pit')
+        elif graus != 75:
+            m.por(x0, F + 2, z0, ovo('giga_lurker'))
+        else:                                            # um que ja chocou: so a cama vazia
+            m.por(x0, F + 2, z0, 'cobweb')
     # fios de teia de parede a parede, com casulos pendurados
     for a, b, y1, y2 in ((15, 160, 17, 14), (70, 250, 12, 18), (110, 300, 19, 13), (200, 340, 15, 20), (40, 215, 21, 20)):
         p, q = ((round(c + math.cos(math.radians(k)) * 22), y, round(c + math.sin(math.radians(k)) * 22)) for k, y in ((a, y1), (b, y2)))
@@ -274,7 +273,7 @@ def poco():
         for k in range(3, 8):
             if m.ar(x, y + k, z):
                 m.por(x, y + k, z, 'cobweb')
-    # os baus: no ovo aberto, na ilha e em dois recantos escavados ao longo do caminho
+    # os baus: no ninho vazio, na ilha e em dois recantos escavados ao longo do caminho
     m.bau_em(c - 3, F + 1, c + 2, 'east', 'ucdm:chests/giga_lurker_pit')
     for graus, lado in ((0, 'west'), (180, 'east')):
         a = math.radians(graus)
@@ -567,12 +566,12 @@ def ninho_em_brasa():
             m.por(c, alto + k, c, BRASA)
     # ovos em brasa, em ninhos de teia
     for x0, z0 in ((24, 14), (15, 27), (30, 34), (37, 21)):
-        for i, (dx, dz) in enumerate(((0, 0), (2, 0), (0, 2), (-2, 1))):
-            x, z = x0 + dx, z0 + dz
-            y = m.chao(x, z)
-            if y and y <= F + 3:
-                m.por(x, y, z, 'nether_wart_block')
-                m.por(x, y + 1, z, 'shroomlight' if i % 2 == 0 else 'orange_stained_glass')
+        y = m.chao(x0, z0)
+        for dx, dz in ((2, 0), (0, 2), (-2, 1)):         # brasas em volta, que clareiam o ninho
+            if m.chao(x0 + dx, z0 + dz) == y:
+                m.por(x0 + dx, y - 1, z0 + dz, 'shroomlight')
+        m.por(x0, y, z0, 'nether_wart_block')
+        m.por(x0, y + 1, z0, ovo('fire_lurker'))
         for dx in range(-3, 4):
             for dz in range(-3, 4):
                 y = m.chao(x0 + dx, z0 + dz)
@@ -685,7 +684,8 @@ def ponte():
             for k in range(y + 1, y + 5):
                 m.por(x, k, z, AR)
     # os ninhos do bercario
-    for x0, z0, n in ((24, 25, 3), (32, 28, 2), (41, 25, 3), (24, 15, 2), (40, 15, 2), (61, 25, 3), (62, 14, 2)):
+    ninhos = ((24, 25, 3), (32, 28, 2), (41, 25, 3), (24, 15, 2), (40, 15, 2), (61, 25, 3), (62, 14, 2))
+    for x0, z0, n in ninhos:
         for x in range(x0 - 4, x0 + 5):
             for z in range(z0 - 4, z0 + 5):
                 d = math.hypot(x - x0, z - z0) + 0.3 * onda(x * 3, 0, z * 3, 128)
@@ -697,9 +697,8 @@ def ponte():
         for i in range(n):
             a = math.radians(360 / n * i + x0 * 7)
             x, z = round(x0 + math.cos(a) * 1.4), round(z0 + math.sin(a) * 1.4)
-            if m.ar(x, F + 1, z):
-                m.por(x, F + 1, z, 'shroomlight')
-                m.por(x, F + 2, z, 'orange_terracotta' if i % 2 == 0 else 'red_terracotta')
+            if m.ar(x, F + 1, z):                        # brasas no fundo, que aquecem o ovo
+                m.por(x, F, z, 'shroomlight')
     for x, z, r, h in ((22, 13, 1.6, 7), (30, 26, 1.8, 9), (44, 28, 1.6, 7), (56, 15, 1.8, 8), (64, 24, 1.4, 6), (36, 12, 1.3, 6), (50, 30, 1.4, 6)):
         espinho(m, x, z, r, h, rocha, do_teto=True)
     m.bau_em(65, D + 1, cz + 2, 'west', 'ucdm:chests/boongalong_bridge')
@@ -734,6 +733,9 @@ def ponte():
                     m.por(62 + dx, F + h, z, AR)
             if m.ver(62 + dx, F, z):
                 m.por(62 + dx, F, z, 'blackstone')
+    for x0, z0, _ in ninhos:                             # por ultimo: as saidas abrem caminho por cima dos ninhos
+        assert m.ar(x0, F + 1, z0) and m.cheio(x0, F, z0), ('boongalong_bridge', 'ninho tapado', x0, z0)
+        m.por(x0, F + 1, z0, ovo('boongalong'))
     return m, 'boongalong_bridge', (2, 2), (cx, F + 1, cz), prontas, 2, 'basalt', (34, 76)
 
 

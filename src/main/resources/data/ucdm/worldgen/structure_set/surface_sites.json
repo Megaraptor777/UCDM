@@ -39,12 +39,64 @@
     {
       "structure": "ucdm:arkarnis_crypt",
       "weight": 16
+    },
+    {
+      "structure": "ucdm:megaloraptor_nest",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:sauronyx_nest",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:anker_valley",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:stegas_grove",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:shogalla_craters",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:terrashark_pool",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:pepper_factory",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:strawberry_greenhouse",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:jungle_winery",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:beach_resort",
+      "weight": 14
+    },
+    {
+      "structure": "ucdm:flooded_power_plant",
+      "weight": 14
+    },
+    {
+      "structure": "ucdm:stone_arena",
+      "weight": 12
+    },
+    {
+      "structure": "ucdm:saurian_sanctuary",
+      "weight": 12
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 16,
-    "separation": 8,
+    "spacing": 12,
+    "separation": 7,
     "salt": 731904528,
     "exclusion_zone": {
       "other_set": "minecraft:villages",

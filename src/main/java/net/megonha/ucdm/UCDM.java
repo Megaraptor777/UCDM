@@ -679,6 +679,10 @@ public class UCDM {
         net.megonha.ucdm.structure.CaveSiteStructure.register(bus);
         net.megonha.ucdm.structure.CandyBlocks.register(bus);
         net.megonha.ucdm.structure.NestBlocks.register(bus);
+        net.megonha.ucdm.structure.LairBlocks.register(bus);
+        net.megonha.ucdm.structure.WorksBlocks.register(bus);
+        net.megonha.ucdm.fluid.Liquids.register(bus);
+        net.megonha.ucdm.structure.MonsterEgg.register(bus);
         bus.addListener(this::attributes);
         bus.addListener(this::setup);
         bus.addListener(this::payloads);
@@ -688,6 +692,10 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(RustRitual::entityTick);
         NeoForge.EVENT_BUS.addListener(DreadController::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.WallBreaking::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Hatchling::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Hatchling::damage);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Hatchling::drops);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Hatchling::experience);
         NeoForge.EVENT_BUS.addListener(GaiaSongController::tick);
         NeoForge.EVENT_BUS.addListener(MonochromaticSupremacy::beforeMobTick);
         NeoForge.EVENT_BUS.addListener(MonochromaticSupremacy::afterMobTick);

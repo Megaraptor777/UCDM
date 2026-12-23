@@ -209,6 +209,8 @@ public class BogarasEntity extends Monster {
     }
     @Override public void handleEntityEvent(byte id) { if (id == SHOCK_EVENT) shockAnimation.start(tickCount); else super.handleEntityEvent(id); }
 
+    /** At home in the water, so a spawner may make one there. */
+    @Override public boolean checkSpawnObstruction(net.minecraft.world.level.LevelReader level) { return level.isUnobstructed(this); }
     public static boolean canSpawn(EntityType<BogarasEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (MobSpawnType.isSpawner(reason)) return true;

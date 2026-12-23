@@ -252,7 +252,8 @@ public class StonestakeEntity extends Animal {
             BlockState state = server.getBlockState(pos);
             if (state.isAir() || state.getCollisionShape(server, pos).isEmpty() && !state.is(BlockTags.LEAVES)) continue;
             float hardness = state.getDestroySpeed(server, pos);
-            if (hardness < 0 || hardness > BREAKABLE) continue;
+            // Never a block with contents, like every other beast that breaks walls.
+            if (hardness < 0 || hardness > BREAKABLE || state.hasBlockEntity()) continue;
             if (state.is(BlockTags.LOGS)) fell(server, pos.immutable());
             server.destroyBlock(pos, true, this);
             broke = true;

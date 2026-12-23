@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/sauronyx_nest",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:sauronyx_nest",
+  "size": [
+    61,
+    24,
+    61
+  ],
+  "entrance": [
+    30,
+    0,
+    3
+  ],
+  "ground_layer": 5,
+  "max_step": 4
+}

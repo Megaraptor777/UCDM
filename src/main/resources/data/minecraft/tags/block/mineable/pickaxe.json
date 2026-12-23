@@ -49,6 +49,10 @@
     "ucdm:carbon_transformer",
     "ucdm:megalomania_reactor",
     "ucdm:gingerbread_block",
-    "ucdm:candy_cane_block"
+    "ucdm:candy_cane_block",
+    "ucdm:green_crystal_block",
+    "ucdm:green_crystal_cluster",
+    "ucdm:fossil_armor",
+    "ucdm:electric_coil"
   ]
 }

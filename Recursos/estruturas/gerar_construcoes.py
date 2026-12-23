@@ -884,11 +884,26 @@ def acampamento():
     return m, 'explorer_camp', (5, 6), 5
 
 
+LIQUIDOS = ('ucdm:venom', 'ucdm:neon_pool', 'ucdm:molten_glass', 'ucdm:pepper_sauce', 'ucdm:wine')
+FROUXO = (AR, 'cobweb', 'ladder', 'short_grass', 'fern', 'large_fern', 'dead_bush', 'glow_lichen', 'tripwire_hook', 'hanging_roots', 'ucdm:frozen_web', 'ucdm:ember_web', 'ucdm:green_crystal_cluster')   # o que um liquido leva embora ou atravessa
+
+
+def sem_vazar(m, nome):
+    """Os liquidos do mod correm: cada um precisa de chao e de beira. So o do alto da fonte da vinicola cai, de proposito."""
+    for (x, y, z), e in m.b.items():
+        if e in LIQUIDOS and not (nome == 'jungle_winery' and y == m.g + 4):
+            for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z)):
+                v = m.ver(*q)
+                assert v is not None and (v == e or v.split('[')[0] not in FROUXO and 'carpet' not in v), (nome, 'vaza', (x, y, z), q, v)
+
+
 def conferir(m, nome, corpo, partidas=None):
+    sem_vazar(m, nome)
     """Todo bau e alcancavel a pe (ou por escada) desde a entrada, e o mob cabe em pe e anda perto de cada gerador."""
     assert not {'stone', 'diorite', 'andesite', 'granite', 'deepslate', 'tuff', 'netherrack', 'crimson_nylium', 'warped_nylium'} & {e.split('[')[0] for e in m.b.values()}, (nome, 'bloco que os veios trocam')
     g = m.g
-    macio = ('ladder', 'short_grass', 'fern', 'wheat', 'carrots', 'potatoes', 'dead_bush', 'cobweb', 'hanging_roots', 'dandelion', 'poppy', 'spruce_door', 'spruce_trapdoor', 'air', 'ucdm:frozen_web', 'ucdm:ember_web', 'skeleton_skull', 'candle', 'chain')
+    macio = ('ladder', 'short_grass', 'fern', 'wheat', 'carrots', 'potatoes', 'dead_bush', 'cobweb', 'hanging_roots', 'dandelion', 'poppy', 'spruce_door', 'spruce_trapdoor', 'air', 'ucdm:frozen_web', 'ucdm:ember_web', 'skeleton_skull', 'candle', 'chain', 'large_fern', 'ucdm:green_crystal_cluster', 'ucdm:strawberries',
+             'ucdm:peppers', 'ucdm:banana_bunch', 'cave_vines', 'cave_vines_plant', 'oxeye_daisy', 'lily_pad', 'tripwire_hook', 'glow_lichen')
     vazio = Molde(*m.tam)
     # o que o molde nao define e terreno: solido ate G, ar acima
     for x in range(m.tam[0]):
@@ -900,7 +915,7 @@ def conferir(m, nome, corpo, partidas=None):
                 nome_do_bloco = e.split('[')[0]
                 if e.split('[')[0].endswith('carpet') or nome_do_bloco in macio:
                     e = AR
-                if nome_do_bloco not in ('lava', 'ucdm:venom'):      # ninguem precisa andar por ali
+                if nome_do_bloco not in ('lava', 'water', 'ucdm:venom', 'ucdm:neon_pool', 'ucdm:molten_glass', 'ucdm:pepper_sauce', 'ucdm:wine'):      # ninguem precisa andar por ali
                     vazio.b[x, y, z] = e
     partidas = partidas or [(m.entrada[0], g + 1, m.entrada[1])]
     livre = alcance(vazio, partidas[0], 1, 2)

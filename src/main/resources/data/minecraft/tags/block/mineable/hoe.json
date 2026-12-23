@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "ucdm:banana_leaves"
+    "ucdm:banana_leaves",
+    "ucdm:grape_vine",
+    "ucdm:strawberry_block"
   ]
 }

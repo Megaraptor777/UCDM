@@ -1,0 +1,9 @@
+{
+  "values": [
+    "ucdm:venom_bucket",
+    "ucdm:neon_bucket",
+    "ucdm:molten_glass_bucket",
+    "ucdm:pepper_sauce_bucket",
+    "ucdm:wine_bucket"
+  ]
+}

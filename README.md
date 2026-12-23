@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.47.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.51.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.47.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.47.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.48.0**) e uma atualização
+Versão atual: **0.51.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.51.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.52.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2027,6 +2027,107 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
 
+## Fluidos de verdade — versão 0.51.0
+
+O veneno, o neon, o vidro derretido, o molho de pimenta e o vinho deixaram de ser blocos e viraram **fluidos**, como a água
+e a lava: correm, caem em cascata, empurram quem está dentro e são levados em **balde**. Nenhum cria fontes novas.
+
+| Fluido | Corre | Em quem cai nele | Quem não sente nada | Balde (sem forma, com um balde vazio) |
+|---|---|---|---|---|
+| **Veneno** (`venom`) | 7 blocos, com metade da pressa da água | Veneno II | Giga Lurker e os imunes a veneno | Bola de slime e 2 olhos de aranha |
+| **Neon Líquido** (`neon_pool`) | 7 blocos, como a água | Veneno termojurássico | Sauronyx | Presa de Sauronyx, olho de aranha e pó de pedra luminosa |
+| **Vidro Derretido** (`molten_glass`) | 3 blocos, como a lava | Queima como a lava; não se nada nele | Shogalla e os imunes a fogo | 4 vidros e pó de blaze |
+| **Molho de Pimenta** (`pepper_sauce`) | 3 blocos, grosso | Põe fogo por 4 s | Pipimentox e os imunes a fogo | 4 pimentas |
+| **Vinho** (`wine`) | 7 blocos, como a água | Náusea | Berinkong | 4 parreiras |
+
+- Os donos (Giga Lurker, Sauronyx, Shogalla, Pipimentox e Berinkong) andam pelo fundo do próprio fluido sem nadar, sem
+  se afogar e sem ser levados.
+- **Vidro derretido e água** viram vidro: laranja onde era fonte, comum onde corria. Neon e vidro derretido iluminam.
+- Os baldes também funcionam em ejetores e nos tanques de outros mods. Dentro de cada fluido a vista fica da cor dele.
+- **Construções:** as poças foram conferidas para não vazar. Na Vinícola, o vinho desce do pilar da fonte para a bacia. Na
+  Fábrica, a cuba que estourou está vazia e o molho empoçou no chão.
+- **Mundos já criados:** os blocos antigos viram fontes do fluido no mesmo lugar e podem escorrer se algo mexer perto deles.
+  Os blocos que estavam no inventário ou em baús viram baldes.
+- Código: `Liquids` e `LiquidsClient`. Texturas: `gerar_texturas.py`. Testes: `LiquidsGameTests` e `SurfaceSitesGameTests`.
+  O balde e os sons são do Minecraft (Mojang).
+
+## Construções dos mobs: Grandes construções — versão 0.50.0 (quarta leva)
+
+| Construção | Mob | Onde | O que tem |
+|---|---|---|---|
+| **Fábrica de Molho de Pimenta** (`pepper_factory`) | Pipimentox | Savanas, desertos e planícies | Galpão de tijolos com telhado em dente de serra e letreiro de pimenta; três cubas de molho (uma estourou), esteira de vidros, escritório, passarela, duas chaminés (uma ainda solta fumaça) e a plantação de pimenta; 2 geradores e 4 baús |
+| **Estufa de Morangos** (`strawberry_greenhouse`) | Morangoceratops | Savanas, planícies e taigas de pinheiros gigantes | Estufa de vidro e cobre com cúpula, tomada pelas plantas, com canteiros de morango e morangos gigantes. Vivem ali **2 Morangoceratops e um filhote**; 4 baús |
+| **Vinícola Abandonada** (`jungle_winery`) | Berinkong | Selvas e planícies | Casa de telhas com parreiral e uma fonte de vinho. Uma escadaria desce até a adega dos tonéis gigantes, de onde nasce a árvore que atravessou a casa; 2 geradores e 4 baús, um deles dentro de um tonel |
+| **Resort Abandonado** (`beach_resort`) | Bananossauro | Praias e costas rochosas | Hotel de dois andares meio desabado, piscina com toboágua, guarda-sóis, quiosque, bangalô e bananeiras com cachos; 2 geradores e 5 baús |
+| **Usina Inundada** (`flooded_power_plant`) | Bogaras | Rios, praias e pântanos | Salão com três turbinas debaixo d'água, sala de controle, ponte rolante, barragem com comportas e torre de transmissão; 2 geradores submersos e 5 baús, dois no fundo |
+| **Arena de Pedra** (`stone_arena`) | Stonestake | Savanas e planícies | Arquibancadas, corredor por baixo delas, dois andares de arcos, camarote com dossel e muros arrombados a chifradas; 2 geradores e 4 baús |
+| **Santuário dos Ulliemurus** (`saurian_sanctuary`) | Ulliemurus | Planícies e savanas | Oito torres da altura do pescoço deles (duas caíram), com cochos no alto, arcos com trepadeiras e uma estátua num espelho d'água. Vivem ali **2 Ulliemurus e um filhote**; 4 baús no alto das torres |
+
+- `/ucdm locate <nome>` acha todas. Os moradores fixos (Morangoceratops e Ulliemurus) não voltam depois de mortos.
+- **Baús:** sempre têm algo do mob, mais comida e minérios; platina e adamantita são mais comuns que titânio, sem cobalto.
+- **Blocos novos** (`WorksBlocks`, na aba Blocos, todos com receita):
+  - **Molho de Pimenta** e **Vinho:** são fluidos (versão 0.51.0).
+  - **Parreira:** trepadeira, frutas doces e corante roxo.
+  - **Bloco de Morango:** nove morangos.
+  - **Bobina Elétrica:** solta faíscas, ilumina, dá um choque e empurra quem encosta, menos o Bogaras. Cobre, redstone e ferro.
+- **Geração:** as sete entraram no sorteio `surface_sites`. Para as construções não ficarem mais raras, a distância média
+  entre elas caiu de 14 para 12 chunks.
+- O resort pode avançar sobre o mar por um dos lados, com a fundação indo até o fundo.
+- **Bogaras:** agora também nasce de geradores debaixo d'água.
+- **Stonestake e Pipimentox** não quebram mais blocos com conteúdo (baús, geradores, fornalhas) quando investem ou arremessam.
+- Os moldes vêm de `Recursos/estruturas/gerar_grandes.py`, com as mesmas conferências da leva anterior. Os demais blocos são
+  do Minecraft (Mojang).
+- Só vale para chunks novos. Testes: `SurfaceSitesGameTests`.
+
+## Ovos de monstros — versão 0.49.0
+
+Os ovos feitos de blocos dos ninhos viraram ovos de verdade, que chocam. Só existem nessas construções: não têm receita,
+não saem em baús e nenhum monstro os põe.
+
+| Ovo | Onde | Quantos |
+|---|---|---|
+| `megaloraptor_egg` | Ninho de Megaloraptor | 5 |
+| `sauronyx_egg` | Ninho de Sauronyx | 3 |
+| `giga_lurker_egg` | Poço de Veneno | 4 (um quinto ninho já está vazio e outro guarda um baú) |
+| `boongalong_egg` | Ponte de Basalto | 7 |
+| `ice_lurker_egg` | Geleira dos Lurkers | 3 |
+| `fire_lurker_egg` | Ninho em Brasa | 4 |
+
+- **Chocar:** com um jogador por perto, o ovo racha duas vezes e se abre, em uns 10 minutos no total (varia). No
+  Pacífico ele espera. Quanto mais perto de abrir, mais batidas vêm de dentro.
+- **Filhote:** é o próprio monstro com 28% do tamanho, 20% da vida e 20% do dano. Cresce aos poucos e vira adulto em
+  **15 minutos**; o tempo com a área descarregada não conta. Não some sozinho e, até crescer, não larga nada.
+- **Continua sendo monstro:** a espécie e a categoria não mudam, então quem caça animais não vai atrás dele, e ele não se
+  reproduz.
+- **Levar um ovo:** quebre-o com qualquer coisa e ponha-o onde quiser. Os monstros da mesma espécie a até 24 blocos
+  atacam quem o pegou. Sauronyx e outros que derrubam paredes não quebram os ovos.
+- Código: `MonsterEgg` e `Hatchling`. Testes: `MonsterEggGameTests`. Os sons são de ovos do Minecraft (Mojang).
+- Os ovos só estão em construções geradas a partir desta versão.
+
+## Construções dos mobs: Ninhos e campos abertos — versão 0.48.0 (terceira leva)
+
+| Construção | Mob | Onde | O que tem |
+|---|---|---|---|
+| **Ninho de Megaloraptor** (`megaloraptor_nest`) | Megaloraptor | Planícies e pradarias | Uma tigela de palha e galhos trançados com os ovos no meio, cercada de cristais verdes inclinados, e a carcaça de uma presa do lado de fora; 2 geradores e 3 baús |
+| **Ninho de Sauronyx** (`sauronyx_nest`) | Sauronyx | Selvas e planícies | Um ninho de troncos inteiros, seis poças de neon, marcas de garras, um tronco oco e uma ossada; 2 geradores e 4 baús |
+| **Vale das Couraças** (`anker_valley`) | Anker | Planícies e pradarias | Um vale raso com cinco couraças ocas de Ankers antigos, com crânio, espinhos e clava, onde se pode entrar. Vivem ali **2 Ankers e um filhote**; 4 baús |
+| **Bosque de Samambaias Gigantes** (`stegas_grove`) | Stegas | Planícies e pradarias | Sete samambaias do tamanho de árvores, brotos enrolados, um tronco oco e pegadas até a clareira. Vivem ali **2 Stegas e um filhote**; 4 baús |
+| **Campo de Crateras** (`shogalla_craters`) | Shogalla | Desertos | Cinco crateras com vidro derretido no fundo e respingos de vidro que esfriaram no ar. **Um Shogalla** fica na maior; 4 baús |
+| **Piscina dos Ossos** (`terrashark_pool`) | Terrashark | Praias, costas rochosas e planícies | Um lago fundo com o esqueleto de um tubarão gigante deitado no fundo; entra-se por baixo da mandíbula dele. 3 geradores debaixo d'água e 4 baús, três deles submersos |
+
+- `/ucdm locate <nome>` acha todas. Os moradores fixos (Anker, Stegas e Shogalla) não voltam depois de mortos.
+- **Baús:** sempre têm algo do mob, mais comida e minérios; platina e adamantita são mais comuns que titânio, sem cobalto.
+- **Blocos novos** (`LairBlocks`, na aba Blocos, todos com receita):
+  - **Bloco** e **Aglomerado de Cristal Verde:** brilham de leve. Ametista, corante verde e pó de pedra luminosa; um bloco rende 4 aglomerados.
+  - **Neon** e **Vidro Derretido:** desde a versão 0.51.0 são fluidos.
+  - **Couraça Fossilizada:** blocos de osso e calcita.
+- **Geração:** as seis entraram no sorteio `surface_sites`. Para as construções não ficarem mais raras, a distância média
+  entre elas caiu de 16 para 14 chunks.
+- **Terrashark:** agora também nasce de geradores debaixo d'água. O nascimento natural continua em terra.
+- Os moldes vêm de `Recursos/estruturas/gerar_ninhos.py`, que confere o caminho até cada baú, o espaço dos geradores e dos
+  moradores e que a água não vaza. Os demais blocos são do Minecraft (Mojang).
+- Só vale para chunks novos. Testes: `SurfaceSitesGameTests`.
+
 ## Bosses não perdem mais o jogador de vista — versão 0.47.1
 
 - **Gaia** esquecia o jogador assim que uma árvore ou parede ficava entre os dois. O mesmo acontecia com outros 19 bosses.
@@ -2127,7 +2228,7 @@ clava e os punhos estão a cada tick (`AnkerClub.java` e `TerrachioReach.java`).
 | Construção | Mob | Onde | O que tem |
 |---|---|---|---|
 | **Geleira dos Lurkers** (`ice_lurker_glacier`) | Ice Lurker | Planícies e taigas nevadas, picos de gelo | Um monte de gelo com uma fenda que desce até o ninho de teias congeladas, com esqueletos presos no gelo; 3 geradores e 4 baús |
-| **Poço de Veneno** (`giga_lurker_pit`) | Giga Lurker | Planícies e pradarias | Uma cratera com caminho em espiral, lago de veneno e ovos gigantes que brilham. **Um Giga Lurker** guarda a ilha do meio e não volta depois de morto; 4 baús, um deles dentro do ovo aberto |
+| **Poço de Veneno** (`giga_lurker_pit`) | Giga Lurker | Planícies e pradarias | Uma cratera com caminho em espiral, lago de veneno e ninhos com ovos de verdade (0.49.0). **Um Giga Lurker** guarda a ilha do meio e não volta depois de morto; 4 baús, um deles num dos ninhos |
 | **Caverna de Lama** (`terrachio_mud_cave`) | Terrachio | Pântanos e manguezais | A boca num morro de lama e, embaixo, poços d'água entre raízes de mangue; 3 geradores e 4 baús |
 | **Cripta de Ossos** (`arkarnis_crypt`) | Arkarnis | Planícies e pradarias | Um mausoléu em ruínas e a escadaria até um salão sem nenhuma luz, com uma ossada gigante: o caminho passa por dentro das costelas até o crânio; 3 geradores e 4 baús (um na boca do crânio) |
 | **Ninho em Brasa** (`fire_lurker_nest`) | Fire Lurker | Nether: florestas carmesim e desertos | Câmara fechada na rocha com poças de lava e uma teia em brasa que a atravessa inteira; 3 geradores e 4 baús |
@@ -2139,7 +2240,7 @@ clava e os punhos estão a cada tick (`AnkerClub.java` e `TerrachioReach.java`).
 - **Blocos novos** (`NestBlocks`, na aba Blocos, todos com receita):
   - **Teia Congelada:** prende e congela. Teia cercada de gelo.
   - **Teia em Brasa:** prende e põe fogo em quem não é imune; ilumina um pouco. Teia e pó de blaze.
-  - **Veneno:** poça rasa e animada que atrasa e envenena quem não é imune a veneno. Bloco de slime e 2 olhos de aranha.
+  - **Veneno:** desde a versão 0.51.0 é um fluido.
   - As teias se cortam depressa com espada e largam linha; com tesoura ou Toque Suave, largam a si mesmas.
 - **Geração:** as quatro do mundo normal entraram no mesmo sorteio da primeira leva (`surface_sites`), então cada
   construção ficou um pouco mais rara nos biomas que dividem. As do Nether são de um tipo novo,

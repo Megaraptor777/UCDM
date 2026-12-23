@@ -1,0 +1,21 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/beach_resort",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:beach_resort",
+  "size": [
+    61,
+    24,
+    57
+  ],
+  "entrance": [
+    30,
+    0,
+    3
+  ],
+  "ground_layer": 5,
+  "max_step": 4,
+  "max_water": 18
+}

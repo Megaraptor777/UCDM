@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "item": "ucdm:grape_vine"
+    },
+    {
+      "item": "ucdm:grape_vine"
+    },
+    {
+      "item": "ucdm:grape_vine"
+    },
+    {
+      "item": "ucdm:grape_vine"
+    }
+  ],
+  "result": {
+    "id": "ucdm:wine_bucket",
+    "count": 1
+  }
+}

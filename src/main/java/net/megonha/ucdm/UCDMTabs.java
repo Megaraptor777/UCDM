@@ -78,7 +78,9 @@ public final class UCDMTabs {
         add(out, "banana_fence", "banana_fence_gate", "banana_door", "banana_trapdoor", "banana_pressure_plate", "banana_button", "banana_sign", "banana_hanging_sign", "mothok_sand");
         add(out, "mothok_stone", "mothok_stone_slab", "mothok_stone_stairs", "mothok_stone_wall", "mothok_bricks", "mothok_brick_slab", "mothok_brick_stairs", "mothok_brick_wall", "chiseled_mothok_bricks");
         add(out, "cold_magma", "rusted_metal_block", "black_fire_rune_purple", "black_fire_rune_white", "cryo_glass", "kakareko_plush", "gingerbread_block", "icing_block", "candy_cane_block");
-        add(out, "frozen_web", "ember_web", "venom");
+        add(out, "frozen_web", "ember_web", "green_crystal_block", "green_crystal_cluster", "fossil_armor", "grape_vine", "strawberry_block", "electric_coil");
+        add(out, "venom_bucket", "neon_bucket", "molten_glass_bucket", "pepper_sauce_bucket", "wine_bucket");
+        add(out, "boongalong_egg", "megaloraptor_egg", "sauronyx_egg", "giga_lurker_egg", "ice_lurker_egg", "fire_lurker_egg");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS_TAB = tab("items", "blocks", "meganium", (parameters, out) -> {

@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/jungle_winery",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:jungle_winery",
+  "size": [
+    61,
+    38,
+    59
+  ],
+  "entrance": [
+    30,
+    0,
+    3
+  ],
+  "ground_layer": 13,
+  "max_step": 4
+}

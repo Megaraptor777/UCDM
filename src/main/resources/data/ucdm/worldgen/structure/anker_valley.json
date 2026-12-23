@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/anker_valley",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:anker_valley",
+  "size": [
+    63,
+    26,
+    63
+  ],
+  "entrance": [
+    31,
+    0,
+    2
+  ],
+  "ground_layer": 11,
+  "max_step": 5
+}

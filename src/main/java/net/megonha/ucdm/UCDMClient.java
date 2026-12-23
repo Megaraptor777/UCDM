@@ -38,6 +38,8 @@ public class UCDMClient {
         bus.addListener(net.megonha.ucdm.client.NecromancyRender::registerShaders);
         bus.addListener(this::layers);
         bus.addListener(net.megonha.ucdm.client.KakarekoPlushRenderer::registerItem);
+        bus.addListener(net.megonha.ucdm.client.LiquidsClient::register);
+        bus.addListener(net.megonha.ucdm.client.LiquidsClient::setup);
         bus.addListener(this::particles);
         bus.addListener(this::menus);
         bus.addListener(this::guiLayers);

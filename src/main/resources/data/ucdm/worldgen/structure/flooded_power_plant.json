@@ -1,0 +1,21 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/flooded_power_plant",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:flooded_power_plant",
+  "size": [
+    61,
+    36,
+    57
+  ],
+  "entrance": [
+    30,
+    0,
+    3
+  ],
+  "ground_layer": 13,
+  "max_step": 3,
+  "max_water": 8
+}
