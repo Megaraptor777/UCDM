@@ -29,6 +29,8 @@ public class GoldSpearEntity extends Entity {
     public static final int TRAIL_LENGTH = 7;
     /** Client only: recent flight positions, newest first, for the golden trail. */
     public final ArrayDeque<Vec3> trail = new ArrayDeque<>();
+    /** Ticks since a hand called it. */
+    private int held;
     private UUID owner;
     private float damage = 30;
     public GoldSpearEntity(EntityType<? extends GoldSpearEntity> type, Level level) { super(type, level); setNoGravity(true); }
@@ -46,8 +48,8 @@ public class GoldSpearEntity extends Entity {
             center = penasyd; entityData.set(ORBIT_CENTER, penasyd.getId());   // ids change after a reload
         }
         if (!(center instanceof PenasydEntity boss)) return;
-        if (entityData.get(HAND) >= 0) {   // it leaps to the hand and goes with it
-            Vec3 at = position().lerp(boss.armEmitter(entityData.get(HAND), 1), 0.5);
+        if (entityData.get(HAND) >= 0) {   // it leaps to the hand in 4 ticks and then stays in it, however fast the arm swings
+            Vec3 at = position().lerp(boss.armEmitter(entityData.get(HAND), 1), 1.0 / Math.max(1, 4 - held++));
             setPos(at.x, at.y, at.z); yRotO = getYRot(); xRotO = getXRot();
             setYRot(net.minecraft.util.Mth.rotLerp(0.5F, getYRot(), boss.yBodyRot)); setXRot(0);
             return;

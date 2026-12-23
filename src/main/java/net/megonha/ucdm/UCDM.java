@@ -218,7 +218,7 @@ public class UCDM {
     public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, net.megonha.ucdm.entity.IceCaveFeature> ICE_CAVE = FEATURES.register("ice_cave", net.megonha.ucdm.entity.IceCaveFeature::new);
     public static final DeferredHolder<EntityType<?>, EntityType<MadeInSauronEntity>> SAURON = ENTITIES.register("made_in_sauron",
             () -> EntityType.Builder.of(MadeInSauronEntity::new, MobCategory.MONSTER)
-                    .sized(3.4F, 5.2F).fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:made_in_sauron"));
+                    .sized(3.2F, 4.6F).eyeHeight(4.4F).fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:made_in_sauron"));
     public static final DeferredHolder<EntityType<?>, EntityType<MeteorEntity>> METEOR = ENTITIES.register("sauron_meteor",
             () -> EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC)
                     .sized(2.5F, 2.5F).fireImmune().clientTrackingRange(16).updateInterval(1).build("ucdm:sauron_meteor"));

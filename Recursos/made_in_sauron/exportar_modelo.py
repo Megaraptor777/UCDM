@@ -1,146 +1,96 @@
 """
-Exporta o modelo novo (0.46.0) do Made In Sauron, feito no Blockbench 5 com as próprias animações, para o renderizador
-do UCDM (client/bb/BbModel.java), com as funções de Recursos/sageki/exportar.py:
+Leva o Made In Sauron do Blockbench para o jogo, com as funções de Recursos/sageki/exportar.py:
 
-  made_in_sauron.bbmodel  ->  assets/ucdm/bbmodel/made_in_sauron.json  e  made_in_sauron.png (sem nenhuma alteração)
+  made_in_sauron.bbmodel  ->  assets/ucdm/bbmodel/made_in_sauron.json  e  made_in_sauron.png
 
 Saem daqui também:
-- made_in_sauron_glow.png (olhos e as rachaduras de magma mais quentes, brilham no escuro) e made_in_sauron_frost.png (o
-  gelo por cima dele na câmara criogênica);
-- `attack_claw_m` e `attack_tail_m`, os golpes espelhados, para o lado em que o alvo está;
-- `death`, que o arquivo não tinha: cambaleia, ruge, desaba de barriga e fica. As pernas são resolvidas para os pés não
-  saírem do chão;
-- src/main/java/net/megonha/ucdm/entity/SauronPaths.java: onde estão a cabeça e a cauda a cada tick de cada animação e
-  para onde o focinho aponta no lança-chamas, para o servidor acertar o que o modelo encosta, no tick em que encosta.
+- made_in_sauron_glow.png: os olhos verdes, que brilham no escuro;
+- made_in_sauron_frost.png: a pele de gelo da câmara criogênica;
+- `attack_claw_m` e `attack_tail_m`, os golpes espelhados;
+- assets/ucdm/bbmodel/made_in_sauron_paths.json (lido por entity/ModelPaths.java): em blocos à direita, acima e à frente dos pés,
+  onde estão a boca, as mãos e as partes do corpo a cada tick de cada animação, para o fogo sair mesmo da boca e as caixas de acerto
+  acompanharem o modelo; e quantos blocos ele anda em cada volta de `walk` e `run`.
 
-Rode com:  python Recursos/made_in_sauron/exportar_modelo.py
+Rode com:  python Recursos/made_in_sauron/exportar_modelo.py [confere]
 """
-import math, os, sys
+import json, math, os, sys
+import numpy as np
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(HERE, "..", "..")
-sys.path.insert(0, os.path.join(HERE, "..", "sageki")); sys.path.insert(0, os.path.join(HERE, "..", "monster6"))
-from exportar import export, rotation_matrix, apply
-from exportar_modelos import mirrored, sample, bone_path
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(AQUI, "..", "..")
+sys.path.insert(0, AQUI); sys.path.insert(1, os.path.join(AQUI, "..", "sageki"))
+from exportar import export, rotation_matrix, mc, ASSETS
+from animacoes import PASSADA
 
-SCALE = 1.3 / 16   # MadeInSauronEntity.SCALE
-EYES = {(34, 172, 50), (80, 224, 72), (14, 96, 34), (214, 255, 190)}
-LAVA = {(250, 138, 32), (255, 162, 48)}
-
-
-# --- a morte ---
-def leg_angles(bones, side, drop):
-    """Ângulos (perna, joelho, tornozelo) que mantêm o pé no lugar, e reto, com o quadril `drop` px mais baixo."""
-    by = {b["name"]: b["pivot"] for b in bones}
-    knee, ankle, foot = by["knee_" + side], by["ankle_" + side], by["foot_" + side]
-    def reach(a, b):
-        m, n = rotation_matrix([a, 0, 0]), rotation_matrix([a + b, 0, 0])
-        p, q = apply(m, knee), apply(n, ankle)
-        return p[1] + q[1] + foot[1], p[2] + q[2] + foot[2]
-    want = (knee[1] + ankle[1] + foot[1] - drop, knee[2] + ankle[2] + foot[2])
-    a, b = (-1.5 * drop, 3.2 * drop)
-    for _ in range(80):
-        y, z = reach(a, b); ey, ez = want[0] - y, want[1] - z
-        if abs(ey) + abs(ez) < 1e-4: break
-        ya, za = reach(a + .01, b); yb, zb = reach(a, b + .01)
-        j = ((ya - y) / .01, (yb - y) / .01, (za - z) / .01, (zb - z) / .01)
-        det = j[0] * j[3] - j[1] * j[2]
-        if abs(det) < 1e-6: a += 1; continue
-        da, db = (ey * j[3] - j[1] * ez) / det, (j[0] * ez - ey * j[2]) / det
-        size = max(1, (abs(da) + abs(db)) / 8)
-        a += da / size; b += db / size
-    y, z = reach(a, b)
-    assert abs(want[0] - y) + abs(want[1] - z) < 0.05, (side, drop, y, z, want)
-    return a, b, -a - b
+ESCALA = 1.65 / 16        # MadeInSauronEntity.SCALE
+# pontos: osso e lugar no modelo parado (y do Blockbench)
+PONTOS = {"boca": ("cabeca", (0, 45, -38)), "mira": ("cabeca", (0, 43.2, -48)), "mao_d": ("dedos_d", (7.4, 6, -9.5)), "mao_e": ("dedos_e", (-7.4, 6, -9.5)), "chifres": ("cabeca", (0, 60, -17)), "ponta": ("cauda6", (0, 18.5, 81))}
+# partes: as mesmas, com a altura da caixa em blocos (ela é posta pela base)
+PARTES = {"cabeca": ("cabeca", (0, 47.5, -30), 1.7), "pescoco": ("pescoco_2", (0, 36.5, -16), 2.2), "cauda_1": ("cauda2", (0, 23, 34), 1.4), "cauda_2": ("cauda4", (0, 24.3, 56), 1.1), "cauda_3": ("cauda6", (0, 21, 75), .9)}
 
 
-def death(bones):
-    #        t   desce  rola  pesc1 pesc2 cabeça(x, y, z)  mandíbula  caudas(x)   vela
-    keys = [(0.0,  0.0,  0,    0,    0,   (0, 0, 0),        0,   (0, 0, 0, 0),    1.0),
-            (0.3,  6.0, -4,  -14,  -10,   (-8, 12, 6),     34,   (6, 5, 4, 3),    1.05),
-            (0.6,  2.0,  5,  -18,  -14,   (-14, -12, -6),  42,   (-4, -5, -5, -4), 1.08),
-            (1.0,  4.0, -4,  -16,  -16,   (-18, 6, 4),     44,   (4, 4, 4, 4),    1.05),
-            (1.35, 9.0,  2,    6,    2,   (-4, 4, 6),      30,   (6, 6, 6, 5),    0.95),
-            (1.7, 16.5,  0,   28,   14,   (-26, 0, 8),     16,   (2, 5, 8, 8),    0.85),
-            (1.85, 15.0, 0,   25,   11,   (-24, 0, 8),     22,   (-1, 0, 3, 5),   0.88),
-            (2.1, 16.5,  0,   31,   14,   (-41, 0, 10),     8,   (-3, -3, -2, 0),  0.8),
-            (3.0, 17.0,  0,   32,   14,   (-42, 0, 11),     6,   (-3, -3, -2, 0),  0.72)]
-    out = {"length": 3.0, "loop": "hold", "bones": {}}
-    def key(bone, kind, t, v): out["bones"].setdefault(bone, {}).setdefault(kind, []).append([t] + [round(c, 4) for c in v] + [1])
-    for t, drop, roll, n1, n2, head, jaw, tails, sail in keys:
-        key("body", "position", t, (0, drop, 0)); key("body", "rotation", t, (0, 0, roll))
-        key("neck_1", "rotation", t, (n1, 0, 0)); key("neck_2", "rotation", t, (n2, 0, 0))
-        key("head", "rotation", t, head); key("jaw", "rotation", t, (jaw, 0, 0))
-        key("sail_group", "scale", t, (1, sail, 1))
-        for i, x in enumerate(tails): key(f"tail_{i + 1}", "rotation", t, (x, 0, 0))
-    for side in ("fl", "fr", "bl", "br"):   # mais quadros: entre eles o pé não pode sair do chão
-        for k in range(61):
-            t = round(k / 20, 3)
-            drop = sample(out["bones"]["body"]["position"], t)[1]
-            a, b, c = leg_angles(bones, side, max(0, drop))
-            key("leg_" + side, "position", t, (0, drop, 0)); key("leg_" + side, "rotation", t, (a, 0, 0))
-            key("knee_" + side, "rotation", t, (b, 0, 0)); key("ankle_" + side, "rotation", t, (c, 0, 0))
-    return out
+def lado(nome): return nome[:-2] + {"_e": "_d", "_d": "_e"}.get(nome[-2:], nome[-2:])
+def espelhada(a):
+    return dict(length=a["length"], loop=a["loop"], bones={lado(o): {c: [[t, x, -y, -z, i] if c == "rotation" else [t, -x, y, z, i] if c == "position" else [t, x, y, z, i] for t, x, y, z, i in ks]
+                for c, ks in cs.items()} for o, cs in a["bones"].items()})
+def valor(ks, t): ts = [k[0] for k in ks]; return [float(np.interp(t, ts, [k[c] for k in ks])) for c in (1, 2, 3)]
 
 
-# --- as tabelas do servidor ---
-def aim(bones, animation):
-    """Para onde o focinho aponta a cada tick: graus à direita."""
-    index = {b["name"]: b for b in bones}
-    out = []
-    for tick in range(round(animation["length"] * 20) + 1):
-        v, bone = (0, 0, -1), index["head"]
-        while True:
-            channels = animation["bones"].get(bone["name"], {})
-            turn = sample(channels["rotation"], tick / 20) if "rotation" in channels else [0, 0, 0]
-            v = apply(rotation_matrix([math.degrees(bone["rot"][c]) + turn[c] for c in range(3)]), v)
-            if bone["parent"] < 0: break
-            bone = bones[bone["parent"]]
-        out.append(math.degrees(math.atan2(-v[0], -v[2])))
-    return out
+class Esqueleto:
+    def __init__(self, bones):
+        self.b = bones; self.i = {b["name"]: n for n, b in enumerate(bones)}; self.abs = []
+        for b in bones: self.abs.append(np.array(b["pivot"]) + (self.abs[b["parent"]] if b["parent"] >= 0 else 0))
+    def pose(self, anim, t):
+        out = []
+        for b in self.b:
+            c = anim["bones"].get(b["name"], {}); r = valor(c["rotation"], t) if "rotation" in c else [0, 0, 0]; p = valor(c["position"], t) if "position" in c else [0, 0, 0]
+            m = np.array(rotation_matrix([math.degrees(b["rot"][k]) + r[k] for k in range(3)])); v = np.array(b["pivot"]) + p
+            if b["parent"] >= 0: M, V = out[b["parent"]]; m, v = M @ m, V + M @ v
+            out.append((m, v))
+        return out
+    def ponto(self, pose, osso, p): n = self.i[osso]; m, v = pose[n]; return m @ (np.array(mc(p)) - self.abs[n]) + v
 
 
-def write_paths(bones, animations):
-    names = ["attack_bite", "attack_horns", "attack_claw", "attack_tail", "attack_stomp", "dash", "skill_flame", "skill_fireballs", "skill_quake",
-             "skill_pull", "skill_push", "skill_thunder", "skill_meteors", "skill_leap", "skill_leap_land"]
-    rows = []
-    for name in names:
-        head, jaw = (bone_path(bones, animations[name], bone, SCALE) for bone in ("head", "jaw"))
-        rows.append((name.replace("attack_", "").replace("skill_", "").upper(), [(a + b) / 2 for a, b in zip(head, jaw)]))
-    rows.append(("TAIL_TIP", bone_path(bones, animations["attack_tail"], "tail_4", SCALE)))
-    rows.append(("FLAME_AIM", aim(bones, animations["skill_flame"])))
-    with open(os.path.join(ROOT, "src", "main", "java", "net", "megonha", "ucdm", "entity", "SauronPaths.java"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("package net.megonha.ucdm.entity;\n\n/**\n * Where Made In Sauron's head is on each tick of each of its animations, measured on the model itself: blocks to its\n"
-                " * right, up and ahead, in threes. TAIL_TIP is the end of the tail in its tail attack, and FLAME_AIM how many degrees to its\n"
-                " * right the snout points while it breathes fire. Generated by Recursos/made_in_sauron/exportar_modelo.py.\n */\n"
-                "final class SauronPaths {\n    private SauronPaths() { }\n")
-        for constant, values in rows:
-            f.write(f"    static final float[] {constant} = {{{', '.join('0F' if abs(v) < 0.005 else f'{v:.2f}F' for v in values)}}};\n")
-        f.write("}\n")
+def blocos(p): return [round(-p[0] * ESCALA, 3), round((24 - p[1]) * ESCALA, 3), round(-p[2] * ESCALA, 3)]
 
 
-def edit(bones, animations):
-    write_paths(bones, animations)
-    for name in ("attack_claw", "attack_tail"): animations[name + "_m"] = mirrored(animations[name])
-    animations["death"] = death(bones)
+def tabelas(bones, animations):
+    e = Esqueleto(bones); out = {}
+    for nome, a in animations.items():
+        n = round(a["length"] * 20); d = dict(loop=a["loop"] == "loop", passada=round(PASSADA.get(nome, 0) * ESCALA, 3), pontos={k: [] for k in (*PONTOS, *PARTES)}); q = d["pontos"]
+        for tick in range(n + 1):
+            pose = e.pose(a, tick / 20)
+            for k, (o, c) in PONTOS.items(): q[k] += blocos(e.ponto(pose, o, c))
+            for k, (osso, c, alt) in PARTES.items(): x, y, z = blocos(e.ponto(pose, osso, c)); q[k] += [x, round(max(0, y - alt / 2), 3), z]
+        out[nome] = d
+    with open(os.path.join(ASSETS, "bbmodel", "made_in_sauron_paths.json"), "w", encoding="utf-8", newline="\n") as f: json.dump(out, f, separators=(",", ":"))
+    print({k: v["passada"] for k, v in out.items() if v["passada"]})
 
 
-# --- as texturas ---
-def overlays():
-    skin = Image.open(os.path.join(HERE, "made_in_sauron.png")).convert("RGBA")
-    glow, frost = Image.new("RGBA", skin.size), Image.new("RGBA", skin.size)
-    for x in range(skin.width):
-        for y in range(skin.height):
-            c = skin.getpixel((x, y))
-            if not c[3]: continue
-            if c[:3] in EYES or c[:3] in LAVA: glow.putpixel((x, y), c)
-            # o gelo: uma camada azul translúcida, lisa, com riscos de geada na diagonal a cada 8 px
-            frost.putpixel((x, y), (196, 232, 255, 225) if (x + y) % 8 == 0 else (96, 176, 236, 200))
-    glow.save(os.path.join(HERE, "made_in_sauron_glow.png"))
-    frost.save(os.path.join(HERE, "made_in_sauron_frost.png"))
+def confere(bones, animations):
+    """O ponto mais baixo de cada animação, em unidades (0 = chão), e quanto cada casco escorrega enquanto está no chão."""
+    e = Esqueleto(bones)
+    for nome, a in animations.items():
+        pior = {}
+        for t in np.arange(0, a["length"] + .01, .05):
+            pose = e.pose(a, t)
+            for b, (m, v) in zip(bones, pose):
+                q = np.array(b["quads"]).reshape(-1, 23)
+                if len(q): y = round(24 - float((m[1] @ q[:, :20].reshape(-1, 5)[:, :3].T + v[1]).max()), 1); pior[b["name"]] = min(pior.get(b["name"], (99, 0)), (y, round(float(t), 2)))
+        print(f"{nome:12}", {k: v for k, v in sorted(pior.items(), key=lambda x: x[1])[:5] if v[0] < -.35} or f"chão em {min(v[0] for v in pior.values())}")
+
+
+def edita(bones, animations):
+    for n in ("attack_claw", "attack_tail"): animations[n + "_m"] = espelhada(animations[n])
+    tabelas(bones, animations)
+    if "confere" in sys.argv: confere(bones, animations)
+
+
+def peles():
+    pele = np.array(Image.open(os.path.join(AQUI, "made_in_sauron.png")).convert("RGBA")); c = pele[..., :3].astype(int); m = (c[..., 1] > 1.4 * c[..., 0]) & (c[..., 1] > 90) & (pele[..., 3] > 0); print("texels que brilham:", int(m.sum()))
+    glow = np.where(m[..., None], pele, 0).astype(np.uint8); y, x = np.mgrid[0:pele.shape[0], 0:pele.shape[1]]; gelo = np.where(((x + y) % 8 == 0)[..., None], (196, 232, 255, 225), (96, 176, 236, 200)) * (pele[..., 3:] > 0)
+    for nome, im in (("glow", glow), ("frost", gelo.astype(np.uint8))): Image.fromarray(im).save(os.path.join(AQUI, f"made_in_sauron_{nome}.png"))
 
 
 if __name__ == "__main__":
-    export(os.path.join(HERE, "made_in_sauron.bbmodel"), "made_in_sauron", HERE, edit, -1)
-    overlays()
+    export(os.path.join(AQUI, "made_in_sauron.bbmodel"), "made_in_sauron", AQUI, edita, -1); peles()

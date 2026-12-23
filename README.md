@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.53.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.54.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.53.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.53.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.54.0**) e uma atualização
+Versão atual: **0.54.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.54.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.55.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -239,24 +239,38 @@ efeitos explícitos das habilidades.
 
 ## Visual e animações de Made In Sauron
 
-Desde a **0.46.0** ele usa o modelo novo, feito no Blockbench com as próprias animações
-(`Recursos/made_in_sauron/made_in_sauron.bbmodel`): dragão-lagarto quadrúpede vermelho, chifres curvos e vela dourados, cauda
-longa. A textura sai do arquivo **sem nenhuma alteração**. `Recursos/made_in_sauron/exportar_modelo.py` exporta o modelo e gera
-o brilho (olhos e as rachaduras mais quentes), o gelo da câmara criogênica, os golpes espelhados, a animação de morte (que o
-arquivo não tinha) e `SauronPaths.java`, com a posição da cabeça e da cauda a cada tick. É por essa tabela que o servidor
-acerta **só o que o modelo encosta, e no tick em que encosta**.
+Refeito do zero na **0.54.0**, a partir da imagem de referência (`Recursos/made_in_sauron/referencia.png`): um dragão-lagarto
+vermelho de barriga rosada, com vela, chifres e cristas dourados, espinhos na cauda e garras pretas. São 106 caixas em 34 ossos,
+montadas no Blockbench pelo MCP; as medidas e as cores saíram da própria imagem. Três coisas diferem dela de propósito: as mãos
+têm três dedos normais, cada garra sai da ponta do seu dedo (os dentes também são cubos, presos na gengiva) e os **dois** pixels
+de cada olho são verdes. Eles brilham no escuro. Toda peça encosta em outra, em todas as poses.
 
-É desenhado a **1,3×**: os mesmos ~14 blocos de comprimento de antes, ~6,4 de altura e 5 de ponta a ponta dos chifres.
+Ele **anda de pé**, como na imagem, com as mãos de lado, e fica **semi-quadrúpede** quando a animação pede: galopa nas quatro
+patas e se apoia nas mãos ao aterrissar, investir, cuspir fogo, pisar e fazer o chão tremer. As mãos só giram para a frente
+quando vão ao chão ou golpeiam.
+
+| Arquivo em `Recursos/made_in_sauron` | O que faz |
+| --- | --- |
+| `medidas.json`, `modelo.py` | As caixas medidas na imagem e o esqueleto montado com elas. |
+| `pintura.py`, `camera.py` | Pintam cada texel com a cor que ele tem na imagem, em paletas curtas. |
+| `animacoes.py` | As 22 animações, todas novas. |
+| `construir_modelo.py` | Monta tudo no Blockbench (MCP na porta 3000) e grava `made_in_sauron.bbmodel`. |
+| `exportar_modelo.py` | Leva o modelo ao jogo, gera brilho, gelo e golpes espelhados e grava `made_in_sauron_paths.json`. |
+
+`made_in_sauron_paths.json` diz onde estão a boca, as mãos e a cauda a cada tick. É por essa tabela que o servidor acerta **só o
+que o modelo encosta, e no tick em que encosta**.
+
+É desenhado a **1,65×**: ~12,5 blocos de comprimento e ~6 de altura até os chifres.
 
 **Golpes físicos** (300 cada, um acerto por golpe):
 
 | Golpe | Quando | Acerta em |
 | --- | --- | --- |
 | Mordida | À frente, até 6,2 blocos | 0,55 s |
-| Chifrada | À frente, até 6,8 blocos; arremessa para cima | 0,7 s |
-| Garra | À frente, até 4,6 blocos, com a pata do lado do alvo | 0,6 s |
+| Chifrada | À frente, até 6,6 blocos; arremessa para cima | 0,7 s |
+| Garra | À frente, até 4,4 blocos, com a mão do lado do alvo | 0,6 s |
 | Cauda | Alvo dos lados ou atrás, até 8,3 blocos; ele gira a traseira para o alvo, varre e arremessa | 0,7 a 0,95 s |
-| Pisão | Dois ou mais por perto (ou às vezes); raio de 5,5 em volta das patas dianteiras | 1 s |
+| Pisão | Dois ou mais por perto (ou às vezes); empina e cai sobre as mãos: raio de 5,5 em volta delas | 1 s |
 
 **Habilidades, no compasso da animação:**
 
@@ -264,18 +278,19 @@ acerta **só o que o modelo encosta, e no tick em que encosta**.
 | --- | --- |
 | Lança-chamas (3,6 s) | Inspira por 1 s; de 1,1 s a 2,9 s o jato sai da boca e **varre de um lado ao outro junto com a cabeça**. |
 | Bolas de Fogo (2,5 s) | Três cuspidas, a 0,95 s, 1,4 s e 1,85 s: uma bola, outra, e um leque de três. |
-| Tremor de Nível (3,2 s) | Pisa com uma pata (0,65 s) e com a outra (1,25 s), e cada pisada tira do chão quem está a até 8 blocos; empina e crava as duas a 2,3 s. |
+| Tremor de Nível (3,2 s) | Pisa com um pé (0,65 s) e com o outro (1,25 s), e cada pisada tira do chão quem está a até 8 blocos; empina e crava as duas mãos a 2,3 s. |
 | Puxão Gravitacional (3 s) | Suga a gravidade azul pela boca aberta e arranca o alvo quando joga a cabeça para trás, a 1,6 s. |
 | Empurrão Gravitacional (2,3 s) | Encolhe-se e dispara quando o pescoço estala para cima, a 0,9 s. |
 | Trovoada (2,9 s) | Ruge para o céu juntando a tempestade; os raios caem quando a cabeça desce, a 2 s. |
-| Chuva de Meteoros (5,4 s) | Cinco chamados, um a cada 0,8 s, alternando as patas; dois meteoros por chamado. |
+| Chuva de Meteoros (5,4 s) | Cinco chamados, um a cada 0,8 s, alternando as garras e os pés; dois meteoros por chamado. |
 | Salto Devastador | Agacha por 0,9 s, voa esticado por 3 s, aterrissa com as patas no chão no instante do impacto e ruge por mais 2,2 s antes de voltar a agir. |
-| Investida (1,15 s) | Nova: agacha e salta de cabeça baixa sobre um alvo a 9–24 blocos. |
+| Investida (1,15 s) | Agacha e salta de cabeça baixa sobre um alvo a 9–24 blocos. |
 
-- **Passo:** andar e correr seguem a distância que ele realmente percorre; as patas não patinam. Cada par de patas que
+- **Passo:** andar e correr seguem a distância que ele realmente percorre; os pés e as mãos não patinam. Cada pisada que
   desce faz som e levanta poeira.
 - **Pulos e quedas** têm salto e aterrissagem próprios, e ele se firma por 0,6 s antes de seguir.
-- **Hitbox:** 3,4 × 5,2 no corpo, mais cinco caixas (cabeça, pescoço e três na cauda) que acompanham a animação.
+- **Hitbox:** 3,2 × 4,6 no corpo, mais cinco caixas (cabeça, pescoço e três na cauda) que acompanham a animação, também parado,
+  andando e no galope.
 - As animações sempre tocam até o fim, mesmo que o alvo morra no meio.
 
 As esferas da gravidade usam o mesmo efeito do pulso do Electronite, com cor e duração próprias
@@ -534,8 +549,8 @@ Os cortes do Super Salto continuam sem deixar ferrugem.
 
 ### Made In Sauron — partículas de conjuração
 
-As chamas da conjuração, o fogo e as bolas saem da **cabeça** do modelo, onde quer que a animação a tenha levado
-naquele tick (`SauronPaths.java`). Dano, alcance, condições e recargas são calculados no servidor.
+As chamas da conjuração, o fogo e as bolas saem da **boca** do modelo, onde quer que a animação a tenha levado
+naquele tick (`made_in_sauron_paths.json`). Dano, alcance, condições e recargas são calculados no servidor.
 
 ## Mater Natura Gaia — A Guardiã da Natureza
 
@@ -930,7 +945,8 @@ mão que vai lançá-la e parte dali, uma mão de cada vez.
 Servidor e cliente calculam a órbita a partir do tempo do mundo, o que mantém o
 movimento suave. Em voo, as partículas foram substituídas por um **rastro
 dourado** desenhado no cliente: um brilho âmbar largo sob um núcleo dourado
-claro, cobrindo as últimas 7 posições (~14 blocos) e afinando até sumir.
+claro, cobrindo as últimas 7 posições (~14 blocos) e afinando até sumir. Desde a
+**0.54.0** a lança que vai ser arremessada fica presa na mão durante todo o movimento do braço.
 
 Desde **0.0.20**, a Teia da Ganância tem o formato de uma teia orbicular real,
 estendida sobre o chão: moldura externa irregular, 18 fios radiais com
@@ -2205,8 +2221,8 @@ não saem em baús e nenhum monstro os põe.
 
 ## Made In Sauron refeito e domínio do Sageki — versão 0.46.0
 
-- **Made In Sauron:** modelo, animações, golpes, hitboxes e habilidades refeitos. Os detalhes estão em
-  [Visual e animações de Made In Sauron](#visual-e-animações-de-made-in-sauron) e na tabela de habilidades.
+- **Made In Sauron:** modelo, animações, golpes, hitboxes e habilidades refeitos (e de novo na 0.54.0, a versão descrita em
+  [Visual e animações de Made In Sauron](#visual-e-animações-de-made-in-sauron)).
 - **Laboratório Maximus:** a jaula ficou 2 blocos mais larga para caberem os chifres. Laboratórios já gerados continuam com a
   jaula antiga, e nela as pontas dos chifres atravessam o vidro.
 - **Domínio do Sageki (Forma Ideal):** a casca se desfazia sozinha nas extremidades. Cada bloco procurava o Sageki a até 24
@@ -5712,7 +5728,7 @@ incluindo os tooltips e o nome ao selecionar o item na hotbar.
 
 Os arquivos originais estão em `Recursos/`:
 
-- `made_in_sauron/`: modelo, texturas e exportador do chefe desde a 0.46.0.
+- `made_in_sauron/`: modelo, texturas, animações e exportador do chefe, refeitos na 0.54.0; `antigo/` guarda o modelo da 0.46.0 (fora do mod).
 - `MadeInSauron.java` e `Made_In_Sauron.png`: modelo e textura antigos do chefe (fora do mod).
 - `misanimation.java`: as animações antigas dele (fora do mod).
 - `MadeInSauronEgg.json` e `mis_egg.png`: modelo e textura do antigo ovo (fora do mod desde a 0.19.0).
