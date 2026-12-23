@@ -52,6 +52,19 @@ public final class SagekiRenderers {
                 default -> null;
             };
         }
+        /** Marks in the "rush" animation, in seconds: the gallop that repeats after the crouch, and the braking. */
+        private static final float RUSH_GALLOP = 1.05F, RUSH_CYCLE = 0.6F, RUSH_BRAKE = 2.15F;
+        /** The crouch lasts exactly until he launches; then the gallop follows the ground, however long the rush is. */
+        private static float rushTime(SagekiEntity entity, float since, float partial) {
+            if (since < SagekiEntity.RUSH_LAUNCH) return since / SagekiEntity.RUSH_LAUNCH * RUSH_GALLOP;
+            return RUSH_GALLOP + Mth.frac(entity.rushStride(partial)) * RUSH_CYCLE;
+        }
+        /** Launch, air and landing: he stays stretched in the air for as long as the leap lasts and lands when he really does. */
+        private static float leapTime(SagekiEntity entity, float since, float age) {
+            if (entity.leapLanded > 0) return 1.38F + (age - entity.leapLanded) / 20F;
+            float t = since / 20F;
+            return t < 1.1F ? t : 1.1F + 0.28F * (1 - (float) Math.exp(-(t - 1.1F) * 2.5F));
+        }
         static void animate(SagekiEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
             float partial = age - entity.tickCount, seconds = age / 20F;
             if (entity.deathTime > 0) {   // he slumps and dissolves
@@ -62,25 +75,36 @@ public final class SagekiRenderers {
             int cast = entity.cast();
             float sinceCast = age - entity.castStarted;
             String casting = castAnimation(cast, sinceCast);
-            float move = Mth.clamp(amount * 1.6F, 0, 1);
-            boolean flying = entity.flag(SagekiEntity.FLYING);
-            if (casting != null) {
-                String name = casting;
-                float t = cast == SagekiEntity.PORTAL && sinceCast >= 14 ? (sinceCast - 14) / 20F : sinceCast / 20F;
-                if (flying) model.apply(pose, "fly", seconds * 1.2F, 0.6F);
-                else model.apply(pose, "idle", seconds, 0.3F);
-                model.apply(pose, name, t, 1);
-            } else if (flying) {
-                model.apply(pose, "fly", seconds * (entity.flag(SagekiEntity.SUPERSONIC) ? 2.2F : 1.2F), 1);
-            } else {
-                model.apply(pose, "idle", seconds, 1 - move * 0.7F);
-                boolean running = amount > 0.55F;
-                model.apply(pose, running ? "run" : "walk", swing * (running ? 0.07F : 0.1F), move);
-                float sinceReform = (age - entity.flagsChanged) / 20F;
-                if (sinceReform < model.length("reform")) model.apply(pose, "reform", sinceReform, 1);
+            float flight = entity.flight(partial), ground = 1 - flight;
+            // on the ground: the paws are where the distance he has covered puts them, walking or running
+            float move = cast == SagekiEntity.RUSH || cast == SagekiEntity.LEAP || cast == SagekiEntity.PORTAL ? 0 : entity.pace(partial) * ground;
+            float gait = entity.gait(partial), stride = entity.stride(partial);
+            model.apply(pose, "walk", stride * model.length("walk"), move * (1 - gait));
+            model.apply(pose, "run", stride * model.length("run"), move * gait);
+            if (flight > 0) {
+                float haste = entity.haste(partial);
+                model.apply(pose, "fly", entity.flap(partial), flight * (casting != null ? 0.6F : 1));
+                pose.rotate(model.bone("body"), haste * flight * 0.22F, 0, 0);   // supersonic: stretched into the wind
+                pose.rotate(model.bone("neck_1"), -haste * flight * 0.12F, 0, 0);
             }
-            float sinceMelee = (age - entity.meleeStarted) / 20F;
-            if (entity.meleeKind != 0) model.apply(pose, entity.meleeKind == 5 ? "attack_bite" : "attack_claw", sinceMelee * 1.6F, 1);
+            boolean playing = false;
+            if (casting != null) {
+                float t = switch (cast) {
+                    case SagekiEntity.PORTAL -> sinceCast >= 14 ? (sinceCast - 14) / 20F : sinceCast / 20F;
+                    case SagekiEntity.RUSH -> rushTime(entity, sinceCast, partial);
+                    case SagekiEntity.LEAP -> leapTime(entity, sinceCast, age);
+                    default -> sinceCast / 20F;
+                };
+                playing = model.apply(pose, casting, t, 1);
+            }
+            model.apply(pose, "idle", seconds, (playing ? 0.3F : 1 - move * 0.7F) * ground);
+            float sinceRush = (age - entity.rushEnded) / 20F, skid = model.length("rush") - RUSH_BRAKE;
+            if (cast != SagekiEntity.RUSH && sinceRush < skid) model.apply(pose, "rush", RUSH_BRAKE + sinceRush, (1 - sinceRush / skid) * ground);   // he skids to a halt
+            float sinceReform = (age - entity.flagsChanged) / 20F;
+            if (casting == null && flight == 0 && sinceReform < model.length("reform")) model.apply(pose, "reform", sinceReform, 1);
+            // the blow has already landed when he starts: straight from the raised claw (or the drawn-back neck) into the strike
+            float sinceMelee = age - entity.meleeStarted;
+            if (entity.meleeKind != 0) model.apply(pose, entity.meleeKind == 5 ? "attack_bite" : "attack_claw", 0.5F + sinceMelee / 20F * 1.6F, Mth.clamp((sinceMelee + 0.5F) / 1.5F, 0, 1));
             if (entity.hurtTime > 0) model.apply(pose, "hurt", (10 - entity.hurtTime + partial) / 20F, 0.5F);
             if (casting == null || cast == SagekiEntity.TENTACLES || cast == SagekiEntity.SPIKES) {   // the long neck follows his prey
                 float yaw = headYaw * Mth.DEG_TO_RAD / 3, pitch = headPitch * Mth.DEG_TO_RAD / 2;

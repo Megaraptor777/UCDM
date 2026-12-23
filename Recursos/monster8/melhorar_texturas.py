@@ -104,24 +104,6 @@ SCALE = [
     "................",
     "................",
 ]
-TOOTH = [
-    "................",
-    "........oo......",
-    ".......oLWo.....",
-    ".......oLWWo....",
-    "......oLWWWo....",
-    "......oLWWWo....",
-    ".....oLWWWWo....",
-    ".....oLWWWGo....",
-    "....oLWWWWGo....",
-    "....oLWWWGo.....",
-    "...oLWWWWGo.....",
-    "...oLWWWGo......",
-    "...oWWWGGo......",
-    "....oGGGo.......",
-    ".....ooo........",
-    "................",
-]
 PLATE = [
     "................",
     ".......oo.......",
@@ -172,7 +154,7 @@ if __name__ == "__main__":
     item(SCALE, {"o": (34, 70, 34), "G": (74, 142, 74), "L": (130, 210, 130), "d": (50, 105, 50)}, "sauronyx_scale")
     item(SCALE, {"o": (40, 10, 10), "G": (111, 36, 36), "L": (170, 80, 70), "d": (80, 24, 24)}, "shogalla_scale")
     item(SCALE, {"o": (60, 32, 0), "G": (126, 69, 0), "L": (190, 130, 60), "d": (96, 52, 0)}, "ulliemurus_scale")
-    item(TOOTH, {"o": (60, 52, 40), "W": (240, 236, 220), "L": (255, 255, 250), "G": (150, 200, 90)}, "sauronyx_tooth")
+    # sauronyx_tooth.png nao e gerado: e a textura original (sauronyx_claw) da UCDM Legacy 0.1.8c
     item(PLATE, {"o": (90, 20, 20), "R": (187, 51, 51), "L": (235, 120, 110), "D": (140, 34, 34)}, "stegas_plate_fragment")
     if len(sys.argv) > 1:
         jar = zipfile.ZipFile(sys.argv[1])

@@ -180,7 +180,7 @@ public class JumpyLurkerEntity extends Monster {
 
     public static boolean canSpawn(EntityType<JumpyLurkerEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
-                && (MobSpawnType.ignoresLightRequirements(reason) || level.canSeeSky(pos) && level.getBiome(pos).is(GrimLurkerEntity.BIOMES));
+                && (MobSpawnType.isSpawner(reason) || level.canSeeSky(pos) && level.getBiome(pos).is(GrimLurkerEntity.BIOMES));
     }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.SPIDER_AMBIENT; }

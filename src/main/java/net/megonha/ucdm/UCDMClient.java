@@ -1,6 +1,5 @@
 package net.megonha.ucdm;
 
-import net.megonha.ucdm.client.MadeInSauronModel;
 import net.megonha.ucdm.client.SauronRenderer;
 import net.megonha.ucdm.client.BossBarStyles;
 import net.megonha.ucdm.client.MeteorRenderer;
@@ -199,7 +198,6 @@ public class UCDMClient {
 
     private void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(net.megonha.ucdm.client.KakarekoPlushRenderer.LAYER, net.megonha.ucdm.client.KakarekoPlushRenderer::createLayer);
-        event.registerLayerDefinition(MadeInSauronModel.LAYER_LOCATION, MadeInSauronModel::createBodyLayer);
         event.registerLayerDefinition(ZasworderModel.LAYER_LOCATION, ZasworderModel::createBodyLayer);
         event.registerLayerDefinition(MaterNaturaGaiaModel.LAYER_LOCATION, MaterNaturaGaiaModel::createBodyLayer);
         event.registerLayerDefinition(MonochromaticModel.LAYER_LOCATION, MonochromaticModel::createBodyLayer);
@@ -268,7 +266,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.SnakarrotModel.LAYER_LOCATION, net.megonha.ucdm.client.SnakarrotModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PipimentoxModel.LAYER_LOCATION, net.megonha.ucdm.client.PipimentoxModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MorangoceratopsModel.LAYER_LOCATION, net.megonha.ucdm.client.MorangoceratopsModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.AnkerModel.LAYER_LOCATION, net.megonha.ucdm.client.AnkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.StonestakeModel.LAYER_LOCATION, net.megonha.ucdm.client.StonestakeModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BerinkongModel.LAYER_LOCATION, net.megonha.ucdm.client.BerinkongModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BoongalongModel.LAYER_LOCATION, net.megonha.ucdm.client.BoongalongModel::createBodyLayer);
@@ -283,7 +280,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.LushzardModel.LAYER_LOCATION, net.megonha.ucdm.client.LushzardModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadClothesModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadClothesModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.TerrachioModel.LAYER_LOCATION, net.megonha.ucdm.client.TerrachioModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TurcrabModel.LAYER_LOCATION, net.megonha.ucdm.client.TurcrabModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MoggerModel.LAYER_LOCATION, net.megonha.ucdm.client.MoggerModel::createBodyLayer);
     }

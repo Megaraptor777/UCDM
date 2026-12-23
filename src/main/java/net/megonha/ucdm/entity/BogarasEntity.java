@@ -211,7 +211,7 @@ public class BogarasEntity extends Monster {
 
     public static boolean canSpawn(EntityType<BogarasEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         boolean water = false;
         for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) if (level.getFluidState(near).is(FluidTags.WATER)) { water = true; break; }
         return water && level.getBiome(pos).is(BIOMES) && Monster.isDarkEnoughToSpawn(level, pos, random);

@@ -266,7 +266,7 @@ public class UlliemurusEntity extends Animal {
     }
     /** Plains and savannas, by day, on grass under the open sky. */
     public static boolean canSpawn(EntityType<UlliemurusEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && level.canSeeSky(pos) && level.getLevel().isDay();
     }
 

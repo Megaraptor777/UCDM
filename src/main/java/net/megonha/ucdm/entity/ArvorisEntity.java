@@ -362,7 +362,7 @@ public class ArvorisEntity extends TamableAnimal {
     }
     public static boolean canSpawn(EntityType<ArvorisEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || !Mob.checkMobSpawnRules(type, level, reason, pos, random)) return false;
-        return MobSpawnType.ignoresLightRequirements(reason) || Monster.isDarkEnoughToSpawn(level, pos, random) && level.getBiome(pos).is(BIOMES);
+        return MobSpawnType.isSpawner(reason) || Monster.isDarkEnoughToSpawn(level, pos, random) && level.getBiome(pos).is(BIOMES);
     }
     @Override public boolean checkSpawnRules(LevelAccessor level, MobSpawnType reason) { return true; }
     @Override public boolean removeWhenFarAway(double distance) { return !isTame() && !hasCustomName(); }

@@ -61,7 +61,7 @@ public class MonsterUpdate11GameTests {
         helper.assertTrue(stats(gigahorn, 16, 6, 0, 0.4, 1), "Gigahorn: 16 health, 6 damage, 0.4 speed, steps of 1");
         helper.assertTrue(stats(lushzard, 12, 4, 0, 0.4, 1), "Lushzard: 12 health, 4 damage, 0.4 speed, steps of 1");
         helper.assertTrue(stats(toad, 40, 7, 0, 0.32, 1), "Tattletoad: 40 health, 7 base damage, 0.32 speed, steps of 1");
-        helper.assertTrue(stats(golem, 50, 12, 0, 0.3, 1), "Terrachio: 50 health, 12 damage, 0.3 speed, steps of 1");
+        helper.assertTrue(stats(golem, 80, 15.6, 0, 0.3, 1), "Terrachio: 80 health, 15.6 damage, 0.3 speed, steps of 1");
         helper.assertTrue(stats(crab, 40, 11, 24, 0.22, 1), "Turcrab: 40 health, 11 damage, 24 armour, 0.22 speed, steps of 1");
         // Swimming faster than walking: full speed in water, times the swim speed.
         for (LivingEntity swimmer : List.<LivingEntity>of(toad, golem, crab))
@@ -162,19 +162,45 @@ public class MonsterUpdate11GameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "monster11_terrachio")
     public static void terrachioHaulsInAndPeltsWithMud(GameTestHelper helper) {
         floor(helper);
+        var grabber = helper.spawnWithNoFreeWill(MonsterUpdate11.TERRACHIO.get(), new BlockPos(10, 2, 40));
+        grabber.setYRot(-90); grabber.yBodyRot = -90;   // facing the pig, 7 blocks east
+        var near = pig(helper, new BlockPos(17, 2, 40));
+        helper.assertTrue(!grabber.grab(pig(helper, new BlockPos(10, 2, 54))), "The rubber arms do not reach 14 blocks away");
+        grabber.setTarget(near);
+        grabber.startGrab(near);
+        helper.runAfterDelay(14, () -> helper.assertTrue(near.getHealth() == 5000 && near.distanceTo(grabber) > 6, "The hands have not got there yet"));
+        helper.runAfterDelay(36, () -> {
+            helper.assertTrue(near.getHealth() < 5000, "They grab it");
+            helper.assertTrue(near.distanceTo(grabber) < 3.2, "And haul it to the golem's feet, now at " + near.distanceTo(grabber));
+        });
         var golem = helper.spawnWithNoFreeWill(MonsterUpdate11.TERRACHIO.get(), new BlockPos(10, 2, 10));
-        var near = pig(helper, new BlockPos(16, 2, 10));
-        helper.assertTrue(golem.grab(near), "The rubber arms reach 6 blocks");
-        Vec3 pull = near.getDeltaMovement();
-        helper.assertTrue(pull.x < -0.5 && pull.y > 0, "And haul the pig towards the golem, got " + pull);
-        var far = pig(helper, new BlockPos(10, 2, 24));
-        helper.assertTrue(!golem.grab(far), "But not 14 blocks away");
         var target = pig(helper, new BlockPos(10, 2, 18));
         MudBallEntity small = golem.hurl(target, false);
-        helper.assertTrue(small.damage() == 6 && !small.isBig(), "Small mud balls hit for 6");
+        helper.assertTrue(small.damage() == 7.8F && !small.isBig(), "Small mud balls hit for 7.8");
         helper.succeedWhen(() -> {
-            helper.assertTrue(target.getHealth() <= 4994, "The mud ball lands, got " + target.getHealth());
-            helper.assertTrue(new MudBallEntity(helper.getLevel(), golem, true).damage() == 11, "Big ones hit for 11");
+            helper.assertTrue(helper.getTick() > 40 && target.getHealth() <= 5000 - 7.8F, "The mud ball lands, got " + target.getHealth());
+            helper.assertTrue(new MudBallEntity(helper.getLevel(), golem, true).damage() == 14.3F, "Big ones hit for 14.3");
+        });
+    }
+
+    /** The fist falls half a second in, on whoever is still before it. */
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "monster11_terrachio_punch")
+    public static void terrachioPunchLandsWithItsFist(GameTestHelper helper) {
+        floor(helper);
+        var golem = helper.spawnWithNoFreeWill(MonsterUpdate11.TERRACHIO.get(), new BlockPos(20, 2, 20));
+        golem.setYRot(0); golem.yBodyRot = 0;
+        var close = pig(helper, new BlockPos(20, 2, 23));
+        golem.setTarget(close);
+        golem.startPunch();
+        helper.runAfterDelay(7, () -> helper.assertTrue(close.getHealth() == 5000, "The fist is still in the air"));
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(Math.abs(5000 - close.getHealth() - 15.6) < 0.01, "It hits for 15.6, got " + (5000 - close.getHealth()));
+            close.moveTo(close.getX(), close.getY(), close.getZ() + 5);
+        });
+        helper.runAfterDelay(25, golem::startPunch);
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(Math.abs(5000 - close.getHealth() - 15.6) < 0.01, "Out of its reach, the next one misses");
+            helper.succeed();
         });
     }
 
@@ -264,6 +290,28 @@ public class MonsterUpdate11GameTests {
         var loot = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(), friend.getX(), friend.getY(), friend.getZ(), new ItemStack(Items.IRON_SWORD));
         helper.getLevel().addFreshEntity(loot);
         helper.succeedWhen(() -> helper.assertTrue(friend.getMainHandItem().is(Items.IRON_SWORD), "It picks the iron sword up off the ground, holding " + friend.getMainHandItem()));
+    }
+
+    /** The landing plays out even with its prey at hand, and ordinary jumps are animated too. */
+    @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "monster11_terrachio_jump")
+    public static void terrachioJumpsAndLandingsPlayOut(GameTestHelper helper) {
+        floor(helper);
+        var golem = helper.spawn(MonsterUpdate11.TERRACHIO.get(), new BlockPos(20, 2, 20));   // with its wits about it
+        golem.setTarget(pig(helper, new BlockPos(20, 2, 25)));
+        golem.leap();
+        var hopper = helper.spawnWithNoFreeWill(MonsterUpdate11.TERRACHIO.get(), new BlockPos(45, 2, 45));
+        int[] landing = {0, 0, 0};
+        helper.onEachTick(() -> {
+            if (golem.action() == TerrachioEntity.LAND) landing[0]++;
+            if (hopper.action() == TerrachioEntity.HOP) landing[1]++;
+            if (hopper.action() == TerrachioEntity.TOUCHDOWN) landing[2]++;
+        });
+        helper.runAfterDelay(5, hopper::jumpFromGround);
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(landing[0] >= TerrachioEntity.LAND_TICKS - 2, "Nothing cuts the landing short, it lasted " + landing[0]);
+            helper.assertTrue(landing[1] >= 4 && landing[2] >= TerrachioEntity.TOUCHDOWN_TICKS - 2, "An ordinary jump is animated up and down, got " + landing[1] + " and " + landing[2]);
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster11_terrachio_slam")

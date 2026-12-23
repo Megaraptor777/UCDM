@@ -218,7 +218,7 @@ public class UCDM {
     public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, net.megonha.ucdm.entity.IceCaveFeature> ICE_CAVE = FEATURES.register("ice_cave", net.megonha.ucdm.entity.IceCaveFeature::new);
     public static final DeferredHolder<EntityType<?>, EntityType<MadeInSauronEntity>> SAURON = ENTITIES.register("made_in_sauron",
             () -> EntityType.Builder.of(MadeInSauronEntity::new, MobCategory.MONSTER)
-                    .sized(3.5F, 7.5F).fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:made_in_sauron"));
+                    .sized(3.4F, 5.2F).fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:made_in_sauron"));
     public static final DeferredHolder<EntityType<?>, EntityType<MeteorEntity>> METEOR = ENTITIES.register("sauron_meteor",
             () -> EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC)
                     .sized(2.5F, 2.5F).fireImmune().clientTrackingRange(16).updateInterval(1).build("ucdm:sauron_meteor"));
@@ -644,9 +644,9 @@ public class UCDM {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         // 0.32.0: the Pentagon demons' trophies became totems and the electric fin became the Bogaras scale; the old
-        // items already in worlds turn into the new ones.
+        // items already in worlds turn into the new ones. 0.42.0: the Arkarnis fang became its claw.
         for (String[] alias : new String[][] {{"kakareko_eye", "kakareko_totem"}, {"gold_coin", "penasyd_totem"}, {"black_blood_flask", "scathrax_totem"},
-                {"dryoskel_seed", "dryoskel_totem"}, {"electric_fin", "bogaras_scale"}})
+                {"dryoskel_seed", "dryoskel_totem"}, {"electric_fin", "bogaras_scale"}, {"arkarnis_fang", "arkarnis_claw"}})
             ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, alias[0]), ResourceLocation.fromNamespaceAndPath(MODID, alias[1]));
         BLOCK_ENTITIES.register(bus);
         net.megonha.ucdm.block.KakarekoPlush.register(bus);
@@ -673,10 +673,17 @@ public class UCDM {
         net.megonha.ucdm.ritual.Summons.register(bus);
         net.megonha.ucdm.lab.MaximusLab.register(bus);
         net.megonha.ucdm.arsenal.Arsenal.register(bus);
+        net.megonha.ucdm.structure.ChupacabraDenStructure.register(bus);
+        net.megonha.ucdm.structure.LurkerNestStructure.register(bus);
+        net.megonha.ucdm.structure.SurfaceSiteStructure.register(bus);
+        net.megonha.ucdm.structure.CaveSiteStructure.register(bus);
+        net.megonha.ucdm.structure.CandyBlocks.register(bus);
+        net.megonha.ucdm.structure.NestBlocks.register(bus);
         bus.addListener(this::attributes);
         bus.addListener(this::setup);
         bus.addListener(this::payloads);
         bus.addListener(this::capabilities);
+        if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) NeoForge.EVENT_BUS.addListener(GameTestPlayers::tick);
         NeoForge.EVENT_BUS.addListener(this::projectileImpact);
         NeoForge.EVENT_BUS.addListener(RustRitual::entityTick);
         NeoForge.EVENT_BUS.addListener(DreadController::tick);
@@ -857,10 +864,11 @@ public class UCDM {
     }
 
     private void projectileImpact(ProjectileImpactEvent event) {
-        // The salvo can converge near its target; its own projectiles must pass through each other.
+        // The salvo can converge near its target; its own projectiles must pass through each other, and out of its own jaws.
         if (event.getProjectile().getPersistentData().getBoolean("SauronSkill")
                 && event.getRayTraceResult() instanceof EntityHitResult hit
-                && hit.getEntity().getPersistentData().getBoolean("SauronSkill")) event.setCanceled(true);
+                && (hit.getEntity().getPersistentData().getBoolean("SauronSkill")
+                || hit.getEntity() instanceof net.megonha.ucdm.entity.BodyPart part && part.getParent() == event.getProjectile().getOwner())) event.setCanceled(true);
     }
 
     private void setup(FMLCommonSetupEvent event) {

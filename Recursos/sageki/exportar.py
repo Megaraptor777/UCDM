@@ -11,7 +11,11 @@ em coordenadas do espaço de modelo do Minecraft (x e y invertidos, chão em y=2
 guardam o pivô relativo ao pai e a rotação de repouso; as animações vão com os valores no padrão das animações
 vanilla (rotação como no Blockbench, posição com y invertido), para o Java só somar e interpolar.
 
+As animações feitas no próprio Blockbench 5 têm os sinais trocados em relação ao padrão vanilla (rotação X e Y, posição
+X): `flip=-1` desfaz a troca. As do Sageki e do Amálgama são exportadas como estão (`flip=1`).
+
 Rode com:  python Recursos/sageki/exportar.py   (exporta o Sageki e o Amálgama)
+O Anker e o Terrachio usam estas mesmas funções: Recursos/monster6/exportar_modelos.py.
 """
 import base64, io, json, math, os, sys
 
@@ -56,7 +60,10 @@ def number(v):
     except (TypeError, ValueError): return 0.0
 
 
-def export(path, name):
+def export(path, name, textures=None, edit=None, flip=1):
+    """`textures`: pasta da textura (padrão: texturas/ aqui); `edit(bones, animations)`: ajustes antes de gravar."""
+    # `flip`: sinal das rotações X/Y e da posição X das animações; um número, ou uma função nome da animação -> sinal
+    sign_of = flip if callable(flip) else lambda _: flip
     model = json.load(open(path, encoding="utf-8"))
     tw, th = model["resolution"]["width"], model["resolution"]["height"]
     texture = model["textures"][0]
@@ -115,7 +122,7 @@ def export(path, name):
     animations = {}
     for a in model.get("animations", []):
         short = a["name"].split(".")[-1]
-        channels = {}
+        channels, sign = {}, sign_of(short)
         for animator in a.get("animators", {}).values():
             keyframes = animator.get("keyframes", [])
             if not keyframes or animator.get("type", "bone") != "bone": continue
@@ -127,25 +134,31 @@ def export(path, name):
                 for k in keys:
                     p = k["data_points"][0]
                     x, y, z = number(p.get("x")), number(p.get("y")), number(p.get("z"))
-                    if channel == "position": y = -y
+                    if channel == "position": x, y = x * sign, -y
+                    elif channel == "rotation": x, y = x * sign, y * sign
                     interp = {"linear": 0, "catmullrom": 1, "step": 2}.get(k.get("interpolation", "linear"), 0)
                     frames.append([round(k["time"], 4), round(x, 4), round(y, 4), round(z, 4), interp])
                 bone[channel] = frames
             if bone: channels[animator["name"]] = bone
         animations[short] = {"length": a["length"], "loop": a.get("loop", "once"), "bones": channels}
 
+    if edit: edit(bones, animations)
     os.makedirs(os.path.join(ASSETS, "bbmodel"), exist_ok=True)
     with open(os.path.join(ASSETS, "bbmodel", name + ".json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"texture": [tw, th], "bones": bones, "animations": animations}, f, separators=(",", ":"))
     source = texture.get("source", "")
     if source.startswith("data:image"):
         data = base64.b64decode(source.split(",", 1)[1])
-        os.makedirs(os.path.join(HERE, "texturas"), exist_ok=True)
-        with open(os.path.join(HERE, "texturas", name + ".png"), "wb") as f: f.write(data)
+        textures = textures or os.path.join(HERE, "texturas")
+        os.makedirs(textures, exist_ok=True)
+        with open(os.path.join(textures, name + ".png"), "wb") as f: f.write(data)
     print(f"{name}: {len(bones)} ossos, {quads_total} quads, {len(animations)} animações")
 
 
+# As dez animações que vieram com o modelo estão na convenção do Blockbench 5 (sinais opostos aos das feitas por animacoes.py)
+ORIGINAIS = {"idle", "walk", "run", "hurt", "attack_claw", "attack_bite", "attack_tentacles", "breath", "rush", "leap"}
+
 if __name__ == "__main__":
-    export(os.path.join(HERE, "Sageki.bbmodel"), "sageki_kyiozaki")
+    export(os.path.join(HERE, "Sageki.bbmodel"), "sageki_kyiozaki", flip=lambda name: -1 if name in ORIGINAIS else 1)
     amalgam = os.path.join(HERE, "Amalgama.bbmodel")
     if os.path.exists(amalgam): export(amalgam, "amalgam")

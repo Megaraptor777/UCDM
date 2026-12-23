@@ -4,7 +4,7 @@ the textures used by the game (Recursos/monster11/*.png).
 
 - Gigahorn: a purple insect-lizard on four legs, chitin in segments across its back, a row of grey spikes along it, a
   tall grey nasal horn in the shape of a "t" rising from its snout, a black stripe of a mouth and white claws.
-(The Terrachio is the author's own model, in Recursos/monster11/modelos; melhorar_texturas.py shades its texture.)
+(The Terrachio is the author's own model, in Recursos/monster11/modelos; ../monster6/exportar_modelos.py exports it.)
 - Tattletoad's clothes, worn over its main outfit: the fisher's straw hat and leather vest, the merchant's mantle,
   cape and bag, and the warrior's turtle-shell helmet and pauldrons. They share the Tattletoad's bones.
 Textures are flat colours, per-face shading and regular patterns only (no noise), like the other generated models.

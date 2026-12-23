@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/candy_house",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:candy_house",
+  "size": [
+    33,
+    25,
+    33
+  ],
+  "entrance": [
+    16,
+    0,
+    3
+  ],
+  "ground_layer": 2,
+  "max_step": 3
+}

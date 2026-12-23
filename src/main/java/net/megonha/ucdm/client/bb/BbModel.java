@@ -124,6 +124,8 @@ public final class BbModel {
         public void reset() { java.util.Arrays.fill(rot, 0); java.util.Arrays.fill(pos, 0); java.util.Arrays.fill(scale, 1); }
         public void rotate(int bone, float x, float y, float z) { if (bone < 0) return; rot[bone * 3] += x; rot[bone * 3 + 1] += y; rot[bone * 3 + 2] += z; }
         public void move(int bone, float x, float y, float z) { if (bone < 0) return; pos[bone * 3] += x; pos[bone * 3 + 1] += y; pos[bone * 3 + 2] += z; }
+        /** Multiplies how far the animations so far have moved a bone. */
+        public void stretch(int bone, float by) { if (bone < 0) return; pos[bone * 3] *= by; pos[bone * 3 + 1] *= by; pos[bone * 3 + 2] *= by; }
         public void scale(int bone, float x, float y, float z) { if (bone < 0) return; scale[bone * 3] *= x; scale[bone * 3 + 1] *= y; scale[bone * 3 + 2] *= z; }
     }
 

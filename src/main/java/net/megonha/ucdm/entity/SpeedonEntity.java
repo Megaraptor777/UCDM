@@ -124,7 +124,7 @@ public class SpeedonEntity extends Monster {
     /** Plains and meadows, only while it rains or storms. */
     public static boolean canSpawn(EntityType<SpeedonEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkAnyLightMonsterSpawnRules(type, level, reason, pos, random)) return false;
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         return level.getLevel().isRaining() && level.canSeeSky(pos) && level.getBiome(pos).is(BIOMES);
     }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "ucdm:block/candy_cane_block_top",
+    "side": "ucdm:block/candy_cane_block"
+  }
+}

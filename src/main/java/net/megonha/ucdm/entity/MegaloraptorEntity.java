@@ -152,7 +152,7 @@ public class MegaloraptorEntity extends Monster {
 
     /** Plains and meadows, at night, on the surface. */
     public static boolean canSpawn(EntityType<MegaloraptorEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.ignoresLightRequirements(reason) || level.canSeeSky(pos));
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.canSeeSky(pos));
     }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.PARROT_IMITATE_RAVAGER; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.HOGLIN_HURT; }

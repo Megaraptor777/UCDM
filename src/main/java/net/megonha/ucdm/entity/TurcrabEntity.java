@@ -202,7 +202,7 @@ public class TurcrabEntity extends Animal {
 
     /** Swamps and beaches, on sand, mud, clay or grass. */
     public static boolean canSpawn(EntityType<TurcrabEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         BlockState below = level.getBlockState(pos.below());
         return below.is(BlockTags.SAND) || below.is(BlockTags.ANIMALS_SPAWNABLE_ON) || below.is(Blocks.MUD) || below.is(Blocks.CLAY) || below.is(Blocks.GRAVEL);
     }

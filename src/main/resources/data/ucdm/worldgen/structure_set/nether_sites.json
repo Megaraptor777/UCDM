@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "ucdm:fire_lurker_nest",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:boongalong_bridge",
+      "weight": 10
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 8,
+    "salt": 418206733,
+    "exclusion_zone": {
+      "other_set": "minecraft:nether_complexes",
+      "chunk_count": 6
+    }
+  }
+}

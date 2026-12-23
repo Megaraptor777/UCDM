@@ -2,6 +2,8 @@ package net.megonha.ucdm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.megonha.ucdm.client.bb.BbEntityModel;
+import net.megonha.ucdm.client.bb.BbModel;
 import net.megonha.ucdm.entity.AnkerEntity;
 import net.megonha.ucdm.entity.GrappleHookEntity;
 import net.megonha.ucdm.entity.MonsterUpdate6;
@@ -36,12 +38,44 @@ public final class Monster6Renderers {
     private Monster6Renderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
 
-    public static class Anker extends MobRenderer<AnkerEntity, AnkerModel> {
+    public static class Anker extends MobRenderer<AnkerEntity, BbEntityModel<AnkerEntity>> {
         private static final ResourceLocation TEXTURE = texture("anker");
         private static final RenderType EYES = RenderType.eyes(texture("anker_glow"));
         public Anker(EntityRendererProvider.Context context) {
-            super(context, new AnkerModel(context.bakeLayer(AnkerModel.LAYER_LOCATION)), 2.4F);
+            super(context, new BbEntityModel<>(ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/anker.json"), Anker::animate), 2.4F);
             addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
+        }
+        private static final float RUN = 0.55F;
+        static void animate(AnkerEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
+            float partial = age - entity.tickCount, jump = (age - entity.jumpStarted) / 20F, graze = entity.grazing(partial);
+            int attack = entity.attack();
+            String name = switch (attack) {
+                case AnkerEntity.HEADBUTT -> "attack_headbutt";
+                case AnkerEntity.CLAW -> entity.side() > 0 ? "attack_claw" : "attack_claw_m";
+                case AnkerEntity.SWIPE -> entity.side() > 0 ? "attack_tail_swipe" : "attack_tail_swipe_m";
+                case AnkerEntity.SMASH -> "attack_tail_smash";
+                case AnkerEntity.SPIN -> entity.side() > 0 ? "attack_tail_spin" : "attack_tail_spin_m";
+                default -> null;
+            };
+            float move = Mth.clamp(amount * 2.5F, 0, 1), run = Mth.clamp((amount - RUN + 0.15F) / 0.3F, 0, 1);
+            if (name != null) {   // the attacks move the whole body
+                model.apply(pose, name, (age - entity.attackStarted) / 20F, 1);
+                return;
+            }
+            boolean jumping = jump < model.length("jump");
+            if (jumping) { model.apply(pose, "jump", jump, 1); move *= 0.2F; }
+            model.apply(pose, "idle", age / 20F, jumping ? 0 : 1 - move * 0.8F);
+            model.apply(pose, "walk", swing * 0.275F, move * (1 - run));
+            model.apply(pose, "run", swing * 0.075F, move * run);
+            if (graze > 0) {   // it lowers its head to the grass and chews
+                float chew = Mth.sin(age * 0.9F) * 0.12F + 0.12F;
+                pose.rotate(model.bone("neck"), 0.6F * graze, 0, 0);
+                pose.rotate(model.bone("head"), 0.3F * graze, 0, 0);
+                pose.rotate(model.bone("jaw"), chew * graze, 0, 0);
+            }
+            float yaw = Mth.clamp(headYaw, -50, 50) * Mth.DEG_TO_RAD * (1 - graze) / 2, pitch = Mth.clamp(headPitch, -25, 25) * Mth.DEG_TO_RAD * (1 - graze) / 2;
+            pose.rotate(model.bone("neck"), pitch, yaw, 0);
+            pose.rotate(model.bone("head"), pitch, yaw, 0);
         }
         @Override protected void scale(AnkerEntity entity, PoseStack pose, float partialTick) {
             float s = MonsterUpdate6.ANKER_SCALE * (entity.isBaby() ? 0.5F : 1); pose.scale(s, s, s);

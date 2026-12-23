@@ -165,7 +165,7 @@ public class TerrasharkEntity extends Monster {
     }
 
     public static boolean canSpawn(EntityType<TerrasharkEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.ignoresLightRequirements(reason) || level.getBiome(pos).is(BIOMES));
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.getBiome(pos).is(BIOMES));
     }
 
     @Override protected SoundEvent getAmbientSound() { return isInWater() ? SoundEvents.DOLPHIN_AMBIENT_WATER : SoundEvents.TURTLE_AMBIENT_LAND; }

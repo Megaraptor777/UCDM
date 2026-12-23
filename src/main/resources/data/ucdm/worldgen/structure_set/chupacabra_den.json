@@ -9,6 +9,10 @@
     "type": "minecraft:random_spread",
     "spacing": 48,
     "separation": 24,
-    "salt": 1055927660
+    "salt": 1055927660,
+    "exclusion_zone": {
+      "other_set": "ucdm:surface_sites",
+      "chunk_count": 4
+    }
   }
 }

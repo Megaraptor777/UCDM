@@ -172,14 +172,14 @@ public class DryoskelGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "dryoskel_prowl")
+    @GameTest(template = "leap_arena", timeoutTicks = 400, batch = "dryoskel_prowl")
     public static void roamsWhenThereIsNothingToHunt(GameTestHelper helper) {
         floor(helper);
         var boss = dryoskel(helper, new BlockPos(32, 2, 32), true);
         Vec3 start = boss.position();
-        helper.runAfterDelay(180, () -> {
+        helper.succeedWhen(() -> {   // where to is drawn by lot, and some draws lead nowhere: it tries again every second
             helper.assertTrue(boss.getTarget() == null && boss.position().distanceTo(start) > 2, "With nothing to hunt it roams instead of standing still");
-            boss.discard(); helper.succeed();
+            boss.discard();
         });
     }
 }

@@ -71,7 +71,7 @@ public class ChupacabraEntity extends Monster {
     /** Caves everywhere (deep and out of the sky), or the surface of plains and forests on dark nights. */
     public static boolean canSpawn(EntityType<ChupacabraEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) return false;
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         boolean cave = pos.getY() < level.getSeaLevel() - 8 && !level.canSeeSky(pos);
         return cave || level.getBiome(pos).is(SURFACE_BIOMES);
     }

@@ -134,7 +134,7 @@ public abstract class ElementalLurkerEntity extends Monster {
         }
     }
 
-    @Override public void makeStuckInBlock(BlockState state, Vec3 motion) { if (!state.is(net.minecraft.world.level.block.Blocks.COBWEB)) super.makeStuckInBlock(state, motion); }
+    @Override public void makeStuckInBlock(BlockState state, Vec3 motion) { if (!(state.getBlock() instanceof net.minecraft.world.level.block.WebBlock)) super.makeStuckInBlock(state, motion); }
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return false; }
     @Override public boolean canBeAffected(MobEffectInstance effect) { return !effect.is(MobEffects.POISON) && super.canBeAffected(effect); }
 

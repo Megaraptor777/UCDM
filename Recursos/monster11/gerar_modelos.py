@@ -1,12 +1,12 @@
 """Monster Update XI (Swamp): gera os modelos Java (src/main/java/net/megonha/ucdm/client/*Model.java) a partir dos
 .bbmodel de Recursos/monster11/modelos, com as animações escritas à mão. Usa o conversor de Recursos/monster4.
 
-O Lushzard, o Tattletoad, o Terrachio e o Turcrab são modelos do autor; o Gigahorn e as roupas do Tattletoad são
+O Lushzard, o Tattletoad e o Turcrab são modelos do autor (o Terrachio também: desde a 0.45.0 sai de
+Recursos/monster6/exportar_modelos.py, com as próprias animações); o Gigahorn e as roupas do Tattletoad são
 construídos por construir_modelos.py. Antes de converter, alguns modelos são rearmados (a geometria e as UVs não
 mudam):
 - Lushzard: a cauda vira um osso próprio, e o corpo articula no quadril;
-- Turcrab: a pinça de cima de cada garra vira um osso, para abrir e fechar;
-- Terrachio: a cabeça e os braços passam para dentro do corpo, e cada braço articula no ombro.
+- Turcrab: a pinça de cima de cada garra vira um osso, para abrir e fechar.
 O Tattletoad segura itens na mão direita (ArmedModel), e as roupas usam os mesmos ossos dele, copiando a pose.
 Rode com:  python Recursos/monster11/gerar_modelos.py
 """
@@ -53,18 +53,6 @@ def rig_turcrab(d):
         arm = find(d, "arm" + str(i))
         pincer = take(d, arm, lambda e: any(e.get("rotation", [0, 0, 0])))
         arm["children"].append(new_group(d, "pincer" + str(i), [4 * s, 4, -4], 0xb200 + i, pincer))
-    return d
-
-def rig_terrachio(d):
-    """The author's Terrachio: head, body and the two arms are loose groups. The head and the arms go under the body
-    (so they rock with it), the body pivots at its base and each arm at its top, where it meets the shoulder."""
-    body = find(d, "body")
-    for name, origin in (("head", None), ("arm1", [9, 16, 0]), ("arm2", [-9, 16, 0])):
-        node = find(d, name)
-        d["outliner"].remove(node)
-        body["children"].append(node)
-        if origin: set_origin(d, node, origin)
-    set_origin(d, body, [0, 2, 0])
     return d
 
 def geometry(name, rig):
@@ -194,57 +182,6 @@ dict(name="tattletoad", model="TattletoadModel", entity="TattletoadEntity", id="
                 arm1.zRot = Mth.lerp(swim, arm1.zRot, -0.5F - Mth.sin(age * 0.2F) * 0.25F * (1 - move));
                 arm2.zRot = Mth.lerp(swim, arm2.zRot, 0.5F + Mth.sin(age * 0.2F) * 0.25F * (1 - move));
             }
-        }"""),
-dict(name="terrachio", model="TerrachioModel", entity="TerrachioEntity", id="terrachio", rig=rig_terrachio,
-     doc=""" * Terrachio: a golem of packed mud (the author's model): a big square head with angry red eyes, a grill of teeth and
- * two thin sticks poking out of its sides, on a stout body with no legs, held up by two thick arms at its sides that
- * reach the ground. It walks on its arms like crutches, swinging them in turn while the body rocks between them; it
- * punches by swinging an arm up to the front, stretches both arms like rubber straight at its prey, winds one arm
- * overhead to hurl mud, and leaps by shoving off the ground with them.""",
-     fields="root, bounce, body, head, arm1, arm2",
-     ctor="""        bounce = root.getChild("bounce"); body = bounce.getChild("body"); head = body.getChild("head");
-        arm1 = body.getChild("arm1"); arm2 = body.getChild("arm2");""",
-     anim="""        // Walking on its arms: each arm swings forward in turn, the body rocks and bobs between them. It stands 3 blocks
-        // tall, so its strides are long and slow, and the body leans into each one.
-        float gait = swing * 0.36F;
-        arm1.xRot = Mth.cos(gait) * 0.5F * amount; arm2.xRot = -Mth.cos(gait) * 0.5F * amount;
-        body.zRot = Mth.sin(gait) * 0.06F * amount;
-        body.yRot = Mth.sin(gait) * 0.05F * amount;
-        body.xRot = 0.06F * amount;
-        bounce.y -= Math.abs(Mth.sin(gait)) * 0.8F * amount;
-        // Idle: a slow, heavy breath; the head looks around.
-        head.y += Mth.sin(age * 0.08F) * 0.3F * still;
-        head.yRot = yaw * Mth.DEG_TO_RAD * 0.6F; head.xRot = pitch * Mth.DEG_TO_RAD * 0.4F;
-        // The punch: the right arm swings up to the front and drives out.
-        if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); arm1.xRot -= 1.8F * s; arm1.yScale += 0.15F * s; body.yRot -= 0.25F * s; body.xRot += 0.12F * s; }
-        // The stretch: both arms come up to the front and shoot out like rubber, then snap back.
-        float stretch = entity.stretch(age - entity.tickCount);
-        if (stretch > 0) {
-            float aim = Math.min(1, stretch * 4), reach = stretch < 0.5F ? stretch / 0.5F : Math.max(0, 1 - (stretch - 0.5F) / 0.5F);
-            arm1.xRot = Mth.lerp(aim, arm1.xRot, -Mth.HALF_PI); arm2.xRot = Mth.lerp(aim, arm2.xRot, -Mth.HALF_PI);
-            arm1.yScale = 1 + 4 * reach; arm2.yScale = 1 + 4 * reach;   // five arm-lengths: 8 blocks at its size
-            body.xRot -= 0.1F * aim;
-        }
-        // The throw: the left arm winds up overhead, then whips forward.
-        float toss = entity.throwing(age - entity.tickCount);
-        if (toss > 0) {
-            float up = toss < 0.6F ? toss / 0.6F : Math.max(0, 1 - (toss - 0.6F) / 0.15F), whip = toss < 0.6F ? 0 : Mth.sin((toss - 0.6F) / 0.4F * Mth.PI);
-            arm2.xRot = Mth.lerp(up, arm2.xRot, -2.9F) - 1.6F * whip; body.yRot += 0.3F * up - 0.4F * whip;
-        }
-        // The leap: both arms shove back against the ground, then spread out as it flies.
-        float leap = entity.leap(age - entity.tickCount);
-        if (leap > 0) {
-            float push = leap < 0.3F ? leap / 0.3F : Math.max(0, 1 - (leap - 0.3F) / 0.3F), fly = leap < 0.3F ? 0 : Mth.sin((leap - 0.3F) / 0.7F * Mth.PI);
-            arm1.xRot += 0.6F * push; arm2.xRot += 0.6F * push; bounce.y += 1.5F * push; body.xRot += 0.15F * push;
-            arm1.zRot += 0.8F * fly; arm2.zRot -= 0.8F * fly;
-        }
-        // Swimming (only in deep water): the arms paddle in turn, faster and wider when it is going somewhere.
-        float swim = entity.swimming(age - entity.tickCount);
-        if (swim > 0) {
-            float move = Math.min(1, amount * 2.5F), beat = Mth.sin(age * (0.2F + 0.2F * move)) * (0.4F + 0.6F * move);
-            arm1.xRot = Mth.lerp(swim, arm1.xRot, -0.6F + beat); arm2.xRot = Mth.lerp(swim, arm2.xRot, -0.6F - beat);
-            arm1.zRot = Mth.lerp(swim, arm1.zRot, 0.25F); arm2.zRot = Mth.lerp(swim, arm2.zRot, -0.25F);
-            body.xRot += 0.2F * move * swim;
         }"""),
 dict(name="turcrab", model="TurcrabModel", entity="TurcrabEntity", id="turcrab", rig=rig_turcrab,
      doc=""" * Turcrab: an orange crab with blue legs and claws (model by the author). It scuttles on its hind legs, snaps its

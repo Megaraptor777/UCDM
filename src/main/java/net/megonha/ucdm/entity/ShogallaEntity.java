@@ -229,7 +229,7 @@ public class ShogallaEntity extends Monster {
 
     /** Deserts, at night, on the surface. */
     public static boolean canSpawn(EntityType<ShogallaEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos);
     }
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.RAVAGER_AMBIENT; }

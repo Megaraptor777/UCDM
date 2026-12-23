@@ -42,7 +42,7 @@ public class MonsterUpdate8GameTests {
     }
     // The models' heights and lengths, in pixels, and the scales they are drawn at.
     private static final double BANANOSSAURO = MonsterUpdate8.drawnSize(2.8, 45.5, 85.4), GIGA_LURKER = MonsterUpdate8.drawnSize(2.75, 62.4, 97),
-            ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 37.2, 86), SAURONYX = MonsterUpdate8.drawnSize(MonsterUpdate8.SAURONYX_SCALE, 35.4, 67.4),
+            ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 38, 84.1), SAURONYX = MonsterUpdate8.drawnSize(MonsterUpdate8.SAURONYX_SCALE, 35.4, 67.4),
             SHOGALLA = MonsterUpdate8.drawnSize(MonsterUpdate8.SHOGALLA_SCALE, 69, 75.1), STEGAS = MonsterUpdate8.drawnSize(MonsterUpdate8.STEGAS_SCALE, 41, 108.9),
             ULLIEMURUS = MonsterUpdate8.drawnSize(MonsterUpdate8.ULLIEMURUS_SCALE, 88, 68.9);
     private static boolean bigger(double big, double small, double ratio) { return Math.abs(big / small - ratio) < 0.02; }

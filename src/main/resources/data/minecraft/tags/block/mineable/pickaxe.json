@@ -47,6 +47,8 @@
     "ucdm:nuclear_generator",
     "ucdm:maximus_computer",
     "ucdm:carbon_transformer",
-    "ucdm:megalomania_reactor"
+    "ucdm:megalomania_reactor",
+    "ucdm:gingerbread_block",
+    "ucdm:candy_cane_block"
   ]
 }

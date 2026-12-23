@@ -122,7 +122,7 @@ public class PancakeEntity extends Monster {
 
     public static boolean canSpawn(EntityType<PancakeEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
-                && (MobSpawnType.ignoresLightRequirements(reason) || level.getBiome(pos).is(BIOMES));
+                && (MobSpawnType.isSpawner(reason) || level.getBiome(pos).is(BIOMES));
     }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.SLIME_SQUISH; }

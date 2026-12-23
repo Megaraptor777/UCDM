@@ -1,0 +1,64 @@
+{
+  "type": "ucdm:cave_site",
+  "biomes": "#ucdm:has_structure/boongalong_bridge",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:boongalong_bridge",
+  "size": [
+    75,
+    34,
+    41
+  ],
+  "center": [
+    37,
+    4,
+    20
+  ],
+  "gates": [
+    {
+      "at": [
+        5,
+        17,
+        20
+      ],
+      "angle": 180
+    },
+    {
+      "at": [
+        69,
+        17,
+        20
+      ],
+      "angle": 0
+    },
+    {
+      "at": [
+        31,
+        4,
+        36
+      ],
+      "angle": 90
+    },
+    {
+      "at": [
+        62,
+        4,
+        33
+      ],
+      "angle": 90
+    },
+    {
+      "at": [
+        62,
+        4,
+        7
+      ],
+      "angle": 270
+    }
+  ],
+  "min_tunnels": 2,
+  "tunnels": "basalt",
+  "min_height": 34,
+  "max_height": 76
+}

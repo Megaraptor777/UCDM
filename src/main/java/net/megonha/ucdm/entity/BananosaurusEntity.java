@@ -218,7 +218,7 @@ public class BananosaurusEntity extends PathfinderMob {
     public static boolean canSpawn(EntityType<BananosaurusEntity> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         var ground = level.getBlockState(pos.below());
         return (ground.is(BlockTags.SAND) || ground.is(BlockTags.DIRT) || ground.is(net.minecraft.world.level.block.Blocks.GRAVEL))
-                && (MobSpawnType.ignoresLightRequirements(reason) || level.getBiome(pos).is(BIOMES));
+                && (MobSpawnType.isSpawner(reason) || level.getBiome(pos).is(BIOMES));
     }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
 

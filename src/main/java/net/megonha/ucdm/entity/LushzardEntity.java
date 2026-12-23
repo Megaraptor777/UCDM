@@ -90,7 +90,7 @@ public class LushzardEntity extends Animal {
 
     /** Swamps (on grass, mud or clay) and lush caves (on moss or clay), at any light. */
     public static boolean canSpawn(EntityType<LushzardEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         BlockState below = level.getBlockState(pos.below());
         return below.is(BlockTags.ANIMALS_SPAWNABLE_ON) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.CLAY) || below.is(Blocks.MUD) || below.is(BlockTags.DIRT);
     }

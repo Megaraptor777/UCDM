@@ -470,7 +470,7 @@ public class FlighterEntity extends Monster {
     /** Plains at night, or any cave dark enough. */
     public static boolean canSpawn(EntityType<FlighterEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) return false;
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         boolean cave = pos.getY() < level.getSeaLevel() - 10 && !level.canSeeSky(pos);
         return cave || level.canSeeSky(pos) && level.getBiome(pos).is(BIOMES);
     }

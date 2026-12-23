@@ -30,10 +30,10 @@ public final class MonsterUpdate6 {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, UCDM.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
 
-    /** The Anker's model is drawn at 2.5 times its size: 10% shorter than the Bananosaurus, and its hitbox 90% as wide. */
+    /** The Anker's model is drawn at 2.5 times its size, 10% smaller than the Bananosaurus; its hitbox is the body, the head and tail have their own. */
     public static final float ANKER_SCALE = 2.5F, STONESTAKE_SCALE = 2.2F;
     public static final DeferredHolder<EntityType<?>, EntityType<AnkerEntity>> ANKER = ENTITIES.register("anker",
-            () -> EntityType.Builder.of(AnkerEntity::new, MobCategory.CREATURE).sized(3.78F, 4.4F).eyeHeight(2.2F).clientTrackingRange(16).build("ucdm:anker"));
+            () -> EntityType.Builder.of(AnkerEntity::new, MobCategory.CREATURE).sized(3.98F, 4.6F).eyeHeight(2.6F).clientTrackingRange(16).build("ucdm:anker"));
     public static final DeferredHolder<EntityType<?>, EntityType<StonestakeEntity>> STONESTAKE = ENTITIES.register("stonestake",
             () -> EntityType.Builder.of(StonestakeEntity::new, MobCategory.CREATURE).sized(2.4F, 3.5F).eyeHeight(2.9F).clientTrackingRange(14).build("ucdm:stonestake"));
     public static final DeferredHolder<EntityType<?>, EntityType<GrappleHookEntity>> GRAPPLE_HOOK = ENTITIES.register("grapple_hook",

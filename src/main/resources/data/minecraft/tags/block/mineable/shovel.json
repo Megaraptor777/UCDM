@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ucdm:mothok_sand"
+    "ucdm:mothok_sand",
+    "ucdm:icing_block"
   ]
 }

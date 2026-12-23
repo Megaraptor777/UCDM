@@ -93,15 +93,6 @@ def lushzard_glow(src):
     return out
 
 # --- items ---
-def terrachio_glow(src):
-    """The Terrachio's eyes (the red pixels of the author's texture) glow in the dark."""
-    out = Image.new("RGBA", src.size, (0, 0, 0, 0))
-    for x in range(src.width):
-        for y in range(src.height):
-            c = src.getpixel((x, y))
-            if c[3] and c[0] > 150 and c[1] < 60 and c[2] < 60: out.putpixel((x, y), c)
-    return out
-
 def item(rows, palette, name):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); p = img.load()
     for y, row in enumerate(rows):
@@ -179,8 +170,6 @@ if __name__ == "__main__":
     enhance("turcrab", crab_ridges).save(os.path.join(HERE, "turcrab.png"))
     enhance("lushzard", lizard_scales).save(os.path.join(HERE, "lushzard.png"))
     lushzard_glow(Image.open(os.path.join(HERE, "originais", "lushzard.png")).convert("RGBA")).save(os.path.join(HERE, "lushzard_glow.png"))
-    enhance("terrachio").save(os.path.join(HERE, "terrachio.png"))
-    terrachio_glow(Image.open(os.path.join(HERE, "originais", "terrachio.png")).convert("RGBA")).save(os.path.join(HERE, "terrachio_glow.png"))
     for built in ("gigahorn", "tattletoad_clothes"):
         shutil.copy(os.path.join(HERE, "originais", built + ".png"), os.path.join(HERE, built + ".png"))
     item(CHITIN, {"o": (44, 16, 74), "L": (150, 92, 206), "P": (104, 48, 164), "d": (74, 30, 120)}, "purple_chitin")

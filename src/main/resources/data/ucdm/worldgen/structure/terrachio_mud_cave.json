@@ -1,0 +1,21 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/terrachio_mud_cave",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:terrachio_mud_cave",
+  "size": [
+    57,
+    32,
+    61
+  ],
+  "entrance": [
+    28,
+    0,
+    2
+  ],
+  "ground_layer": 18,
+  "max_step": 4,
+  "max_water": 3
+}

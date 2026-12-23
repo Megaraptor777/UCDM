@@ -284,7 +284,7 @@ public class MorangoceratopsEntity extends Animal {
 
     /** Savannas, plains and old pine taigas, by day, on grass or dirt under the open sky. */
     public static boolean canSpawn(EntityType<MorangoceratopsEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason) || reason == MobSpawnType.SPAWN_EGG) return true;
+        if (MobSpawnType.isSpawner(reason) || reason == MobSpawnType.SPAWN_EGG) return true;
         BlockState below = level.getBlockState(pos.below());
         return (below.is(BlockTags.ANIMALS_SPAWNABLE_ON) || below.is(BlockTags.DIRT)) && level.canSeeSky(pos) && level.getLevel().isDay();
     }

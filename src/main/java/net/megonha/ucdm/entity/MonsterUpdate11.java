@@ -36,7 +36,7 @@ public final class MonsterUpdate11 {
     // Tattletoad 0.6 blocks taller than the player; the Terrachio stands 3 blocks tall.
     public static final double PLAYER_HEIGHT = 1.8, PLAYER_VOLUME = 8 * 8 * 8 + 8 * 12 * 4 + 4 * (4 * 12 * 4);
     /** The models' measures, in pixels: the Turcrab's length, the Tattletoad's and the Terrachio's heights. */
-    public static final double TURCRAB_LENGTH = 22, TATTLETOAD_HEIGHT = 24, TERRACHIO_HEIGHT = 30, TERRACHIO_BLOCKS = 3;
+    public static final double TURCRAB_LENGTH = 22, TATTLETOAD_HEIGHT = 24, TERRACHIO_HEIGHT = 58, TERRACHIO_BLOCKS = 3;
     public static final float TURCRAB_SCALE = (float) (1.25 * PLAYER_HEIGHT * 16 / TURCRAB_LENGTH), TATTLETOAD_SCALE = (float) ((PLAYER_HEIGHT + 0.6) * 16 / TATTLETOAD_HEIGHT),
             TERRACHIO_SCALE = (float) (TERRACHIO_BLOCKS * 16 / TERRACHIO_HEIGHT);
     public static final DeferredHolder<EntityType<?>, EntityType<GigahornEntity>> GIGAHORN = ENTITIES.register("gigahorn",
@@ -46,7 +46,7 @@ public final class MonsterUpdate11 {
     public static final DeferredHolder<EntityType<?>, EntityType<TattletoadEntity>> TATTLETOAD = ENTITIES.register("tattletoad",
             () -> EntityType.Builder.of(TattletoadEntity::new, MobCategory.CREATURE).sized(0.9F, 2.4F).eyeHeight(2.15F).clientTrackingRange(10).build("ucdm:tattletoad"));
     public static final DeferredHolder<EntityType<?>, EntityType<TerrachioEntity>> TERRACHIO = ENTITIES.register("terrachio",
-            () -> EntityType.Builder.of(TerrachioEntity::new, MobCategory.MONSTER).sized(2.2F, 3.0F).eyeHeight(2.4F).clientTrackingRange(10).build("ucdm:terrachio"));
+            () -> EntityType.Builder.of(TerrachioEntity::new, MobCategory.MONSTER).sized(2.9F, 3.0F).eyeHeight(2.5F).clientTrackingRange(10).build("ucdm:terrachio"));
     public static final DeferredHolder<EntityType<?>, EntityType<TurcrabEntity>> TURCRAB = ENTITIES.register("turcrab",
             () -> EntityType.Builder.of(TurcrabEntity::new, MobCategory.CREATURE).sized(1.4F, 1.3F).eyeHeight(0.9F).clientTrackingRange(10).build("ucdm:turcrab"));
     public static final DeferredHolder<EntityType<?>, EntityType<MudBallEntity>> MUD_BALL = ENTITIES.register("mud_ball",

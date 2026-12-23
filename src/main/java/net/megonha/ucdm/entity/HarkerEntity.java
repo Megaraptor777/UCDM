@@ -421,7 +421,7 @@ public class HarkerEntity extends TamableAnimal implements PlayerRideableJumping
     }
     public static boolean canSpawn(EntityType<HarkerEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL || !Mob.checkMobSpawnRules(type, level, reason, pos, random)) return false;
-        return MobSpawnType.ignoresLightRequirements(reason) || pos.getY() >= level.getSeaLevel() - 4 && Monster.isDarkEnoughToSpawn(level, pos, random);
+        return MobSpawnType.isSpawner(reason) || pos.getY() >= level.getSeaLevel() - 4 && Monster.isDarkEnoughToSpawn(level, pos, random);
     }
     @Override public boolean checkSpawnRules(LevelAccessor level, MobSpawnType reason) { return true; }
     @Override public boolean removeWhenFarAway(double distance) { return !isTame() && !hasCustomName(); }

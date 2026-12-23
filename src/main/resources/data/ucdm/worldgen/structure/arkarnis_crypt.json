@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/arkarnis_crypt",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:arkarnis_crypt",
+  "size": [
+    49,
+    38,
+    67
+  ],
+  "entrance": [
+    24,
+    0,
+    3
+  ],
+  "ground_layer": 22,
+  "max_step": 5
+}

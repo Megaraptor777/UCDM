@@ -60,7 +60,7 @@ public class IceLurkerEntity extends ElementalLurkerEntity {
 
     /** Frozen biomes, at night, on the surface. */
     public static boolean canSpawn(EntityType<IceLurkerEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.ignoresLightRequirements(reason) || level.canSeeSky(pos));
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.canSeeSky(pos));
     }
     @Override protected SoundEvent getAmbientSound() { return UCDM.GRIM_LURKER_AMBIENT.get(); }
     @Override public void playAmbientSound() { playSound(getAmbientSound(), 1.2F, 1.1F + random.nextFloat() * 0.1F); playSound(SoundEvents.POWDER_SNOW_BREAK, 0.8F, 0.6F); }

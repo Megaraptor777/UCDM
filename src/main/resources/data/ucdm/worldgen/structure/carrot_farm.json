@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/carrot_farm",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:carrot_farm",
+  "size": [
+    43,
+    26,
+    45
+  ],
+  "entrance": [
+    21,
+    0,
+    1
+  ],
+  "ground_layer": 14,
+  "max_step": 4
+}

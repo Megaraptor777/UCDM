@@ -1,0 +1,20 @@
+{
+  "type": "ucdm:surface_site",
+  "biomes": "#ucdm:has_structure/explorer_camp",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:explorer_camp",
+  "size": [
+    43,
+    18,
+    43
+  ],
+  "entrance": [
+    21,
+    0,
+    3
+  ],
+  "ground_layer": 3,
+  "max_step": 5
+}

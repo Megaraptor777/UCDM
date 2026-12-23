@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.41.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.46.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.41.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.41.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.42.0**) e uma atualização
+Versão atual: **0.46.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.46.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.47.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -125,9 +125,9 @@ imediata, disponível com `/give @s ucdm:made_in_sauron_spawn_egg`.
 | Velocidade | 0,425 |
 | Resistência à repulsão | 1 |
 | Rastreamento de alvo | 512 blocos |
-| Alcance corpo a corpo | 3 blocos além do corpo |
-| Escala visual | 2,5× em todos os eixos |
-| Caixa de colisão | 3,5 blocos de largura × 7,5 de altura |
+| Alcance corpo a corpo | 4,6 a 8,3 blocos do centro do corpo, conforme o golpe |
+| Escala visual | 1,3× (modelo da 0.46.0) |
+| Caixa de colisão | 3,4 blocos de largura × 5,2 de altura, mais cabeça, pescoço e cauda |
 
 O rastreamento atua sobre entidades em chunks carregados. Durante uma perseguição
 a um jogador, os bosses mantêm temporariamente ativa uma pequena região ao redor
@@ -190,19 +190,20 @@ permite os valores solicitados sem alterar os atributos-base dos demais mobs.
 
 As decisões são avaliadas a cada **0,5 segundo**, em ordem de prioridade da
 tabela. Uma habilidade só pode começar se sua recarga acabou e o chefe não está
-usando outra. Há **1,5 segundo de pausa global** depois de cada habilidade e
+usando outra. Há **1 segundo de pausa global** depois de cada habilidade e
 **3 segundos iniciais** antes da primeira. As recargas começam no início da conjuração.
 
 | Prioridade / habilidade | Condição e chance por avaliação elegível | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Tremor de Nível | Alvo inacessível por 3 segundos e a até 32 blocos; 100% | 15 s | Carrega por 2 s; causa 200 de dano num raio de 16 e destrói obstáculos num disco de raio 16, de um bloco abaixo até 12 acima do centro. Centraliza no alvo quando ele está num buraco mais de 3 blocos abaixo; caso contrário, no chefe. |
-| 2a. Puxão Gravitacional | Alvo entre 30 e 125 blocos, ou inacessível por 3 s e a até 125; 65% de ativar uma das alternativas, com 50% de escolher o puxão | 10 s, compartilhada com o salto | Carrega por 1 s; eleva até 5 blocos acima do nível inicial/chefe e puxa para perto, por até 5 s. |
-| 2b. Salto Devastador | Mesmas condições do puxão; 50% de escolher o salto quando a aproximação é ativada | 10 s, compartilhada com o puxão | Carrega por 1 s e salta em arco por até 3 s até a posição do alvo, com elevação de até 32 blocos sobre o percurso. O impacto causa 500 de dano em área e nivela o terreno num raio de 12 blocos. |
-| 3. Empurrão Gravitacional | Alvo a até 16 blocos, com menos de 20 de dano recebido nos últimos ciclos de 5 s, ou inacessível por 2 s; 25% | 12 s | Carrega por 1 s; causa 10 de dano e mantém uma força horizontal e vertical por até 5 s, limitada a 300 blocos. Dano de queda segue as regras normais. |
-| 4. Trovoada | Alvo a até 20 blocos; 20% | 15 s | Carrega por 1,5 s; raios visuais e 100 de dano em todas as criaturas válidas num raio de 20. |
-| 5. Chuva de Meteoros | Alvo a até 96 blocos; 12% | 30 s | Após 1,5 s, lança 9 meteoros de magma numa área de 24 × 24 blocos sobre o alvo, vindos de até 40 blocos de altura. |
-| 6. Bolas de Fogo | Alvo a até 64 blocos; 30% | 8 s | Após 1,25 s, lança 3–5 bolas ao redor da cabeça, separadas lateralmente por 3 blocos, com dispersão; poder de explosão 3, contra 1 do Ghast. As bolas da habilidade não colidem umas com as outras. |
-| 7. Lança-chamas | Alvo a até 24 blocos e visível; 45% | 6 s | Carrega por 1 s e emite um feixe largo por 2 s; 15 de dano a cada 4 ticks, ignorando quadros de invulnerabilidade, com fogo no alvo e no chão. |
+| 1. Tremor de Nível | Alvo inacessível por 3 segundos e a até 32 blocos; 100% | 15 s | Impacto a 2,3 s; causa 200 de dano num raio de 16 e destrói obstáculos num disco de raio 16, de um bloco abaixo até 12 acima do centro. Centraliza no alvo quando ele está num buraco mais de 3 blocos abaixo; caso contrário, no chefe. |
+| 2a. Puxão Gravitacional | Alvo entre 30 e 125 blocos, ou inacessível por 3 s e a até 125; 65% de ativar uma das alternativas, com 50% de escolher o puxão | 10 s, compartilhada com o salto | Suga por 1,6 s; eleva até 5 blocos acima do nível inicial/chefe e puxa para perto, por até 5 s. |
+| 2b. Salto Devastador | Mesmas condições do puxão; 50% de escolher o salto quando a aproximação é ativada | 10 s, compartilhada com o puxão | Carrega por 0,9 s e salta em arco por até 3 s até a posição do alvo, com elevação de até 32 blocos sobre o percurso. O impacto causa 500 de dano em área e nivela o terreno num raio de 12 blocos. |
+| 3. Empurrão Gravitacional | Alvo a até 16 blocos, com menos de 20 de dano recebido nos últimos ciclos de 5 s, ou inacessível por 2 s; 25% | 12 s | Carrega por 0,9 s; causa 10 de dano e mantém uma força horizontal e vertical por até 5 s, limitada a 300 blocos. Dano de queda segue as regras normais. |
+| 4. Trovoada | Alvo a até 20 blocos; 20% | 15 s | Carrega por 2 s; raios visuais e 100 de dano em todas as criaturas válidas num raio de 20. |
+| 5. Chuva de Meteoros | Alvo a até 96 blocos; 12% | 30 s | A partir de 1,2 s, cinco chamados de 2 meteoros de magma (10 ao todo) numa área de 24 × 24 blocos sobre o alvo, vindos de até 40 blocos de altura. |
+| 6. Bolas de Fogo | Alvo a até 64 blocos; 30% | 8 s | Cospe 1, 1 e depois um leque de 3 bolas separadas por 3 blocos, com dispersão; poder de explosão 3, contra 1 do Ghast. As bolas da habilidade não colidem umas com as outras. |
+| 7. Lança-chamas | Alvo a até 24 blocos e visível; 45% | 6 s | Inspira por 1 s e varre um jato de 24 blocos, que alarga com a distância, por 1,8 s; 15 de dano a cada 2 ticks em quem está no jato, ignorando quadros de invulnerabilidade, com fogo no alvo e no chão. |
+| 8. Investida | Alvo no chão entre 9 e 24 blocos, visível e no mesmo nível; 50% | 8 s | Agacha e salta até 18 blocos em menos de meio segundo; quem estiver no caminho leva o dano corpo a corpo (300) e é arremessado à frente. |
 
 O tremor preserva bedrock e blocos indestrutíveis, e processa a destruição em
 lotes de até 512 blocos por tick. A detecção de inacessibilidade considera linha
@@ -225,73 +226,49 @@ colocada acima quando há espaço. As explosões de meteoros e bolas de fogo seg
 `mobGriefing`; o tremor, o impacto do salto, a ignição do feixe e os depósitos de rochas são
 efeitos explícitos das habilidades.
 
-## Visual e animações de Made In Sauron — versão 0.0.48
+## Visual e animações de Made In Sauron
 
-**Textura magmática:** a pele vermelha chapada virou **crosta de magma**. São placas vermelhas,
-cada uma num tom, separadas por **rachaduras de lava** que vão do amarelo incandescente ao
-laranja. A crosta esquenta perto das rachaduras e há manchas de basalto frio, brasas soltas, o
-dorso mais escuro (já resfriado) e a barriga mais derretida. As garras viraram obsidiana, os
-detalhes laranja e amarelos viraram ouro derretido, os dentes ficaram marfim queimado e os
-olhos verde-fogo. A vela das costas agora é uma lâmina de **chamas** que sobem da espinha. As
-rachaduras, os detalhes, os olhos e a vela **brilham no escuro**
-(`made_in_sauron_glow.png`). A textura é gerada a partir da original
-(`Recursos/Made_In_Sauron.png`, intacta) em `Recursos/made_in_sauron_magma.png`, face por face,
-sem mover UVs.
+Desde a **0.46.0** ele usa o modelo novo, feito no Blockbench com as próprias animações
+(`Recursos/made_in_sauron/made_in_sauron.bbmodel`): dragão-lagarto quadrúpede vermelho, chifres curvos e vela dourados, cauda
+longa. A textura sai do arquivo **sem nenhuma alteração**. `Recursos/made_in_sauron/exportar_modelo.py` exporta o modelo e gera
+o brilho (olhos e as rachaduras mais quentes), o gelo da câmara criogênica, os golpes espelhados, a animação de morte (que o
+arquivo não tinha) e `SauronPaths.java`, com a posição da cabeça e da cauda a cada tick. É por essa tabela que o servidor
+acerta **só o que o modelo encosta, e no tick em que encosta**.
 
-A vela era uma placa de espessura zero com um lado vermelho e o outro amarelo, que disputavam
-o mesmo plano e piscavam. Agora os dois lados ficam 0,5 px separados e têm a mesma pintura.
+É desenhado a **1,3×**: os mesmos ~14 blocos de comprimento de antes, ~6,4 de altura e 5 de ponta a ponta dos chifres.
 
-**Esqueleto:** o modelo (os mesmos cubos e UVs do export do Blockbench) passou a ser código do
-projeto, em `MadeInSauronModel.java`. Não é mais gerado de `Recursos/MadeInSauron.java` e
-`misanimation.java`. As peças foram reagrupadas: o **pescoço** carrega a cabeça, a **cauda** é
-uma corrente de **quatro segmentos** e as patas dianteiras saem do peito. Assim tudo acompanha o corpo
-sem se soltar, e a cauda ondula em cascata, cada segmento um pouco atrasado e mais amplo que o
-anterior.
+**Golpes físicos** (300 cada, um acerto por golpe):
 
-**Animações — versão 0.0.49 (quadrúpede):** Made In Sauron anda sobre **quatro patas**. No export
-do Blockbench as patas dianteiras se chamam `arm1`/`arm2` e vão do peito até o chão, e as
-animações agora as tratam assim. Todas são suaves e cada habilidade tem a sua, sincronizada com
-o momento do efeito no servidor:
+| Golpe | Quando | Acerta em |
+| --- | --- | --- |
+| Mordida | À frente, até 6,2 blocos | 0,55 s |
+| Chifrada | À frente, até 6,8 blocos; arremessa para cima | 0,7 s |
+| Garra | À frente, até 4,6 blocos, com a pata do lado do alvo | 0,6 s |
+| Cauda | Alvo dos lados ou atrás, até 8,3 blocos; ele gira a traseira para o alvo, varre e arremessa | 0,7 a 0,95 s |
+| Pisão | Dois ou mais por perto (ou às vezes); raio de 5,5 em volta das patas dianteiras | 1 s |
 
-| Animação | Movimento |
+**Habilidades, no compasso da animação:**
+
+| Habilidade | Animação e momento do efeito |
 | --- | --- |
-| Parado | Respiração lenta erguendo o peito, o peso passando de uma pata dianteira para a outra, a cabeça varrendo os lados, a cauda balançando. |
-| Caminhada | Passo **diagonal** pesado (dianteira direita com traseira esquerda e vice-versa), o corpo rolando sobre cada passo. |
-| Corrida | **Galope**: patas dianteiras juntas e traseiras juntas, meio tempo defasadas, a espinha balançando entre elas. |
-| Mordida (corpo a corpo) | Empina um pouco, ergue a pata dianteira direita e a bate no chão enquanto a mandíbula dá o bote. |
-| Lança-chamas | Ergue o peito e inspira; de 1 s a 3 s firma as quatro patas abertas e varre o fogo de um lado a outro. |
-| Bolas de Fogo | Patas dianteiras firmes, enrola o pescoço para trás e estala para frente ao cuspir (1,25 s). |
-| Terremoto | **Empina nas patas traseiras** pisoteando o ar e crava as duas dianteiras no chão (2 s). |
-| Puxão Gravitacional | Finca as patas dianteiras, inclina-se para trás e arranca o corpo inteiro para trás (1 s). |
-| Empurrão Gravitacional | Agacha com as patas encolhidas e dá um bote à frente com as dianteiras esticadas e um rugido (1 s). |
-| Trovão | Empina rugindo para o céu, patas dianteiras erguidas, e se contorce quando os raios caem (1,5 s). |
-| Impacto de Meteoros | Empinado chamando o céu, as patas dianteiras golpeando o ar a cada meteoro (de 1,5 s a 5,5 s). |
-| Salto Devastador | Agacha sobre as quatro patas, salta em 1 s e voa com as dianteiras à frente e as traseiras esticadas; na aterrissagem as quatro patas cedem e ele se levanta. |
+| Lança-chamas (3,6 s) | Inspira por 1 s; de 1,1 s a 2,9 s o jato sai da boca e **varre de um lado ao outro junto com a cabeça**. |
+| Bolas de Fogo (2,5 s) | Três cuspidas, a 0,95 s, 1,4 s e 1,85 s: uma bola, outra, e um leque de três. |
+| Tremor de Nível (3,2 s) | Pisa com uma pata (0,65 s) e com a outra (1,25 s), e cada pisada tira do chão quem está a até 8 blocos; empina e crava as duas a 2,3 s. |
+| Puxão Gravitacional (3 s) | Suga a gravidade azul pela boca aberta e arranca o alvo quando joga a cabeça para trás, a 1,6 s. |
+| Empurrão Gravitacional (2,3 s) | Encolhe-se e dispara quando o pescoço estala para cima, a 0,9 s. |
+| Trovoada (2,9 s) | Ruge para o céu juntando a tempestade; os raios caem quando a cabeça desce, a 2 s. |
+| Chuva de Meteoros (5,4 s) | Cinco chamados, um a cada 0,8 s, alternando as patas; dois meteoros por chamado. |
+| Salto Devastador | Agacha por 0,9 s, voa esticado por 3 s, aterrissa com as patas no chão no instante do impacto e ruge por mais 2,2 s antes de voltar a agir. |
+| Investida (1,15 s) | Nova: agacha e salta de cabeça baixa sobre um alvo a 9–24 blocos. |
 
-**Feedback visual das habilidades:**
+- **Passo:** andar e correr seguem a distância que ele realmente percorre; as patas não patinam. Cada par de patas que
+  desce faz som e levanta poeira.
+- **Pulos e quedas** têm salto e aterrissagem próprios, e ele se firma por 0,6 s antes de seguir.
+- **Hitbox:** 3,4 × 5,2 no corpo, mais cinco caixas (cabeça, pescoço e três na cauda) que acompanham a animação.
+- As animações sempre tocam até o fim, mesmo que o alvo morra no meio.
 
-- **Lança-chamas:** fumaça e brasas sugadas para a boca durante a inspiração, um estouro no
-  início do fogo e lava pingando da mandíbula enquanto ele cospe.
-- **Bolas de Fogo:** uma bola de chamas girando e crescendo na boca até o disparo, que solta uma
-  explosão e um leque de fogo.
-- **Terremoto:** o chão racha, solta fumaça e lava sob ele enquanto empina. No impacto há um
-  clarão e **quatro anéis de choque** se espalham até o raio do tremor (detritos, fumaça e lava).
-- **Puxão Gravitacional:** gravidade **azul** (com chamas de alma) é sugada para o peito dele. No
-  puxão, uma **esfera azul** se expande (11 blocos), partículas azuis explodem para fora e uma
-  esfera menor envolve a vítima.
-- **Empurrão Gravitacional:** gravidade **vermelha** (com chamas) se condensa à frente dele. No
-  empurrão, uma **esfera vermelha** se expande (13 blocos), com uma onda de partículas vermelhas,
-  um estrondo sônico e um anel de poeira no chão (cores invertidas na 0.0.50: azul puxa, vermelho
-  empurra).
-- Quem é puxado ou empurrado brilha na cor do campo durante todo o voo.
-- **Trovão:** faíscas e nuvens se juntam sobre as costas antes dos raios, com um clarão no golpe.
-- **Impacto de Meteoros:** uma coluna de fogo, lava e fumaça sobe da boca até o céu enquanto ele
-  chama, com um clarão a cada meteoro.
-- **Salto Devastador:** poeira e fumaça no agachamento, explosão e anel de poeira na decolagem,
-  rastro de chamas no ar e anéis de choque na aterrissagem.
-
-As esferas usam o mesmo efeito do pulso do Electronite, que ganhou cor e duração próprias
-(pacote `ucdm:energy_sphere`, protocolo de rede 7).
+As esferas da gravidade usam o mesmo efeito do pulso do Electronite, com cor e duração próprias
+(pacote `ucdm:energy_sphere`).
 
 ## Equipamentos de Sauron — versão 0.0.17
 
@@ -546,15 +523,8 @@ Os cortes do Super Salto continuam sem deixar ferrugem.
 
 ### Made In Sauron — partículas de conjuração
 
-Desde **0.0.23**, as chamas da conjuração saem da **cabeça** do modelo, e não
-mais do centro do corpo. A posição é calculada a partir do pivô do pescoço do
-modelo (23 px à frente e 37 px acima da origem, na escala 2,5×), seguindo a
-rotação do corpo, e do crânio, seguindo a rotação da cabeça.
-
-O servidor sincroniza os efeitos com os jogadores próximos; a geometria é
-renderizada no cliente, com limite de 64 efeitos simultâneos e limpeza ao trocar
-de mundo. O efeito é visual: dano, alcance, condições e recargas continuam sendo
-calculados no servidor no instante de execução da habilidade.
+As chamas da conjuração, o fogo e as bolas saem da **cabeça** do modelo, onde quer que a animação a tenha levado
+naquele tick (`SauronPaths.java`). Dano, alcance, condições e recargas são calculados no servidor.
 
 ## Mater Natura Gaia — A Guardiã da Natureza
 
@@ -2041,24 +2011,180 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
 
-## Estruturas: Toca de Chupacabra e Ninho de Lurkers — versão 0.41.0
+## Made In Sauron refeito e domínio do Sageki — versão 0.46.0
 
-Duas estruturas de verdade do Minecraft (molde NBT + *jigsaw*), feitas a partir das
-dungeons antigas da **UCDM Legacy 0.1.8c** (`chupacabra_den` e `lurker_burrow`).
-O `/locate structure` do Minecraft acha as duas.
+- **Made In Sauron:** modelo, animações, golpes, hitboxes e habilidades refeitos. Os detalhes estão em
+  [Visual e animações de Made In Sauron](#visual-e-animações-de-made-in-sauron) e na tabela de habilidades.
+- **Laboratório Maximus:** a jaula ficou 2 blocos mais larga para caberem os chifres. Laboratórios já gerados continuam com a
+  jaula antiga, e nela as pontas dos chifres atravessam o vidro.
+- **Domínio do Sageki (Forma Ideal):** a casca se desfazia sozinha nas extremidades. Cada bloco procurava o Sageki a até 24
+  blocos de si; quando ele se afastava do centro, o lado oposto não o achava e virava ar, levando junto o terreno que
+  cobria. Agora cada bloco pergunta se o domínio de que faz parte ainda está aberto, esteja ele onde estiver, e todo o
+  terreno volta quando o domínio cai, mesmo onde algo abriu um buraco.
+- Testes: `SauronAbilityGameTests` confere cada golpe (nada antes do contato, 300 no contato, poupa quem está fora), a
+  investida, a varredura do fogo e os novos tempos; `SagekiGameTests`, a casca inteira com ele encostado num dos lados.
 
-| Estrutura | Onde | Dentro | Baús |
+## Salto do Terrachio — versão 0.45.1
+
+- **Aterrissagem:** com um alvo por perto, o agarrão ou o soco cortava a animação logo no começo. Agora ela toca inteira:
+  o Terrachio fica cerca de um segundo se recompondo depois do impacto, sem atacar nem andar.
+- **Pulos comuns e quedas** (subir um bloco, cair de um desnível) também usam as animações de salto e aterrissagem. Antes
+  só o salto grande de ataque usava. Eles não o impedem de continuar andando.
+- **No ar:** o corpo se inclina para trás na subida e os punhos se erguem na descida, em vez de ficar numa pose parada.
+
+## Passo do Sageki — versão 0.45.1
+
+- **Passo sincronizado:** andar e correr agora seguem a distância que ele realmente percorre, em qualquer velocidade
+  (com o bônus do domínio inclusive), com uma transição suave entre andar, correr, parar e voar. Antes a animação
+  usava um contador do jogo que tem limite de velocidade, e as patas ficavam para trás.
+- **Animações originais corrigidas:** as dez que vieram com o modelo estavam sendo lidas com os sinais invertidos: as
+  garras entravam no chão e a cabeça subia na hora de morder.
+- **Investida:** ele se agacha até o instante em que dispara, galopa no ritmo do chão e derrapa no final. A velocidade
+  caiu de 1,15 para 0,95 bloco por tick, para o galope poder ser acompanhado.
+- **Salto:** fica esticado no ar enquanto durar o voo e se recompõe por 0,7 s depois do impacto, sem atacar nem andar.
+- **Garra e mordida:** o golpe da animação acontece junto com o dano, e não quase meio segundo depois.
+- **Voo:** as asas aceleram aos poucos até a velocidade supersônica, com o corpo inclinado contra o vento.
+
+## Anker e Terrachio refeitos — versão 0.45.0
+
+Os dois ganharam os modelos novos do autor, feitos no Blockbench com as próprias animações. Os golpes passaram a
+acontecer no tick em que a animação encosta e a acertar só o que ela alcança.
+
+**Anker** (140 de vida, 30 de armadura e os mesmos danos de antes)
+
+| Golpe | Dano | Quando usa | Alcance |
 |---|---|---|---|
-| **Toca de Chupacabra** (`ucdm:chupacabra_den`) | Superfície de florestas e planícies (uma a cada ~48 chunks) | Morro de pedra e pedra musgosa com entrada; 2 geradores de Chupacabra pendurados em correntes | 2 baús: presas de Chupacabra, ossos, carne podre, pedregulho e um sorteio entre crânio de esqueleto, ferro ou a Adaga de Chupacabra |
-| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (y −32 a 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | Caverna oval cheia de teias, com montes de pedra musgosa; 1 gerador de Grim Lurker e 1 de Jumpy Lurker | 4 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
+| Cabeçada | 21 e empurrão forte | alvo à frente | 5,6 blocos |
+| Patada | 21 | alvo colado, à frente | 3,6 blocos, com a pata do lado do alvo |
+| Varrida da clava | 30 e arremesso | alvo de lado ou atrás | 8,5 blocos, para o lado do alvo |
+| Clavada no chão | 30, joga para cima | alvo bem atrás | 3 blocos em volta de onde a clava cai, a 7,4 blocos |
+| Giro da clava | 30 e arremesso | dois ou mais alvos em volta | 8,5 blocos, a volta inteira |
 
-- Os moldes vêm de `Recursos/estruturas/gerar_estruturas.py`, que lê as dungeons
-  originais em `Recursos/estruturas/legado/` e grava os moldes do mod. O script troca
-  os ids antigos pelos atuais, aponta os geradores e baús para os mobs e saques de
-  hoje e tira o bloco de estrutura. Também tira do molde o ar de fora da construção,
-  para ela não abrir buracos no terreno em volta. A construção em si é a original.
-- A toca nasce rente ao chão (o gramado do molde substitui a superfície) e o ninho
-  é envolvido por terreno (`encapsulate`).
+- Os alcances são contados do centro do corpo. A clava acerta cada alvo uma vez por golpe e continua com recarga de 3,5 s.
+- **Caixas de colisão:** o corpo tem 3,98 × 4,6 blocos, e a cabeça, a cauda e a clava têm caixas próprias, como as do
+  Dragão do End. A da clava acompanha o golpe.
+- Animações: parado, passo, corrida, salto, os cinco golpes (três deles espelhados para o outro lado) e pastar.
+
+**Terrachio** (**80 de vida**, antes 50, e **30% mais dano**)
+
+| Ataque | Antes | Agora |
+|---|---|---|
+| Soco | 12 | **15,6** |
+| Bola de lama pequena / grande | 6 / 11 | **7,8 / 14,3** |
+| Impacto da aterrissagem | 10 | **13** |
+| Agarrão | 2 | **2,6** |
+
+- **Soco:** um punho desce de cima da cabeça, um braço de cada vez; acerta meio segundo depois de começar, a 3,2 blocos.
+- **Agarrão:** os braços esticam até a distância exata do alvo (3,5 a 8 blocos), puxam-no e o seguram por cerca de um
+  segundo diante do golem. Antes era só um puxão.
+- **Lama:** ele cava o chão, a bola aparece na mão direita e sai dela.
+- **Salto:** tem animação de subida e de aterrissagem.
+- Continua com 3 blocos de altura; a caixa passou de 2,2 para 2,9 blocos de largura, e a cauda tem uma caixa própria. A
+  ponta da cauda solta partículas do chão por onde passa.
+
+Os dois passeiam mais devagar quando estão calmos, para os pés acompanharem o chão. Arquivos:
+`Recursos/monster6/exportar_modelos.py` exporta os dois modelos, as texturas, o brilho dos olhos e as tabelas de onde a
+clava e os punhos estão a cada tick (`AnkerClub.java` e `TerrachioReach.java`). Os modelos antigos ficaram em
+`Recursos/monster6/modelos/anker_0.32.bbmodel` e `Recursos/monster11/modelos/terrachio_0.31.bbmodel`.
+
+## Construções dos mobs: Subterrâneo e Nether — versão 0.44.0 (segunda leva)
+
+| Construção | Mob | Onde | O que tem |
+|---|---|---|---|
+| **Geleira dos Lurkers** (`ice_lurker_glacier`) | Ice Lurker | Planícies e taigas nevadas, picos de gelo | Um monte de gelo com uma fenda que desce até o ninho de teias congeladas, com esqueletos presos no gelo; 3 geradores e 4 baús |
+| **Poço de Veneno** (`giga_lurker_pit`) | Giga Lurker | Planícies e pradarias | Uma cratera com caminho em espiral, lago de veneno e ovos gigantes que brilham. **Um Giga Lurker** guarda a ilha do meio e não volta depois de morto; 4 baús, um deles dentro do ovo aberto |
+| **Caverna de Lama** (`terrachio_mud_cave`) | Terrachio | Pântanos e manguezais | A boca num morro de lama e, embaixo, poços d'água entre raízes de mangue; 3 geradores e 4 baús |
+| **Cripta de Ossos** (`arkarnis_crypt`) | Arkarnis | Planícies e pradarias | Um mausoléu em ruínas e a escadaria até um salão sem nenhuma luz, com uma ossada gigante: o caminho passa por dentro das costelas até o crânio; 3 geradores e 4 baús (um na boca do crânio) |
+| **Ninho em Brasa** (`fire_lurker_nest`) | Fire Lurker | Nether: florestas carmesim e desertos | Câmara fechada na rocha com poças de lava e uma teia em brasa que a atravessa inteira; 3 geradores e 4 baús |
+| **Ponte de Basalto** (`boongalong_bridge`) | Boongalong | Nether: florestas carmesim e desertos | Uma ponte meio desabada sobre um rio de lava e um berçário com sete ninhos; a rampa da ponta oeste desce até ele; 3 geradores e 4 baús |
+
+- `/ucdm locate <nome>` acha todas. As duas do Nether só podem ser procuradas de lá.
+- **Baús:** melhores quanto mais vida tem o mob. No mundo normal, platina e adamantita são mais comuns que
+  titânio; nos do Nether o minério é o cobalto.
+- **Blocos novos** (`NestBlocks`, na aba Blocos, todos com receita):
+  - **Teia Congelada:** prende e congela. Teia cercada de gelo.
+  - **Teia em Brasa:** prende e põe fogo em quem não é imune; ilumina um pouco. Teia e pó de blaze.
+  - **Veneno:** poça rasa e animada que atrasa e envenena quem não é imune a veneno. Bloco de slime e 2 olhos de aranha.
+  - As teias se cortam depressa com espada e largam linha; com tesoura ou Toque Suave, largam a si mesmas.
+- **Geração:** as quatro do mundo normal entraram no mesmo sorteio da primeira leva (`surface_sites`), então cada
+  construção ficou um pouco mais rara nos biomas que dividem. As do Nether são de um tipo novo,
+  `CaveSiteStructure`: ele procura uma altura em que o salão se apoia na rocha e abre túneis até as cavernas de
+  verdade, como no Ninho de Lurkers, e fica longe de fortalezas e bastiões (sorteio `nether_sites`).
+- Os moldes vêm de `Recursos/estruturas/gerar_subterraneos.py` e as texturas dos blocos novos de
+  `Recursos/estruturas/gerar_texturas.py`. Os demais blocos são do Minecraft (Mojang).
+- **Correção na Casa de Doces:** a cabeceira da cama do MM ocupava o lugar da parede dos fundos e aparecia do lado
+  de fora. Casas já geradas continuam como estavam.
+- Só vale para chunks novos. Testes: `SurfaceSitesGameTests`.
+
+## Construções dos mobs — versão 0.43.0 (primeira de quatro levas)
+
+Seis construções na superfície, cada uma tomada por um mob. `/ucdm locate <nome>` lista
+as três mais próximas (até ~7 000 blocos), com coordenadas clicáveis; a busca roda em
+segundo plano e leva alguns segundos. O `/locate structure` do Minecraft também acha todas.
+
+| Construção | Mob | Onde | O que tem |
+|---|---|---|---|
+| **Moinho Abandonado** (`flighter_mill`) | Flighter | Planícies | Torre de três andares com pás rasgadas e uma quebrada, escada de mão até o sótão escuro e um rombo por onde eles saem voando; 2 geradores e 3 baús |
+| **Cabana do Caçador** (`hunter_cabin`) | Harker | Planícies e taigas | Cabana de troncos com um canto arrombado, lareira, varal de peles, jaula aberta e uma adega com baú debaixo de um alçapão; 2 geradores e 2 baús |
+| **Horta Abandonada** (`carrot_farm`) | Snakarrot | Planícies, savanas e pradarias | Canteiros, espantalho e barracão em cima; embaixo, uma câmara de terra com cenouras gigantes no teto, três tocas para o jogador e uma vala por onde as cobras sobem; 2 geradores e 4 baús |
+| **Casa de Doces** (`candy_house`) | MM | Os mesmos biomas do MM | Casa de biscoito e glacê com jardim de pirulitos e algodão-doce. Um **MM dorme na cama** e só acorda se for ferido; 1 gerador e 3 baús (um escondido nos fundos) |
+| **Lanchonete de Estrada** (`roadside_diner`) | Pancake | Planícies e savanas | Um pedaço de estrada, a lanchonete com a fachada arrombada, balcão, cozinha, caminhonete enferrujada e um letreiro de panquecas com a manteiga acesa; 2 geradores e 3 baús |
+| **Acampamento dos Exploradores** (`explorer_camp`) | Killer Kazuo | Selvas | Clareira com barracas pisoteadas, fogueira apagada, jaula amassada, pegadas gigantes e uma torre de vigia bamba com baú em cima; 2 geradores e 3 baús |
+
+- **Geradores:** funcionam de dia e a céu aberto. Só a luz de tochas e outros blocos (acima de 7) impede.
+- **Baús:** sempre têm um drop do mob (ou algo do tema), mais um sorteio de comida, metais e
+  minérios brutos do UCDM (platina e adamantita; titânio bem mais raro) e uma chance pequena de meganium.
+  Cobalto não aparece neles desde a 0.44.0, porque o minério só existe no Nether.
+- **Blocos novos:** Biscoito de Gengibre, Glacê e Bengala Doce, que também se fabricam (trigo, cacau
+  e açúcar; açúcar e bola de neve; açúcar e corante vermelho) e estão na aba Blocos.
+- **Geração (`SurfaceSiteStructure`):** um só tipo de estrutura, configurado por JSON (molde, tamanho,
+  entrada, camada do gramado e desnível máximo). As seis dividem um sorteio (`surface_sites`, uma
+  tentativa a cada 16 chunks), então nunca nascem uma em cima da outra, e ficam longe de vilas. A
+  Toca de Chupacabra também passou a evitar os lugares delas. O relevo é
+  escolhido pela forma aproximada do gerador e só depois medido; os vãos sob o piso são preenchidos.
+- Os moldes vêm de `Recursos/estruturas/gerar_construcoes.py`, sem sorteio. O script confere que todo baú é
+  alcançável a pé e que o mob cabe perto de cada gerador. As texturas dos doces vêm de
+  `Recursos/estruturas/gerar_texturas.py`. Os demais blocos são do Minecraft (Mojang).
+- Só vale para chunks novos.
+- Testes: `SurfaceSitesGameTests`.
+
+## Estruturas: Toca de Chupacabra e Ninho de Lurkers — versão 0.42.0 (criadas na 0.41.0)
+
+Duas estruturas de verdade do Minecraft, feitas a partir das dungeons antigas da
+**UCDM Legacy 0.1.8c** (`chupacabra_den` e `lurker_burrow`) e refeitas em escala maior
+na 0.42.0. `/ucdm locate chupacabra_den` e `/ucdm locate lurker_nest` listam as três
+mais próximas, com coordenadas clicáveis (a boca da toca e o meio do ninho); a busca
+leva alguns segundos em segundo plano, sem travar o jogo. O
+`/locate structure` do Minecraft também acha as duas.
+
+- **0.42.1:** os geradores do ninho não faziam nascer nenhum Lurker. A regra de
+  nascimento deles só reconhecia o gerador das Câmaras de Desafio e, no gerador
+  comum, exigia céu aberto. O mesmo erro estava em mais de 30 monstros do mod, e todos
+  agora nascem de geradores fora do próprio habitat (os que precisam de escuridão
+  continuam precisando). Vale também para os ninhos já gerados.
+
+| Estrutura | Onde | Tamanho | Dentro | Baús |
+|---|---|---|---|---|
+| **Toca de Chupacabra** (`ucdm:chupacabra_den`) | Florestas e planícies (uma a cada ~48 chunks) | 43×22×58 (a antiga era 20×9×25: 5× a área e 12× o volume) | Câmara em cúpula meio enterrada, com pilares, entulho, ossadas e teias; 4 geradores de Chupacabra pendurados em correntes | 4 baús: presas de Chupacabra, ossos, carne podre, pedregulho e um sorteio entre crânio de esqueleto, ferro ou a Adaga de Chupacabra |
+| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (piso entre y −40 e 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | 47×19×59 sem contar os túneis (o antigo era 28×10×35: 2,8× a área e 5× o volume) | Caverna oval cheia de teias, com montes de pedra musgosa; 2 geradores de Grim Lurker e 2 de Jumpy Lurker | 6 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
+
+- **Toca esquecida:** o piso fica 9 blocos abaixo do gramado. Do lado de fora só
+  aparecem o alto da cúpula, coberto de terra, grama e samambaias, e a boca de um
+  túnel de cerca de 7 blocos de largura por 5 de altura, que desce em rampa até a
+  câmara. O jogador entra andando e os Chupacabras saem por ela. Antes de
+  nascer (`ChupacabraDenStructure`), a toca mede o relevo de alguns lugares em volta,
+  virada para cada lado, e fica onde a boca sai rente ao chão e o morro cobre mais as
+  paredes. Em penhascos e na beira da água ela não nasce.
+- **Túneis do ninho:** antes de nascer, o ninho lê o relevo em volta (`LurkerNestStructure`),
+  procura as cavernas de verdade do mundo e escolhe a altura em que mais saídas
+  alcançam uma. Dali cava de 2 a 6 túneis sinuosos, largos o bastante para um Grim
+  Lurker (cerca de 5×5), até o chão delas. A pedra musgosa e as teias rareiam ao se
+  afastar do ninho. Onde não há pelo menos duas cavernas ao alcance, ele não nasce.
+- Só vale para chunks novos: as tocas e os ninhos já gerados continuam como estavam.
+- Os moldes vêm de `Recursos/estruturas/gerar_estruturas.py`, sem sorteio (rodar de
+  novo dá o mesmo arquivo). O script também confere que todo baú é alcançável a pé e
+  que os mobs têm como sair de perto dos geradores. As dungeons originais continuam
+  em `Recursos/estruturas/legado/`, como referência.
 - O Bestiário agora cita as tocas no habitat do Chupacabra e os ninhos no do Grim
   Lurker e do Jumpy Lurker.
 - Correção: a primeira flecha de califórnio de um mundo recém-criado não soltava
@@ -2068,6 +2194,12 @@ O `/locate structure` do Minecraft acha as duas.
 
 Nova aba criativa **UCDM — Arsenal**. Todas as armas são do mod, então ignoram o
 limite de dano dos chefes.
+
+- **0.42.0:** o Sabre do Sauronyx, o Sabre do Arkarnis e o Dente do Sauronyx voltaram
+  às texturas da **UCDM Legacy 0.1.8c** (o dente usa a da antiga *Sauronyx Claw*). A
+  Presa de Arkarnis virou **Garra de Arkarnis** (`ucdm:arkarnis_fang` →
+  `ucdm:arkarnis_claw`), também com a textura da Legacy; as presas que já existem nos
+  mundos viram garras sozinhas.
 
 **Arcos de metal** (3 lingotes + 3 linhas, no formato do arco). A flecha
 totalmente puxada tira cerca de 70% da espada do mesmo metal; os arcos aceitam os
@@ -2086,9 +2218,9 @@ encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
 | Arma | Receita | Dano / golpes por s | Habilidade |
 |---|---|---|---|
 | Sabre do Sauronyx | 2 dentes + escama do Sauronyx | 26 / 1,6 | Veneno termojurássico por 5 s a cada golpe |
-| Sabre do Arkarnis | 2 presas + couro do Arkarnis | 20 / 1,6 | +30% de dano à noite ou no escuro; críticos cegam por 1,5 s |
+| Sabre do Arkarnis | 2 garras + couro do Arkarnis | 20 / 1,6 | +30% de dano à noite ou no escuro; críticos cegam por 1,5 s |
 
-- **Presa de Arkarnis**: novo drop do Arkarnis (50% de chance, mais com Pilhagem),
+- **Garra de Arkarnis** (até a 0.41.1, Presa de Arkarnis): drop do Arkarnis (50% de chance, mais com Pilhagem),
   também listado no Guia de Campo.
 - **0.40.1:** as texturas dos arcos agora são o **arco do Minecraft (Mojang)
   repintado**: a madeira vira metal na cor do lingote (com brilhos regulares) e a
@@ -2099,7 +2231,7 @@ encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
   Gigahorn, o Martelo do Ulliemurus, o Escudo do Stegas e o Capacete do Turcrab
   (com receitas, texturas e traduções). Ficam os cinco arcos, os dois sabres e a
   Presa de Arkarnis.
-- As texturas são geradas por `Recursos/arsenal/gerar_texturas.py`. Os sons usam
+- As texturas dos arcos são geradas por `Recursos/arsenal/gerar_texturas.py`. Os sons usam
   eventos de som do Minecraft (Mojang), sem copiar arquivos.
 
 ## JEI: Químico U e tradução — versão 0.39.1
@@ -2185,7 +2317,7 @@ e o bloqueio por degrau, com a liberação após um chefe derrotado por perto.
 
 Um chefe novo da família **Anomalias**, ainda **sem método de invocação** (só pelo ovo gerador, na aba de criativo).
 Um chupacabra colossal de carne vermelha vindo de outra dimensão, com pescoço comprido e tentáculos negros e podres nas
-costas. Tem **75% do tamanho do Made In Sauron** como desenhado (1,22× o modelo: ~5,6 blocos de altura e ~11 de
+costas. Tem **75% do tamanho do Made In Sauron** antigo, o de antes da 0.46.0, como desenhado (1,22× o modelo: ~5,6 blocos de altura e ~11 de
 comprimento) e hitbox de 4 × 5 blocos.
 
 - **Atributos:** 4200 de vida, 400 de dano, 20 de armadura, velocidade 0,5, resistência total a repulsão, rastreia a
@@ -2497,7 +2629,7 @@ Cinco criaturas dos pântanos, um enxame que se funde num Megahorn, sapos mercad
 | **Gigahorn** | pântanos e planícies, à noite (enxames de 3 a 5) | 16 | 6 | 0 | 0,4 | 1 | inseto de 1 bloco |
 | **Lushzard** | pântanos e cavernas exuberantes (grupos de 1 a 3) | 12 | 4 | 0 | 0,4 | 1 | lagarto de 1,45 bloco em pé |
 | **Tattletoad** | vilas de cabanas sobre palafitas nos pântanos (1 a 3 por cabana) | 40 | 7 + arma | 0 | 0,32 | 1 | 0,6 bloco mais alto que o jogador (2,4 blocos) |
-| **Terrachio** | pântanos e manguezais (sozinho) | 50 | 12 | 0 | 0,3 | 1 | 3 blocos de altura |
+| **Terrachio** | pântanos e manguezais (sozinho) | 80 | 15,6 | 0 | 0,3 | 1 | 3 blocos de altura |
 | **Turcrab** | pântanos e praias (grupos de 2 a 4) | 40 | 11 | 24 | 0,22 | 1 | comprimento 1,25 vez a altura do jogador (2,25 blocos) |
 
 ### Gigahorn
@@ -2542,14 +2674,14 @@ Cinco criaturas dos pântanos, um enxame que se funde num Megahorn, sapos mercad
 
 ### Terrachio
 
-- **Hostil:** golem de terra e lama que caça jogadores (modelo do autor). Não tem pernas: anda apoiado nos braços grossos, que ficam nas laterais do corpo e chegam ao chão.
-- **Socos:** golpes pesados de 12 de dano.
-- **Braços de borracha:** entre 3,5 e 8 blocos, estica os dois braços, agarra o jogador e o puxa para perto.
+- **Hostil:** golem de terra e lama que caça jogadores (modelo do autor, refeito na 0.45.0). Não tem pernas: anda sobre os punhos enormes e arrasta uma cauda de terra.
+- **Socos:** golpes de 15,6 de dano, com o punho descendo de cima da cabeça.
+- **Braços de borracha:** entre 3,5 e 8 blocos, estica os dois braços, agarra o jogador, puxa-o para perto e o segura por um instante.
 - **Bolas de lama:** entre 5 e 20 blocos, arremessa bolas de lama:
-  - pequenas, de **6 de dano**;
-  - grandes, de **11 de dano**, que também aplicam Lentidão.
+  - pequenas, de **7,8 de dano**;
+  - grandes, de **14,3 de dano**, que também aplicam Lentidão.
 - **Movimento:** nada rápido e salta alto empurrando o chão com os braços; não leva dano de queda.
-- **Impacto da aterrissagem:** ao cair de um salto, causa até **10 de dano** a tudo num raio de 4,5 blocos (menos outros Terrachios) e empurra para longe.
+- **Impacto da aterrissagem:** ao cair de um salto, causa até **13 de dano** a tudo num raio de 4,5 blocos (menos outros Terrachios) e empurra para longe.
 - **Drops:** argila, terra e barras de ferro.
 
 ### Turcrab
@@ -3428,22 +3560,22 @@ Os dois sobem degraus de um bloco, são **imunes a projéteis** (flechas, triden
 
 ### Anker
 
-Um anquilossauro gigante de couraça verde-oliva, coberto de espinhos escuros, com bico, olhos verdes que brilham e uma
-clava de pedra na ponta da cauda. **Neutro.**
+Um anquilossauro gigante de couraça verde-oliva, com fileiras de espinhos claros, chifres, olhos verdes que brilham e uma
+clava pesada na ponta da cauda (modelo do autor, refeito na 0.45.0). **Neutro.**
 
 - Ataca **jogadores e monstros** que chegam a menos de 5 blocos dele (contados da borda do corpo). Animais e aldeões
   ficam em paz.
 - **Tolerância:** quem dá um fardo de feno a um Anker passa a ser tolerado por ele (ele lembra, mesmo depois de
   salvar o mundo). Se estava atacando essa pessoa, para.
 - **Bando:** quando um Anker é ferido, o bando inteiro (até 16 blocos) parte para cima do agressor.
-- **Clava:** varre a cauda em volta e causa **30 de dano** a tudo num raio de 7,5 blocos, arremessando para longe.
-  Nunca acerta outro Anker. Ele usa a clava quando o alvo está de lado ou atrás, ou quando há dois ou mais por
-  perto. Recarga de 3,5 s.
-- **Cabeçada:** o dano base (21) e um empurrão forte para trás.
+- **Clava:** **30 de dano** a tudo que ela encosta, até 8,5 blocos, arremessando para longe. Nunca acerta outro Anker.
+  Varre o lado do alvo, desaba no chão atrás dele ou, com dois ou mais por perto, gira a volta inteira. Recarga de
+  3,5 s.
+- **Cabeçada:** o dano base (21) e um empurrão forte para trás. **Patada:** 21, em quem está colado nele.
 - **Drops:** carne crua (2 a 5), ossos (1 a 3) e, com 35% de chance (mais com Saque), um **Fragmento de Clava de
   Anker**.
-- **Tamanho:** 2,5 vezes o modelo: o comprimento (uns 13,4 blocos) e a largura da caixa de colisão (3,78 blocos) são
-  90% dos do Bananossauro. A altura da caixa (4,4 blocos) segue o corpo baixo dele.
+- **Tamanho:** 2,5 vezes o modelo: uns 13 blocos de comprimento, perto de 10% menor que o Bananossauro. A caixa do
+  corpo tem 3,98 × 4,6 blocos; a cabeça, a cauda e a clava têm caixas próprias.
 
 ### Stonestake
 
@@ -3485,7 +3617,7 @@ Um rinoceronte de pedra viva, cinzento como pedra comum (sem o antigo padrão de
   do Pipimentox; o teleporte zerava a velocidade. Agora o impulso é enviado na hora, depois do teleporte. Conferido num
   cliente de teste: o jogador voa uns 20 blocos. O empurrão do Morangoceratops ao soltar a vítima ganhou a mesma
   correção.
-- **Modelos novos:** o Anker foi refeito do zero a partir do modelo antigo e da imagem de referência. O modelo
+- **Modelos novos (o do Anker foi trocado de novo na 0.45.0):** o Anker foi refeito do zero a partir do modelo antigo e da imagem de referência. O modelo
   antigo continua em `Recursos/monster6/modelos/anker_antigo.bbmodel`; nele a cauda ia reto para cima. O Stonestake
   foi criado a partir da imagem de referência.
   - Os dois saem de `Recursos/monster6/gerar_modelos.py` como `.bbmodel` editáveis no Blockbench
@@ -3535,8 +3667,8 @@ redstone** acesas (cada uma ligada a um bloco de redstone escondido no telhado o
   - perto da parede, uma **jaula de Vidro Criogênico** sobre uma base de ferro, **congelada por dentro** (piso de gelo
     compactado, neve e flocos caindo). Dentro dela, **Made In Sauron, inerte**: não se mexe, não faz som, não mostra a
     barra de chefe e nada o fere. A vela em chamas fica apagada e uma camada de gelo cobre o corpo.
-  - A jaula tem 4 × 19 × 10 blocos por dentro e ele fica de comprido, porque o modelo tem uns 14 blocos do focinho à
-    cauda.
+  - A jaula tem 6 × 19 × 10 blocos por dentro (4 de largura antes da 0.46.0) e ele fica de comprido, porque o modelo tem
+    uns 14 blocos do focinho à cauda e 5 de chifre a chifre.
 - **Libertação:**
   - **um clique no computador** liberta o Sauron;
   - **quebrar qualquer vidro da jaula** (à mão, com explosão, como for) também.
@@ -5388,8 +5520,9 @@ incluindo os tooltips e o nome ao selecionar o item na hotbar.
 
 Os arquivos originais estão em `Recursos/`:
 
-- `MadeInSauron.java` e `Made_In_Sauron.png`: modelo e textura do chefe.
-- `misanimation.java`: animações idle, walk, run e attack.
+- `made_in_sauron/`: modelo, texturas e exportador do chefe desde a 0.46.0.
+- `MadeInSauron.java` e `Made_In_Sauron.png`: modelo e textura antigos do chefe (fora do mod).
+- `misanimation.java`: as animações antigas dele (fora do mod).
 - `MadeInSauronEgg.json` e `mis_egg.png`: modelo e textura do antigo ovo (fora do mod desde a 0.19.0).
 - `MadeInSauron.ogg`: som ambiente do chefe, registrado como `ucdm:made_in_sauron_ambient`.
 - `Zasworder.java`, `Zasworder.png` e `zasworderanimations.java`: modelo, textura

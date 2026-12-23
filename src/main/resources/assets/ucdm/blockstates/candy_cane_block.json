@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "ucdm:block/candy_cane_block"
+    },
+    "axis=z": {
+      "model": "ucdm:block/candy_cane_block",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "ucdm:block/candy_cane_block",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

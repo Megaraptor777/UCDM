@@ -89,7 +89,7 @@ public class SnakarrotEntity extends Monster {
     /** Plains, savannas and meadows, at night, on the surface. */
     public static boolean canSpawn(EntityType<SnakarrotEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (!Monster.checkMonsterSpawnRules(type, level, reason, pos, random)) return false;
-        return MobSpawnType.ignoresLightRequirements(reason) || level.canSeeSky(pos);
+        return MobSpawnType.isSpawner(reason) || level.canSeeSky(pos);
     }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.CAT_HISS; }

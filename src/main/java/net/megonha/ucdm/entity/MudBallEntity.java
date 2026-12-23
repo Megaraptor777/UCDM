@@ -18,7 +18,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * A ball of mud hurled by the Terrachio: the small one hits for 6, the big one for 11 and slows its victim for a few
+ * A ball of mud hurled by the Terrachio: the small one hits for 7.8, the big one for 14.3 and slows its victim for a few
  * seconds. Either bursts into a spatter of mud on whatever it hits; it never hurts another Terrachio.
  */
 public class MudBallEntity extends ThrowableProjectile {
@@ -34,15 +34,17 @@ public class MudBallEntity extends ThrowableProjectile {
     public float damage() { return isBig() ? TerrachioEntity.BIG_MUD : TerrachioEntity.SMALL_MUD; }
     @Override protected double getDefaultGravity() { return 0.04; }
 
+    /** A Terrachio, or the hitbox of its tail. */
+    private static boolean golem(net.minecraft.world.entity.Entity entity) { return entity instanceof TerrachioEntity || entity instanceof BodyPart part && part.getParent() instanceof TerrachioEntity; }
     @Override protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
-        if (hit.getEntity() instanceof TerrachioEntity) return;
+        if (golem(hit.getEntity())) return;
         if (hit.getEntity().hurt(damageSources().thrown(this, getOwner()), damage()) && isBig() && hit.getEntity() instanceof LivingEntity victim)
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1), getOwner());
     }
     @Override protected void onHit(HitResult result) {
         super.onHit(result);
-        if (result instanceof EntityHitResult hit && hit.getEntity() instanceof TerrachioEntity) return;
+        if (result instanceof EntityHitResult hit && golem(hit.getEntity())) return;
         if (!level().isClientSide) {
             level().broadcastEntityEvent(this, (byte) 3);
             playSound(SoundEvents.MUD_BREAK, isBig() ? 1.4F : 1, isBig() ? 0.7F : 1.1F);

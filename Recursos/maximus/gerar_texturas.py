@@ -49,20 +49,7 @@ def cryo_glass(jar):
                 p[x, y] = (170, 215, 245, 70)    # the frozen haze inside
     out.save(os.path.join(HERE, "cryo_glass.png"))
 
-def frost_overlay():
-    """The ice over the frozen Made In Sauron: pale blue, see-through, with white frost lines in a regular diagonal lattice."""
-    size = Image.open(os.path.join(HERE, "..", "Made_In_Sauron.png")).size
-    out = Image.new("RGBA", size); p = out.load()
-    for y in range(size[1]):
-        for x in range(size[0]):
-            if (x + y) % 6 == 0 or (x - y) % 9 == 0: p[x, y] = (236, 248, 255, 205)
-            elif (x + 2 * y) % 13 == 0: p[x, y] = (205, 235, 255, 180)
-            else: p[x, y] = (160, 210, 245, 150)
-    os.makedirs(os.path.join(HERE, "entity"), exist_ok=True)
-    out.save(os.path.join(HERE, "entity", "made_in_sauron_frost.png"))
-
 if __name__ == "__main__":
-    frost_overlay()
     for name, out in (("vortex_casing", "maximus_casing"), ("vortex_dark", "maximus_dark"), ("vortex_screen", "maximus_screen"), ("vortex_keyboard", "maximus_keyboard")):
         repaint(name, out)
     cryo_glass(sys.argv[1])

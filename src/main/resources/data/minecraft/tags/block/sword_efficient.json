@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "ucdm:frozen_web",
+    "ucdm:ember_web"
+  ]
+}

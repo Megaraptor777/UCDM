@@ -202,7 +202,7 @@ public class MmEntity extends Monster {
     @Override public float getVoicePitch() { return super.getVoicePitch() * 1.3F; }
 
     public static boolean canSpawn(EntityType<MmEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.ignoresLightRequirements(reason) || level.getBiome(pos).is(BIOMES));
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.getBiome(pos).is(BIOMES));
     }
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {

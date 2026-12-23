@@ -163,7 +163,7 @@ public class KillerKazuoEntity extends Monster {
     /** Jungles at night, under the open sky. */
     public static boolean canSpawn(EntityType<KillerKazuoEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
-                && (MobSpawnType.ignoresLightRequirements(reason) || level.canSeeSky(pos) && level.getBiome(pos).is(BIOMES));
+                && (MobSpawnType.isSpawner(reason) || level.canSeeSky(pos) && level.getBiome(pos).is(BIOMES));
     }
 
     @Override protected SoundEvent getAmbientSound() { return SoundEvents.POLAR_BEAR_AMBIENT; }

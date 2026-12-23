@@ -38,7 +38,7 @@ import org.joml.Vector3f;
 
 /**
  * Arsenal Update: five bows of the mod's metals ({@link MetalBowItem}) and two sabers made from monster drops
- * ({@link DropWeapons}), with a new drop for the Arkarnis saber: the Arkarnis fang. This class registers them and handles the abilities that live outside the items (arrow impacts, the saber's dark bonus).
+ * ({@link DropWeapons}), with a new drop for the Arkarnis saber: the Arkarnis claw. This class registers them and handles the abilities that live outside the items (arrow impacts, the saber's dark bonus).
  */
 public final class Arsenal {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
@@ -52,11 +52,11 @@ public final class Arsenal {
     public static DeferredItem<MetalBowItem> bow(MetalBowItem.Kind kind) { return BOWS.get(kind); }
 
     // --- drops and weapons ---
-    public static final DeferredItem<Item> ARKARNIS_FANG = ITEMS.register("arkarnis_fang", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> ARKARNIS_CLAW = ITEMS.register("arkarnis_claw", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<DropWeapons.SauronyxSaber> SAURONYX_SABER = ITEMS.register("sauronyx_saber",
             () -> new DropWeapons.SauronyxSaber(DropWeapons.tier(2200, 18, MonsterUpdate8.SAURONYX_TOOTH)));
     public static final DeferredItem<DropWeapons.ArkarnisSaber> ARKARNIS_SABER = ITEMS.register("arkarnis_saber",
-            () -> new DropWeapons.ArkarnisSaber(DropWeapons.tier(1800, 18, ARKARNIS_FANG)));
+            () -> new DropWeapons.ArkarnisSaber(DropWeapons.tier(1800, 18, ARKARNIS_CLAW)));
 
     private Arsenal() { }
 

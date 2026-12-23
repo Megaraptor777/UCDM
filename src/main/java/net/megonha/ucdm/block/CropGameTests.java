@@ -41,6 +41,7 @@ public class CropGameTests {
             helper.assertTrue(player.getMainHandItem().getCount() == 1, "Planting uses one item");
         }
         helper.assertTrue(helper.getBlockState(new BlockPos(3, 1, 3)).is(Blocks.FARMLAND), "The farmland stays");
+        player.discard();
         helper.succeed();
     }
 
@@ -76,6 +77,7 @@ public class CropGameTests {
             int got = ripe.stream().filter(stack -> stack.is((net.minecraft.world.item.Item) crop[1])).mapToInt(ItemStack::getCount).sum();
             helper.assertTrue(got >= 1, "A ripe " + block + " drops its fruit, got " + ripe);
         }
+        player.discard();
         helper.succeed();
     }
 }

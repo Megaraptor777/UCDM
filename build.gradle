@@ -300,10 +300,6 @@ tasks.named('processResources').configure {
         include '*.png', '*.png.mcmeta'
         into 'assets/ucdm/textures/block'
     }
-    from('Recursos/maximus/entity') {
-        include '*.png'
-        into 'assets/ucdm/textures/entity'
-    }
     // Monster Update III: the improved textures (Recursos/monster3/melhorar_texturas.py) and items (gerar_itens.py)
     from('Recursos/monster3') {
         include '*.png'
@@ -353,6 +349,8 @@ tasks.named('processResources').configure {
     from('Recursos/sageki/bloco') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Arsenal Update: metal bows and the Sauronyx and Arkarnis sabers (Recursos/arsenal/gerar_texturas.py)
     from('Recursos/arsenal/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // The MM's candy house: gingerbread, icing and candy canes (Recursos/estruturas/gerar_texturas.py)
+    from('Recursos/estruturas/block') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Update 0.32.0: totems of the Pentagon demons, Bogaras scale, nuggets, lurker hide and the banana wood (Recursos/update_032/texturas.py)
     from('Recursos/update_032/item') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/update_032/wood') { include '**/*.png'; into 'assets/ucdm/textures' }
@@ -524,13 +522,9 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/sounds'
         rename { 'made_in_sauron_ambient.ogg' }
     }
-    from('Recursos') {
-        include 'made_in_sauron_magma.png'
-        into 'assets/ucdm/textures/entity'
-        rename { 'made_in_sauron.png' }
-    }
-    from('Recursos') {
-        include 'made_in_sauron_glow.png'
+    // Made In Sauron: the model's texture, its glow and its ice (Recursos/made_in_sauron/exportar_modelo.py)
+    from('Recursos/made_in_sauron') {
+        include 'made_in_sauron.png', 'made_in_sauron_glow.png', 'made_in_sauron_frost.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -700,7 +694,7 @@ def testStructures = layout.buildDirectory.dir('generated/resources/gametest')
 def generateTestStructure = tasks.register('generateTestStructure') {
     outputs.dir(testStructures)
     doLast {
-        ['empty': [12, 12, 12], 'large': [64, 32, 64], 'leap_arena': [64, 64, 64], 'large_aoe': [144, 80, 144], 'pursuit_arena': [576, 40, 48]].each { name, size ->
+        ['empty': [12, 12, 12], 'large': [64, 32, 64], 'hall': [80, 44, 72], 'leap_arena': [64, 64, 64], 'large_aoe': [144, 80, 144], 'pursuit_arena': [576, 40, 48]].each { name, size ->
         def structure = testStructures.get().file("data/ucdm/structure/${name}.nbt").asFile
         structure.parentFile.mkdirs()
         structure.withOutputStream { raw ->

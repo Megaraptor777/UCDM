@@ -90,7 +90,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "ucdm:arkarnis_fang",
+          "name": "ucdm:arkarnis_claw",
           "functions": [
             {
               "function": "minecraft:set_count",

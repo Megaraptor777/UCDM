@@ -51,7 +51,7 @@ public class SagekiGameTests {
                 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
                 "Sageki: 4200 health, 400 damage, 20 armor, 0.5 speed, full knockback resistance, 512 tracking, 3 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ANOMALIES, "An Anomaly");
-        // three quarters of Made In Sauron as drawn: 73.6 px tall at 1.22x against 49.8 px at 2.5x, 146 px long against 91
+        // three quarters of Made In Sauron as it was drawn when he was made (49.8 x 91 px at 2.5x); its model of 0.46.0 is as long, but lower
         float height = 73.6F * SagekiEntity.SCALE / (49.8F * 2.5F), length = 146F * SagekiEntity.SCALE / (91F * 2.5F);
         helper.assertTrue(Math.abs((height + length) / 2 - 0.75F) < 0.04F, "Three quarters of Made In Sauron's size, got " + height + " and " + length);
         var sources = helper.getLevel().damageSources();
@@ -265,6 +265,40 @@ public class SagekiGameTests {
         });
     }
 
+    /** The far side used to crumble as soon as he left the middle: each block looked for him within 24 blocks of itself. */
+    @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "sageki_domain_edges")
+    public static void theFarSideOfTheDomainHoldsWhereverHeGoes(GameTestHelper helper) {
+        floor(helper);
+        var boss = sageki(helper, new BlockPos(32, 20, 32));
+        boss.setNoGravity(true);
+        Pig pig = provoker(helper, boss, new BlockPos(32, 20, 26), 1.0E6F);
+        pig.setNoGravity(true);
+        boss.holdAbilities(400);
+        boss.begin(SagekiEntity.DOMAIN, 0);
+        ServerLevel level = helper.getLevel();
+        Vec3 home = boss.position();
+        BlockPos center = BlockPos.containing(home.add(0, 1, 0)), below = center.below(SagekiEntity.DOMAIN_RADIUS);
+        int closed = SagekiEntity.SEAL_TICKS + SagekiEntity.SHELL_CLOSE_TICKS + 5;
+        java.util.List<BlockPos> shell = new java.util.ArrayList<>();
+        helper.onEachTick(() -> { if (!shell.isEmpty() && boss.domainOpen()) boss.setPos(home.add(14, 12, 0)); });   // up against one side
+        helper.runAfterDelay(closed, () -> {
+            helper.assertTrue(level.getBlockState(below).is(UCDM.BLOODBONE.get()), "The sphere is closed");
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-21, -21, -21), center.offset(21, 21, 21)))
+                if (level.getBlockState(pos).is(UCDM.BLOODBONE.get())) shell.add(pos.immutable());
+        });
+        helper.runAfterDelay(closed + 130, () -> {
+            long missing = shell.stream().filter(pos -> !level.getBlockState(pos).is(UCDM.BLOODBONE.get())).count();
+            helper.assertTrue(boss.domainOpen() && shell.size() > 4000 && missing == 0, "The whole shell stands: " + missing + " of " + shell.size() + " blocks gone");
+            level.setBlockAndUpdate(below, Blocks.AIR.defaultBlockState());   // even a hole torn in it...
+            pig.kill();
+        });
+        helper.runAfterDelay(closed + 140, () -> {
+            helper.assertTrue(!boss.domainOpen() && shell.stream().noneMatch(pos -> level.getBlockState(pos).is(UCDM.BLOODBONE.get())), "It all falls with the domain");
+            helper.assertTrue(level.getBlockState(below).is(Blocks.STONE), "...gives the ground back");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "sageki_amalgam")
     public static void eightChupacabrasFuseIntoTheAmalgam(GameTestHelper helper) {
         floor(helper);
@@ -301,6 +335,27 @@ public class SagekiGameTests {
             helper.assertTrue(count(helper, ChupacabraEntity.class, e -> SagekiRules.serves(e, boss)) >= 1, "Dying contaminated, it rises as a chupacabra of the court");
             helper.assertTrue(!cow.isAlive(), "The cow (under 40 health) was dragged in and absorbed");
             helper.succeed();
+        });
+    }
+
+    /** The leap: launched only after the crouch, airborne, and then a landing he goes through before doing anything else. */
+    @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "sageki_leap")
+    public static void hisLeapLandsBeforeHeMovesOn(GameTestHelper helper) {
+        floor(helper);
+        var boss = sageki(helper, new BlockPos(32, 2, 32));
+        provoker(helper, boss, new BlockPos(32, 2, 44), 10000);
+        boss.setNoAi(false); boss.holdAbilities(200);
+        double ground = boss.getY();
+        int[] flown = {0}, landed = {0};
+        boolean[] started = {false};
+        helper.onEachTick(() -> {
+            if (!started[0]) { if (boss.onGround()) { started[0] = true; boss.begin(SagekiEntity.LEAP, 200); } return; }
+            if (boss.getY() > ground + 0.5) flown[0]++;
+            else if (flown[0] > 0 && boss.cast() == SagekiEntity.LEAP) landed[0]++;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(flown[0] >= 8 && boss.cast() != SagekiEntity.LEAP, "He leapt and it is over, " + flown[0] + " ticks in the air");
+            helper.assertTrue(landed[0] >= SagekiEntity.LEAP_RECOVERY - 2, "The landing plays out, lasted " + landed[0]);
         });
     }
 }

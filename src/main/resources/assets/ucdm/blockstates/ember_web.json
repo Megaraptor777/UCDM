@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ucdm:block/ember_web"
+    }
+  }
+}

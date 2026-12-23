@@ -320,7 +320,7 @@ public class StonestakeEntity extends Animal {
     }
     /** Savannas, by day, on grass or dirt under the open sky. */
     public static boolean canSpawn(EntityType<StonestakeEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         BlockState below = level.getBlockState(pos.below());
         return (below.is(BlockTags.ANIMALS_SPAWNABLE_ON) || below.is(BlockTags.DIRT)) && level.canSeeSky(pos) && level.getLevel().isDay();
     }

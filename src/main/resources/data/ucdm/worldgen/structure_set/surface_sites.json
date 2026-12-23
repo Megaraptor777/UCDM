@@ -1,0 +1,54 @@
+{
+  "structures": [
+    {
+      "structure": "ucdm:flighter_mill",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:hunter_cabin",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:carrot_farm",
+      "weight": 14
+    },
+    {
+      "structure": "ucdm:candy_house",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:roadside_diner",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:explorer_camp",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:ice_lurker_glacier",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:giga_lurker_pit",
+      "weight": 16
+    },
+    {
+      "structure": "ucdm:terrachio_mud_cave",
+      "weight": 10
+    },
+    {
+      "structure": "ucdm:arkarnis_crypt",
+      "weight": 16
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 8,
+    "salt": 731904528,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 4
+    }
+  }
+}

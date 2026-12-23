@@ -29,7 +29,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,30 +49,54 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+/**
+ * Made In Sauron: a lava dragon-lizard of 4000 health. Everything it does happens when its model does it: each bite, thrust
+ * of the horns, claw, sweep of the tail and stomp wounds (300, its base damage) on the tick of the contact and only what
+ * the head, paw or tail reaches, and each skill goes off on the beat of its own animation. The gait follows the ground it
+ * covers. Head, neck and tail have hitboxes of their own.
+ */
 public class MadeInSauronEntity extends Monster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.SAURON, deathAnimation); }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return net.megonha.ucdm.UCDM.SAURON_DEATH.get(); }
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(MadeInSauronEntity.class, EntityDataSerializers.INT);
-    private static final int FLAME = 1, FIREBALLS = 2, QUAKE = 3, PULL = 4, PUSH = 5, THUNDER = 6, METEORS = 7, LEAP = 8;
+    private static final int FLAME = 1, FIREBALLS = 2, QUAKE = 3, PULL = 4, PUSH = 5, THUNDER = 6, METEORS = 7, LEAP = 8, DASH = 9, ABILITIES = 10;
+    /** The renderer draws the model 1.3 times its size: 14 blocks from the snout to the tip of the tail. */
+    public static final float SCALE = 1.3F;
+    /** Ticks each skill's animation lasts (the leap ends LEAP_RECOVERY ticks after it lands), and the beats on which it acts. */
+    private static final int[] CAST_LENGTH = {0, 72, 50, 64, 60, 46, 58, 108, Integer.MAX_VALUE, 23};
+    static final int FLAME_START = 22, FLAME_END = 58, QUAKE_HIT = 46, PULL_HIT = 32, PUSH_HIT = 18, THUNDER_HIT = 40, LEAP_LAUNCH = 18, LEAP_RECOVERY = 44,
+            DASH_LAUNCH = 5, DASH_LAND = 14;
+    /** The landing animation begins with it still in the air: the paws touch the ground four ticks into it. */
+    public static final int LAND_CONTACT = 4;
+    private static final int[] SPITS = {19, 28, 37}, METEOR_CALLS = {24, 40, 56, 72, 88}, QUAKE_STEPS = {13, 25};
+
+    // --- Physical attacks ---
+    public static final int BITE = 1, HORNS = 2, CLAW = 3, TAIL = 4, STOMP = 5;
+    private static final int[] ATTACK_LENGTH = {0, 23, 28, 23, 29, 36};
+    static final int[] ATTACK_HIT = {0, 11, 14, 12, 16, 20};
+    /** How far, from the middle of its body, the jaws, the horns, a front paw and the tail reach. */
+    public static final double BITE_REACH = 6.2, HORNS_REACH = 6.8, CLAW_REACH = 4.6, TAIL_REACH = 8.3, STOMP_RADIUS = 5.5;
+    /** The attack under way (0: none), negative when mirrored: with the left paw, or the tail toward its left. */
+    private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(MadeInSauronEntity.class, EntityDataSerializers.INT);
+    private final java.util.Set<Entity> struck = new java.util.HashSet<>();
+    private int attackTicks, attackCooldown, tailCooldown, stompCooldown;
+    private final BodyPart head = new BodyPart(this, 2, 1.9F), neck = new BodyPart(this, 1.7F, 2.2F), tail = new BodyPart(this, 1.6F, 1.7F),
+            tailMiddle = new BodyPart(this, 1.4F, 1.5F), tailEnd = new BodyPart(this, 1.2F, 1.3F);
+    private final BodyPart[] parts = {head, neck, tail, tailMiddle, tailEnd};
     private static final int QUAKE_RADIUS = 16;
     private static final int LEAP_RADIUS = 12, LEAP_FLIGHT_DURATION = 60;
     private static final double FIREBALL_SPACING = 3.0;
     private static final DustParticleOptions RED_GRAVITY = new DustParticleOptions(new Vector3f(1F, 0.15F, 0.1F), 2.5F),
             BLUE_GRAVITY = new DustParticleOptions(new Vector3f(0.2F, 0.5F, 1F), 2.5F), EMBER = new DustParticleOptions(new Vector3f(1F, 0.55F, 0.1F), 1.6F);
     static final int PULL_COLOR = 0x3C8CFF, PUSH_COLOR = 0xFF2A1E;   // blue pull, red push
-    public final AnimationState idleAnimation = new AnimationState();
-    public final AnimationState attackAnimation = new AnimationState(), landAnimation = new AnimationState();
-    /** One animation per skill, indexed by ability id (see MadeInSauronAnimation.CAST). */
-    public final AnimationState[] castAnimations = new AnimationState[9];
-    private int landAnimationTicks;
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_20);
     private final Map<String, Adaptation> adaptations = new HashMap<>();
     private final Map<UUID, GravityFlight> flights = new HashMap<>();
     private final ArrayDeque<BlockPos> terrainQueue = new ArrayDeque<>();
-    private final int[] cooldowns = new int[9];
-    private int castTicks, globalCooldown = 60, unreachableTicks, meleeAnimationTicks;
+    private final int[] cooldowns = new int[ABILITIES];
+    private int castTicks, globalCooldown = 60, unreachableTicks;
     private float recentDamage;
     private Vec3 previousPosition = Vec3.ZERO;
     private BlockPos quakeCenter;
@@ -81,16 +104,70 @@ public class MadeInSauronEntity extends Monster {
     private Vec3 leapStart, leapDestination;
     private int leapFlightTicks;
     private double leapHeight;
-    private boolean leapWasNoGravity;
+    private boolean leapWasNoGravity, landingCalled;
+    /** The tick of the cast on which the leap hit the ground (0: not yet). */
+    private int leapImpact;
+    private Vec3 dashStep = Vec3.ZERO;
+    /** Server: ticks off the ground, and ticks it still braces after a landing. */
+    private int airborne, bracing;
 
     public MadeInSauronEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 1000;
         setPersistenceRequired();
         Config.initialize(this);
-        for (int i = 0; i < castAnimations.length; i++) castAnimations[i] = new AnimationState();
+        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);   // the parts take the ids after its own, as the Ender Dragon's do
     }
+    @Override public void setId(int id) {
+        super.setId(id);
+        for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
+    }
+    @Override public boolean isMultipartEntity() { return true; }
+    @Override public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() { return parts; }
     public boolean isCasting() { return entityData.get(CAST) != 0; }
+    /** The skill under way (0: none), and the physical attack. */
+    public int cast() { return entityData.get(CAST); }
+    public int attack() { return Math.abs(entityData.get(ATTACK)); }
+    /** 1 when the attack goes as animated (the right paw, the tail ending at its right), -1 mirrored. */
+    public int side() { return entityData.get(ATTACK) < 0 ? -1 : 1; }
+
+    // --- Where the model is ---
+    /** Where the head is this tick, by the animation under way: blocks to its right, up and ahead. */
+    private Vec3 headOffset() {
+        boolean client = level().isClientSide;
+        int ticks = client ? tickCount - (attack() != 0 ? attackStarted : castStarted) : attack() != 0 ? attackTicks : castTicks;
+        float[] path = switch (attack()) {
+            case BITE -> SauronPaths.BITE; case HORNS -> SauronPaths.HORNS; case CLAW -> SauronPaths.CLAW; case TAIL -> SauronPaths.TAIL; case STOMP -> SauronPaths.STOMP;
+            default -> null;
+        };
+        if (path == null) switch (cast()) {
+            case FLAME -> path = SauronPaths.FLAME; case FIREBALLS -> path = SauronPaths.FIREBALLS; case QUAKE -> path = SauronPaths.QUAKE;
+            case PULL -> path = SauronPaths.PULL; case PUSH -> path = SauronPaths.PUSH; case THUNDER -> path = SauronPaths.THUNDER;
+            case METEORS -> path = SauronPaths.METEORS; case DASH -> path = SauronPaths.DASH;
+            case LEAP -> {
+                boolean landed = client ? leapLanded != 0 : leapImpact > 0;
+                path = landed ? SauronPaths.LEAP_LAND : SauronPaths.LEAP;
+                if (landed) ticks = client ? tickCount - leapLanded : castTicks - leapImpact + LAND_CONTACT;
+            }
+            default -> { path = SauronPaths.BITE; ticks = 0; }
+        }
+        int at = net.minecraft.util.Mth.clamp(ticks, 0, path.length / 3 - 1) * 3;
+        return new Vec3(path[at] * side(), path[at + 1], path[at + 2]);
+    }
+    private void placeParts() {
+        Vec3 at = headOffset();
+        double x = 0, y = 2.2, z = -7.2;
+        if (attack() == TAIL) {
+            int tick = net.minecraft.util.Mth.clamp(level().isClientSide ? tickCount - attackStarted : attackTicks, 0, SauronPaths.TAIL_TIP.length / 3 - 1) * 3;
+            x = SauronPaths.TAIL_TIP[tick] * side(); y = SauronPaths.TAIL_TIP[tick + 1]; z = SauronPaths.TAIL_TIP[tick + 2];
+        }
+        head.place(at.x, at.y - 0.95, at.z);
+        neck.place(at.x * 0.4, (at.y + 2.4) / 2 - 1.1, at.z / 2 + 0.7);
+        tail.place(x * 0.15, 1.65, -2.9);
+        tailMiddle.place(x * 0.5, (y + 2.4) / 2 - 0.75, (z - 2.9) / 2);
+        tailEnd.place(x, y - 0.65, z);
+    }
+    @Override public void aiStep() { super.aiStep(); placeParts(); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 4000)
@@ -104,6 +181,7 @@ public class MadeInSauronEntity extends Monster {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CAST, 0);
+        builder.define(ATTACK, 0);
         builder.define(FROZEN, false);
     }
 
@@ -125,9 +203,12 @@ public class MadeInSauronEntity extends Monster {
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> entityData.get(CAST) == 0) {
-            @Override protected boolean canPerformAttack(LivingEntity target) {
-                return isTimeToAttack() && withinReach(target) && getSensing().hasLineOfSight(target);
+        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> cast() == 0 && attack() == 0 && bracing == 0) {
+            @Override protected void checkAndPerformAttack(LivingEntity target) {
+                if (attackCooldown > 0 || !getSensing().hasLineOfSight(target)) return;
+                int kind = chooseAttack(target);
+                if (kind != 0) startAttack(kind, target);
+                else if (withinReach(target)) turnTo(target, 8);   // too far round for the jaws: it wheels about
             }
         });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 32));
@@ -135,17 +216,184 @@ public class MadeInSauronEntity extends Monster {
     }
 
     private boolean withinReach(LivingEntity target) {
-        return getBoundingBox().inflate(3).intersects(target.getBoundingBox()) && distanceToSqr(target) <= Math.pow(3 + getBbWidth() / 2 + target.getBbWidth() / 2, 2);
+        return flatDistance(target) <= BITE_REACH + target.getBbWidth() / 2 && level(target);
+    }
+    private double flatDistance(Entity entity) { return Math.hypot(entity.getX() - getX(), entity.getZ() - getZ()); }
+    /** Neither over its head nor under its feet. */
+    private boolean level(Entity entity) { return entity.getY() < getY() + 6 && entity.getY() + entity.getBbHeight() > getY() - 1.5; }
+    /** 1 when it is straight ahead of the body, 0 at its side, -1 behind it. */
+    private double ahead(Entity entity) {
+        Vec3 to = entity.position().subtract(position()).multiply(1, 0, 1);
+        return to.lengthSqr() < 1e-4 ? 1 : BodyPart.offset(yBodyRot, 0, 0, 1).dot(to.normalize());
+    }
+    private double toTheRight(Entity entity) { return BodyPart.offset(yBodyRot, 1, 0, 0).dot(entity.position().subtract(position())); }
+    private void turnTo(Entity target, float step) { turn(target, step, 0); }
+    /** Turns so the target ends up {@code round} degrees away from straight ahead. */
+    private void turn(Entity target, float step, float round) {
+        float yaw = (float) (Math.atan2(target.getZ() - getZ(), target.getX() - getX()) * 180 / Math.PI) - 90 + round;
+        setYRot(net.minecraft.util.Mth.approachDegrees(yBodyRot, yaw, step));
+        yBodyRot = getYRot();
+    }
+    private java.util.List<LivingEntity> victims(double range, java.util.function.Predicate<LivingEntity> test) {
+        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range, 1, range), e -> validVictim(e) && level(e) && test.test(e));
+    }
+    /** Everything before it, up to {@code reach} blocks away and no further round than {@code minAhead}. */
+    private java.util.List<LivingEntity> before(double reach, double minAhead) {
+        return victims(reach, e -> flatDistance(e) <= reach + e.getBbWidth() / 2 && (ahead(e) >= minAhead || flatDistance(e) < 1.5));
+    }
+    private Vec3 paws() { return position().add(BodyPart.offset(yBodyRot, 0, 0, 1.6)); }
+    private java.util.List<LivingEntity> underPaws() {
+        Vec3 paws = paws();
+        return victims(STOMP_RADIUS + 2, e -> Math.hypot(e.getX() - paws.x, e.getZ() - paws.z) <= STOMP_RADIUS + e.getBbWidth() / 2);
     }
 
-    @Override public boolean doHurtTarget(Entity target) {
-        level().broadcastEntityEvent(this, (byte) 4);
-        return super.doHurtTarget(target);
+    /** Which attack suits where the target stands, or 0 when none reaches it. */
+    private int chooseAttack(LivingEntity target) {
+        if (!level(target)) return 0;
+        double half = target.getBbWidth() / 2, distance = flatDistance(target), ahead = ahead(target);
+        if (ahead < 0.1 && tailCooldown == 0 && distance <= TAIL_REACH + half) return TAIL;
+        if (stompCooldown == 0 && onGround() && distance <= STOMP_RADIUS + half && ahead > 0 && (underPaws().size() >= 2 || random.nextInt(5) == 0)) return STOMP;
+        if (ahead < 0.6) return 0;
+        if (distance <= CLAW_REACH + half && random.nextInt(5) < 2) return CLAW;
+        if (distance <= BITE_REACH + half) return random.nextInt(5) < 2 ? HORNS : BITE;
+        return 0;
+    }
+    /** Begins a physical attack, on the side its target (if any) is. */
+    void startAttack(int kind, LivingEntity target) {
+        attackTicks = 0;
+        struck.clear();
+        boolean left = (kind == CLAW || kind == TAIL) && target != null && toTheRight(target) < 0;
+        entityData.set(ATTACK, left ? -kind : kind);
+        getNavigation().stop();
+        playSound(kind == STOMP ? SoundEvents.ENDER_DRAGON_GROWL : SoundEvents.RAVAGER_ROAR, 2, kind == STOMP ? 0.8F : 0.6F);
+    }
+    private void tickAttack(ServerLevel server) {
+        int kind = attack(), hit = ATTACK_HIT[kind];
+        attackTicks++;
+        LivingEntity target = getTarget();
+        if (kind == TAIL) {   // it swings its back round to its prey, and does not look at it: the body would follow the head
+            if (target != null && attackTicks < hit - 3) turn(target, 14, 180);
+            setYHeadRot(yBodyRot);
+        } else if (target != null && attackTicks < hit - 1) turnTo(target, 10);
+        if (attackTicks == hit - 2) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2, 0.4F);
+        switch (kind) {
+            case BITE -> {
+                if (attackTicks == hit) {
+                    for (LivingEntity victim : before(BITE_REACH, 0.8)) wound(victim, Vec3.ZERO, 0);
+                    playSound(SoundEvents.EVOKER_FANGS_ATTACK, 2.5F, 0.6F);
+                    Vec3 jaws = headPosition();
+                    server.sendParticles(ParticleTypes.CRIT, jaws.x, jaws.y, jaws.z, 20, 0.6, 0.5, 0.6, 0.3);
+                }
+            }
+            case HORNS -> {   // the horns run them through, then toss them up two ticks later
+                if (attackTicks == hit) for (LivingEntity victim : before(HORNS_REACH, 0.85)) wound(victim, Vec3.ZERO, 0);
+                if (attackTicks == hit + 2) for (Entity victim : struck) if (victim.isAlive()) shove(victim, BodyPart.offset(yBodyRot, 0, 0, 0.7), 1.1);
+            }
+            case CLAW -> {
+                if (attackTicks == hit) {
+                    for (LivingEntity victim : before(CLAW_REACH, 0.35)) if (toTheRight(victim) * side() > -1.3 - victim.getBbWidth() / 2) wound(victim, BodyPart.offset(yBodyRot, -0.5 * side(), 0, 0.4), 0.2);
+                    Vec3 paw = position().add(BodyPart.offset(yBodyRot, 0.9 * side(), 0, 2.6));
+                    server.sendParticles(ParticleTypes.SWEEP_ATTACK, paw.x, paw.y + 0.8, paw.z, 3, 0.7, 0.3, 0.7, 0);
+                    dust(server, paw, 25, 0.8);
+                    playSound(SoundEvents.PLAYER_ATTACK_STRONG, 2, 0.5F);
+                }
+            }
+            case TAIL -> { if (attackTicks >= hit - 2 && attackTicks <= hit + 3) sweepTail(server); }
+            case STOMP -> {
+                if (attackTicks == hit) {
+                    Vec3 paws = paws();
+                    for (LivingEntity victim : underPaws()) wound(victim, victim.position().subtract(paws).multiply(1, 0, 1).normalize().scale(0.8), 0.7);
+                    for (int step = 2; step <= 4; step++) groundRings(server, paws, step, (int) STOMP_RADIUS);
+                    dust(server, paws, 80, 2);
+                    playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.5F); playSound(SoundEvents.GENERIC_EXPLODE.value(), 2, 0.7F);
+                }
+            }
+            default -> { }
+        }
+        if (attackTicks < ATTACK_LENGTH[kind]) return;
+        entityData.set(ATTACK, 0);
+        attackTicks = 0; attackCooldown = 3;
+        if (kind == TAIL) tailCooldown = 40;
+        if (kind == STOMP) stompCooldown = 120;
+    }
+    /** This tick's stretch of the tail's way round behind it: whoever stands in it is hit, once each attack. */
+    private void sweepTail(ServerLevel server) {
+        float[] path = SauronPaths.TAIL_TIP;
+        int at = attackTicks * 3;
+        double from = Math.atan2(path[at - 3] * side(), -path[at - 1]), to = Math.atan2(path[at] * side(), -path[at + 2]);   // 0: straight behind
+        for (LivingEntity victim : victims(TAIL_REACH, e -> flatDistance(e) <= TAIL_REACH + e.getBbWidth() / 2)) {
+            double behind = -ahead(victim) * flatDistance(victim), angle = Math.atan2(toTheRight(victim), behind), margin = 0.25 + (0.8 + victim.getBbWidth() / 2) / Math.max(1.5, flatDistance(victim));
+            if (behind < 0.5 || angle < Math.min(from, to) - margin || angle > Math.max(from, to) + margin || struck.contains(victim)) continue;
+            Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
+            wound(victim, away.add(BodyPart.offset(yBodyRot, side(), 0, 0)).normalize().scale(1.7), 0.5);
+        }
+        Vec3 tip = position().add(BodyPart.offset(yBodyRot, path[at] * side(), path[at + 1], path[at + 2]));
+        server.sendParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 2, 0.6, 0.4, 0.6, 0);
+        server.sendParticles(ParticleTypes.FLAME, tip.x, tip.y, tip.z, 6, 0.4, 0.3, 0.4, 0.02);
+        dust(server, tip, 8, 0.8);
+    }
+    /** Its base damage, once per attack, and the throw that goes with it. */
+    private void wound(LivingEntity victim, Vec3 push, double up) {
+        if (!struck.add(victim)) return;
+        victim.invulnerableTime = 0;
+        if (doHurtTarget(victim) && (up > 0 || push.lengthSqr() > 0)) shove(victim, push, up);
+    }
+    private static void shove(Entity victim, Vec3 push, double up) {
+        victim.push(push.x, up, push.z);
+        victim.hurtMarked = true;
+    }
+    private void dust(ServerLevel server, Vec3 where, int count, double spread) {
+        BlockState ground = server.getBlockState(BlockPos.containing(where.x, getY() - 0.5, where.z));
+        if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), where.x, getY() + 0.2, where.z, count, spread, 0.1, spread, 0.2);
     }
 
+    // --- Client: what the renderer needs to keep the paws where the ground is ---
+    /** When the skill, the attack, the hop or the landing under way began, in ticks of its own life; the leap's landing is 0 until it comes down. */
+    public int castStarted = -100, attackStarted = -100, jumpStarted = -100, landStarted = -100, leapLanded;
+    /** Blocks one turn of each gait covers, measured on the planted paws of the model at 1.3x. */
+    private static final float WALK_STRIDE = 2.09F, RUN_STRIDE = 4.28F;
+    private float stride, strideO, gait, gaitO, pace, paceO, acting, actingO, falling, fallingO;
+    public float stride(float partial) { return strideO + (stride - strideO) * partial; }
+    /** 0 walking, 1 running. */
+    public float gait(float partial) { return gaitO + (gait - gaitO) * partial; }
+    /** 0 standing, 1 on the move. */
+    public float pace(float partial) { return paceO + (pace - paceO) * partial; }
+    /** 1 while an attack or a skill moves the whole body. */
+    public float acting(float partial) { return actingO + (acting - actingO) * partial; }
+    /** 1 off the ground (hopping or falling, not in a skill). */
+    public float falling(float partial) { return fallingO + (falling - fallingO) * partial; }
+    private void clientTick() {
+        strideO = stride; gaitO = gait; paceO = pace; actingO = acting; fallingO = falling;
+        double dx = getX() - xo, dz = getZ() - zo;
+        float moved = (float) Math.sqrt(dx * dx + dz * dz);
+        boolean busy = cast() != 0 || attack() != 0, grounded = onGround() || isNoGravity() || isInWater() || isInLava();
+        if (moved > 3 || cast() == DASH || cast() == LEAP) moved = 0;
+        if (busy || grounded) {
+            if (!busy && airborne >= 5) landStarted = tickCount;
+            airborne = 0;
+        } else if (airborne++ == 0) jumpStarted = getY() - yo > 0.15 ? tickCount : tickCount - 20;   // stepping off a ledge it is already stretched out
+        acting = net.minecraft.util.Mth.approach(acting, busy ? 1 : 0, busy ? 0.34F : 0.2F);
+        falling = net.minecraft.util.Mth.approach(falling, airborne > 2 ? 1 : 0, 0.34F);
+        pace = net.minecraft.util.Mth.approach(pace, Math.min(1, moved / 0.05F), 0.2F);
+        gait = net.minecraft.util.Mth.approach(gait, moved > (gait > 0.5F ? 0.14F : 0.19F) ? 1 : 0, 0.2F);
+        float before = stride;
+        stride += moved / net.minecraft.util.Mth.lerp(gait, WALK_STRIDE, RUN_STRIDE);
+        if (grounded && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) {   // a pair of paws comes down
+            level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 1.6F, 0.6F, false);
+            BlockState ground = level().getBlockState(blockPosition().below());
+            if (!ground.isAir()) for (int i = 0; i < 6; i++)
+                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), getRandomX(0.7), getY() + 0.1, getRandomZ(0.7), 0, 0.1, 0);
+        }
+    }
+    @Override protected void playStepSound(BlockPos pos, BlockState state) { }   // its steps sound when the paws come down
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CAST.equals(key) && cast() != 0) { castStarted = tickCount; leapLanded = 0; }
+        if (ATTACK.equals(key) && attack() != 0) attackStarted = tickCount;
+    }
     @Override public void handleEntityEvent(byte id) {
-        if (id == 4) { attackAnimation.start(tickCount); meleeAnimationTicks = 20; }
-        else if (id == 5) { landAnimation.start(tickCount); landAnimationTicks = 18; }
+        if (id == 5) leapLanded = tickCount;                        // about to touch the ground
+        else if (id == 6) leapLanded = tickCount - LAND_CONTACT;    // it hit something before its time
         else super.handleEntityEvent(id);
     }
 
@@ -154,17 +402,12 @@ public class MadeInSauronEntity extends Monster {
         if (isFrozen()) {   // asleep in the ice: frost drifting off it, nothing else
             setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
             if (level().isClientSide) {
-                idleAnimation.stop();
                 if (random.nextInt(3) == 0) level().addParticle(ParticleTypes.SNOWFLAKE, getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, -0.02, 0);
             } else { setTarget(null); getNavigation().stop(); }
             return;
         }
         if (level().isClientSide) {
-            int cast = entityData.get(CAST);
-            idleAnimation.animateWhen(cast == 0 && !walkAnimation.isMoving(), tickCount);
-            for (int i = 1; i < castAnimations.length; i++) castAnimations[i].animateWhen(cast == i, tickCount);
-            if (--meleeAnimationTicks <= 0) attackAnimation.stop();
-            if (--landAnimationTicks <= 0) landAnimation.stop();
+            clientTick();
             return;
         }
         if (!isAlive()) { pursuitActivity.clear(); return; }
@@ -192,12 +435,31 @@ public class MadeInSauronEntity extends Monster {
         if (tickCount % 20 == 0) acquireTarget(server);
         LivingEntity target = getTarget();
         pursuitActivity.update(this, target);
-        if (entityData.get(CAST) != 0) {
+        if (attackCooldown > 0) attackCooldown--;
+        if (tailCooldown > 0) tailCooldown--;
+        if (stompCooldown > 0) stompCooldown--;
+        if (bracing > 0) { bracing--; getNavigation().stop(); }
+        if (attack() != 0) {
+            getNavigation().stop();
+            if (target != null && attack() != TAIL) getLookControl().setLookAt(target, 30, 30);
+            tickAttack(server);
+            return;
+        }
+        if (cast() != 0) {
+            airborne = 0;
             getNavigation().stop();
             if (target != null) getLookControl().setLookAt(target, 30, 30);
             tickCast(server, target);
             return;
         }
+        if (onGround() || isNoGravity() || isInWater() || isInLava()) {
+            if (airborne >= 5) {   // it lands with its whole weight and braces before moving on
+                bracing = 12;
+                dust(server, position(), 60, 2);
+                playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.5F);
+            }
+            airborne = 0;
+        } else airborne++;
         if (target == null || !target.isAlive() || isNoAi()) return;
         if (tickCount % 20 == 0) {
             boolean stuck = position().distanceToSqr(previousPosition) < 0.5;
@@ -206,7 +468,7 @@ public class MadeInSauronEntity extends Monster {
             else unreachableTicks = Math.max(0, unreachableTicks - 20);
             previousPosition = position();
         }
-        if (tickCount % 10 == 0 && globalCooldown == 0) chooseAbility(target);
+        if (tickCount % 10 == 0 && globalCooldown == 0 && bracing == 0) chooseAbility(target);
         if (tickCount % 100 == 0) recentDamage = 0;
     }
 
@@ -241,6 +503,8 @@ public class MadeInSauronEntity extends Monster {
             begin(FIREBALLS, 160);
         } else if (distance <= 24 && hasLineOfSight(target) && ready(FLAME) && random.nextFloat() < 0.45F) {
             begin(FLAME, 120);
+        } else if (distance >= 9 && distance <= 24 && onGround() && Math.abs(target.getY() - getY()) < 3 && hasLineOfSight(target) && ready(DASH) && random.nextFloat() < 0.5F) {
+            begin(DASH, 160);
         }
     }
 
@@ -248,7 +512,9 @@ public class MadeInSauronEntity extends Monster {
 
     void begin(int ability, int cooldown) {
         entityData.set(CAST, ability);
-        castTicks = 0;
+        entityData.set(ATTACK, 0);
+        castTicks = 0; leapImpact = 0; landingCalled = false; dashStep = Vec3.ZERO;
+        struck.clear();
         cooldowns[ability] = cooldown;
         // Both gap-closing alternatives share a cooldown; neither can chain immediately into the other.
         if (ability == PULL || ability == LEAP) {
@@ -262,31 +528,65 @@ public class MadeInSauronEntity extends Monster {
     private void tickCast(ServerLevel server, LivingEntity target) {
         int ability = entityData.get(CAST);
         castTicks++;
+        if (target != null && !target.isAlive()) target = null;
+        aim(ability, target);
         Vec3 head = headPosition();
         server.sendParticles(ParticleTypes.FLAME, head.x, head.y, head.z, 5, 0.4, 0.3, 0.4, 0.02);
         castEffects(server, ability, target, head);
-        // Once airborne, finish the jump even if its original target dies or disappears.
-        if (ability == LEAP && leapStart != null) { tickLeap(server); return; }
-        if (target == null || !target.isAlive()) { endCast(); return; }
+        // The animation always plays to its end, even if the prey dies or disappears half way.
         switch (ability) {
-            case FLAME -> { if (castTicks >= 20 && castTicks <= 60 && castTicks % 4 == 0) flamethrower(server, target); }
-            case FIREBALLS -> { if (castTicks == 25) fireballs(server, target); }
-            case QUAKE -> { if (castTicks == 40) quake(server); }
-            case PULL -> { if (castTicks == 20 && distanceTo(target) <= 125) flights.put(target.getUUID(), new GravityFlight(true, target.position(), Vec3.ZERO, 100)); }
-            case LEAP -> { if (castTicks == 20) launchLeap(target); }
+            case FLAME -> { if (castTicks >= FLAME_START && castTicks <= FLAME_END && castTicks % 2 == 0) flamethrower(server, target); }
+            case FIREBALLS -> { if (target != null && on(SPITS, castTicks)) fireballs(server, target, castTicks == SPITS[2] ? 3 : 1); }
+            case QUAKE -> {
+                if (on(QUAKE_STEPS, castTicks)) tremor(server);
+                if (castTicks == QUAKE_HIT) quake(server);
+            }
+            case PULL -> { if (castTicks == PULL_HIT && target != null && distanceTo(target) <= 125) flights.put(target.getUUID(), new GravityFlight(true, target.position(), Vec3.ZERO, 100)); }
             case PUSH -> {
-                if (castTicks == 20) {
+                if (castTicks == PUSH_HIT && target != null) {
                     strike(target, Config.SAURON.skill("gravity_push"));
                     Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1).normalize();
                     if (direction.lengthSqr() < 0.1) direction = getLookAngle().multiply(1, 0, 1).normalize();
                     flights.put(target.getUUID(), new GravityFlight(false, target.position(), direction, 100));
                 }
             }
-            case THUNDER -> { if (castTicks == 30) thunder(server); }
-            case METEORS -> { if (castTicks >= 30 && castTicks <= 110 && castTicks % 10 == 0) meteor(server, target); }
+            case THUNDER -> { if (castTicks == THUNDER_HIT) thunder(server); }
+            case METEORS -> { if (target != null && on(METEOR_CALLS, castTicks)) for (int i = 0; i < 2; i++) meteor(server, target); }
+            case LEAP -> {
+                if (leapStart != null) tickLeap(server);
+                else if (leapImpact == 0) { if (castTicks >= LEAP_LAUNCH) { if (target == null) endCast(); else launchLeap(target); } }
+                else if (castTicks - leapImpact >= LEAP_RECOVERY) endCast();
+            }
+            case DASH -> tickDash(server, target);
         }
-        int duration = ability == FLAME ? 65 : ability == METEORS ? 120 : ability == QUAKE ? 50 : 40;
-        if (castTicks >= duration) endCast();
+        if (castTicks >= CAST_LENGTH[ability]) endCast();
+    }
+    private static boolean on(int[] beats, int tick) { for (int beat : beats) if (beat == tick) return true; return false; }
+    /** It turns to its prey while it prepares a skill; breathing fire it turns slowly, and it never turns in the air. */
+    private void aim(int ability, LivingEntity target) {
+        if (target == null || leapStart != null || leapImpact > 0 || ability == DASH && castTicks > DASH_LAUNCH) return;
+        turnTo(target, ability == DASH || ability == LEAP ? 14 : ability == FLAME && castTicks >= FLAME_START ? 1.5F : 6);
+    }
+    /** Each of the two stamps before the quake makes the ground jump: no damage, but whoever is near loses their footing. */
+    private void tremor(ServerLevel server) {
+        for (LivingEntity victim : victims(8, e -> e.onGround() && flatDistance(e) <= 8)) shove(victim, Vec3.ZERO, 0.4);
+    }
+    /** The dash: it crouches, springs at its prey head down, and whatever it runs into takes its base damage and is thrown ahead. */
+    private void tickDash(ServerLevel server, LivingEntity target) {
+        if (castTicks == DASH_LAUNCH) {
+            double distance = target == null ? 8 : Math.max(5, Math.min(18, flatDistance(target) - 3.5));
+            dashStep = BodyPart.offset(yBodyRot, 0, 0, distance / (DASH_LAND - DASH_LAUNCH - 1));
+            playSound(SoundEvents.ENDER_DRAGON_FLAP, 3, 0.8F);
+            dust(server, position(), 40, 1.5);
+        }
+        if (castTicks >= DASH_LAUNCH && castTicks < DASH_LAND - 1) setDeltaMovement(dashStep.x, Math.min(0, getDeltaMovement().y), dashStep.z);
+        else if (castTicks == DASH_LAND - 1) setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
+        if (castTicks > DASH_LAUNCH && castTicks <= DASH_LAND) {
+            for (LivingEntity victim : before(5.8, 0.5)) wound(victim, BodyPart.offset(yBodyRot, 0, 0, 1.6), 0.5);
+            server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.5, getZ(), 12, 1.2, 0.8, 1.2, 0.03);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 4, 1.2, 0.5, 1.2, 0.02);
+        }
+        if (castTicks == DASH_LAND) { dust(server, position(), 60, 1.8); playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.6F); }
     }
 
     // --- Visual feedback ---
@@ -319,52 +619,60 @@ public class MadeInSauronEntity extends Monster {
     }
 
     /**
-     * Each skill builds up and releases with its own effects, in step with its animation: the flamethrower's inhale,
-     * the fireballs charging in the jaws, the ground cracking before the quake and shockwaves after it, the blue sphere of
-     * the gravity pull and the red one of the push, the storm gathering before the thunder, a column of fire calling
-     * the meteors, and the leap's crouch, take-off and flaming trail.
+     * Each skill builds up and releases with its own effects, on the beats of its animation: the flamethrower's inhale, each
+     * fireball swelling in the jaws before it is spat, the two stamps and the shockwaves of the quake, blue gravity sucked into
+     * its open mouth, the red sphere of the push as its head snaps up, the storm called by the roar and brought down with
+     * its head, a column of fire at each call for meteors, and the leap's crouch, take-off, flaming trail and roar.
      */
     private void castEffects(ServerLevel server, int ability, LivingEntity target, Vec3 head) {
         Vec3 core = core(), feet = position();
         switch (ability) {
             case FLAME -> {
-                if (castTicks < 20) { stream(server, ParticleTypes.SMOKE, head, 3, 4, true, 0.25); stream(server, EMBER, head, 2.5, 3, true, 0.2); }
+                if (castTicks < FLAME_START - 2) { stream(server, ParticleTypes.SMOKE, head, 3, 4, true, 0.25); stream(server, EMBER, head, 2.5, 3, true, 0.2); }
                 if (castTicks == 2) playSound(SoundEvents.BLAZE_AMBIENT, 3, 0.4F);
-                if (castTicks == 20) { playSound(SoundEvents.ENDER_DRAGON_SHOOT, 4, 0.6F); server.sendParticles(ParticleTypes.EXPLOSION, head.x, head.y, head.z, 1, 0, 0, 0, 0); }
-                if (castTicks > 20 && castTicks <= 60) {
+                if (castTicks == FLAME_START - 1) { playSound(SoundEvents.ENDER_DRAGON_SHOOT, 4, 0.6F); server.sendParticles(ParticleTypes.EXPLOSION, head.x, head.y, head.z, 1, 0, 0, 0, 0); }
+                if (castTicks >= FLAME_START && castTicks <= FLAME_END) {
                     server.sendParticles(ParticleTypes.LAVA, head.x, head.y, head.z, 2, 0.3, 0.2, 0.3, 0);
                     if (castTicks % 8 == 0) playSound(SoundEvents.FIRECHARGE_USE, 3, 0.6F);
                 }
             }
             case FIREBALLS -> {
-                if (castTicks >= 4 && castTicks < 25) {   // a ball of fire swelling in the jaws
-                    double r = 0.4 + castTicks * 0.04;
+                int next = castTicks <= SPITS[0] ? SPITS[0] : castTicks <= SPITS[1] ? SPITS[1] : SPITS[2], left = next - castTicks;
+                if (castTicks >= 4 && left > 0) {   // a ball of fire swelling in the jaws before each spit
+                    double r = 1.1 - Math.min(9, left) * 0.09;
                     for (int i = 0; i < 6; i++) {
                         double a = (castTicks * 0.6 + i * Math.PI / 3);
                         server.sendParticles(ParticleTypes.FLAME, head.x + Math.cos(a) * r, head.y + Math.sin(a * 0.7) * r, head.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
                     }
-                    if (castTicks % 6 == 0) playSound(SoundEvents.BLAZE_BURN, 2, 0.7F);
+                    if (left == 5) playSound(SoundEvents.BLAZE_BURN, 2, 0.7F);
                 }
-                if (castTicks == 25) { server.sendParticles(ParticleTypes.EXPLOSION, head.x, head.y, head.z, 2, 0.4, 0.4, 0.4, 0); stream(server, ParticleTypes.FLAME, head, 0, 30, false, 0.4); }
+                if (left == 0) { server.sendParticles(ParticleTypes.EXPLOSION, head.x, head.y, head.z, 2, 0.4, 0.4, 0.4, 0); stream(server, ParticleTypes.FLAME, head, 0, 20, false, 0.4); }
             }
             case QUAKE -> {
-                if (castTicks >= 10 && castTicks < 40 && castTicks % 3 == 0) {   // the ground cracks and smokes under it
-                    BlockState ground = server.getBlockState(blockPosition().below());
-                    if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), feet.x, feet.y + 0.2, feet.z, 20, 3, 0.1, 3, 0.15);
+                if (on(QUAKE_STEPS, castTicks)) {   // one paw, then the other
+                    Vec3 paw = position().add(BodyPart.offset(yBodyRot, castTicks == QUAKE_STEPS[0] ? 0.9 : -0.9, 0, 1.8));
+                    dust(server, paw, 60, 1.2);
+                    ring(server, ParticleTypes.LARGE_SMOKE, paw, 4, 24, 0.1);
+                    playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.5F);
+                }
+                if (castTicks >= 28 && castTicks < QUAKE_HIT && castTicks % 3 == 0) {   // rearing up, the ground cracks and smokes under it
+                    dust(server, feet, 20, 3);
                     server.sendParticles(ParticleTypes.LAVA, feet.x, feet.y + 0.3, feet.z, 3, 3, 0.1, 3, 0);
                 }
-                if (castTicks == 10) playSound(SoundEvents.WARDEN_DIG, 4, 0.5F);
+                if (castTicks == 28) playSound(SoundEvents.WARDEN_DIG, 4, 0.5F);
+                if (castTicks == 36) playSound(SoundEvents.ENDER_DRAGON_GROWL, 4, 0.6F);
                 Vec3 epicentre = quakeCenter == null ? feet : Vec3.atBottomCenterOf(quakeCenter);
-                if (castTicks >= 40 && castTicks <= 48 && castTicks % 2 == 0) groundRings(server, epicentre, (castTicks - 38) / 2, QUAKE_RADIUS);
-                if (castTicks == 40) { server.sendParticles(ParticleTypes.FLASH, epicentre.x, epicentre.y + 1, epicentre.z, 1, 0, 0, 0, 0); playSound(SoundEvents.WARDEN_SONIC_BOOM, 4, 0.5F); }
+                if (castTicks >= QUAKE_HIT && castTicks <= QUAKE_HIT + 8 && castTicks % 2 == 0) groundRings(server, epicentre, (castTicks - QUAKE_HIT + 2) / 2, QUAKE_RADIUS);
+                if (castTicks == QUAKE_HIT) { server.sendParticles(ParticleTypes.FLASH, epicentre.x, epicentre.y + 1, epicentre.z, 1, 0, 0, 0, 0); playSound(SoundEvents.WARDEN_SONIC_BOOM, 4, 0.5F); }
             }
             case PULL -> {
-                if (castTicks < 20) {   // blue gravity gathering into the chest
-                    stream(server, BLUE_GRAVITY, core, 7 - castTicks * 0.2, 10, true, 0.45);
-                    stream(server, ParticleTypes.SOUL_FIRE_FLAME, core, 5, 3, true, 0.3);
-                    if (castTicks % 5 == 1) playSound(SoundEvents.BEACON_AMBIENT, 3, 0.5F + castTicks * 0.04F);
+                if (castTicks >= 6 && castTicks < PULL_HIT) {   // blue gravity sucked into its open mouth
+                    stream(server, BLUE_GRAVITY, head, 7 - castTicks * 0.12, 10, true, 0.45);
+                    stream(server, ParticleTypes.SOUL_FIRE_FLAME, head, 5, 3, true, 0.3);
+                    if (castTicks % 5 == 1) playSound(SoundEvents.BEACON_AMBIENT, 3, 0.5F + castTicks * 0.03F);
+                    if (target != null && castTicks % 4 == 0) stream(server, BLUE_GRAVITY, target.position().add(0, target.getBbHeight() / 2, 0), 1.5, 6, true, 0.2);
                 }
-                if (castTicks == 20) {
+                if (castTicks == PULL_HIT) {
                     sphere(server, core, 11, PULL_COLOR, 18);
                     stream(server, BLUE_GRAVITY, core, 0, 80, false, 0.9);
                     playSound(SoundEvents.WARDEN_SONIC_CHARGE, 4, 0.6F); playSound(SoundEvents.ENDERMAN_TELEPORT, 3, 0.4F);
@@ -376,12 +684,12 @@ public class MadeInSauronEntity extends Monster {
                 }
             }
             case PUSH -> {
-                if (castTicks < 20) {   // red gravity condensing in front of the chest
+                if (castTicks < PUSH_HIT) {   // red gravity condensing in front of the chest
                     stream(server, RED_GRAVITY, core, 6 - castTicks * 0.18, 10, true, 0.45);
                     stream(server, ParticleTypes.FLAME, core, 4, 3, true, 0.3);
                     if (castTicks % 5 == 1) playSound(SoundEvents.BEACON_AMBIENT, 3, 1.2F + castTicks * 0.03F);
                 }
-                if (castTicks == 20) {
+                if (castTicks == PUSH_HIT) {
                     sphere(server, core, 13, PUSH_COLOR, 18);
                     stream(server, RED_GRAVITY, core, 0, 100, false, 1.2);
                     stream(server, ParticleTypes.FLAME, core, 0, 50, false, 0.9);
@@ -391,12 +699,14 @@ public class MadeInSauronEntity extends Monster {
                 }
             }
             case THUNDER -> {
-                if (castTicks >= 6 && castTicks < 30) {   // a storm gathering over its back
+                if (castTicks >= 8 && castTicks < THUNDER_HIT) {   // the roar at the sky gathers a storm over its back
                     server.sendParticles(ParticleTypes.ELECTRIC_SPARK, core.x, core.y + 2, core.z, 8, 2.5, 2, 2.5, 0.3);
                     server.sendParticles(ParticleTypes.LARGE_SMOKE, core.x, core.y + 6, core.z, 3, 3, 0.5, 3, 0.01);
                 }
                 if (castTicks == 8) playSound(SoundEvents.LIGHTNING_BOLT_THUNDER, 2, 0.4F);
-                if (castTicks == 30) server.sendParticles(ParticleTypes.FLASH, core.x, core.y + 3, core.z, 1, 0, 0, 0, 0);
+                if (castTicks == 19) playSound(SoundEvents.ENDER_DRAGON_GROWL, 4, 0.5F);
+                if (castTicks > 18 && castTicks < 38) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, head.x, head.y + 1, head.z, 0, 0, 1.5, 0, 1);
+                if (castTicks == THUNDER_HIT) server.sendParticles(ParticleTypes.FLASH, core.x, core.y + 3, core.z, 1, 0, 0, 0, 0);
             }
             case METEORS -> {
                 if (castTicks % 2 == 0) {   // a column of fire and ash rising from its jaws to the sky
@@ -404,14 +714,15 @@ public class MadeInSauronEntity extends Monster {
                     server.sendParticles(ParticleTypes.LAVA, head.x, head.y, head.z, 1, 0.3, 0.3, 0.3, 0);
                     server.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, head.x, head.y + 1, head.z, 0, 0, 0.25, 0, 1);
                 }
-                if (castTicks >= 30 && castTicks <= 110 && castTicks % 10 == 0) { server.sendParticles(ParticleTypes.FLASH, head.x, head.y + 2, head.z, 1, 0, 0, 0, 0); playSound(SoundEvents.BLAZE_SHOOT, 3, 0.5F); }
+                if (on(METEOR_CALLS, castTicks)) { dust(server, paws(), 40, 1); server.sendParticles(ParticleTypes.FLASH, head.x, head.y + 2, head.z, 1, 0, 0, 0, 0); playSound(SoundEvents.BLAZE_SHOOT, 3, 0.5F); }
             }
             case LEAP -> {
-                if (leapStart == null && castTicks < 20) {   // dust and smoke kicked up by the crouch
+                if (leapImpact == 0 && castTicks < LEAP_LAUNCH) {   // dust and smoke kicked up by the crouch
                     BlockState ground = server.getBlockState(blockPosition().below());
                     if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), feet.x, feet.y + 0.2, feet.z, 8, 2, 0.1, 2, 0.1);
                     server.sendParticles(ParticleTypes.SMOKE, feet.x, feet.y + 0.3, feet.z, 4, 2, 0.1, 2, 0.02);
                 }
+                if (leapImpact > 0 && castTicks == leapImpact + 19) playSound(SoundEvents.ENDER_DRAGON_GROWL, 5, 0.55F);   // it roars over what is left
                 if (leapStart != null) {
                     server.sendParticles(ParticleTypes.FLAME, feet.x, feet.y + 1, feet.z, 10, 1.2, 0.6, 1.2, 0.02);
                     server.sendParticles(ParticleTypes.LARGE_SMOKE, feet.x, feet.y + 1, feet.z, 3, 1, 0.5, 1, 0.01);
@@ -455,16 +766,16 @@ public class MadeInSauronEntity extends Monster {
         hurtMarked = true;
         fallDistance = 0;
         server.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 10, 1.5, 0.3, 1.5, 0.03);
+        if (!landingCalled && leapFlightTicks == LEAP_FLIGHT_DURATION - LAND_CONTACT) { landingCalled = true; level().broadcastEntityEvent(this, (byte) 5); }
         boolean landed = leapFlightTicks > LEAP_FLIGHT_DURATION / 2 && (onGround() || verticalCollision);
         boolean hitWall = leapFlightTicks > 3 && horizontalCollision;
         if (landed || hitWall || leapFlightTicks >= LEAP_FLIGHT_DURATION) {
             BlockPos center = blockPosition();
             stopLeap();
-            level().broadcastEntityEvent(this, (byte) 5);
+            leapImpact = castTicks;
+            if (!landingCalled || leapFlightTicks < LEAP_FLIGHT_DURATION - 1) level().broadcastEntityEvent(this, (byte) 6);
             for (int step = 1; step <= 4; step++) groundRings(server, Vec3.atBottomCenterOf(center), step, LEAP_RADIUS);
             areaImpact(server, center, LEAP_RADIUS, Config.SAURON.skill("devastating_leap"));
-            endCast();
-            return;
         }
     }
 
@@ -478,44 +789,41 @@ public class MadeInSauronEntity extends Monster {
         hurtMarked = true;
     }
 
-    private void endCast() { entityData.set(CAST, 0); globalCooldown = 30; }
+    private void endCast() { entityData.set(CAST, 0); leapImpact = 0; globalCooldown = 20; attackCooldown = 0; }
 
-    /**
-     * Center of the model's head in world space. The neck pivot sits 23 px in front of and 37 px above the
-     * model origin, and the skull extends about 6 px further forward and 4 px up, all at the renderer's 2.5x scale.
-     * The neck follows the body yaw; the skull follows the head yaw.
-     */
+    /** The middle of the model's head in the world, wherever the animation under way has it. */
     Vec3 headPosition() {
-        double pixel = 2.5 / 16;
-        Vec3 neck = Vec3.directionFromRotation(0, yBodyRot).scale(23 * pixel).add(0, 37 * pixel, 0);
-        Vec3 skull = Vec3.directionFromRotation(0, yHeadRot).scale(6 * pixel).add(0, 4 * pixel, 0);
-        return position().add(neck).add(skull);
+        Vec3 at = headOffset();
+        return position().add(BodyPart.offset(yBodyRot, at.x, at.y, at.z));
     }
+    /** The open jaws, {@code turn} degrees to the right of the body's heading. */
+    private Vec3 mouth(float turn) { return headPosition().add(BodyPart.offset(yBodyRot + turn, 0, -0.2, 1)); }
 
-    private Vec3 mouth(LivingEntity target) {
-        Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1).normalize();
-        return position().add(0, 6.5, 0).add(direction.scale(5.5));
-    }
-
+    /** One pulse of the breath: it goes where the snout points, so it sweeps from side to side with the head and widens as it goes. */
     private void flamethrower(ServerLevel server, LivingEntity target) {
-        Vec3 origin = mouth(target);
-        Vec3 direction = target.getEyePosition().subtract(origin).normalize();
+        float turn = SauronPaths.FLAME_AIM[Math.min(castTicks, SauronPaths.FLAME_AIM.length - 1)];
+        Vec3 origin = mouth(turn), direction = BodyPart.offset(yBodyRot + turn, 0, 0, 1);
+        if (target != null) {
+            Vec3 to = target.getBoundingBox().getCenter().subtract(origin);
+            direction = direction.add(0, Math.max(-3, Math.min(3, to.y / Math.max(1, to.horizontalDistance()))), 0).normalize();
+        }
         Vec3 end = origin;
         for (int i = 0; i <= 48; i++) {
             Vec3 point = origin.add(direction.scale(i * 0.5));
             BlockPos pos = BlockPos.containing(point);
             if (!server.hasChunkAt(pos)) break;
-            server.sendParticles(ParticleTypes.FLAME, point.x, point.y, point.z, 4, 0.7, 0.7, 0.7, 0.025);
+            double spread = 0.25 + i * 0.02;
+            server.sendParticles(ParticleTypes.FLAME, point.x, point.y, point.z, 3, spread, spread, spread, 0.025);
             ignite(server, pos);
             end = point;
             if (server.getBlockState(pos).isSolidRender(server, pos)) break;
         }
         Vec3 segment = end.subtract(origin);
         double lengthSq = segment.lengthSqr();
-        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(2), this::validVictim)) {
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(4), this::validVictim)) {
             Vec3 center = victim.getBoundingBox().getCenter();
             double t = lengthSq == 0 ? 0 : Math.max(0, Math.min(1, center.subtract(origin).dot(segment) / lengthSq));
-            if (center.distanceToSqr(origin.add(segment.scale(t))) <= Math.pow(1.5 + victim.getBbWidth() / 2, 2)) {
+            if (center.distanceToSqr(origin.add(segment.scale(t))) <= Math.pow(1.5 + t * Math.sqrt(lengthSq) / 16 + victim.getBbWidth() / 2, 2)) {
                 strike(victim, Config.SAURON.skill("flamethrower"));
                 victim.igniteForSeconds(8);
                 ignite(server, victim.blockPosition());
@@ -524,12 +832,13 @@ public class MadeInSauronEntity extends Monster {
         }
     }
 
-    void fireballs(ServerLevel server, LivingEntity target) {
-        Vec3 mouth = mouth(target);
+    /** One spit: a single fireball, or a fan of them three blocks apart. */
+    void fireballs(ServerLevel server, LivingEntity target, int count) {
+        Vec3 mouth = mouth(0);
         Vec3 forward = target.position().subtract(position()).multiply(1, 0, 1).normalize();
         if (forward.lengthSqr() < 0.1) forward = new Vec3(0, 0, 1);
         Vec3 sideways = new Vec3(-forward.z, 0, forward.x);
-        for (int i = 0, count = 3 + random.nextInt(3); i < count; i++) {
+        for (int i = 0; i < count; i++) {
             // Fan out the spawn positions instead of overlapping all projectile hitboxes.
             Vec3 origin = mouth.add(sideways.scale((i - (count - 1) / 2.0) * FIREBALL_SPACING));
             Vec3 direction = target.getEyePosition().subtract(origin).normalize()
@@ -719,7 +1028,7 @@ public class MadeInSauronEntity extends Monster {
             leapWasNoGravity = leap.getBoolean("WasNoGravity");
             setNoGravity(true);
             entityData.set(CAST, LEAP);
-            castTicks = 20 + leapFlightTicks;
+            castTicks = LEAP_LAUNCH + leapFlightTicks;
         }
         adaptations.clear();
         CompoundTag savedAdaptations = tag.getCompound("Adaptations");

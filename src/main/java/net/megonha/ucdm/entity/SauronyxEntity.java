@@ -151,7 +151,7 @@ public class SauronyxEntity extends Monster {
     }
     /** Jungles and plains, at night, on the surface. */
     public static boolean canSpawn(EntityType<SauronyxEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putInt("Variant", variant()); }

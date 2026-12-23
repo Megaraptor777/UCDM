@@ -87,6 +87,20 @@ public class SagekiEntity extends Monster implements BloodCaster {
     // --- client animation clocks (ticks when each started) ---
     public final AnimationState deathAnimation = new AnimationState();
     public int castStarted, lastCast, meleeStarted = -100, meleeKind, flagsChanged = -100, lastFlags;
+    /** Client: when his leap touched the ground (0: still in the air), and when his last rush ended. */
+    public int leapLanded, rushEnded = -100;
+    /** Blocks his feet cover in one cycle of each gait of the model (measured on the planted paws, at his scale). */
+    private static final float WALK_STRIDE = 1.78F, RUN_STRIDE = 3.81F, RUSH_STRIDE = 4.2F;
+    // Client: cycles walked, how much he is running (0 walk, 1 run), moving at all, and flying; wing beats. All from the distance he really covers.
+    private float stride, strideO, gait, gaitO, pace, paceO, flight, flightO, flap, flapO, rushStride, rushStrideO, haste, hasteO;
+    public float stride(float partial) { return Mth.lerp(partial, strideO, stride); }
+    public float gait(float partial) { return Mth.lerp(partial, gaitO, gait); }
+    public float pace(float partial) { return Mth.lerp(partial, paceO, pace); }
+    public float flight(float partial) { return Mth.lerp(partial, flightO, flight); }
+    public float flap(float partial) { return Mth.lerp(partial, flapO, flap); }
+    public float rushStride(float partial) { return Mth.lerp(partial, rushStrideO, rushStride); }
+    /** 1 at supersonic speed. */
+    public float haste(float partial) { return Mth.lerp(partial, hasteO, haste); }
 
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
@@ -110,6 +124,13 @@ public class SagekiEntity extends Monster implements BloodCaster {
     /** The floor inside the sphere turns to nether wart, spreading out from him; the spikes rise from random spots of it. */
     private final List<BlockPos> floorToCover = new ArrayList<>(), domainFloor = new ArrayList<>();
     private int floorLaid, domainSpikeTimer;
+    /** Every Sageki whose domain stands (server side): what a bloodbone block asks to know if it is still held. */
+    private static final java.util.Set<SagekiEntity> OPEN_DOMAINS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    /** Whether {@code pos} belongs to a domain that is open, wherever inside (or outside) it he may have gone. */
+    static boolean holdsShell(Level level, BlockPos pos) {
+        for (SagekiEntity sageki : OPEN_DOMAINS) if (sageki.level() == level && !sageki.isRemoved() && sageki.domainShell.containsKey(pos)) return true;
+        return false;
+    }
 
     public SagekiEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level); setPersistenceRequired(); xpReward = 1500; Config.initialize(this);
@@ -230,8 +251,29 @@ public class SagekiEntity extends Monster implements BloodCaster {
         if (globalCooldown > 0 || tickCount % 10 != 0 || flag(PUDDLE)) return;
         if (BossTargeting.validVictim(this, target)) chooseAbility(server, target);
     }
+    /** Every step of the animation is a step on the ground: the gait advances with the distance covered, whatever his speed. */
+    private void trackStride() {
+        strideO = stride; gaitO = gait; paceO = pace; flightO = flight; flapO = flap; rushStrideO = rushStride; hasteO = haste;
+        double dx = getX() - xo, dz = getZ() - zo;
+        float moved = (float) Math.sqrt(dx * dx + dz * dz);
+        boolean flying = flag(FLYING);
+        if (moved > 3 && !flying) moved = 0;   // a portal is not a stride
+        flight = Mth.approach(flight, flying ? 1 : 0, 0.15F);
+        haste = Mth.approach(haste, flag(SUPERSONIC) ? 1 : 0, 0.1F);
+        flap += (1.2F + haste) / 20F;
+        if (flying) moved = 0;
+        pace = Mth.approach(pace, Math.min(1, moved / 0.06F), 0.2F);
+        gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.12F : 0.17F) ? 1 : 0, 0.2F);
+        stride += moved / Mth.lerp(gait, WALK_STRIDE, RUN_STRIDE);
+        rushStride += moved / RUSH_STRIDE;
+    }
     private void clientTick() {
-        if (cast() != lastCast) { lastCast = cast(); castStarted = tickCount; }
+        if (cast() != lastCast) {
+            if (lastCast == RUSH) rushEnded = tickCount;
+            lastCast = cast(); castStarted = tickCount; leapLanded = 0;
+        }
+        if (cast() == LEAP && leapLanded == 0 && tickCount - castStarted > LEAP_LAUNCH + 3 && onGround()) leapLanded = tickCount;
+        trackStride();
         byte flags = entityData.get(FLAGS);
         if ((flags & PUDDLE) != (lastFlags & PUDDLE)) flagsChanged = tickCount;
         lastFlags = flags;
@@ -276,7 +318,7 @@ public class SagekiEntity extends Monster implements BloodCaster {
     void holdAbilities(int ticks) { globalCooldown = ticks; }
     void begin(int ability, int cooldown) {
         if (flag(PUDDLE)) return;   // as a pool of blood he can only flee and dodge: no special skill
-        entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = cooldown;
+        entityData.set(CAST, ability); castTicks = 0; leapRecovery = 0; cooldowns[ability] = cooldown;
         if (ability != TRANSFIGURE) castTarget = getTarget() == null ? null : getTarget().getUUID();
         chosen.clear(); actions.clear(); rushed.clear(); castPoint = null; slashDirection = null;
         if (!flag(FLYING)) { getNavigation().stop(); setDeltaMovement(0, getDeltaMovement().y, 0); }
@@ -844,7 +886,7 @@ public class SagekiEntity extends Monster implements BloodCaster {
         if (castTicks >= 40) endCast();
     }
 
-    // --- Final Act: Ideal Form ---
+    // --- Final Act: Ideal Form (its shell is also restored where something turned it, or the floor, to air) ---
     private void openDomain(ServerLevel server) {
         domainCenter = Vec3.atCenterOf(BlockPos.containing(position().add(0, 1, 0)));   // on a block centre, so the sphere is symmetric
         domainShell.clear(); shellToClose.clear(); shellLaid = 0;
@@ -861,7 +903,7 @@ public class SagekiEntity extends Monster implements BloodCaster {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, 0, r)))   // the ground under him: solid blocks open to the air, inside the shell
             if (pos.getCenter().distanceTo(domainCenter) < r - 0.5 && floorCandidate(server, pos)) floorToCover.add(pos.immutable());
         floorToCover.sort(java.util.Comparator.comparingDouble(pos -> Math.hypot(pos.getX() + 0.5 - domainCenter.x, pos.getZ() + 0.5 - domainCenter.z)));
-        setFlag(DOMAIN_OPEN, true); domainTicks = DOMAIN_TICKS;
+        setFlag(DOMAIN_OPEN, true); domainTicks = DOMAIN_TICKS; OPEN_DOMAINS.add(this);
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
         float bonus = skill("domain_bonus_percent") / 100F;
         if (speed != null && !speed.hasModifier(DOMAIN_SPEED)) speed.addTransientModifier(new AttributeModifier(DOMAIN_SPEED, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -948,12 +990,13 @@ public class SagekiEntity extends Monster implements BloodCaster {
         if (domainTicks % 4 == 0) server.sendParticles(BloodPoolEntity.BLACK_BLOOD, domainCenter.x, domainCenter.y, domainCenter.z, 10, DOMAIN_RADIUS * 0.4, DOMAIN_RADIUS * 0.3, DOMAIN_RADIUS * 0.4, 0.02);
     }
     private void closeDomain(ServerLevel server) {
+        OPEN_DOMAINS.remove(this);
         BlockState shell = UCDM.BLOODBONE.get().defaultBlockState();
         for (var entry : domainShell.entrySet()) {   // the shell and the nether wart floor go back to what they were
             BlockPos pos = entry.getKey();
             if (!server.hasChunkAt(pos)) continue;
             BlockState now = server.getBlockState(pos);
-            if (now.is(shell.getBlock()) || now.is(Blocks.NETHER_WART_BLOCK)) server.setBlock(pos, entry.getValue(), Block.UPDATE_ALL);
+            if (now.is(shell.getBlock()) || now.is(Blocks.NETHER_WART_BLOCK) || now.isAir()) server.setBlock(pos, entry.getValue(), Block.UPDATE_ALL);
         }
         if (domainCenter != null) {
             server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, shell), domainCenter.x, domainCenter.y, domainCenter.z, 300, DOMAIN_RADIUS * 0.6, DOMAIN_RADIUS * 0.6, DOMAIN_RADIUS * 0.6, 0.2);
@@ -965,11 +1008,15 @@ public class SagekiEntity extends Monster implements BloodCaster {
     }
 
     // --- Rush and Leap (his own animations) ---
+    public static final int RUSH_LAUNCH = 8, LEAP_LAUNCH = 12, LEAP_RECOVERY = 14;
+    /** Blocks per tick of the rush: as fast as his gallop can still be followed. */
+    private static final double RUSH_SPEED = 0.95;
+    private int leapRecovery;
     private void tickRush(ServerLevel server, LivingEntity target) {
         if (target == null || !target.isAlive() || castTicks > 60) { endCast(); return; }
         turnToward(target.position(), 12);
-        if (castTicks < 8) return;   // crouching to launch
-        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot).scale(1.15);
+        if (castTicks < RUSH_LAUNCH) return;   // crouching to launch
+        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot).scale(RUSH_SPEED);
         AABB swept = getBoundingBox().expandTowards(ahead).setMinY(getY() + 0.3);
         if (!server.noCollision(this, swept.deflate(1.0E-5))) carve(server, swept, 80);
         move(MoverType.SELF, new Vec3(ahead.x, getDeltaMovement().y, ahead.z));
@@ -985,9 +1032,14 @@ public class SagekiEntity extends Monster implements BloodCaster {
         if (withinReach(target)) { doHurtTarget(target); endCast(); }
     }
     private void tickLeap(ServerLevel server, LivingEntity target) {
-        if (target == null || !target.isAlive()) { endCast(); return; }
-        if (castTicks <= 12) faceTarget(target.position());
-        if (castTicks == 12) {
+        if (leapRecovery > 0) {   // on the ground again: he takes the weight of the fall before moving on
+            setDeltaMovement(0, getDeltaMovement().y, 0);
+            if (--leapRecovery == 0) endCast();
+            return;
+        }
+        if (target == null || !target.isAlive()) { if (onGround()) endCast(); else if (castTicks > 44) endCast(); return; }
+        if (castTicks <= LEAP_LAUNCH) faceTarget(target.position());
+        if (castTicks == LEAP_LAUNCH) {
             Vec3 to = target.position().subtract(position());
             double horizontal = Math.sqrt(to.x * to.x + to.z * to.z), time = 16;
             setDeltaMovement(to.x / time, Mth.clamp(to.y / time + 0.08 * time / 2, 0.6, 2.2), to.z / time); hurtMarked = true;
@@ -1004,7 +1056,7 @@ public class SagekiEntity extends Monster implements BloodCaster {
             BlockState below = server.getBlockState(blockPosition().below());
             if (!below.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, below), getX(), getY() + 0.2, getZ(), 60, 3, 0.2, 3, 0.2);
             playSound(SoundEvents.HOSTILE_BIG_FALL, 5, 0.5F);
-            fallDistance = 0; endCast();
+            fallDistance = 0; leapRecovery = LEAP_RECOVERY; setDeltaMovement(0, getDeltaMovement().y, 0);
         }
     }
 
@@ -1070,6 +1122,7 @@ public class SagekiEntity extends Monster implements BloodCaster {
         if (level() instanceof ServerLevel server) {
             if (reason.shouldDestroy()) { finishPortal(); dropSpears(); releaseChosen(); }
             if (reason.shouldDestroy() && domainOpen()) closeDomain(server);
+            OPEN_DOMAINS.remove(this);
         }
         bossBar.removeAllPlayers(); super.remove(reason);
     }

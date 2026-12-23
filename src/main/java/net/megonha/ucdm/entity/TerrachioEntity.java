@@ -39,122 +39,229 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
 /**
- * Terrachio: a squat golem of packed dirt and mud from the swamps and mangroves, its thick arms hanging at its sides
- * down to the ground, hostile to players. Its punches are heavy; it stretches its arms like rubber to grab a player up to 8 blocks off and haul them in; it hurls small (6) and
- * big (11, and slowing) balls of mud; it swims fast, and leaps high by shoving off the ground with its arms, landing
- * with a slam that hurts everything around it but other Terrachios (it takes
- * no fall damage). Drops clay, dirt and iron ingots.
+ * Terrachio: a hulking golem of packed dirt and mud from the swamps and mangroves, which walks on its huge fists and
+ * drags a tail of earth, hostile to players. Its punches come down from overhead; it stretches its arms like rubber to
+ * grab a player up to 8 blocks off, haul them in and hold them a moment; it scoops mud off the ground and hurls it in
+ * small and big (slowing) balls; it swims fast, and leaps high by shoving off the ground with its arms, landing with a
+ * slam that hurts everything around it but other Terrachios (it takes no fall damage). Every blow lands when the
+ * model's own animation does. Drops clay, dirt and iron ingots.
  */
 public class TerrachioEntity extends Monster {
     public static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "terrachio_biomes"));
-    public static final double STRETCH_MIN = 3.5, STRETCH_RANGE = 8, THROW_MIN = 5, THROW_RANGE = 20, GIVE_UP = 32;
-    public static final int STRETCH_TICKS = 22, STRETCH_GRAB = 11, THROW_TICKS = 20, THROW_RELEASE = 13, LEAP_TICKS = 24, LEAP_PUSH = 7;
-    public static final float SMALL_MUD = 6, BIG_MUD = 11, GRAB_DAMAGE = 2;
-    private static final EntityDataAccessor<Integer> STRETCH = SynchedEntityData.defineId(TerrachioEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> THROW = SynchedEntityData.defineId(TerrachioEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> LEAP = SynchedEntityData.defineId(TerrachioEntity.class, EntityDataSerializers.INT);
-    private int stretchCooldown = 40, throwCooldown = 30, leapCooldown = 40;
-    /** The landing of a leap: everything within 4.5 blocks (but other Terrachios) takes up to 10, less farther out. */
-    public static final float SLAM_DAMAGE = 10, SLAM_RADIUS = 4.5F;
+    public static final double STRETCH_MIN = 3.5, STRETCH_RANGE = 8, THROW_MIN = 5, THROW_RANGE = 20, GIVE_UP = 32, PUNCH_REACH = 3.2;
+    /**
+     * What it is doing; a negative action is the same one with the left arm. LEAP and LAND are the great leap and its
+     * slam; HOP and TOUCHDOWN an ordinary jump (or a fall) and its end, which do not keep it from moving on.
+     */
+    public static final int GRAB = 1, THROW = 2, PUNCH = 3, LEAP = 4, LAND = 5, HOP = 6, TOUCHDOWN = 7;
+    /** The animations, in ticks: how long each lasts and when the hands close, let go, release the mud, strike and shove off. */
+    public static final int GRAB_TICKS = 48, GRAB_CATCH = 17, GRAB_RELEASE = 39, THROW_TICKS = 36, THROW_SCOOP = 10, THROW_RELEASE = 23,
+            PUNCH_TICKS = 20, PUNCH_HIT = 10, LEAP_PUSH = 6, LAND_TICKS = 22, TOUCHDOWN_TICKS = 12;
+    public static final float SMALL_MUD = 7.8F, BIG_MUD = 14.3F, GRAB_DAMAGE = 2.6F;
+    /** The landing of a leap: everything within 4.5 blocks (but other Terrachios) takes up to 13, less farther out. */
+    public static final float SLAM_DAMAGE = 13, SLAM_RADIUS = 4.5F;
+    private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(TerrachioEntity.class, EntityDataSerializers.INT);
+    /** How far the arms of a grab stretch, in the units of {@link TerrachioReach}. */
+    private static final EntityDataAccessor<Float> STRETCH = SynchedEntityData.defineId(TerrachioEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> BIG_BALL = SynchedEntityData.defineId(TerrachioEntity.class, EntityDataSerializers.BOOLEAN);
+    private int stretchCooldown = 40, throwCooldown = 30, leapCooldown = 40, actionTicks;
+    private boolean leftArm;
+    /** Whoever its hands hold. */
+    private LivingEntity held;
     /** Ticks in the air since the shove of a leap, or -1 when it is not leaping. */
     private int flight = -1;
-    /** Client: eased weight of the swimming pose. */
-    private float swimBlend, swimBlendO;
+    /** Client: when the action under way began, in ticks of its own life, and the eased weight of the swimming pose. */
+    public int actionStarted = -100;
+    private float swimBlend, swimBlendO, lift, liftO;
+    private final BodyPart tail = new BodyPart(this, 1.5F, 1.1F);
+    private final BodyPart[] parts = {tail};
 
-    public TerrachioEntity(EntityType<? extends Monster> type, Level level) { super(type, level); xpReward = 12; }
+    public TerrachioEntity(EntityType<? extends Monster> type, Level level) {
+        super(type, level);
+        xpReward = 12;
+        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);   // the tail takes the id after its own, as the Ender Dragon's parts do
+    }
+    @Override public void setId(int id) { super.setId(id); tail.setId(id + 1); }
+    @Override public boolean isMultipartEntity() { return true; }
+    @Override public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() { return parts; }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 50).add(Attributes.ATTACK_DAMAGE, 12).add(Attributes.MOVEMENT_SPEED, 0.3)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 80).add(Attributes.ATTACK_DAMAGE, 15.6).add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.STEP_HEIGHT, 1).add(Attributes.FOLLOW_RANGE, 32).add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.ATTACK_KNOCKBACK, 1)
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(NeoForgeMod.SWIM_SPEED, 2.2);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder); builder.define(STRETCH, 0); builder.define(THROW, 0); builder.define(LEAP, 0);
+        super.defineSynchedData(builder); builder.define(ACTION, 0); builder.define(STRETCH, 1F); builder.define(BIG_BALL, false);
     }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new StretchGoal());
+        goalSelector.addGoal(1, new GrabGoal());
         goalSelector.addGoal(2, new ThrowGoal());
-        goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, true));
-        goalSelector.addGoal(6, new RandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(3, new PunchGoal());
+        goalSelector.addGoal(6, new RandomStrollGoal(this, 0.5));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
-    private boolean busy() { return entityData.get(STRETCH) > 0 || entityData.get(THROW) > 0; }
+    /** What it is doing: one of the constants above, or 0. */
+    public int action() { return Math.abs(entityData.get(ACTION)); }
+    public boolean withLeftArm() { return entityData.get(ACTION) < 0; }
+    public float stretch() { return entityData.get(STRETCH); }
+    public boolean bigBall() { return entityData.get(BIG_BALL); }
+    /** Ticks since the action began (client). */
+    public float sinceAction(float partial) { return tickCount - actionStarted + partial; }
+    private void act(int action, boolean left) { actionTicks = 0; entityData.set(ACTION, left ? -action : action); }
+    private void rest() { actionTicks = 0; held = null; entityData.set(ACTION, 0); }
+    /** Only the end of an ordinary jump may be cut short by something else. */
+    private boolean busy() { int action = action(); return action != 0 && action != TOUCHDOWN; }
+    private void face(LivingEntity target, float step) {
+        float yaw = (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90;
+        setYRot(Mth.approachDegrees(yBodyRot, yaw, step));
+        yBodyRot = getYRot();
+    }
     private boolean canReach(LivingEntity target, double min, double max) {
         double distance = distanceTo(target);
         return target.isAlive() && distance >= min && distance <= max && hasLineOfSight(target);
     }
 
-    // --- the stretch: arms like rubber ---
-    class StretchGoal extends Goal {
-        private int ticks;
-        StretchGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+    /** An action that holds it in place until it is over. */
+    abstract class ActionGoal extends Goal {
+        private final int action;
+        ActionGoal(int action) { this.action = action; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override public boolean canContinueToUse() { return action() == action; }
+        @Override public void start() { getNavigation().stop(); }
+        @Override public void stop() { if (action() == action) rest(); }
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public void tick() { if (getTarget() != null) getLookControl().setLookAt(getTarget(), 30, 30); }
+    }
+    /** Counts the action under way and does its part on the tick the animation reaches it. */
+    private void tickAction(LivingEntity target) {
+        if (!busy() && !onGround() && !isInWater() && fallDistance > 0.8F) act(HOP, false);   // it walked off an edge
+        int action = action();
+        if (action == 0) return;
+        actionTicks++;
+        switch (action) {
+            case GRAB -> {
+                if (target != null && actionTicks < GRAB_CATCH) { face(target, 15); aim(target); }
+                if (actionTicks == GRAB_CATCH && target != null) grab(target);
+                if (held != null) haul();
+                if (actionTicks >= GRAB_TICKS) { rest(); stretchCooldown = 90 + random.nextInt(50); }
+            }
+            case THROW -> {
+                if (target != null && actionTicks < THROW_RELEASE) face(target, 12);
+                if (actionTicks == THROW_SCOOP - 2) scoop();
+                if (actionTicks == THROW_RELEASE) hurl(target, bigBall());
+                if (actionTicks >= THROW_TICKS) { rest(); throwCooldown = 45 + random.nextInt(40); }
+            }
+            case PUNCH -> {
+                if (target != null && actionTicks < PUNCH_HIT) face(target, 15);
+                if (actionTicks == PUNCH_HIT && target != null) punch(target);
+                if (actionTicks >= PUNCH_TICKS) rest();
+            }
+            case LEAP -> { if (actionTicks == LEAP_PUSH) push(target); else if (flight < 0 && actionTicks > LEAP_PUSH) rest(); }
+            case LAND -> { getNavigation().stop(); if (actionTicks >= LAND_TICKS) rest(); }   // it gathers itself before anything else
+            case HOP -> { if (isInWater() || actionTicks > 100) rest(); else if (onGround() && actionTicks > 2) act(TOUCHDOWN, false); }
+            case TOUCHDOWN -> { if (actionTicks >= TOUCHDOWN_TICKS) rest(); }
+            default -> rest();
+        }
+    }
+
+    // --- the punch ---
+    /** It closes in and brings a fist down from overhead, one arm after the other. */
+    class PunchGoal extends MeleeAttackGoal {
+        PunchGoal() { super(TerrachioEntity.this, 1.1, true); }
+        @Override public void tick() {
+            if (!busy() || action() == HOP) { super.tick(); return; }
+            getNavigation().stop();
+            if (getTarget() != null) getLookControl().setLookAt(getTarget(), 30, 30);
+        }
+        @Override protected void checkAndPerformAttack(LivingEntity target) { if (!busy() && canPerformAttack(target)) startPunch(); }
+    }
+    public void startPunch() {
+        leftArm = !leftArm;
+        act(PUNCH, leftArm);
+        playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.5F);
+    }
+    @Override protected AABB getAttackBoundingBox() { return super.getAttackBoundingBox().inflate(PUNCH_REACH - 0.6 - 0.83 - getBbWidth() / 2, 0, PUNCH_REACH - 0.6 - 0.83 - getBbWidth() / 2); }
+    /** The fist lands: it hits the target if it has not got out of the way. */
+    private void punch(LivingEntity target) {
+        double reach = PUNCH_REACH + target.getBbWidth() / 2 + 0.3;
+        Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+        if (!target.isAlive() || to.lengthSqr() > reach * reach || Math.abs(target.getY() - getY()) > getBbHeight() + 0.5
+                || to.lengthSqr() > 0.01 && to.normalize().dot(BodyPart.offset(yBodyRot, 0, 0, 1)) < 0.4) return;
+        doHurtTarget(target);
+    }
+
+    // --- the grab: arms like rubber ---
+    class GrabGoal extends ActionGoal {
+        GrabGoal() { super(GRAB); }
         @Override public boolean canUse() {
             LivingEntity target = getTarget();
             return target != null && stretchCooldown == 0 && !busy() && canReach(target, STRETCH_MIN, STRETCH_RANGE);
         }
-        @Override public boolean canContinueToUse() { return ticks < STRETCH_TICKS; }
-        @Override public void start() { ticks = 0; entityData.set(STRETCH, STRETCH_TICKS); getNavigation().stop(); playSound(SoundEvents.SLIME_JUMP, 1.2F, 0.6F); }
-        @Override public void stop() { entityData.set(STRETCH, 0); stretchCooldown = 90 + random.nextInt(50); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() {
-            ticks++;
-            entityData.set(STRETCH, STRETCH_TICKS - ticks);
-            LivingEntity target = getTarget();
-            if (target == null) return;
-            getLookControl().setLookAt(target, 30, 30);
-            setYRot(yHeadRot); yBodyRot = yHeadRot;
-            if (ticks == STRETCH_GRAB) grab(target);
-        }
+        @Override public void start() { super.start(); startGrab(getTarget()); }
     }
-    /** The hands close on the target, if it is still within reach and in sight, and haul it to the golem's feet. */
+    public void startGrab(LivingEntity target) {
+        if (target != null) aim(target);
+        act(GRAB, false);
+        playSound(SoundEvents.SLIME_JUMP, 1.2F, 0.6F);
+    }
+    /** The arms stretch just as far as the target is. */
+    private void aim(LivingEntity target) {
+        double distance = target.position().subtract(position()).horizontalDistance();
+        entityData.set(STRETCH, (float) Mth.clamp(distance - 0.3 - TerrachioReach.BASE[GRAB_CATCH], 0.4, STRETCH_RANGE + 0.7 - TerrachioReach.BASE[GRAB_CATCH]));
+    }
+    /** The hands close on the target, if it is still within reach and in sight: it is held and hauled to the golem's feet. */
     public boolean grab(LivingEntity target) {
-        if (!canReach(target, 0, STRETCH_RANGE + 1.5)) return false;
-        Vec3 pull = position().subtract(target.position());
-        double distance = pull.horizontalDistance();
-        pull = pull.multiply(1, 0, 1).normalize().scale(Math.min(1.9, 0.35 + distance * 0.2));
+        if (!canReach(target, 0, STRETCH_RANGE + 0.8)) return false;
+        if (action() != GRAB) { aim(target); act(GRAB, false); }
+        actionTicks = GRAB_CATCH;
+        held = target;
         target.hurt(damageSources().mobAttack(this), GRAB_DAMAGE);
-        target.setDeltaMovement(pull.x, 0.42, pull.z);
-        target.hurtMarked = true;
+        haul();
         playSound(SoundEvents.FISHING_BOBBER_RETRIEVE, 1.4F, 0.5F);
         playSound(SoundEvents.SLIME_SQUISH, 1.2F, 0.6F);
         return true;
     }
-    public float stretch(float partial) { return progress(STRETCH, STRETCH_TICKS, partial); }
+    /** What it holds goes where its fists go, until they open (or something tears it away). */
+    private void haul() {
+        int soon = Math.min(actionTicks + 4, GRAB_RELEASE);   // where they will be by the time its watchers see it there
+        double ahead = Math.max(getBbWidth() / 2 + held.getBbWidth() / 2 + 0.1, TerrachioReach.BASE[soon] + stretch() * TerrachioReach.STRETCH[soon]);
+        Vec3 way = position().add(BodyPart.offset(yBodyRot, 0, Math.max(0, TerrachioReach.UP[actionTicks] - held.getBbHeight() * 0.5), ahead)).subtract(held.position());
+        if (actionTicks >= GRAB_RELEASE || !held.isAlive() || held.level() != level() || way.length() > 5) { held = null; return; }
+        held.setDeltaMovement(way.scale(0.9));
+        held.hurtMarked = true;
+        held.fallDistance = 0;
+        if (actionTicks == 26) playSound(SoundEvents.SLIME_ATTACK, 1.2F, 0.5F);
+    }
 
     // --- the mud balls ---
-    class ThrowGoal extends Goal {
-        private int ticks;
-        ThrowGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+    class ThrowGoal extends ActionGoal {
+        ThrowGoal() { super(THROW); }
         @Override public boolean canUse() {
             LivingEntity target = getTarget();
             return target != null && throwCooldown == 0 && !busy() && canReach(target, THROW_MIN, THROW_RANGE);
         }
-        @Override public boolean canContinueToUse() { return ticks < THROW_TICKS; }
-        @Override public void start() { ticks = 0; entityData.set(THROW, THROW_TICKS); getNavigation().stop(); }
-        @Override public void stop() { entityData.set(THROW, 0); throwCooldown = 45 + random.nextInt(40); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() {
-            ticks++;
-            entityData.set(THROW, THROW_TICKS - ticks);
-            LivingEntity target = getTarget();
-            if (target != null) getLookControl().setLookAt(target, 30, 30);
-            if (ticks == THROW_RELEASE) hurl(target, random.nextFloat() < 0.35F);
-        }
+        @Override public void start() { super.start(); startThrow(random.nextFloat() < 0.35F); }
     }
-    /** A ball of mud from its raised left hand, lobbed at the target (or ahead). */
+    public void startThrow(boolean big) { entityData.set(BIG_BALL, big); act(THROW, false); }
+    /** Its right hand digs into the ground for mud. */
+    private void scoop() {
+        playSound(SoundEvents.MUD_BREAK, 1.2F, 0.6F);
+        Vec3 hand = position().add(BodyPart.offset(yBodyRot, 1.3, 0.1, 1.2));
+        if (level() instanceof ServerLevel server) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()), hand.x, hand.y, hand.z, 14, 0.3, 0.1, 0.3, 0.1);
+    }
+    /** A ball of mud from its right hand, whipped forward from overhead, lobbed at the target (or ahead). */
     public MudBallEntity hurl(LivingEntity target, boolean big) {
         MudBallEntity ball = new MudBallEntity(level(), this, big);
-        Vec3 side = Vec3.directionFromRotation(0, yBodyRot - 90);
-        Vec3 from = position().add(side.scale(0.9)).add(0, 3.6, 0);   // the left hand, raised overhead
+        Vec3 from = position().add(BodyPart.offset(yBodyRot, 1.3, 2.9, 1.6));   // where the hand is when it lets go
         ball.setPos(from.x, from.y, from.z);
         Vec3 to = target != null ? target.position().add(0, target.getBbHeight() * 0.5, 0) : from.add(Vec3.directionFromRotation(0, yBodyRot).scale(10));
         double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, flat = Math.sqrt(dx * dx + dz * dz);
@@ -166,23 +273,21 @@ public class TerrachioEntity extends Monster {
         playSound(SoundEvents.MUD_BREAK, 1, 0.8F);
         return ball;
     }
-    public float throwing(float partial) { return progress(THROW, THROW_TICKS, partial); }
 
     // --- the leap ---
     /** It leaps when its prey is up high or it is stuck against a wall, or now and then to close in. */
     private void tickLeap(LivingEntity target) {
-        int left = entityData.get(LEAP);
-        if (left > 0) {
-            entityData.set(LEAP, left - 1);
-            if (LEAP_TICKS - left == LEAP_PUSH) push(target);
-            return;
-        }
         if (leapCooldown > 0 || target == null || busy() || !onGround() && !isInWater()) return;
         double distance = distanceTo(target);
         boolean above = target.getY() > getY() + 1.6 && distance < 10, stuck = horizontalCollision && getNavigation().isInProgress(), closeIn = distance > 4 && distance < 12 && random.nextInt(60) == 0;
         if (above || stuck || closeIn) leap();
     }
-    public void leap() { entityData.set(LEAP, LEAP_TICKS); leapCooldown = 70 + random.nextInt(40); getNavigation().stop(); }
+    public void leap() { act(LEAP, false); leapCooldown = 70 + random.nextInt(40); getNavigation().stop(); }
+    /** The jumps it takes on its way, over a block or a gap. */
+    @Override public void jumpFromGround() {
+        super.jumpFromGround();
+        if (!level().isClientSide && !busy()) act(HOP, false);
+    }
     /** Arms jammed down, it shoves itself up and forward. */
     private void push(LivingEntity target) {
         Vec3 ahead = target != null ? target.position().subtract(position()).multiply(1, 0, 1) : Vec3.directionFromRotation(0, yBodyRot);
@@ -195,14 +300,13 @@ public class TerrachioEntity extends Monster {
         playSound(SoundEvents.MUD_BREAK, 1.4F, 0.6F);
         playSound(SoundEvents.SLIME_JUMP, 1.2F, 0.5F);
     }
-    public float leap(float partial) { return progress(LEAP, LEAP_TICKS, partial); }
     /** Coming down from a leap: on the ground it slams, in water it only splashes. */
     private void tickFlight() {
         if (flight < 0) return;
         flight++;
         if (flight < 4) return;   // still leaving the ground
-        if (isInWater()) { flight = -1; return; }
-        if (onGround()) { flight = -1; slam(); }
+        if (isInWater()) { flight = -1; if (action() == LEAP) rest(); return; }
+        if (onGround()) { flight = -1; slam(); act(LAND, false); }
         else if (flight > 100) flight = -1;
     }
     /** The landing: a shockwave of mud that hurts and throws back everything around but other Terrachios. */
@@ -229,17 +333,31 @@ public class TerrachioEntity extends Monster {
     // --- swimming ---
     @Override public void tick() {
         super.tick();
+        tail.place(0, 0, -2.2);
         if (!level().isClientSide) return;
+        dragTail();
+        liftO = lift;
+        lift += ((action() == LEAP || action() == HOP ? (float) Mth.clamp((getY() - yo) * 1.4, -1, 1) : 0) - lift) * 0.4F;
         swimBlendO = swimBlend;
         swimBlend = Mth.approach(swimBlend, isInWater() && getFluidHeight(net.minecraft.tags.FluidTags.WATER) > getBbHeight() * 0.5 ? 1 : 0, 0.12F);
     }
+    /** Client: 1 shooting up in a jump, -1 plunging down, eased. */
+    public float lift(float partial) { return Mth.lerp(partial, liftO, lift); }
     public float swimming(float partial) { return Mth.lerp(partial, swimBlendO, swimBlend); }
     /** It floats low in the water, only its head out (vanilla mobs float at 0.4). */
     @Override public double getFluidJumpThreshold() { return getBbHeight() * 0.6; }
 
-    private float progress(EntityDataAccessor<Integer> data, int total, float partial) {
-        int left = entityData.get(data);
-        return left == 0 ? 0 : Mth.clamp((total - left + partial) / total, 0, 1);
+    /** The tip of the tail ploughs the ground it is dragged over. */
+    private void dragTail() {
+        double moved = Math.hypot(getX() - xo, getZ() - zo);
+        if (!onGround() || isInWater() || moved < 0.03 || random.nextFloat() > moved * 6) return;
+        Vec3 tip = position().add(BodyPart.offset(yBodyRot, (random.nextDouble() - 0.5) * 0.4, 0.1, -2.9));
+        BlockState ground = level().getBlockState(BlockPos.containing(tip.x, getY() - 0.5, tip.z));
+        if (!ground.isAir()) level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), tip.x, tip.y, tip.z, 0, 0.08, 0);
+    }
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (ACTION.equals(key)) actionStarted = tickCount;
     }
 
     @Override protected void customServerAiStep() {
@@ -252,6 +370,7 @@ public class TerrachioEntity extends Monster {
             setTarget(null); target = null;
         }
         tickLeap(target);
+        tickAction(target);
         tickFlight();
     }
 
@@ -269,7 +388,7 @@ public class TerrachioEntity extends Monster {
 
     /** Swamps and mangroves, in the dark, on grass, mud or clay. */
     public static boolean canSpawn(EntityType<TerrachioEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
     }
 

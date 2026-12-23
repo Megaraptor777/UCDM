@@ -78,11 +78,11 @@ public class FieldGuideScreen extends Screen {
             new Entry("killer_kazuo", net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO, net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO_EGG, Disposition.HOSTILE, 4, 6.76F, 7.95F, -0.12F, -1.31F,
                     List.of(() -> Items.LEATHER, net.megonha.ucdm.entity.MonsterUpdate3.BANANA, () -> Items.BEEF)),
             new Entry("pipimentox", net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX, net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX_EGG, Disposition.HOSTILE, 4, 7.3F, 5.04F, -0.39F, -0.77F, List.of(net.megonha.ucdm.entity.MonsterUpdate5.PEPPER)),
-            new Entry("anker", net.megonha.ucdm.entity.MonsterUpdate6.ANKER, net.megonha.ucdm.entity.MonsterUpdate6.ANKER_EGG, Disposition.NEUTRAL, 5, 6.78F, 11.78F, 1.47F, -1.16F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.CLUB_FRAGMENT)),
+            new Entry("anker", net.megonha.ucdm.entity.MonsterUpdate6.ANKER, net.megonha.ucdm.entity.MonsterUpdate6.ANKER_EGG, Disposition.NEUTRAL, 5, 8.02F, 10.41F, 0.86F, -0.78F, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.CLUB_FRAGMENT)),
             new Entry("stonestake", net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, Disposition.HOSTILE, 5, 4.51F, 6.41F, -0.4F, -0.77F, List.of(() -> Items.COBBLESTONE, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.HORN_SHARD)),
             new Entry("bogaras", UCDM.BOGARAS, UCDM.BOGARAS_EGG, Disposition.HOSTILE, 5, 5.26F, 5.83F, 0.32F, -0.93F, List.of(() -> Items.COD, () -> Items.KELP, UCDM.BOGARAS_SCALE)),
             new Entry("arkarnis", net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG, Disposition.HOSTILE, 5, 5.93F, 5.4F, 0.42F, -0.73F,
-                    List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE, net.megonha.ucdm.arsenal.Arsenal.ARKARNIS_FANG)),
+                    List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE, net.megonha.ucdm.arsenal.Arsenal.ARKARNIS_CLAW)),
             new Entry("grim_lurker", UCDM.GRIM_LURKER, UCDM.GRIM_LURKER_EGG, Disposition.HOSTILE, 5, 4.03F, 5.44F, 0.14F, -0.71F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)),
             new Entry("mogger", net.megonha.ucdm.entity.MonsterUpdate7.MOGGER, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, Disposition.HOSTILE, 2, 1.25F, 1.35F, -0F, -0.18F, List.of(() -> Items.ICE, () -> Items.SNOWBALL)),
@@ -101,7 +101,7 @@ public class FieldGuideScreen extends Screen {
             new Entry("gigahorn", net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN, net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_EGG, Disposition.NEUTRAL, 3, 1.81F, 1.67F, 0.08F, -0.26F, List.of(net.megonha.ucdm.entity.MonsterUpdate11.PURPLE_CHITIN, net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN_HORN, () -> Items.BONE)),
             new Entry("tattletoad", net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, Disposition.NEUTRAL, 3, 2.74F, 1.57F, 0.05F, -0.37F, List.of(() -> Items.SUGAR_CANE, () -> Items.LILY_PAD, () -> Items.SLIME_BALL)),
             new Entry("turcrab", net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG, Disposition.NEUTRAL, 4, 1.6F, 2.52F, -0.06F, -0.23F, List.of(() -> Items.SEAGRASS, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_CARAPACE, () -> Items.SEA_PICKLE)),
-            new Entry("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, Disposition.HOSTILE, 4, 3.5F, 3.8F, 0.03F, -0.53F, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT)),
+            new Entry("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, Disposition.HOSTILE, 4, 3.33F, 4.74F, -0.20F, -0.45F, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT)),
             new Entry("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, Disposition.HOSTILE, 6, 11.69F, 14.77F, 0.41F, -1.66F,
                     List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)));
     /** Sections of the right page, and whether each needs a kill to be read. */

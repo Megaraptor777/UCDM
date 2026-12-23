@@ -1,0 +1,72 @@
+{
+  "type": "ucdm:cave_site",
+  "biomes": "#ucdm:has_structure/fire_lurker_nest",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "ucdm:fire_lurker_nest",
+  "size": [
+    49,
+    28,
+    49
+  ],
+  "center": [
+    24,
+    4,
+    24
+  ],
+  "gates": [
+    {
+      "at": [
+        42,
+        4,
+        24
+      ],
+      "angle": 0
+    },
+    {
+      "at": [
+        33,
+        4,
+        39
+      ],
+      "angle": 60
+    },
+    {
+      "at": [
+        12,
+        4,
+        36
+      ],
+      "angle": 135
+    },
+    {
+      "at": [
+        6,
+        4,
+        24
+      ],
+      "angle": 180
+    },
+    {
+      "at": [
+        17,
+        4,
+        8
+      ],
+      "angle": 245
+    },
+    {
+      "at": [
+        38,
+        4,
+        14
+      ],
+      "angle": 325
+    }
+  ],
+  "min_tunnels": 2,
+  "tunnels": "ember",
+  "min_height": 34,
+  "max_height": 82
+}

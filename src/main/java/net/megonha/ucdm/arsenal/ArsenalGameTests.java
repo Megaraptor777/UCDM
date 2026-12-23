@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Arsenal Update: the metal bows, the Sauronyx and Arkarnis sabers and the Arkarnis fang. */
+/** Arsenal Update: the metal bows, the Sauronyx and Arkarnis sabers and the Arkarnis claw. */
 @GameTestHolder(UCDM.MODID)
 @PrefixGameTestTemplate(false)
 public class ArsenalGameTests {
@@ -79,7 +79,8 @@ public class ArsenalGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "large", timeoutTicks = 60)
+    /** On its own: a monster of a test alongside could kill the pig before the cloud acts. */
+    @GameTest(template = "large", timeoutTicks = 60, batch = "californium_cloud")
     public static void californiumArrowsLeaveARadioactiveCloud(GameTestHelper helper) {
         ServerPlayer player = player(helper, new BlockPos(5, 2, 5));
         Pig pig = pig(helper, new BlockPos(6, 2, 5));
@@ -88,7 +89,8 @@ public class ArsenalGameTests {
         NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(arrow, new BlockHitResult(at, Direction.UP, BlockPos.containing(at), false)));
         // Checked every tick (the cloud acts every half second), so other tests running alongside cannot spoil it later.
         helper.succeedWhen(() -> {
-            helper.assertTrue(pig.hasEffect(MobEffects.POISON) && pig.hasEffect(MobEffects.WEAKNESS), "The cloud poisons and weakens whoever stands in it");
+            helper.assertTrue(pig.hasEffect(MobEffects.POISON) && pig.hasEffect(MobEffects.WEAKNESS), "The cloud poisons and weakens whoever stands in it (pig alive " + pig.isAlive()
+                    + ", found in the level " + !helper.getLevel().getEntitiesOfClass(Pig.class, pig.getBoundingBox()).isEmpty() + ", " + pig.position().distanceTo(at) + " blocks from it)");
             helper.assertTrue(!player.hasEffect(MobEffects.POISON), "but not its shooter");
             arrow.discard(); player.discard(); pig.discard();
         });
@@ -127,16 +129,18 @@ public class ArsenalGameTests {
     }
 
     @GameTest(template = "large", timeoutTicks = 20)
-    public static void theArkarnisDropsItsFangs(GameTestHelper helper) {
+    public static void theArkarnisDropsItsClaws(GameTestHelper helper) {
         var arkarnis = helper.spawn(MonsterUpdate3.ARKARNIS.get(), new BlockPos(5, 2, 5)); arkarnis.setNoAi(true);
         var table = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
                 ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "entities/arkarnis")));
         var params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.THIS_ENTITY, arkarnis)
                 .withParameter(LootContextParams.ORIGIN, arkarnis.position())
                 .withParameter(LootContextParams.DAMAGE_SOURCE, helper.getLevel().damageSources().generic()).create(LootContextParamSets.ENTITY);
-        int fangs = 0;
-        for (int i = 0; i < 100; i++) for (ItemStack stack : table.getRandomItems(params)) if (stack.is(Arsenal.ARKARNIS_FANG.get())) fangs += stack.getCount();
-        helper.assertTrue(fangs >= 30 && fangs <= 70, "About half of the Arkarnis drop a fang, got " + fangs + " in 100");
+        helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("ucdm:arkarnis_fang")) == Arsenal.ARKARNIS_CLAW.get(),
+                "The fangs of older worlds become claws");
+        int claws = 0;
+        for (int i = 0; i < 100; i++) for (ItemStack stack : table.getRandomItems(params)) if (stack.is(Arsenal.ARKARNIS_CLAW.get())) claws += stack.getCount();
+        helper.assertTrue(claws >= 30 && claws <= 70, "About half of the Arkarnis drop a claw, got " + claws + " in 100");
         arkarnis.discard();
         helper.succeed();
     }

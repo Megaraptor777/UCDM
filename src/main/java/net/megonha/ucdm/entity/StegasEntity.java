@@ -235,7 +235,7 @@ public class StegasEntity extends Animal {
     }
     /** Plains and meadows, by day, on grass under the open sky. */
     public static boolean canSpawn(EntityType<StegasEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.ignoresLightRequirements(reason)) return true;
+        if (MobSpawnType.isSpawner(reason)) return true;
         return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && level.canSeeSky(pos) && level.getLevel().isDay();
     }
 

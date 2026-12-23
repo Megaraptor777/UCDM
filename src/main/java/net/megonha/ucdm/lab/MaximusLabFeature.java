@@ -53,10 +53,10 @@ public class MaximusLabFeature extends Feature<NoneFeatureConfiguration> {
     /** The footprint (x from WEST to EAST, z within ±HALF_Z), the low roof, the chamber's west wall and roof, the cage. */
     public static final int WEST = -17, EAST = 17, HALF_Z = 12, ROOF = 6, CHAMBER = 4, CHAMBER_ROOF = 14, CLEAR = 18, FOUNDATION = 24, FLATNESS = 8;
     /**
-     * The cage, long from north to south: Made In Sauron's model is some 14 blocks from snout to tail (its hitbox only 3.5),
-     * so it stands lengthwise inside, 4 x 19 x 10 blocks inside, facing north.
+     * The cage, long from north to south: Made In Sauron's model is some 14 blocks from snout to tail and 5 from horn
+     * to horn, so it stands lengthwise inside, 6 x 19 x 10 blocks inside, facing north.
      */
-    public static final int CAGE_MIN_X = 10, CAGE_MAX_X = 15, CAGE_HALF_Z = 10, CAGE_ROOF = 11;
+    public static final int CAGE_MIN_X = 9, CAGE_MAX_X = 16, CAGE_HALF_Z = 10, CAGE_ROOF = 11;
     private static final int SALT = 0x5A0_2077;
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "chests/maximus_lab"));
     /** Where the four rooms' chests stand (dx, dz from the centre of the floor) and which way they face. */
@@ -171,7 +171,7 @@ public class MaximusLabFeature extends Feature<NoneFeatureConfiguration> {
     }
     /** Lamps set into the chamber's floor, each over a redstone block. */
     static boolean floorLamp(int dx, int dz) {
-        return dx == 6 && dz == -6 || dx == 8 && dz == 1 || dx == 16 && Math.abs(dz) == 6;
+        return dx == 6 && dz == -6 || dx == 8 && dz == 1 || dx == 8 && Math.abs(dz) == 9;
     }
 
     private static BlockState floor(int dx, int dz) {

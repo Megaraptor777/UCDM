@@ -61,7 +61,9 @@ public class MonsterUpdate6GameTests {
         var banana = helper.spawnWithNoFreeWill(MonsterUpdate3.BANANOSAURUS.get(), new BlockPos(32, 2, 44));
         helper.assertTrue(stats(anker, 140, 21, 30, 0.3), "Anker: 140 health, 21 damage, 30 armour, 0.3 speed, steps of 1");
         helper.assertTrue(stats(stone, 110, 20, 12, 0.37), "Stonestake: 110 health, 20 damage, 12 armour, 0.37 speed, steps of 1");
-        helper.assertTrue(Math.abs(anker.getBbWidth() - banana.getBbWidth() * 0.9F) < 1e-3, "The Anker is 10% smaller than the Bananosaurus");
+        double ratio = 84.1 * MonsterUpdate6.ANKER_SCALE / (85.4 * 2.8);   // the models' lengths, as drawn
+        helper.assertTrue(ratio > 0.85 && ratio < 0.95, "The Anker is about 10% shorter than the Bananosaurus, got " + ratio);
+        helper.assertTrue(anker.getParts().length == 4 && anker.getParts()[0].getId() == anker.getId() + 1, "Its head and tail have hitboxes of their own");
         var pig = pig(helper, new BlockPos(30, 2, 30));
         helper.assertTrue(!anker.hurt(helper.getLevel().damageSources().thrown(pig, null), 50) && anker.getHealth() == 140, "Projectiles glance off the Anker");
         helper.assertTrue(!stone.hurt(helper.getLevel().damageSources().thrown(pig, null), 50) && stone.getHealth() == 110, "Projectiles glance off the Stonestake");
@@ -84,14 +86,61 @@ public class MonsterUpdate6GameTests {
         var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(32, 2, 36));
         helper.assertTrue(anker.tooClose(zombie) && !anker.tooClose(cow), "Monsters that come close are attacked; animals are left alone");
         zombie.discard(); cow.discard();
-        var near = pig(helper, new BlockPos(32, 2, 38));
+        anker.discard();
+        helper.succeed();
+    }
+
+    private static AnkerEntity ankerFacingSouth(GameTestHelper helper, BlockPos pos) {
+        var anker = helper.spawnWithNoFreeWill(MonsterUpdate6.ANKER.get(), pos);
+        anker.setYRot(0); anker.yBodyRot = 0; anker.yHeadRot = 0;
+        return anker;
+    }
+    private static float lost(LivingEntity pig) { return 5000 - pig.getHealth(); }
+
+    /** The whirl goes all the way round and hits each once; it never touches another Anker nor what is out of reach. */
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "monster6_anker_spin")
+    public static void ankerWhirlsItsClubAllAround(GameTestHelper helper) {
+        floor(helper);
+        var anker = ankerFacingSouth(helper, new BlockPos(32, 2, 32));
+        Pig[] around = {pig(helper, new BlockPos(32, 2, 38)), pig(helper, new BlockPos(38, 2, 32)), pig(helper, new BlockPos(32, 2, 26))};
         var far = pig(helper, new BlockPos(32, 2, 50));
         var kin = helper.spawnWithNoFreeWill(MonsterUpdate6.ANKER.get(), new BlockPos(26, 2, 32));
-        anker.sweep(helper.getLevel());
-        helper.assertTrue(5000 - near.getHealth() >= AnkerEntity.TAIL_DAMAGE && far.getHealth() == 5000, "The club hits for 30 within reach, nothing beyond; near lost " + (5000 - near.getHealth()));
-        helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Anker");
-        for (var mob : new Mob[]{anker, near, far, kin}) mob.discard();
-        helper.succeed();
+        anker.startAttack(AnkerEntity.SPIN, null);
+        helper.runAfterDelay(10, () -> { for (Pig pig : around) helper.assertTrue(lost(pig) == 0, "Nothing is hit before the club comes round"); });
+        helper.runAfterDelay(45, () -> {
+            for (Pig pig : around) helper.assertTrue(lost(pig) >= AnkerEntity.TAIL_DAMAGE && lost(pig) < 2 * AnkerEntity.TAIL_DAMAGE, "The club hits each once, for 30; lost " + lost(pig));
+            helper.assertTrue(far.getHealth() == 5000, "Nothing beyond its reach");
+            helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Anker");
+            helper.assertTrue(anker.attack() == 0, "And then it is over");
+            helper.succeed();
+        });
+    }
+
+    /** Each blow lands on its own tick and only where the model strikes. */
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "monster6_anker_blows")
+    public static void ankerStrikesWhereItsBodyDoes(GameTestHelper helper) {
+        floor(helper);
+        int[] kinds = {AnkerEntity.HEADBUTT, AnkerEntity.CLAW, AnkerEntity.SMASH, AnkerEntity.SWIPE};
+        // Where the target stands (its left/right, ahead) for each blow; the smash is behind and the swipe at its left side.
+        int[][] at = {{0, 5}, {0, 3}, {0, -7}, {5, -4}};
+        BlockPos[] places = {new BlockPos(12, 2, 14), new BlockPos(48, 2, 14), new BlockPos(12, 2, 48), new BlockPos(46, 2, 48)};
+        Pig[] pigs = new Pig[4], safe = new Pig[4];
+        for (int i = 0; i < 4; i++) {
+            var anker = ankerFacingSouth(helper, places[i]);
+            pigs[i] = pig(helper, places[i].offset(at[i][0], 0, at[i][1]));
+            safe[i] = pig(helper, places[i].offset(-at[i][0], 0, -at[i][1]));   // on the opposite side
+            anker.setTarget(pigs[i]);
+            anker.startAttack(kinds[i], pigs[i]);
+        }
+        helper.runAfterDelay(9, () -> { for (Pig pig : pigs) helper.assertTrue(lost(pig) == 0, "The blow has not landed yet"); });
+        helper.runAfterDelay(30, () -> {
+            for (int i = 0; i < 4; i++) {
+                float least = i < 2 ? 21 : AnkerEntity.TAIL_DAMAGE;
+                helper.assertTrue(lost(pigs[i]) >= least && lost(pigs[i]) < least * 2, "Blow " + kinds[i] + " hits once for " + least + ", lost " + lost(pigs[i]));
+                helper.assertTrue(lost(safe[i]) == 0, "Blow " + kinds[i] + " spares the other side, lost " + lost(safe[i]));
+            }
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster6_stonestake")
