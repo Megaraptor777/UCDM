@@ -48,6 +48,30 @@ def ponto(nome, x=0.0, y=0.0, z=0.0, lado="_e"):
     return np.array(c) + rot(*r) @ (np.array(m["t"]) / 2 * (x, y, z))
 
 
+def cresce(nome, **lados):
+    """
+    Estica uma peça medida só para um lado, no quadro dela, até entrar na vizinha: x/y/z = para menos ou para mais (`x=-.5` = meia
+    unidade para fora). O ajuste à imagem não sabe das folgas que ela esconde; é aqui que elas são fechadas.
+    """
+    m = M[nome]; v = np.array([lados.get(k, 0.0) for k in "xyz"]); m["t"] = [float(a + abs(b)) for a, b in zip(m["t"], v)]
+    for q, e in ((m, 1), (m.get("d"), -1)):
+        if q: q["c"] = [float(k) for k in np.array(q["c"]) + rot(*q["r"]) @ (v / 2 * (e, 1, 1))]
+def aproxima(nome, s):
+    """Leva uma peça para mais perto (s < 1) ou mais longe da câmera da imagem: vista dela, nada muda."""
+    m = M[nome]; o = np.array(M["camera"][:3]); m["c"] = [float(k) for k in o + (np.array(m["c"]) - o) * s]; m["t"] = [k * s for k in m["t"]]
+
+
+# as folgas: chifrinho, mandíbula, espinhos do pescoço, esterno, quadril, dedos das mãos e dos pés
+aproxima("orelha2", 1.0235); cresce("orelha2", z=-.7)
+cresce("ramo2", x=.7); cresce("ramo", x=1.1)
+for i, q in (("1", -.6), ("2", -.6), ("3", -1.9)): cresce("esp" + i, y=q)
+cresce("vert3", y=-.4); cresce("esterno", z=.5)
+M["sacro"]["t"][0] = 13.9
+for i in "123": cresce("pe_dedo" + i, z=1.7 if i == "2" else .6); cresce("pe_garra" + i, z=.4); cresce("pe_ponta" + i, y=.35)
+for k in "12":
+    cresce("mao" + k, y=.4)
+    for d in "abc": cresce(f"dedo_{d}1_{k}", y=.6)
+
 # ======================================================== ossos ========================================================
 osso("corpo", None, (0, 41, 5)); osso("bacia", "corpo", (0, 41, 5)); osso("cintura", "corpo", (0, 44, 4.7)); osso("torax", "cintura", (0, 50.5, .8))
 osso("pescoco_1", "torax", (0, 64.5, -7.4)); osso("pescoco_2", "pescoco_1", (0, 67.8, -10.2)); osso("pescoco_3", "pescoco_2", (0, 70.5, -12.8))
@@ -67,14 +91,17 @@ for l in ("_e", "_d"):
 # ======================================================== cabeça =======================================================
 GC, GR = np.array([0, 72.02, -31.25]), -17.89       # quadro da cabeça: tudo nela está alinhado com o focinho
 def cab(pai, nome, c, tam, tex=None, r=(0, 0, 0), **k): caixa(pai, nome, GC + rot(GR, 0, 0) @ np.array(c, float), tam, tex, euler(rot(GR, 0, 0) @ rot(*r)), **k)
-medida("cabeca", "focinho", (6, 4, 7)); medida("cabeca", "testa", (9, 2, 3)); medida("cabeca", "topo", (9, 2, 5)); peca("cabeca", "cranio", "cranio", (0, -.3, 0), (7, 5.4, 8), (7, 6, 8)); medida("cabeca", "nuca", (6, 7, 5)); medida("cabeca", "base", (5, 2, 4))
+medida("cabeca", "focinho", (6, 4, 7)); medida("cabeca", "testa", (9, 2, 3)); medida("cabeca", "topo", (9, 2, 5)); peca("cabeca", "cranio", "cranio", (0, -.5, 0), (7, 5.0, 8), (7, 6, 8)); medida("cabeca", "nuca", (6, 7, 5)); medida("cabeca", "base", (5, 2, 4))
 medida("cabeca", "zigoma", (1, 2, 9), par=True)
+cab("cabeca", "zigoma_raiz", (-4.05, 1.45, 4.6), (1.9, 1.1, 1.5), par=True)       # prende a maçã do rosto ao crânio
+caixa("cabeca", "nuca_baixo", (0, 74.6, -18.1), (4.1, 5.2, 4.0), (4, 5, 4), (-50.7, 0, 0))       # do crânio até a primeira vértebra
 cab("cabeca", "goela", (0, -1.3, 7.4), (5, 2.8, 5), (5, 3, 5), tipo="escuro")
 cab("cabeca", "dentes_frente", (0, -1.05, -3.6), (6.17, 2.1, 0), (6, 2, 0), mascara=["# # # ", "#     "], tipo="dente")
 cab("cabeca", "dentes_lado", (-3.08, -1.05, .08), (0, 2.1, 7.37), (0, 2, 7), mascara=["# # # #", "#      "], tipo="dente", par=True)
 for n, t in (("orelha1", (2, 2, 5)), ("orelha2", (1, 1, 4)), ("chifre1", (3, 3, 6)), ("chifre2", (2, 2, 5)), ("chifre3", (2, 2, 5))): medida("cabeca", n, t, par=True, tipo="negro")
 peca("mandibula", "queixo", "queixo", (0, 0, .9), (5.27, 3.1, 8.8), (5, 3, 8))
 for n in ("ramo", "ramo2"): medida("mandibula", n, (1, 3 if n == "ramo" else 4, 6), par=True)
+caixa("mandibula", "articulacao", (0, 72.4, -20.9), (9.4, 2.0, 2.2), (9, 2, 2), (-27, 0, 0))       # a dobradiça: atravessa a goela, no pivô
 QC, QR = np.array([0, -5.05, .85]), -7.23
 def mand(nome, c, tam, tex, **k): cab("mandibula", nome, QC + rot(QR, 0, 0) @ np.array(c, float), tam, tex, (QR, 0, 0), **k)
 mand("dentes_baixo_frente", (0, 2.6, -3.5), (5.27, 2.1, 0), (5, 2, 0), mascara=["     ", " # # "], tipo="dente")
@@ -84,7 +111,7 @@ mand("dentes_baixo_lado", (-2.63, 2.6, 0), (0, 2.1, 7), (0, 2, 7), mascara=["#  
 for i, o in ((1, "pescoco_3"), (2, "pescoco_2"), (3, "pescoco_1")): medida(o, f"vert{i}", (4, 5, 4)); peca(o, f"esp{i}", f"esp{i}", (0, -.9, 0), (.95, 3.7, 1.9), (1, 4, 2))
 A, Z = np.array([64.4, -7.6]), np.array([47.3, 3.4]); INC = -math.degrees(math.atan2(Z[1] - A[1], A[0] - Z[0]))
 for i in range(4):
-    m = A + (Z - A) * (i + .5) / 4; n = np.linalg.norm(Z - A) / 4; o = "torax" if i < 3 else "cintura"; caixa(o, f"dorsal{i + 1}", (0, *m), (3.9, n + .1, 3.9), (4, 5, 4), (INC, 0, 0))
+    m = A + (Z - A) * (i + .5) / 4; n = np.linalg.norm(Z - A) / 4; o = "torax" if i < 3 else "cintura"; caixa(o, f"dorsal{i + 1}", (0, *m), (3.9, n + .4, 3.9), (4, 5, 4), (INC, 0, 0))
     b = m + np.array([math.sin(math.radians(-INC)), math.cos(math.radians(INC))]) * 2.6; caixa(o, f"esp{i + 4}", (0, *b), (.9, 1.8, 1.8), (1, 2, 2), (INC, 0, 0))
 medida("cintura", "lombar1", (4, 4, 4)); medida("cintura", "lombar2", (4, 3, 4)); medida("bacia", "raiz", (2, 8, 4)); peca("bacia", "raiz_topo", "raiz", (0, 2.6, 0), (3.9, 3, 3.5), (4, 3, 4))
 
@@ -95,7 +122,7 @@ for i, (c, r, t) in enumerate(zip(*(M["costelas"][k] for k in "CRT"))):
     c, (w, h, p) = np.array(c), t; R = rot(*r); fr = w if i < 5 else w * .44; h = 1.8 if i else 1.3
     caixa("torax", f"costela{i + 1}", c + R @ (-(w - fr) / 2, 0, -(p - 1) / 2), (fr, h, 1), (round(fr), 2, 1), r, par=True)
     caixa("torax", f"costela{i + 1}l", c + R @ (-(w - 1) / 2, 0, .0), (1.0, h - .02, p - 2), (1, 2, round(p - 2)), r, par=True)
-    caixa("torax", f"costela{i + 1}t", c + R @ (-.75, 0, (p - 1) / 2), (w - 1.5, h - .04, 1), (round(w - 1.5), 2, 1), r, par=True)
+    caixa("torax", f"costela{i + 1}t", c + R @ (-.4, 0, (p - 1) / 2), (w - .8, h - .04, 1), (round(w - 1.5), 2, 1), r, par=True)
 medida("ombro_e", "clavicula", (2, 2, 10), par=True); medida("ombro_e", "escapula", (5, 2, 4), par=True); medida("ombro_e", "ombro", (4, 4, 4), par=True); medida("ombro_e", "lam_omb", (2, 6, 5), par=True)
 
 # ======================================================= braços ========================================================
@@ -108,13 +135,14 @@ for k in "12":
 
 # ================================================== bacia, pernas e cauda ===============================================
 medida("bacia", "sacro", (11, 4, 2)); medida("bacia", "asa", (2, 7, 8), par=True); medida("bacia", "pubis_l", (2, 5, 6), par=True); 
-for n, x, y, w, h in (("dentro", 1.86, 0, 1.86, 4.82), ("cima", .43, 1.45, 1.0, 1.93), ("baixo", .43, -1.93, 1.0, .96), ("fora", -1.43, 0, 2.72, 4.82)):      # a placa do púbis tem um furo
+for n, x, y, w, h in (("dentro", 1.86, 0, 1.86, 4.82), ("cima", .43, 1.45, 1.0, 1.93), ("baixo", .43, -1.93, 1.0, .96), ("fora", -1.73, 0, 3.32, 4.82)):      # a placa do púbis tem um furo
     peca("bacia", "pubis_" + n, "pubis_f", (x, y, 0), (w, h, .95), (round(w), round(h), 1), par=True)
+caixa("coxa_e", "femur", ponto("coxa", y=1) + (.35, 0, 0), (2.8, 2.6, 2.6), (3, 3, 3), M["coxa"]["r"], par=True, d=(ponto("coxa", y=1, lado="_d") - (.35, 0, 0), M["coxa"]["d"]["r"]) if "d" in M["coxa"] else None)       # a cabeça do fêmur, no encaixe do quadril
 peca("coxa_e", "coxa", "coxa", (0, 1.1, 0), (4.18, 15.7, 3.62), (4, 16, 4), par=True); medida("perna_e", "perna", (4, 14, 4), par=True); medida("canela_e", "canela", (4, 12, 3), par=True)
 medida("pe_e", "pe", (6, 3, 5), par=True, tipo="negro")
 for j in "123": medida("artelhos_e", "pe_dedo" + j, (2, 2, 4), par=True, tipo="negro"); medida("artelhos_e", "pe_garra" + j, (1, 1, 3), par=True, tipo="negro"); medida("artelhos_e", "pe_ponta" + j, (1, 1, 1), par=True, tipo="negro")
 A, Z = np.array([37.6, 6.6]), np.array([26.0, 19.7]); INC = math.degrees(math.atan2(A[0] - Z[0], Z[1] - A[1]))
-def espinha(o, n, base, i): f = min(1, max(0, (i - 1) / 6)); peca(o, n, base, (0, 2.95 - 1.0 * f, .9 - .8 * f), (.95, 2, 2), (1, 2, 2), tipo="osso" if o not in ("cauda8", "cauda9") else "negro")
+def espinha(o, n, base, i): f = min(1, max(0, (i - 1) / 6)); peca(o, n, base, (0, 2.75 - 1.0 * f, .9 - .8 * f), (.95, 2.4, 2), (1, 2, 2), tipo="osso" if o not in ("cauda8", "cauda9") else "negro")
 for i in range(3):      # escondidos pela coxa na imagem; só os espinhos aparecem
     m = A + (Z - A) * (i + .5) / 3; n = f"cauda0{'abc'[i]}"; M[n] = dict(c=(0, *m), r=(INC, 0, 0), t=(3.7, 3.85, 5.95)); medida("cauda0", n, (4, 4, 5)); espinha("cauda0", "espinha_" + n, n, 0)
 for i in range(1, 10): medida(f"cauda{i}", f"cauda{i}", (4, 4, 5), tipo="osso" if i < 8 else "negro"); espinha(f"cauda{i}", f"espinha_c{i}", f"cauda{i}", i)

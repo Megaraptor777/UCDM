@@ -5,12 +5,12 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.53.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.53.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.53.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.53.1**), cada atualização
+Versão atual: **0.53.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.53.2**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.54.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
@@ -784,8 +784,9 @@ explícitos e independentes de `mobGriefing`.
 
 Refeito do zero na **0.53.0**, a partir da imagem de referência (`Recursos/penasyd/referencia.png`): um esqueleto de dragão de
 quatro braços, cor de osso, com chifres, antebraços, mãos, pés e ponta da cauda em carvão, espinhos ao longo das costas e uma
-clava espinhosa no fim da cauda. São 236 caixas em 57 ossos, montadas no Blockbench pelo MCP; as cores saíram da própria imagem,
-reduzidas a poucos tons. Os olhos brilham no escuro (`penasyd_glow.png`).
+clava espinhosa no fim da cauda. São 242 caixas em 57 ossos, montadas no Blockbench pelo MCP; as cores saíram da própria imagem,
+reduzidas a poucos tons. Os olhos brilham no escuro (`penasyd_glow.png`). Na **0.53.1** as
+folgas que a imagem escondia foram fechadas (chifres laterais, mandíbula, pescoço, quadril, dedos): toda peça encosta em outra.
 
 | Arquivo em `Recursos/penasyd` | O que faz |
 | --- | --- |
