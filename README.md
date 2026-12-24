@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.61.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.62.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.61.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.61.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.62.0**) e uma atualização
+Versão atual: **0.62.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.62.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.63.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2221,6 +2221,52 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Royal Saurophaganax refeito — versão 0.62.0
+
+Modelo, textura e animações novos, feitos a partir da imagem de referência. Os antigos não são mais usados.
+
+- **Modelo:** 99 cubos em 32 ossos, montado no Blockbench. É desenhado a **2,39×**: ~16,6 blocos de comprimento e ~7 de altura até a
+  crista, **5% menor que o Made In Sauron** (comparando os modelos desenhados).
+- **Juntas corrigidas:** a canela desce até o calcanhar, o dedo de trás nasce de dentro do pé, o braço cobre o cotovelo e a coxa cobre o
+  joelho. Nada fica solto em nenhuma animação.
+- **Caixas de acerto:** o corpo tem 4 × 5,7 blocos (era 6,4 × 7,6). Cabeça, pescoço, peito e cauda (em quatro partes) têm caixas próprias,
+  que acompanham a animação.
+- **Movimento:** passo, corrida e disparada seguem a distância percorrida, e o pé no chão não escorrega. Cada passo faz som e levanta
+  terra. Ao cair de um lugar alto, ele aterrissa com peso e se firma antes de seguir.
+- **Ouro em brasa:** a crista e os bordados se acendem quando ele usa fogo ou dá a cristada.
+
+**Golpes físicos** (380 cada; antes só havia uma mordida, que feria antes de a boca chegar):
+
+| Golpe | Quando | Acerta em |
+| --- | --- | --- |
+| Mordida | À frente, até 8,7 blocos | 0,5 s |
+| Cristada | À frente, até 8,9 blocos; põe fogo por 5 s e arremessa para cima | 0,6 s |
+| Garras | À frente, até 6,3 blocos; as duas mãos, 190 cada, começando pela do lado do alvo | 0,5 e 0,65 s |
+| Cauda | Alvo dos lados ou atrás, até 10 blocos; ele gira a traseira para o alvo, varre e arremessa | 0,65 a 0,9 s |
+| Pisão | Dois ou mais por perto (ou às vezes): raio de 6 em volta do pé | 0,7 s |
+
+**Habilidades, no compasso da animação** (danos e recargas não mudaram):
+
+| Habilidade | Animação e momento do efeito |
+| --- | --- |
+| Lança-chamas | Ergue a cabeça e enche o peito; o jato sai da boca de 0,75 a 3,75 s |
+| Bolas de Fogo | Uma cuspida a partir de 0,7 s e outra a cada 0,3 s; a animação tem 3, 4 ou 5 trancos, conforme o número de bolas |
+| Chuva de Magma | Cospe lava para o céu de 0,6 a 2 s; depois **pisa três vezes** (2,4, 3,2 e 4 s) enquanto o magma cai |
+| Fogo Escaldante | O sol incha à frente da boca escancarada e sai no arremesso da cabeça, aos 4 s |
+| Mayfly | Dispara abaixado até sumir no vento; ao reaparecer, **aterrissa e ruge** antes de voltar ao ataque (1,2 s) |
+
+**Arquivos**, em `Recursos/saurophaganax/`:
+
+| Arquivo | O que faz |
+| --- | --- |
+| `referencia.png`, `referencia_vistas.png` | As imagens de referência. |
+| `modelo.py`, `pintura.py`, `animacoes.py` | Os cubos e ossos, a textura e as 19 animações. |
+| `construir_modelo.py` | Monta tudo no Blockbench (MCP na porta 3000) e grava `saurophaganax.bbmodel`. |
+| `exportar_modelo.py` | Leva o modelo ao jogo, gera o brilho, o ouro e os golpes espelhados e grava `saurophaganax_paths.json`. |
+| `ver.py`, `folha.py`, `camera.py` | Desenham o modelo e as animações fora do jogo, para conferir. |
+
+Os sons dos golpes e dos passos são do Minecraft (Mojang).
 
 ## Gaia de patas no chão e outros ajustes — versão 0.61.0
 
@@ -4661,9 +4707,8 @@ Saurophaganax, o cubo do Lord Golem):
   frente, gengiva por dentro e a garganta clara por baixo. As aberturas da boca ficaram um pouco menores, para a
   mandíbula mais comprida não abrir demais.
 
-Uma **Anomalia**: um terópode enorme, cinza-ardósia, com uma **crista vermelho-alaranjada em brasa**, uma coroa de
-chifres amarelos e olhos verdes, desenhado com **quatro vezes o tamanho** do modelo desde a 0.12.1 (caixa de colisão de 6,4 × 7,6 blocos;
-uns 17 blocos do focinho à ponta da cauda; na 0.12.0 era o dobro). Ainda não tem invocação própria: surge pelo **Ovo Gerador de Royal
+Uma **Anomalia**: um terópode enorme, cinza-ardósia, de **manto vermelho bordado em ouro**, crista dourada e olhos verdes: desde a
+0.62.0, ~16,6 blocos do focinho à ponta da cauda e ~7 de altura até a crista. Ainda não tem invocação própria: surge pelo **Ovo Gerador de Royal
 Saurophaganax** (aba de chefes, logo depois de Nexus Drake). Ao morrer deixa o **Coração Escaldante** (mais blocos de
 magma, varas de blaze e blocos de osso), numa morte de chamas, lava e cinzas; a conquista **Evento de Extinção** é um
 desafio. Também tem página no Bestiário Torto (O Lagarto Coroado), entrada no banco de dados do computador (com
@@ -4676,7 +4721,7 @@ comentário do Nexus, que o odeia) e barra de chefe própria (escamas de ardósi
 | 3200 | 380 | 25 | 0,55 | 1 | 128 blocos | 3 blocos |
 
 Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
-alcance e caça jogadores primeiro; ataca com uma mordida (a cabeça ganhou uma **mandíbula** que abre e fecha). Som
+alcance e caça jogadores primeiro; desde a 0.62.0 tem cinco golpes físicos: mordida, cristada, garras, cauda e pisão. Som
 ambiente e de dor: os do ravager, bem mais lentos e graves (com uma oitava abaixo por baixo); a morte e o rugido
 também vêm do ravager, desacelerados.
 
@@ -4706,16 +4751,8 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `saurophaganax` (`flamethrow
 
 ### Modelos, texturas e sons
 
-- **Modelo:** o do arquivo enviado, rearmado para nada se soltar nas animações: o **pescoço** carrega a cabeça, o
-  **tronco** carrega o pescoço, os dois bracinhos e uma **cauda em quatro partes** que balança como um chicote; a
-  cabeça ganhou uma **mandíbula** articulada (com dentes) para morder, cuspir e segurar o sol. As animações são feitas
-  em código (`SaurophaganaxModel`): passada pesada, respiração, a mordida, a inspiração e o jato do Lança-chamas, os
-  trancos das Bolas de Fogo, o rugido da Chuva de Magma, a boca escancarada e o tremor do Fogo Escaldante e a corrida
-  do Mayfly.
-- **Textura:** melhorada um pouco a partir da original, **sem ruído**: sombreamento suave nas faces, bordas mais
-  escuras, a crista graduada de um centro quente para bordas mais escuras e as marcas creme um pouco mais claras; a
-  boca ganhou gengiva e dentes. Uma camada de brilho faz os olhos verdes brilharem e a crista e os chifres
-  arderem (mais forte durante o Lança-chamas e o Fogo Escaldante).
+- **Modelo, textura e animações:** refeitos do zero na 0.62.0 (veja [Royal Saurophaganax refeito](#royal-saurophaganax-refeito--versão-0620)).
+  Os antigos ficaram em `Recursos/saurophaganax/antigo/`.
 - **Feito para esta versão:** a **bola de fogo** (cubo de fogo com halo), a **bola de magma** (crosta preta e vermelha
   com rachaduras que brilham), o **sol** do Fogo Escaldante (núcleo branco em camadas amarelas e laranja, coroa vermelha
   e arcos de fogo girando, que avermelha e escurece ao perder força), o **jato de fogo**, o **vento azul** e o **borrão

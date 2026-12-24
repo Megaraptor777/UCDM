@@ -430,9 +430,13 @@ tasks.named('processResources').configure {
         include 'lord_golem_*.ogg'
         into 'assets/ucdm/sounds'
     }
-    // Royal Saurophaganax, an Anomaly.
+    // Royal Saurophaganax, an Anomaly: the model's texture, its glowing eyes and its gold (Recursos/saurophaganax/exportar_modelo.py)
+    from('Recursos/saurophaganax') {
+        include 'saurophaganax.png', 'saurophaganax_glow.png', 'saurophaganax_gold.png'
+        into 'assets/ucdm/textures/entity'
+    }
     from('Recursos') {
-        include 'saurophaganax.png', 'saurophaganax_glow.png', 'saurophaganax_fireball.png', 'saurophaganax_magma_ball.png', 'saurophaganax_magma_ball_glow.png'
+        include 'saurophaganax_fireball.png', 'saurophaganax_magma_ball.png', 'saurophaganax_magma_ball_glow.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {

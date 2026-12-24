@@ -49,7 +49,8 @@ public class SaurophaganaxGameTests {
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.55) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
                 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
                 "Royal Saurophaganax: 3200 health, 380 damage, 25 armor, 0.55 speed, full knockback resistance, 128 tracking, 3 reach");
-        helper.assertTrue(BossCategory.of(boss) == BossCategory.ANOMALIES && boss.getBbHeight() > 7.5 && boss.getBbWidth() > 6, "An Anomaly, four times the model's size");
+        helper.assertTrue(BossCategory.of(boss) == BossCategory.ANOMALIES && Math.abs(boss.getBbHeight() - 5.7) < 0.01 && Math.abs(boss.getBbWidth() - 4) < 0.01
+                && boss.isMultipartEntity() && boss.getParts().length == 7, "An Anomaly whose hitbox fits the body, with the head, the neck, the chest and the tail apart");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.explosion(null, null), 100)
                 && !boss.hurt(sources.inFire(), 100) && !boss.hurt(sources.lava(), 100) && boss.fireImmune()
@@ -59,6 +60,55 @@ public class SaurophaganaxGameTests {
         boss.setHealth(1000);
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(boss.getHealth() >= 1009, "Continuous regeneration, 20 health per second, got " + boss.getHealth());
+            boss.discard(); helper.succeed();
+        });
+    }
+
+    /** Each physical attack wounds what its model touches, on the tick it does, and nothing behind its back. */
+    private static void strikes(GameTestHelper helper, int kind, Vec3 where, float expected, boolean alight, boolean up) {
+        floor(helper);
+        var boss = sauro(helper, new BlockPos(32, 2, 32));
+        Vec3 at = boss.position().add(where.x, 0, where.z);
+        var pig = pig(helper, new BlockPos(32, 2, 40), 5000); pig.moveTo(at.x, at.y, at.z);
+        var away = pig(helper, new BlockPos(32, 2, 40), 5000); away.moveTo(boss.getX() - where.x * 0.9, at.y, boss.getZ() - where.z * 1.5);
+        boss.startAttack(kind, pig);
+        String animation = boss.acting();
+        helper.assertTrue(animation != null && animation.startsWith("attack_"), "It has an animation of its own");
+        int hit = SaurophaganaxEntity.ATTACK_HIT[kind];
+        helper.runAfterDelay(hit - 4, () -> helper.assertTrue(pig.getHealth() == 5000, "Nothing is felt before the blow lands"));
+        helper.runAfterDelay(hit + 5, () -> {
+            float lost = 5000 - pig.getHealth();
+            helper.assertTrue(Math.abs(lost - expected) < 12, animation + " takes " + expected + ", took " + lost);
+            helper.assertTrue(!alight || pig.isOnFire(), "The burning crest sets its prey alight");
+            helper.assertTrue(!up || pig.getY() > at.y + 0.3 || pig.getDeltaMovement().y > 0, "It is thrown up");
+            helper.assertTrue(away.getHealth() == 5000, "What stands on the other side is not touched");
+        });
+        helper.runAfterDelay(32, () -> {
+            helper.assertTrue(boss.attack() == 0 && boss.acting() == null, "The attack ends with its animation");
+            boss.discard(); pig.discard(); away.discard(); helper.succeed();
+        });
+    }
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "saurophaganax_bite")
+    public static void biteWoundsWhatIsInItsJaws(GameTestHelper helper) { strikes(helper, SaurophaganaxEntity.BITE, new Vec3(0, 0, 7), 380, false, false); }
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "saurophaganax_crest")
+    public static void crestSetsAlightAndTosses(GameTestHelper helper) { strikes(helper, SaurophaganaxEntity.CREST, new Vec3(0, 0, 7), 380, true, true); }
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "saurophaganax_claw")
+    public static void bothClawsRakeHalfTheDamageEach(GameTestHelper helper) { strikes(helper, SaurophaganaxEntity.CLAW, new Vec3(0, 0, 5), 380, false, false); }
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "saurophaganax_tail")
+    public static void tailSweepsWhatIsBehind(GameTestHelper helper) { strikes(helper, SaurophaganaxEntity.TAIL, new Vec3(0, 0, -7), 380, false, true); }
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "saurophaganax_stomp")
+    public static void stompShakesTheGroundAroundItsFoot(GameTestHelper helper) { strikes(helper, SaurophaganaxEntity.STOMP, new Vec3(-1.2, 0, 5.5), 380, false, true); }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "saurophaganax_parts")
+    public static void headAndTailCanBeHitAndFollowTheModel(GameTestHelper helper) {
+        floor(helper);
+        var boss = sauro(helper, new BlockPos(32, 2, 32));
+        helper.runAfterDelay(5, () -> {
+            var head = boss.getParts()[0]; var tip = boss.getParts()[6];
+            helper.assertTrue(head.getZ() > boss.getZ() + 4.5 && head.getY() > boss.getY() + 3.5, "The head is ahead of the body");
+            helper.assertTrue(tip.getZ() < boss.getZ() - 7, "The end of the tail is far behind it");
+            float before = boss.getHealth();
+            helper.assertTrue(head.hurt(helper.getLevel().damageSources().generic(), 100) && boss.getHealth() < before, "A blow to the head wounds it");
             boss.discard(); helper.succeed();
         });
     }

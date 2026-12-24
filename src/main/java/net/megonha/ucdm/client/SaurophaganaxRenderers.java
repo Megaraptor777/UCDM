@@ -3,6 +3,9 @@ package net.megonha.ucdm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.megonha.ucdm.client.bb.BbEntityModel;
+import net.megonha.ucdm.client.bb.BbModel;
+import net.megonha.ucdm.entity.BossDeath;
 import net.megonha.ucdm.entity.SaurophaganaxEntity;
 import net.megonha.ucdm.entity.SaurophaganaxFireballEntity;
 import net.megonha.ucdm.entity.ScorchingSunEntity;
@@ -20,6 +23,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -29,38 +33,85 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Royal Saurophaganax (four times the model's size) with its smouldering crest and green eyes and the blue wind it gathers
- * for Mayfly, its fireballs and magma balls, and the colossal sun of Scorching Fire.
+ * Royal Saurophaganax, with the animations of its own model (Recursos/saurophaganax/exportar_modelo.py), its green eyes
+ * glowing in the dark, the gold of its crest and mantle that lights up with its fire and the blue wind it gathers for Mayfly, its fireballs and magma balls, and the colossal sun of Scorching Fire.
  */
 public final class SaurophaganaxRenderers {
     private SaurophaganaxRenderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
-    private static final ResourceLocation SKIN = texture("saurophaganax"), GLOW = texture("saurophaganax_glow"), FIREBALL = texture("saurophaganax_fireball"),
+    private static final ResourceLocation SKIN = texture("saurophaganax"), GOLD = texture("saurophaganax_gold"), FIREBALL = texture("saurophaganax_fireball"),
             MAGMA = texture("saurophaganax_magma_ball"), MAGMA_GLOW = texture("saurophaganax_magma_ball_glow");
+    private static final RenderType EYES = RenderType.eyes(texture("saurophaganax_glow"));
 
-    public static class Boss extends MobRenderer<SaurophaganaxEntity, SaurophaganaxModel> {
+    public static class Boss extends MobRenderer<SaurophaganaxEntity, BbEntityModel<SaurophaganaxEntity>> {
         public Boss(EntityRendererProvider.Context context) {
-            super(context, new SaurophaganaxModel(context.bakeLayer(SaurophaganaxModel.LAYER_LOCATION)), 3.6F);
+            super(context, new BbEntityModel<>(ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/saurophaganax.json"), Boss::animate), 2.4F);
+            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
             addLayer(new RenderLayer<>(this) {
-                /** The crest smoulders and breathes; it flares while it breathes fire or swells the sun. */
+                /** The gold barely smoulders at rest; it lights up as it gathers fire, spits, holds the sun or rams with its crest. */
                 @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, SaurophaganaxEntity entity, float swing, float amount,
                                              float partial, float age, float yaw, float pitch) {
-                    float flare = entity.cast() == SaurophaganaxEntity.FLAME || entity.cast() == SaurophaganaxEntity.SCORCHING ? 0.35F : 0;
-                    int level = (int) (255 * Mth.clamp(0.6F + 0.2F * Mth.sin(age * 0.1F) + flare, 0, 1));
-                    getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(GLOW)), 0xF00000, OverlayTexture.NO_OVERLAY, 0xFF000000 | level << 16 | level << 8 | level);
+                    int level = (int) (255 * Mth.clamp(0.10F + 0.05F * Mth.sin(age * 0.1F) + heat(entity, partial) * (0.75F + 0.15F * Mth.sin(age * 0.8F)), 0, 1));
+                    getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(GOLD)), 0xF00000, OverlayTexture.NO_OVERLAY, 0xFF000000 | level << 16 | level * 4 / 5 << 8 | level / 2);
                 }
             });
             addLayer(new RenderLayer<>(this) {   // records where the jaws are this frame, so the fire leaves exactly from them
                 @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, SaurophaganaxEntity entity, float swing, float amount,
                                              float partial, float age, float yaw, float pitch) {
-                    pose.pushPose(); getParentModel().translateToMouth(pose);
-                    Vector3f point = new Vector3f(); pose.last().pose().transformPosition(point);
+                    if (entity.cast() == 0) return;
+                    pose.pushPose();
+                    BbModel model = getParentModel().model();
+                    model.transformTo(pose, getParentModel().pose(), model.bone("cabeca"), 0, 34.5F, -43);
+                    Vector3f point = pose.last().pose().transformPosition(new Vector3f());
                     ElectroniteEffects.anchor(entity.getId(), ElectroniteArcPayload.SAURO_MOUTH, new Vec3(point.x, point.y, point.z));
                     pose.popPose();
                 }
             });
         }
-        @Override protected void scale(SaurophaganaxEntity entity, PoseStack pose, float partial) { pose.scale(4, 4, 4); }
+        /** How much fire it has in it, 0 to 1. */
+        private static float heat(SaurophaganaxEntity entity, float partial) {
+            float t = entity.castTicks() + partial;
+            return switch (entity.cast()) {
+                case SaurophaganaxEntity.FLAME -> ramp(t, 0, SaurophaganaxEntity.FLAME_START, SaurophaganaxEntity.FLAME_END, SaurophaganaxEntity.FLAME_CAST);
+                case SaurophaganaxEntity.FIREBALLS -> ramp(t, 0, SaurophaganaxEntity.FIREBALL_FIRST, 32, 42);
+                case SaurophaganaxEntity.MAGMA_RAIN -> ramp(t, 0, 12, SaurophaganaxEntity.RAIN_END - 10, SaurophaganaxEntity.RAIN_CAST);
+                case SaurophaganaxEntity.SCORCHING -> ramp(t, 0, SaurophaganaxEntity.SCORCH_LAUNCH - 10, SaurophaganaxEntity.SCORCH_LAUNCH + 4, SaurophaganaxEntity.SCORCH_CAST);
+                default -> entity.attack() == SaurophaganaxEntity.CREST ? ramp(entity.actingTicks("attack_crest") + partial, 0, 7, 15, 25) : 0;
+            };
+        }
+        private static float ramp(float t, float from, float full, float until, float end) { return Mth.clamp(Math.min((t - from) / (full - from), (end - t) / (end - until)), 0, 1); }
+
+        static void animate(SaurophaganaxEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
+            float partial = age - entity.tickCount;
+            if (entity.isDeadOrDying()) { model.apply(pose, "death", BossDeath.progress(entity, partial) * model.length("death"), 1); return; }
+            String acting = entity.acting();
+            if (acting != null) model.apply(pose, acting, (entity.actingTicks(acting) + partial) / 20F, 1);
+            float calm = 1 - entity.acting(partial), air = entity.falling(partial) * calm, move = entity.pace(partial);
+            // the landing plays whole when it stops there, and gives way to the gait after the impact when it moves on
+            float landing = (age - entity.landStarted) / 20F + 0.1F, landed = landing < model.length("land") ? calm * (1 - air) * (1 - move * Mth.clamp((landing - 0.55F) / 0.35F, 0, 1)) : 0;
+            if (air > 0) model.apply(pose, "jump", Math.min(model.length("jump"), 0.2F + (age - entity.jumpStarted) / 20F), air);
+            if (landed > 0) model.apply(pose, "land", landing, landed);
+            float ground = calm * (1 - air) * (1 - landed);
+            move *= ground;
+            // the feet are where the distance it has covered puts them, whatever the gait
+            float gait = entity.gait(partial), stride = entity.stride(partial);
+            model.apply(pose, "walk", stride * model.length("walk"), move * Math.max(0, 1 - gait));
+            model.apply(pose, "run", stride * model.length("run"), move * (1 - Math.abs(gait - 1)));
+            model.apply(pose, "sprint", stride * model.length("sprint"), move * Math.max(0, gait - 1));
+            model.apply(pose, "idle", age / 20F, ground - move * 0.75F);
+            if (entity.hurtTime > 0) {   // it flinches
+                float flinch = Mth.sin((entity.hurtTime - partial) / 10F * Mth.PI) * 0.1F;
+                pose.rotate(model.bone("pescoco_1"), -flinch, 0, 0);
+                pose.rotate(model.bone("cabeca"), -flinch, flinch * 0.7F, 0);
+            }
+            float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * calm / 4, pitch = Mth.clamp(headPitch, -40, 40) * Mth.DEG_TO_RAD;
+            for (int i = 1; i <= 3; i++) pose.rotate(model.bone("pescoco_" + i), pitch * calm * 0.17F, yaw, 0);
+            // breathing fire or spitting it, it raises or lowers the jaws to its prey
+            pose.rotate(model.bone("cabeca"), pitch * (entity.cast() == SaurophaganaxEntity.FLAME || entity.cast() == SaurophaganaxEntity.FIREBALLS ? 0.9F : calm * 0.4F), yaw, 0);
+        }
+        @Override protected void scale(SaurophaganaxEntity entity, PoseStack pose, float partial) { pose.scale(SaurophaganaxEntity.SCALE, SaurophaganaxEntity.SCALE, SaurophaganaxEntity.SCALE); }
+        /** It collapses with its own animation, not with the vanilla flip. */
+        @Override protected float getFlipDegrees(SaurophaganaxEntity entity) { return 0; }
         @Override public ResourceLocation getTextureLocation(SaurophaganaxEntity entity) { return SKIN; }
         @Override public void render(SaurophaganaxEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
             if (!entity.isVanished()) super.render(entity, yaw, partial, pose, buffers, light);
@@ -73,7 +124,7 @@ public final class SaurophaganaxRenderers {
             float t = Mth.clamp((entity.castTicks() + partial) / SaurophaganaxEntity.MAYFLY_VANISH, 0, 1), age = entity.tickCount + partial;
             double height = entity.getBbHeight();
             for (int ring = 0; ring < 4; ring++) {
-                double radius = entity.getBbWidth() * (1.05 - 0.45 * t) * (0.8 + 0.12 * ring), y = height * (0.15 + 0.22 * ring), spin = age * (0.35 + 0.5 * t) + ring * 1.7;
+                double radius = SaurophaganaxEntity.WIND * (1.05 - 0.45 * t) * (0.8 + 0.12 * ring), y = height * (0.15 + 0.22 * ring), spin = age * (0.35 + 0.5 * t) + ring * 1.7;
                 Vec3 previous = null;
                 for (int i = 0; i <= 18; i++) {   // an open spiral arc, not a closed hoop, so it reads as a gust
                     double a = spin + i * 0.26, rise = Math.sin(a * 2 + ring) * 0.25;
@@ -83,7 +134,9 @@ public final class SaurophaganaxRenderers {
                 }
             }
         }
-        @Override public boolean shouldRender(SaurophaganaxEntity entity, Frustum frustum, double x, double y, double z) { return entity.gatheringWind() || super.shouldRender(entity, frustum, x, y, z); }
+        @Override public boolean shouldRender(SaurophaganaxEntity entity, Frustum frustum, double x, double y, double z) {
+            return entity.gatheringWind() || frustum.isVisible(entity.getBoundingBox().inflate(9, 3, 9)) || super.shouldRender(entity, frustum, x, y, z);   // the head and the tail reach far past the hitbox
+        }
     }
 
     /** The fireball (8 px) and the magma ball (10 px), each one box centred on its pivot. */

@@ -253,7 +253,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.XalthurionModel.LAYER_LOCATION, net.megonha.ucdm.client.XalthurionModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemRenderers.SpikeModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemRenderers.SpikeModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxModel.LAYER_LOCATION, net.megonha.ucdm.client.SaurophaganaxModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AerocolossusModel.LAYER_LOCATION, net.megonha.ucdm.client.AerocolossusModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.FIREBALL_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::fireball);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.MAGMA_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::magma);

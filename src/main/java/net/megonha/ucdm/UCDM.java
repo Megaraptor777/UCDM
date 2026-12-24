@@ -382,7 +382,7 @@ public class UCDM {
             LORD_GOLEM_SPIKES = electroniteSound("lord_golem_spikes"), LORD_GOLEM_RIP = electroniteSound("lord_golem_rip"), LORD_GOLEM_THROW = electroniteSound("lord_golem_throw");
     // ---- Royal Saurophaganax, an Anomaly ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SaurophaganaxEntity>> SAUROPHAGANAX = ENTITIES.register("saurophaganax",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.SaurophaganaxEntity::new, MobCategory.MONSTER).sized(6.4F, 7.6F).eyeHeight(6.0F).fireImmune()
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.SaurophaganaxEntity::new, MobCategory.MONSTER).sized(4.0F, 5.7F).eyeHeight(5.4F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:saurophaganax"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SaurophaganaxFireballEntity>> SAUROPHAGANAX_FIREBALL = ENTITIES.register("saurophaganax_fireball",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.SaurophaganaxFireballEntity>of(net.megonha.ucdm.entity.SaurophaganaxFireballEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).fireImmune()
