@@ -18,7 +18,7 @@ public final class GaiaHeadGeometry {
     /** The jaws, in blocks to her right, up and ahead of her feet. */
     static Vec3 mouth(MaterNaturaGaiaEntity gaia, float partialTick) {
         String name = gaia.animation() == null ? gaia.stance() : gaia.animation();
-        float tick = gaia.animation() == null ? gaia.tickCount + partialTick : gaia.animationTicks(partialTick);
+        float tick = gaia.animation() == null ? name.equals("andar") ? gaia.strideTicks(partialTick) : gaia.tickCount + partialTick : gaia.animationTicks(partialTick);
         GaiaPaths.Path path = GaiaPaths.of(name);
         Vec3 mouth = path.at(path.mouth(), tick), neck = path.at(path.neck(), tick), snout = mouth.subtract(neck);
         double down = Math.toRadians(aim(gaia, Mth.lerp(partialTick, gaia.xRotO, gaia.getXRot()), partialTick)), sin = Math.sin(down), cos = Math.cos(down);

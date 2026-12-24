@@ -7,7 +7,7 @@ pelas pernas espelhadas, pelo peito e pelo focinho, e cada caixa foi ajustada pe
 O que difere da imagem, a pedido: as mãos são normais (três dedos com garra, de lado) e os dois texels de cada olho são verdes.
 Ele fica de pé, como na imagem; a postura semi-quadrúpede aparece nas animações em que o corpo se abaixa até as mãos.
 """
-import json, math, os
+import json, math, os, sys
 import numpy as np
 
 M = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "medidas.json"), encoding="utf-8"))
@@ -145,3 +145,17 @@ for i, es in ESPINHOS.items():
     for j, (x0, x1, y) in enumerate(es):
         a, b = q(x0, y), q(x1, y + 1.5); topo, z0, z1 = max(a[1], b[1]), a[2], b[2]; base = m["t"][1] / 2 - .5; z = min((z0 + z1) / 2, m["t"][2] / 2 - (z1 - z0) / 2)
         peca(f"cauda{i}", f"espinho{i}{'abcd'[j]}", f"cauda{i}", (0, (topo + base) / 2, z), (.5, topo - base, z1 - z0), (1, max(1, round(topo - base)), max(1, round(z1 - z0))))
+
+
+# ================================================= sem faces no mesmo plano ===============================================
+def para_separar():
+    par = lambda c: None if c["lado"] == 0 else c["nome"][:-2] + ("_d" if c["lado"] == 1 else "_e")
+    return [dict(nome=c["nome"], c=c["c"], M=rot(*c["rot"]), h=np.maximum(c["tam"], .02) / 2, faces=("east", "west") if c["tam"][0] == 0 else tuple("north south east west up down".split()), par=par(c)) for c in cubos]
+
+
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from sem_conflito import separar
+_mov = separar(para_separar())
+for c in cubos:
+    if c["nome"] in _mov:
+        m = _mov[c["nome"]]; c["c"] = c["c"] + rot(*c["rot"]) @ ((m["min"] + m["max"]) / 2 + m["anda"]); c["tam"] = c["tam"] + m["max"] - m["min"]

@@ -79,13 +79,14 @@ public class KakarekoEntity extends Monster {
     private static final double ARMS_LENGTH = 2.8;
     /** By blow: the tick it lands and the ticks its animation takes. */
     private static final int[] BLOW_HIT = {0, 7, 7, 16}, BLOW_TICKS = {0, 17, 16, 30};
-    static final int LASER = 1, TORNADO = 2, CLONING = 3, FALSE_WALL = 4, NIGHTMARE = 5;
+    static final int LASER = 1, TORNADO = 2, CLONING = 3, STEP = 4, NIGHTMARE = 5;
     static final int LASER_START = 20, LASER_END = 100, CLONE_LIFETIME = 600, NIGHTMARE_DURATION = 600;
     /** Cloning: the tick it splits and the ticks the whole gesture takes, of which the copies are born at the split. */
     static final int SPLIT = 20, CLONING_TICKS = 35, UNFOLD_TICKS = CLONING_TICKS - SPLIT;
-    /** False Wall, in cast ticks: the claws tear the passage open, it leaps in, is gone, leaps out the other side, and recovers. */
-    static final int WALL_OPEN = 14, WALL_GO = 22, WALL_IN = 40, WALL_OUT = 48, WALL_THROUGH = 66, WALL_END = 76;
-    private static final double WALL_DEPTH = 2.6;
+    /** Nightmare Step, in cast ticks: it shudders and shrinks, is gone, is seen again beside its prey, and has done screaming at it. */
+    static final int STEP_GO = 9, STEP_BACK = 12, STEP_END = 34;
+    /** How far from its prey it comes out. */
+    static final double STEP_BESIDE = 4.5;
     static final int DREAM_DURATION = 900, DREAM_APPROACH = 160;
     /** How much bigger than one block per 16 texels it is drawn (Recursos/kakareko/exportar_modelo.py measures the model with it). */
     public static final float SCALE = 1.6F;
@@ -100,10 +101,8 @@ public class KakarekoEntity extends Monster {
     // Clone
     private UUID cloneOwner;
     private int cloneLife;
-    // False Wall
+    /** See restorePortals(). */
     private final Map<BlockPos, BlockState> portalBlocks = new LinkedHashMap<>();
-    private Vec3 wallStart, wallEntry, wallExit, wallEnd;
-    private boolean wallWasNoGravity;
     // Enigmatic Nightmare session (this boss took a target into the nightmare dimension)
     private UUID nightmareTarget;
     private int nightmareTicks;
@@ -158,18 +157,18 @@ public class KakarekoEntity extends Monster {
         if (attack != 0) return switch (Math.abs(attack)) { case CLAW -> attack > 0 ? "garra" : "garra_m"; case BITE -> "mordida"; default -> "esmagar"; };
         return switch (entityData.get(CAST)) {
             case LASER -> "olhar_laser"; case TORNADO -> "tempestade"; case CLONING -> "clones"; case NIGHTMARE -> "pesadelo";
-            case FALSE_WALL -> cast < WALL_GO ? "rasgar" : cast >= WALL_OUT ? "emergir" : null;   // in between it just runs
+            case STEP -> cast < STEP_BACK - 1 ? "sumir" : "surgir";
             default -> isClone() && tickCount < UNFOLD_TICKS ? "desdobrar" : null;
         };
     }
     private int animationStarted() {
-        return entityData.get(ATTACK) != 0 ? attackStarted : entityData.get(CAST) == 0 ? 0 : castStarted + (entityData.get(CAST) == FALSE_WALL && tickCount - castStarted >= WALL_OUT ? WALL_OUT : 0);
+        return entityData.get(ATTACK) != 0 ? attackStarted : entityData.get(CAST) == 0 ? 0 : castStarted + (entityData.get(CAST) == STEP && tickCount - castStarted >= STEP_BACK - 1 ? STEP_BACK - 1 : 0);
     }
     /** The same, but remembering the one that has just ended, which fades out from its last frame. */
     public String lastAnimation() { return lastAnimation; }
     public float lastAnimationTicks(float partial) { return tickCount - lastAnimationStarted + partial; }
-    /** Blows from the waist up and the leap out of the wall are added to the gait; the rest take over the whole body. */
-    public boolean overGait() { return lastAnimation != null && switch (lastAnimation) { case "garra", "garra_m", "mordida", "emergir" -> true; default -> false; }; }
+    /** Blows from the waist up are added to the gait; the rest take over the whole body. */
+    public boolean overGait() { return lastAnimation != null && switch (lastAnimation) { case "garra", "garra_m", "mordida" -> true; default -> false; }; }
     /** How much of the head's pitch the head itself takes: all of it while the laser is out. */
     public float headAim(float partial) { return lastAnimation == null ? 1 : Mth.lerp(acting(partial), 1, "olhar_laser".equals(lastAnimation) ? 1 : 0.4F); }
 
@@ -183,7 +182,7 @@ public class KakarekoEntity extends Monster {
         String animation = animation();
         if (animation != null) { lastAnimation = animation; lastAnimationStarted = animationStarted(); }
         acting = Mth.approach(acting, animation != null ? 1 : 0, animation != null ? 0.34F : 0.2F);
-        if ("desdobrar".equals(animation)) acting = actingO = 1;   // a copy is born in the very pose of the original
+        if ("desdobrar".equals(animation) || "surgir".equals(animation)) acting = actingO = 1;   // a copy is born in the very pose of the original; it comes out of a step already crouching
         double dx = getX() - xo, dz = getZ() - zo, moved = Math.sqrt(dx * dx + dz * dz);
         if (moved > 1.5) moved = 0;   // a teleport, not a step
         moving = Mth.approach(moving, moved > 0.02 ? 1 : 0, 0.15F);
@@ -299,13 +298,14 @@ public class KakarekoEntity extends Monster {
     @Override public void tick() {
         if (rooted()) {
             getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-            setDeltaMovement(0, wallStart != null ? 0 : getDeltaMovement().y, 0);
+            setDeltaMovement(0, getDeltaMovement().y, 0);
         }
         super.tick();
         updateMotion(); placeParts();
         if (level().isClientSide) return;
         if (!isAlive()) { pursuit.clear(); return; }
         ServerLevel server = (ServerLevel) level();
+        if (!portalBlocks.isEmpty()) restorePortals();
         if (isClone() && tickClone(server)) return;
         if (isDream() && tickDream(server)) return;
         if (nightmareTarget != null && tickNightmare(server)) return;
@@ -327,7 +327,7 @@ public class KakarekoEntity extends Monster {
     private void chooseAbility(LivingEntity target) {
         double distance = distanceTo(target);
         boolean realBoss = !isClone(), canTravel = realBoss && !isDream() && level().dimension() != NightmareRealm.LEVEL;
-        if ((distance > 20 || !super.hasLineOfSight(target)) && ready(FALSE_WALL) && random.nextFloat() < 0.6) begin(FALSE_WALL, 160);
+        if ((distance > 20 || !super.hasLineOfSight(target)) && ready(STEP) && random.nextFloat() < 0.6) begin(STEP, 160);
         else if (canTravel && target instanceof Player && distance <= 32 && ready(NIGHTMARE) && random.nextFloat() < 0.1) begin(NIGHTMARE, 900);   // only players are dragged into the nightmare
         else if (realBoss && distance <= 40 && ready(CLONING) && random.nextFloat() < 0.2) begin(CLONING, 700);
         else if (distance <= 40 && ready(TORNADO) && random.nextFloat() < 0.3) begin(TORNADO, 200);
@@ -341,7 +341,6 @@ public class KakarekoEntity extends Monster {
     private void tickCast(ServerLevel server, LivingEntity target) {
         castTicks++;
         int ability = entityData.get(CAST);
-        if (ability == FALSE_WALL && wallStart != null) { tickWall(server); return; }
         if (target == null || !target.isAlive()) { endCast(); return; }
         faceTarget(target);
         if (castTicks % 4 == 0 && ability != LASER) server.sendParticles(RED_MOTE, getX(), getY() + getBbHeight() * 0.6, getZ(), 5, 1.1, 1, 1.1, 0);
@@ -366,7 +365,20 @@ public class KakarekoEntity extends Monster {
                 if (castTicks == SPLIT) clone(server);
                 if (castTicks >= CLONING_TICKS) endCast();
             }
-            case FALSE_WALL -> { if (castTicks >= WALL_OPEN && !startWall(server, target)) endCast(); }
+            case STEP -> {
+                if (castTicks == 1) playSound(SoundEvents.ENDERMAN_STARE, 1.2F, 1.4F);
+                if (castTicks < STEP_GO) {   // the dark closes in on it
+                    double r = 2.4 * (1 - castTicks / (double) STEP_GO) + 0.6;
+                    for (int i = 0; i < 6; i++) {
+                        double a = castTicks * 0.7 + i * Math.PI / 3;
+                        server.sendParticles(i % 2 == 0 ? ParticleTypes.PORTAL : ParticleTypes.SQUID_INK, getX() + Math.cos(a) * r, getY() + 0.8 + i * 0.8, getZ() + Math.sin(a) * r, 2, 0.1, 0.2, 0.1, 0.02);
+                    }
+                }
+                if (castTicks == STEP_GO && !step(server, target)) { endCast(); return; }
+                if (castTicks == STEP_BACK) { setInvisible(false); blink(server, position()); }
+                if (castTicks == STEP_BACK + 7) playSound(UCDM.KAKAREKO_HURT.get(), 3, 0.7F);   // the scream in its prey's ear
+                if (castTicks >= STEP_END) endCast();
+            }
             case NIGHTMARE -> {
                 if (castTicks % 2 == 0) server.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + 1, target.getZ(), 8, 0.6, 1, 0.6, 0.02);
                 if (castTicks == 30) { endCast(); if (target instanceof Player) startNightmare(server, target); }
@@ -376,7 +388,8 @@ public class KakarekoEntity extends Monster {
     }
     private void endCast() {
         if (entityData.get(CAST) == LASER && castTicks >= LASER_START && castTicks < LASER_END) EnergyBeams.stopSound(this);
-        finishWall(); entityData.set(CAST, 0); globalCooldown = 25;
+        if (entityData.get(CAST) == STEP) setInvisible(false);
+        entityData.set(CAST, 0); globalCooldown = 25;
     }
     private void turnTo(LivingEntity target, float most) {
         float yaw = Mth.approachDegrees(yBodyRot, (float) Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90, most);
@@ -455,68 +468,41 @@ public class KakarekoEntity extends Monster {
         endCast(); discard();
     }
 
-    // --- False Wall ---
-    boolean startWall(ServerLevel server, LivingEntity target) {
-        Vec3 forward = target.position().subtract(position()).multiply(1, 0, 1);
-        forward = forward.lengthSqr() < 0.01 ? getLookAngle().multiply(1, 0, 1).normalize() : forward.normalize();
-        Vec3 look = target.getLookAngle().multiply(1, 0, 1); look = look.lengthSqr() < 0.01 ? forward : look.normalize();
-        List<Vec3> sides = new ArrayList<>(List.of(look, look.scale(-1), new Vec3(-look.z, 0, look.x), new Vec3(look.z, 0, -look.x)));
-        Collections.shuffle(sides, new java.util.Random(random.nextLong()));
-        Vec3 exit = null;
-        for (Vec3 side : sides) { exit = BossMovement.nearbyLanding(server, this, target.position().add(side.scale(7))); if (exit != null) break; }
-        if (exit == null) return false;
-        Vec3 toTarget = target.position().subtract(exit).multiply(1, 0, 1);
-        toTarget = toTarget.lengthSqr() < 0.01 ? forward : toTarget.normalize();
-        wallStart = position(); wallEntry = position().add(forward.scale(getBbWidth() / 2 + 2.5));
-        wallExit = exit.subtract(toTarget.scale(WALL_DEPTH)); wallEnd = exit.add(toTarget.scale(2.8));   // the hindquarters clear the wall too
-        portal(server, wallEntry, forward); portal(server, exit, toTarget);
-        wallWasNoGravity = isNoGravity(); noPhysics = true; setNoGravity(true); setDeltaMovement(Vec3.ZERO);
-        playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 2.5F, 0.5F);
+    // --- Nightmare Step: gone in a blink and there beside its prey, as an Enderman would ---
+    /** The vanishing: on this very tick it is somewhere else. False when there is nowhere near the target to stand. */
+    boolean step(ServerLevel server, LivingEntity target) {
+        Vec3 look = target.getLookAngle().multiply(1, 0, 1);
+        look = look.lengthSqr() < 0.01 ? target.position().subtract(position()).multiply(1, 0, 1) : look;
+        look = look.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : look.normalize();
+        // behind its back if there is room, or else at one of its sides, or in its face
+        Vec3 side = new Vec3(-look.z, 0, look.x).scale(random.nextBoolean() ? 1 : -1), there = null;
+        for (Vec3 way : new Vec3[]{look.scale(-1), side, side.scale(-1), look})
+            if ((there = BossMovement.nearbyLanding(server, this, target.position().add(way.scale(STEP_BESIDE + target.getBbWidth() / 2)))) != null) break;
+        if (there == null) return false;
+        Vec3 from = position();
+        blink(server, from); setInvisible(true);
+        teleportTo(there.x, there.y, there.z); setDeltaMovement(Vec3.ZERO); fallDistance = 0; faceTarget(target);
+        // the trail it leaves through the air, from where it was to where it is
+        for (int i = 0; i < 96; i++) {
+            Vec3 at = from.lerp(there, random.nextDouble()).add((random.nextDouble() - 0.5) * getBbWidth(), random.nextDouble() * getBbHeight(), (random.nextDouble() - 0.5) * getBbWidth());
+            server.sendParticles(i % 4 == 0 ? RED_MOTE : ParticleTypes.PORTAL, at.x, at.y, at.z, 1, 0.1, 0.1, 0.1, 0.4);
+        }
         return true;
     }
-    /** Vertical ellipse, 7 wide and 10 tall, snapped to the closest cardinal plane: coal rim, redstone core. */
-    private void portal(ServerLevel server, Vec3 center, Vec3 normal) {
-        boolean spansZ = Math.abs(normal.x) > Math.abs(normal.z);
-        BlockPos base = BlockPos.containing(center);
-        for (int across = -3; across <= 3; across++) for (int up = 0; up <= 9; up++) {
-            if (!insideEllipse(across, up)) continue;
-            boolean rim = !insideEllipse(across - 1, up) || !insideEllipse(across + 1, up) || !insideEllipse(across, up - 1) || !insideEllipse(across, up + 1);
-            BlockPos pos = spansZ ? base.offset(0, up, across) : base.offset(across, up, 0);
-            if (!server.hasChunkAt(pos)) continue;
-            BlockState original = server.getBlockState(pos);
-            if (original.is(Blocks.BEDROCK) || original.getDestroySpeed(server, pos) < 0 || server.getBlockEntity(pos) != null) continue;
-            portalBlocks.putIfAbsent(pos.immutable(), original);
-            server.setBlock(pos, (rim ? Blocks.COAL_BLOCK : Blocks.REDSTONE_BLOCK).defaultBlockState(), 2);
-        }
+    /** A blink is a blink on the client too: it is not drawn sliding from one place to the other. */
+    @Override public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (distanceToSqr(x, y, z) > 16) { moveTo(x, y, z, yRot, xRot); setYBodyRot(yRot); yBodyRotO = yRot; setYHeadRot(yRot); yHeadRotO = yRot; }
+        super.lerpTo(x, y, z, yRot, xRot, steps);
     }
-    private static boolean insideEllipse(int across, int up) {
-        double x = across / 3.5, y = (up - 4.5) / 5.0; return x * x + y * y <= 1;
+    private void blink(ServerLevel server, Vec3 feet) {
+        double middle = feet.y + getBbHeight() / 2;
+        server.sendParticles(ParticleTypes.PORTAL, feet.x, middle, feet.z, 120, 1.1, getBbHeight() / 3, 1.1, 0.9);
+        server.sendParticles(ParticleTypes.REVERSE_PORTAL, feet.x, middle, feet.z, 40, 0.9, getBbHeight() / 3, 0.9, 0.12);
+        server.sendParticles(ParticleTypes.SQUID_INK, feet.x, middle, feet.z, 24, 0.9, getBbHeight() / 3, 0.9, 0.04);
+        server.sendParticles(RED_DUST, feet.x, middle, feet.z, 20, 1, getBbHeight() / 3, 1, 0);
+        server.playSound(null, feet.x, middle, feet.z, SoundEvents.ENDERMAN_TELEPORT, getSoundSource(), 2.5F, 0.6F);
     }
-    private void tickWall(ServerLevel server) {
-        setDeltaMovement(Vec3.ZERO); hurtMarked = true;
-        int t = castTicks;
-        Vec3 in = wallEntry.subtract(wallStart).normalize(), out = wallEnd.subtract(wallExit).normalize();
-        if (t > WALL_GO && t <= WALL_IN) { moveAlong(wallStart, wallEntry.add(in.scale(WALL_DEPTH - 1)), (t - WALL_GO) / (double) (WALL_IN - WALL_GO)); setInvisible(t >= WALL_IN - 1); }
-        else if (t > WALL_IN && t <= WALL_OUT) { moveAlong(wallExit, wallEnd, 0); setInvisible(true); }
-        else if (t > WALL_OUT && t <= WALL_THROUGH) { moveAlong(wallExit, wallEnd, (t - WALL_OUT) / (double) (WALL_THROUGH - WALL_OUT)); setInvisible(false); }
-        for (Vec3 portal : new Vec3[]{wallEntry, wallExit.add(out.scale(WALL_DEPTH))}) server.sendParticles(RED_DUST, portal.x, portal.y + 4.5, portal.z, 8, 1, 2.5, 1, 0);
-        if (t == WALL_IN) playSound(SoundEvents.ENDERMAN_TELEPORT, 2.5F, 0.4F);
-        if (t == WALL_OUT + 12) playSound(UCDM.KAKAREKO_HURT.get(), 3, 0.7F);   // the scream as it comes out
-        if (t >= WALL_END) endCast();
-    }
-    private void moveAlong(Vec3 from, Vec3 to, double fraction) {
-        Vec3 point = from.lerp(to, Math.min(1, fraction)); setPos(point);
-        Vec3 direction = to.subtract(from);
-        if (direction.horizontalDistanceSqr() > 0.01) { float yaw = (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90; setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw); }
-    }
-    private void finishWall() {
-        if (wallStart != null) {
-            if (castTicks > WALL_IN && wallEnd != null) setPos(wallEnd);
-            noPhysics = false; setNoGravity(wallWasNoGravity); setInvisible(false); setDeltaMovement(Vec3.ZERO);
-            wallStart = null; wallEntry = null; wallExit = null; wallEnd = null;
-        }
-        restorePortals();
-    }
+    /** Coal and redstone that the portals of the old False Wall (before 0.61.0) had left in a saved world: what was there comes back. */
     private void restorePortals() {
         if (portalBlocks.isEmpty() || !(level() instanceof ServerLevel server)) return;
         portalBlocks.forEach((pos, original) -> {
@@ -624,14 +610,14 @@ public class KakarekoEntity extends Monster {
         }
         boolean hit = super.hurt(source, damage); if (hit) BossTargeting.revealAggressor(this, source); return hit;
     }
-    /** Nightmare Fuel: killing a target restores half of the maximum health; kills by clones feed the original. */
+    /** Nightmare Fuel: killing a target restores 8% of the maximum health; kills by clones feed the original. */
     public static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity().level() instanceof ServerLevel server) || !(event.getSource().getEntity() instanceof KakarekoEntity killer)) return;
         if (!Config.KAKAREKO.passive("nightmare_fuel") || event.getEntity() instanceof KakarekoEntity) return;
         KakarekoEntity fed = killer;
         if (killer.isClone() && killer.cloneOwner != null && server.getEntity(killer.cloneOwner) instanceof KakarekoEntity owner) fed = owner;
         if (!fed.isAlive() || fed.isClone()) return;
-        fed.heal(fed.getMaxHealth() * 0.5F);
+        fed.heal(fed.getMaxHealth() * 0.08F);
         server.sendParticles(RED_DUST, fed.getX(), fed.getY() + fed.getBbHeight() / 2, fed.getZ(), 40, 1, 1.5, 1, 0);
         fed.playSound(UCDM.KAKAREKO_LAUGH.get(), 3, 1.1F); fed.laugh();
     }
@@ -664,7 +650,7 @@ public class KakarekoEntity extends Monster {
     @Override public void stopSeenByPlayer(ServerPlayer player) { super.stopSeenByPlayer(player); bossBar.removePlayer(player); }
     @Override public void remove(RemovalReason reason) {
         pursuit.clear();
-        if (reason.shouldDestroy()) { finishWall(); releaseNightmareTarget(); }
+        if (reason.shouldDestroy()) { restorePortals(); releaseNightmareTarget(); }
         bossBar.removeAllPlayers(); super.remove(reason);
     }
 
@@ -681,9 +667,7 @@ public class KakarekoEntity extends Monster {
             if (returnLevel != null) tag.putString("ReturnLevel", returnLevel.location().toString());
             if (returnPos != null) { tag.putDouble("ReturnX", returnPos.x); tag.putDouble("ReturnY", returnPos.y); tag.putDouble("ReturnZ", returnPos.z); }
         }
-        if (wallStart != null) {
-            tag.put("WallPath", vectors(wallStart, wallEntry, wallExit, wallEnd)); tag.putBoolean("WallGravity", wallWasNoGravity);
-        }
+        if (portalBlocks.isEmpty()) return;
         ListTag portals = new ListTag();
         portalBlocks.forEach((pos, state) -> { CompoundTag entry = new CompoundTag(); entry.putLong("Pos", pos.asLong()); entry.put("State", NbtUtils.writeBlockState(state)); portals.add(entry); });
         tag.put("PortalBlocks", portals);
@@ -700,10 +684,8 @@ public class KakarekoEntity extends Monster {
             if (tag.contains("ReturnLevel")) returnLevel = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("ReturnLevel")));
             if (tag.contains("ReturnX")) returnPos = new Vec3(tag.getDouble("ReturnX"), tag.getDouble("ReturnY"), tag.getDouble("ReturnZ"));
         }
-        if (tag.contains("WallPath")) {
-            ListTag path = tag.getList("WallPath", Tag.TAG_LIST);
-            wallStart = vector(path.getList(0)); wallEntry = vector(path.getList(1)); wallExit = vector(path.getList(2)); wallEnd = vector(path.getList(3));
-            wallWasNoGravity = tag.getBoolean("WallGravity"); noPhysics = true; setNoGravity(true);
+        if (tag.contains("WallPath")) {   // saved inside the old False Wall: it is already out the other side
+            setPos(vector(tag.getList("WallPath", Tag.TAG_LIST).getList(3))); setNoGravity(tag.getBoolean("WallGravity")); entityData.set(CAST, 0);
         }
         portalBlocks.clear();
         var blocks = level().holderLookup(Registries.BLOCK);
@@ -711,11 +693,6 @@ public class KakarekoEntity extends Monster {
             CompoundTag compound = (CompoundTag) entry;
             portalBlocks.put(BlockPos.of(compound.getLong("Pos")), NbtUtils.readBlockState(blocks, compound.getCompound("State")));
         }
-    }
-    private ListTag vectors(Vec3... points) {
-        ListTag list = new ListTag();
-        for (Vec3 point : points) list.add(newDoubleList(point.x, point.y, point.z));
-        return list;
     }
     private static Vec3 vector(ListTag list) { return new Vec3(list.getDouble(0), list.getDouble(1), list.getDouble(2)); }
 }

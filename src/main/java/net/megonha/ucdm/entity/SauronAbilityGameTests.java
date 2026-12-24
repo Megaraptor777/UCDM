@@ -151,8 +151,11 @@ public class SauronAbilityGameTests {
         boss.setPersistenceRequired();
         helper.runAfterDelay(3, () -> { boss.setTarget(pig); boss.begin(4, 200); });
         helper.runAfterDelay(36, () -> helper.assertTrue(pig.getHealth() == 1000 && pig.distanceTo(boss) > 20, "It sucks in first"));
+        int[] swapped = {0, 0};
+        helper.onEachTick(() -> { if (swapped[1] != 0 && boss.attack() != 0 && boss.attack() != swapped[1]) swapped[0]++; swapped[1] = boss.attack(); });
         helper.succeedWhen(() -> {
-            helper.assertTrue(pig.getHealth() <= 600, "Pulled over and bitten or gored: " + pig.getHealth() + " at " + pig.distanceTo(boss));
+            helper.assertTrue(pig.getHealth() <= 600, "Pulled over and bitten or gored: " + pig.getHealth() + " at " + pig.distanceTo(boss) + ", after " + boss.getTarget());
+            helper.assertTrue(swapped[0] == 0, "A blow, once begun, is not swapped for another: " + swapped[0]);
             helper.assertTrue(pig.distanceTo(boss) < 20, "Close to it");
         });
     }

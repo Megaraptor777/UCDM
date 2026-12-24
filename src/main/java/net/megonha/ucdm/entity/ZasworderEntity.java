@@ -175,7 +175,7 @@ public class ZasworderEntity extends Monster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> cast() == 0 && attack() == 0) {
             @Override protected void checkAndPerformAttack(LivingEntity target) {
-                if (attackCooldown > 0 || !getSensing().hasLineOfSight(target) || flatDistance(target) > BLADE_REACH - 0.4 + target.getBbWidth() / 2 || !level(target)) return;
+                if (attack() != 0 || cast() != 0 || attackCooldown > 0 || !getSensing().hasLineOfSight(target) || flatDistance(target) > BLADE_REACH - 0.4 + target.getBbWidth() / 2 || !level(target)) return;
                 if (ahead(target) < 0.6) turnTo(target, 12); else startAttack(chooseAttack(target), target);
             }
         });

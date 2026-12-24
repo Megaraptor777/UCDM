@@ -22,11 +22,11 @@ sys.path.insert(0, AQUI); sys.path.insert(1, os.path.join(AQUI, "..", "sageki"))
 from exportar import export, rotation_matrix, mc, ASSETS
 from animacoes import PASSADA
 
-ESCALA = 1.65 / 16        # MadeInSauronEntity.SCALE
+ESCALA = 2.15 / 16        # MadeInSauronEntity.SCALE
 # pontos: osso e lugar no modelo parado (y do Blockbench)
 PONTOS = {"boca": ("cabeca", (0, 45, -38)), "mira": ("cabeca", (0, 43.2, -48)), "mao_d": ("dedos_d", (7.4, 6, -9.5)), "mao_e": ("dedos_e", (-7.4, 6, -9.5)), "chifres": ("cabeca", (0, 60, -17)), "ponta": ("cauda6", (0, 18.5, 81))}
 # partes: as mesmas, com a altura da caixa em blocos (ela é posta pela base)
-PARTES = {"cabeca": ("cabeca", (0, 47.5, -30), 1.7), "pescoco": ("pescoco_2", (0, 36.5, -16), 2.2), "cauda_1": ("cauda2", (0, 23, 34), 1.4), "cauda_2": ("cauda4", (0, 24.3, 56), 1.1), "cauda_3": ("cauda6", (0, 21, 75), .9)}
+PARTES = {"cabeca": ("cabeca", (0, 47.5, -30), 2.2), "pescoco": ("pescoco_2", (0, 36.5, -16), 2.9), "cauda_1": ("cauda2", (0, 23, 34), 1.8), "cauda_2": ("cauda4", (0, 24.3, 56), 1.4), "cauda_3": ("cauda6", (0, 21, 75), 1.2)}
 
 
 def lado(nome): return nome[:-2] + {"_e": "_d", "_d": "_e"}.get(nome[-2:], nome[-2:])

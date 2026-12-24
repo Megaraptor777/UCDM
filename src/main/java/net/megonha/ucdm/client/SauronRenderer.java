@@ -131,7 +131,7 @@ public class SauronRenderer extends MobRenderer<MadeInSauronEntity, BbEntityMode
     @Override protected float getFlipDegrees(MadeInSauronEntity entity) { return 0; }
     /** The neck and the tail reach far past the hitbox. */
     @Override public boolean shouldRender(MadeInSauronEntity entity, Frustum frustum, double x, double y, double z) {
-        return frustum.isVisible(entity.getBoundingBox().inflate(8, 2, 8)) || super.shouldRender(entity, frustum, x, y, z);
+        return frustum.isVisible(entity.getBoundingBox().inflate(11, 3, 11)) || super.shouldRender(entity, frustum, x, y, z);
     }
     @Override public ResourceLocation getTextureLocation(MadeInSauronEntity entity) { return TEXTURE; }
 }

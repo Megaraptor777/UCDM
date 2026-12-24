@@ -65,12 +65,12 @@ public class KakarekoGameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "kakareko_fuel")
-    public static void nightmareFuelRestoresHalfHealthOnKill(GameTestHelper helper) {
+    public static void nightmareFuelRestoresEightPercentOnKill(GameTestHelper helper) {
         var boss = kakareko(helper, new BlockPos(32, 2, 32)); var victim = pig(helper, new BlockPos(36, 2, 32));
         boss.setHealth(100); victim.setHealth(1);
         victim.hurt(helper.getLevel().damageSources().mobAttack(boss), 10);
         helper.runAtTickTime(2, () -> {
-            helper.assertTrue(!victim.isAlive() && boss.getHealth() >= 100 + 475, "Kakareko must heal 50% of max health after a kill, has " + boss.getHealth());
+            helper.assertTrue(!victim.isAlive() && boss.getHealth() >= 100 + 76 && boss.getHealth() < 100 + 76 + 5, "Kakareko must heal 8% of max health after a kill, has " + boss.getHealth());
             helper.succeed();
         });
     }
@@ -87,27 +87,38 @@ public class KakarekoGameTests {
                 "Tornado must deal exactly 100 damage once and fling the victim upward"));
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "kakareko_false_wall")
-    public static void falseWallBuildsEllipsePortalsAndRestoresThem(GameTestHelper helper) {
+    /** One moment it is over there; the next, beside its prey, and not a block of the world has changed. */
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "kakareko_step")
+    public static void nightmareStepAppearsBesideThePrey(GameTestHelper helper) {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(8, 2, 32)); var target = pig(helper, new BlockPos(52, 2, 32));
-        boss.setTarget(target); boss.begin(KakarekoEntity.FALSE_WALL, 160);
-        helper.runAtTickTime(KakarekoEntity.WALL_OPEN + 4, () -> {
-            int coal = 0, redstone = 0;
+        boss.setTarget(target); Vec3 start = boss.position(); boss.begin(KakarekoEntity.STEP, 160);
+        int began = 0; boolean[] hidden = {false};
+        helper.onEachTick(() -> hidden[0] |= boss.isInvisible());
+        helper.runAtTickTime(began + KakarekoEntity.STEP_GO - 3, () -> helper.assertTrue(boss.position().distanceTo(start) < 0.5 && "sumir".equals(boss.animation()), "It shudders where it stands first: " + boss.animation()));
+        helper.runAtTickTime(began + KakarekoEntity.STEP_BACK + 3, () -> {
+            helper.assertTrue(hidden[0] && !boss.isInvisible() && "surgir".equals(boss.animation()), "It is gone for a moment and seen again: " + hidden[0] + ", " + boss.animation());
+            helper.assertTrue(boss.distanceTo(target) < 8 && boss.distanceTo(target) > 2, "Beside its prey, not on top of it: " + boss.distanceTo(target));
+            helper.assertTrue(!boss.noPhysics && !boss.isNoGravity(), "With its weight and its body");
             for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(4, 2, 16)), helper.absolutePos(new BlockPos(60, 12, 48)))) {
                 var state = helper.getLevel().getBlockState(pos);
-                if (state.is(Blocks.COAL_BLOCK)) coal++; else if (state.is(Blocks.REDSTONE_BLOCK)) redstone++;
+                helper.assertTrue(!state.is(Blocks.COAL_BLOCK) && !state.is(Blocks.REDSTONE_BLOCK), "No portal is built any more");
             }
-            helper.assertTrue(coal > 20 && redstone > 20, "Two coal-rimmed redstone portals must appear, got " + coal + "/" + redstone);
         });
-        helper.runAtTickTime(KakarekoEntity.WALL_END + 4, () -> {
-            for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(4, 2, 16)), helper.absolutePos(new BlockPos(60, 12, 48)))) {
-                var state = helper.getLevel().getBlockState(pos);
-                helper.assertTrue(!state.is(Blocks.COAL_BLOCK) && !state.is(Blocks.REDSTONE_BLOCK), "Portal blocks must be restored");
-            }
-            helper.assertTrue(boss.distanceTo(target) < 12 && !boss.isInvisible() && !boss.noPhysics, "Kakareko must come out next to the target with collision restored");
-            helper.succeed();
-        });
+        helper.runAtTickTime(began + KakarekoEntity.STEP_END + 4, () -> { helper.assertTrue(boss.animation() == null && !boss.isChanneling(), "And it is over"); helper.succeed(); });
+    }
+
+    /** Portals of the old False Wall saved in a world from before 0.61.0 give their blocks back. */
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "kakareko_old_portals")
+    public static void oldPortalsAreUndone(GameTestHelper helper) {
+        floor(helper);
+        BlockPos at = new BlockPos(20, 4, 20); helper.setBlock(at, Blocks.REDSTONE_BLOCK);
+        var boss = kakareko(helper, new BlockPos(32, 2, 32)); boss.setNoAi(true);
+        var tag = new net.minecraft.nbt.CompoundTag(); boss.addAdditionalSaveData(tag);
+        var portal = new net.minecraft.nbt.CompoundTag(); portal.putLong("Pos", helper.absolutePos(at).asLong()); portal.put("State", net.minecraft.nbt.NbtUtils.writeBlockState(Blocks.GLASS.defaultBlockState()));
+        var portals = new net.minecraft.nbt.ListTag(); portals.add(portal); tag.put("PortalBlocks", portals);
+        boss.readAdditionalSaveData(tag);
+        helper.runAtTickTime(4, () -> { helper.assertBlockPresent(Blocks.GLASS, at); helper.succeed(); });
     }
 
     /** Each blow lands on its own tick, not when it starts, and only on whoever is still there. */

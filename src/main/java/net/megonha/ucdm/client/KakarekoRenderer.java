@@ -27,7 +27,7 @@ public class KakarekoRenderer extends MobRenderer<KakarekoEntity, BbEntityModel<
         super(context, new BbEntityModel<>(ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/kakareko.json"), KakarekoRenderer::animate), 1.7F);
         addLayer(new EyesLayer<>(this) {
             @Override public RenderType renderType() { return GLOW; }
-            // Inside the False Wall the glow would give it away.
+            // Between one place and the other in its Nightmare Step the glow would give it away.
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, KakarekoEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
                 if (!entity.isInvisible()) super.render(pose, buffers, light, entity, swing, amount, partial, age, yaw, pitch);
             }

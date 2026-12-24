@@ -273,8 +273,8 @@ for i, (pai, z, y) in enumerate((("pescoco_4", -44, 106), ("pescoco_3", -36, 95)
     for x in (-3, 3): lamina(pai, f"nuca_{i}{x}", (x * .5, y, z), (x, y + 6, z + 8), fern(f"nuca{i}{x}", 7, 11, -1), (1, 0, 0))
 fc = "folhagem_costas"
 espinho(fc, "esp_6", (0, 58, -15), (0, 70, -12), (0, 75.5, -7)); espinho(fc, "esp_7", (0, 58, -5), (0, 72.7, 0), (0, 79.5, 7.5)); espinho(fc, "esp_8", (0, 55, 6), (0, 67.2, 10), (0, 75, 17))
-for z, alt in ((-18, 13), (-9, 15), (0, 15), (9, 14)):
-    for i, x in enumerate((-9, 1, 10)): lamina(fc, f"fronde_{z}_{i}", (x * .35, 58, z), (x, 58 + alt, z + alt * (.55 + .1 * (i % 2))), fern(f"fc{z}{i}", 11, alt + 4), (1, 0, x * .02))
+for z, alt, dx in ((-18, 13, -1.2), (-9, 15, .4), (0, 15, -.4), (9, 14, 1.2)):       # dx: cada fileira no seu plano, para não brigarem
+    for i, x in enumerate((-9 + dx, 1 + dx, 10 + dx)): lamina(fc, f"fronde_{z}_{i}", (x * .35 + dx * .65, 58, z), (x, 58 + alt, z + alt * (.55 + .1 * (i % 2))), fern(f"fc{z}{i}", 11, alt + 4), (1, 0, x * .02))
 CE = [((0, 50, 34), (0, 57, 39.6), (0, 58, 46), "corpo"), ((0, 45, 45), (0, 51.6, 50.1), (0, 52, 57), "cauda_1"), ((0, 38, 53), (0, 44.9, 59.2), (0, 45, 67.5), "cauda_2"),
       ((0, 32, 65), (0, 36.5, 70), (0, 40.5, 75.5), "cauda_2"), ((0, 29, 77.5), (0, 33, 80), (0, 36, 85), "cauda_3"), ((0, 27, 90), (0, 31, 92), (0, 34, 96.5), "cauda_4")]
 for i, (a, b, c, pai) in enumerate(CE):
@@ -394,9 +394,27 @@ for k, dono in ((1, "dedo_1_e"), (2, "dedo_2_e"), (3, "antebraco_e"), (4, "asa_e
     for _ in range(9):     # avança bastante por baixo do pano vizinho, para não abrir fresta quando a asa dobra
         m = np.zeros_like(mask); m[1:] |= mask[:-1]; m[:-1] |= mask[1:]; m[:, 1:] |= mask[:, :-1]; m[:, :-1] |= mask[:, 1:]; mask = mask | m
     im = MEMBRANA * mask[..., None]; ys, xs = np.nonzero(im[..., 3]); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    im = im[y0:y1, x0:x1]; o = ASA_W; e = .05; n = (k - 2.5) * .12
+    im = im[y0:y1, x0:x1]; o = ASA_W; e = .08; n = (k - 2.5) * .45
     cubo(dono, f"pano_{k}_e", (o[0] - e + n, o[1] + U1 - y1, o[2] + T0 + x0), (o[0] + e + n, o[1] + U1 - y0, o[2] + T0 + x1), plano(im), o, euler(MA), True)
 
+
+# ================================================= sem faces no mesmo plano ===============================================
+def matriz(rx, ry, rz):
+    (a, b, c), (d, e, f) = ([fn(math.radians(v)) for v in (rx, ry, rz)] for fn in (math.cos, math.sin))
+    return np.array([[b * c, d * e * c - a * f, a * e * c + d * f], [b * f, d * e * f + a * c, a * e * f - d * c], [-e, d * b, a * b]])
+def para_separar():
+    out = []; nomes = {c["nome"] for c in cubos}
+    for c in cubos:
+        n = c["nome"]; M = matriz(*c["rot"]); a, b, o = (np.array(c[k]) for k in ("de", "ate", "origem")); p = n[:-2] + {"_e": "_d", "_d": "_e"}[n[-2:]] if n[-2:] in ("_e", "_d") else n + "_d"
+        out.append(dict(nome=n, c=o + M @ ((a + b) / 2 - o), M=M, h=(b - a) / 2, faces=tuple(c["faces"]), par=p if p in nomes else n[:-2] if n[:-2] in nomes else None))
+    return out
+
+
+sys.path.insert(1, os.path.join(AQUI, ".."))
+from sem_conflito import separar
+_mov = separar(para_separar())
+for c in cubos:
+    if c["nome"] in _mov: m = _mov[c["nome"]]; c["de"] = [float(v) for v in c["de"] + m["min"] + m["anda"]]; c["ate"] = [float(v) for v in c["ate"] + m["max"] + m["anda"]]
 
 # ================================================== atlas, .json e Blockbench ==================================================
 def empacotar():

@@ -247,24 +247,26 @@ def clones(t):
 def desdobrar(t): return clones(t + 1.0)      # os clones surgem já no meio do gesto, iguais ao original
 
 
-def rasgar(t):
-    """Parede Falsa: crava as garras juntas no ar à frente e rasga a passagem; ela abre em 0,7 s."""
-    p = Pose(); crava = linha(t, (0, 0), (.32, 1), (.42, 1.05), (.68, 0)); rasga = linha(t, (.42, 0), (.70, 1), (.84, 1), (1.1, 0)); tr = treme(t, 6) * crava
-    p.soma("corpo", -2 * crava + 3 * rasga, 0, 0, 0, -1.4 * crava - .8 * rasga, -1.2 * crava + 1 * rasga)
-    p.coluna(-9 * crava + 4 * rasga, -9 * crava + 8 * rasga, -5 * crava, -3 * crava, 15 * crava - 6 * rasga, 1.5 * tr, 0); p.soma("mandibula", -7 * crava - 25 * rasga)
+def sumir(t):
+    """Passo do Pesadelo: encolhe-se tremendo, com as garras fechadas sobre o peito, e some em 0,45 s."""
+    p = Pose(); enc = linha(t, (0, 0), (.34, 1), (.45, 1.12)); tr = treme(t, 9) * linha(t, (.05, 0), (.4, 1)); estala = linha(t, (.30, 0), (.42, 1))
+    p.soma("corpo", -3 * enc, 1.2 * tr, .8 * tr, 0, -3.2 * enc, .8 * enc)
+    p.coluna(-14 * enc, -15 * enc, -9 * enc, -8 * enc, 16 * enc - 10 * estala, 4 * tr, 5 * tr); p.soma("mandibula", -9 * estala - 3 * abs(tr))
     for l, s in (("_e", 1), ("_d", -1)):
-        p.soma("ombro" + l, 10 * crava, 0, s * -7 * rasga); p.soma("braco" + l, 43 * crava + 26 * rasga + tr, 0, s * (23 * crava - 58 * rasga)); p.soma("antebraco" + l, 4 * crava - 12 * rasga); p.soma("mao" + l, 52 * crava + 34 * rasga); p.soma("garras" + l, 18 * crava + 6 * rasga)
-    p.cauda(t / 1.1, -8 * rasga, 3, 5); p.escala["olho"] = 1 + .2 * rasga
+        p.soma("ombro" + l, 8 * enc, 0, s * 9 * enc); p.soma("braco" + l, 34 * enc + 2 * tr, 0, s * 25 * enc); p.soma("antebraco" + l, 58 * enc, 0, s * 12 * enc); p.soma("mao" + l, 22 * enc + 3 * tr); p.soma("garras" + l, 26 * enc)
+    p.cauda(t / .6, -10 * enc, 3 + 3 * enc, 4); p.escala["olho"] = 1 + .3 * estala
     return p
 
 
-def emergir(t):
-    """Sai da parede puxando-se pela borda e berra; só da cintura para cima, as pernas andam sozinhas."""
-    p = Pose(); puxa = linha(t, (0, 1), (.30, 1), (.72, 0)); abre = linha(t, (.42, 0), (.80, 1), (1.05, 1), (1.4, 0)); tr = treme(t, 5) * abre
-    p.coluna(-15 * puxa + 5 * abre, -15 * puxa + 9 * abre, -9 * puxa + 6 * abre, -6 * puxa + 5 * abre, 32 * puxa - 9 * abre + tr, 0, 3 * tr); p.soma("mandibula", -10 * puxa - 34 * abre)
+def surgir(t):
+    """Surge agachado ao lado do alvo, ergue-se de um salto e berra na cara dele, tremendo inteiro, como um Enderman provocado."""
+    p = Pose(); enc = linha(t, (0, 1.1), (.08, 1.1), (.34, 0)); abre = linha(t, (.14, 0), (.40, 1), (.78, 1), (1.15, 0)); tr = treme(t, 9) * abre
+    p.soma("corpo", -3 * enc + 5 * abre, .8 * tr, 0, 0, -3.4 * enc + .4 * abre, .8 * enc - 1.6 * abre)
+    p.coluna(-14 * enc + 6 * abre, -15 * enc + 9 * abre, -9 * enc - 5 * abre, -8 * enc - 6 * abre, 16 * enc - 4 * abre, 2 * tr, 4 * tr); p.soma("mandibula", -6 * enc - 38 * abre + 2 * tr)
     for l, s in (("_e", 1), ("_d", -1)):
-        p.soma("ombro" + l, 14 * puxa - 6 * abre); p.soma("braco" + l, 62 * puxa - 20 * abre, 0, s * (-26 * puxa - 40 * abre)); p.soma("antebraco" + l, -30 * puxa + 10 * abre); p.soma("mao" + l, 60 * puxa + 36 * abre + 3 * tr); p.soma("garras" + l, -14 * puxa + 18 * abre)
-    p.soma("juba_1", -9 * abre); p.soma("juba_2", -8 * abre); p.escala["olho"] = 1 + .25 * abre
+        p.soma("ombro" + l, 8 * enc - 6 * abre, 0, s * (9 * enc - 8 * abre)); p.soma("braco" + l, 34 * enc + 34 * abre, 0, s * (25 * enc - 46 * abre)); p.soma("antebraco" + l, 58 * enc + 18 * abre, 0, s * 12 * enc)
+        p.soma("mao" + l, 22 * enc + 34 * abre + 3 * tr); p.soma("garras" + l, 26 * enc - 14 * abre)
+    p.soma("juba_1", -9 * abre); p.soma("juba_2", -8 * abre); p.cauda(t / 1.2, 9 * abre - 10 * enc, 5, 6); p.escala["olho"] = 1 + .3 * abre
     return p
 
 
@@ -312,9 +314,9 @@ def morte(t):
 
 LISTA = [("parada", 4, "loop", parada), ("andar", 1.6, "loop", andar), ("espreitar", 1.6, "loop", espreitar), ("galope", 1.2, "loop", galope),
          ("garra", .85, "once", garra), ("mordida", .8, "once", mordida), ("esmagar", 1.5, "once", esmagar), ("olhar_laser", 5.5, "once", olhar_laser),
-         ("tempestade", 2.75, "once", tempestade), ("clones", 1.75, "once", clones), ("desdobrar", .75, "once", desdobrar), ("rasgar", 1.1, "once", rasgar),
-         ("emergir", 1.4, "once", emergir), ("pesadelo", 2, "once", pesadelo), ("riso", 2.4, "once", riso), ("morte", 3, "hold", morte)]
-SEM_PERNAS = {"garra", "mordida", "emergir", "riso"}      # somam-se à corrida: não mexem nas pernas
+         ("tempestade", 2.75, "once", tempestade), ("clones", 1.75, "once", clones), ("desdobrar", .75, "once", desdobrar), ("sumir", .6, "once", sumir),
+         ("surgir", 1.2, "once", surgir), ("pesadelo", 2, "once", pesadelo), ("riso", 2.4, "once", riso), ("morte", 3, "hold", morte)]
+SEM_PERNAS = {"garra", "mordida", "riso"}      # somam-se à corrida: não mexem nas pernas
 
 
 def enxuga(ks, tol):

@@ -7,11 +7,11 @@ import numpy as np
 def cor(h): return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), 255)
 
 
-MADEIRA = [cor(c) for c in ("#573422", "#724930", "#86583b", "#946646", "#a07050", "#ac7c58", "#bb8b64")]
+MADEIRA = [cor(c) for c in ("#2f1c13", "#3f281b", "#4d3223", "#583b2a", "#624331", "#6d4c38", "#7a5842")]
 MUSGO = [cor(c) for c in ("#3a4b1f", "#4a6026", "#5c782d", "#6e8f35", "#87a942")]
 FOLHA = [cor(c) for c in ("#26391b", "#344c22", "#425e29", "#4f6d2f", "#607f38", "#728f42")]     # a membrana das asas, oliva
 RAMO = [cor(c) for c in ("#28431f", "#345526", "#42692e", "#517d37", "#619142", "#76a650")]      # raminhos e samambaias, mais vivos
-LIQUEN = [cor("#5b5426"), cor("#675f2c"), cor("#54522a")]      # musgo ralo sobre a madeira
+LIQUEN = [cor("#444120"), cor("#4d4925"), cor("#3f3f22")]      # musgo ralo sobre a madeira
 GARRA = [cor(c) for c in ("#17100e", "#211815", "#2c211d", "#382b26")]
 DENTE = [cor(c) for c in ("#8a6c4c", "#a5875f", "#bda077")]
 NADA = (0, 0, 0, 0)

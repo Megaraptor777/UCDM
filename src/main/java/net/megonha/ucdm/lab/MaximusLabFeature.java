@@ -53,8 +53,8 @@ public class MaximusLabFeature extends Feature<NoneFeatureConfiguration> {
     /** The footprint (x from WEST to EAST, z within ±HALF_Z), the low roof, the chamber's west wall and roof, the cage. */
     public static final int WEST = -17, EAST = 17, HALF_Z = 12, ROOF = 6, CHAMBER = 4, CHAMBER_ROOF = 14, CLEAR = 18, FOUNDATION = 24, FLATNESS = 8;
     /**
-     * The cage, long from north to south: Made In Sauron's model is some 14 blocks from snout to tail and 5 from horn
-     * to horn, so it stands lengthwise inside, 6 x 19 x 10 blocks inside, facing north.
+     * The cage, long from north to south: Made In Sauron's model is some 16 blocks from snout to tail and 8 up to
+     * the horns, so it stands lengthwise inside, 6 x 19 x 10 blocks inside, facing north.
      */
     public static final int CAGE_MIN_X = 9, CAGE_MAX_X = 16, CAGE_HALF_Z = 10, CAGE_ROOF = 11;
     private static final int SALT = 0x5A0_2077;
@@ -95,8 +95,8 @@ public class MaximusLabFeature extends Feature<NoneFeatureConfiguration> {
             int chunkX = regionX * REGION + random.nextInt(REGION - SEPARATION), chunkZ = regionZ * REGION + random.nextInt(REGION - SEPARATION);
             return new Lab(chunkX * 16 + 8, chunkZ * 16 + 8, Integer.MIN_VALUE);
         }
-        /** Where the frozen Made In Sauron stands: the middle of the cage. */
-        public BlockPos cage() { return new BlockPos(x + (CAGE_MIN_X + CAGE_MAX_X + 1) / 2, floorY + 1, z - 1); }
+        /** Where the frozen Made In Sauron stands: across the middle of the cage, forward of it to leave room for the tail. */
+        public BlockPos cage() { return new BlockPos(x + (CAGE_MIN_X + CAGE_MAX_X + 1) / 2, floorY + 1, z - 3); }
         boolean reaches(ChunkPos chunk) {
             return chunk.getMaxBlockX() >= x + WEST && chunk.getMinBlockX() <= x + EAST && chunk.getMaxBlockZ() >= z - HALF_Z && chunk.getMinBlockZ() <= z + HALF_Z;
         }
@@ -137,7 +137,7 @@ public class MaximusLabFeature extends Feature<NoneFeatureConfiguration> {
             if (cage.getX() >= minX && cage.getX() <= maxX && cage.getZ() >= minZ && cage.getZ() <= maxZ) {
                 MadeInSauronEntity sauron = UCDM.SAURON.get().create(level.getLevel());
                 if (sauron == null) return;
-                // Centred between the cage's side walls, its snout 6 blocks ahead and its tail 8 behind, both clear of the glass.
+                // Centred between the cage's side walls, its snout 5 blocks ahead and its tail 11 behind, both clear of the glass.
                 sauron.moveTo(cage.getX(), cage.getY(), cage.getZ() + 0.5, 180, 0);
                 sauron.setYHeadRot(180); sauron.setYBodyRot(180);
                 sauron.freeze();

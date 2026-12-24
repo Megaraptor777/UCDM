@@ -50,13 +50,14 @@ public class GaiaFlightPresentationGameTests {
     /** The jaws bite and the claws swipe on the tick the model reaches the prey, not when the attack starts. */
     @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "gaia_melee")
     public static void meleeWoundsWhenTheBlowLands(GameTestHelper helper) {
+        meadow(helper);
         var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(32, 2, 32));
         var prey = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(38, 2, 32)); prey.setNoAi(true); prey.setNoGravity(true);
         prey.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000); prey.setHealth(1000);
         gaia.hurt(gaia.damageSources().mobAttack(prey), 10);
         int[] ticks = {-1, -1};   // when the first blow started, and when it hurt
         helper.onEachTick(() -> {
-            if (ticks[0] < 0 && gaia.animation() != null && gaia.animation().startsWith("ataque_")) ticks[0] = gaia.tickCount;
+            if (ticks[0] < 0 && gaia.animation() != null && gaia.animation().contains("ataque_")) ticks[0] = gaia.tickCount;
             if (ticks[1] < 0 && prey.getHealth() < 1000) ticks[1] = gaia.tickCount;
         });
         helper.runAtTickTime(24, () -> {
@@ -76,10 +77,58 @@ public class GaiaFlightPresentationGameTests {
         String[] last = {null}; int[] seen = {0, 0};
         helper.onEachTick(() -> {
             String now = gaia.animation();
-            if (now != null && !now.equals(last[0])) seen[now.startsWith("ataque_") ? 0 : 1]++;
+            if (now != null && !now.equals(last[0])) seen[now.contains("ataque_") ? 0 : 1]++;
             last[0] = now;
         });
         helper.succeedWhen(() -> helper.assertTrue(seen[0] >= 3 && seen[1] >= 2, "Side by side with her prey she must alternate blows and abilities: " + seen[0] + " and " + seen[1]));
+    }
+
+    private static net.minecraft.world.entity.animal.Cow prey(GameTestHelper helper, MaterNaturaGaiaEntity gaia, BlockPos at) {
+        var prey = helper.spawnWithNoFreeWill(EntityType.COW, at); prey.setNoAi(true); prey.setNoGravity(true); prey.setInvulnerable(true);
+        gaia.hurt(gaia.damageSources().mobAttack(prey), 10);
+        return prey;
+    }
+    private static void meadow(GameTestHelper helper) {
+        for (int x = 6; x <= 58; x++) for (int z = 18; z <= 46; z++) helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+    }
+
+    /** To prey close by and on the same ground she goes on foot, up a step in her way, and never leaves the ground. */
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "gaia_walks")
+    public static void walksToPreyOnTheGround(GameTestHelper helper) {
+        meadow(helper);
+        for (int x = 24; x <= 58; x++) for (int z = 18; z <= 46; z++) helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.STONE);   // a step up
+        var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(16, 2, 32)); prey(helper, gaia, new BlockPos(38, 3, 32));
+        Vec3 start = gaia.position(); boolean[] walked = {false}; double[] top = {0};
+        helper.onEachTick(() -> { walked[0] |= gaia.stance().equals("andar") && gaia.animation() == null; top[0] = Math.max(top[0], gaia.getY() - start.y); });
+        helper.runAtTickTime(58, () -> {
+            helper.assertTrue(walked[0] && gaia.isGrounded(), "She must be walking: " + gaia.stance() + ", " + gaia.isGrounded());
+            helper.assertTrue(gaia.getX() > start.x + 7, "And getting there: " + (gaia.getX() - start.x));
+            helper.assertTrue(top[0] < 1.6 && gaia.getY() > start.y + 0.9, "On the ground, up the step and no higher: " + top[0]);
+            helper.succeed();
+        });
+    }
+
+    /** Prey up high, out of reach of her jaws, is worth opening the wings for: she leaps off the ground and flies up to it. */
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "gaia_takes_off")
+    public static void takesOffForPreyUpHigh(GameTestHelper helper) {
+        meadow(helper);
+        var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(20, 2, 32)); prey(helper, gaia, new BlockPos(36, 26, 32));
+        double start = gaia.getY(); boolean[] seen = {false, false};
+        helper.onEachTick(() -> { seen[0] |= gaia.isGrounded(); seen[1] |= "decolagem".equals(gaia.animation()); });
+        helper.succeedWhen(() -> helper.assertTrue(seen[0] && seen[1] && !gaia.isGrounded() && gaia.getY() > start + 8, "From the ground, through her take-off, into the air: " + seen[0] + ", " + seen[1] + ", " + (gaia.getY() - start)));
+    }
+
+    /** In the air with her prey down there on the ground, she lands beside it and goes on on foot. */
+    @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "gaia_lands")
+    public static void landsNearPreyOnTheGround(GameTestHelper helper) {
+        meadow(helper);
+        var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(20, 20, 32)); prey(helper, gaia, new BlockPos(31, 2, 32));
+        double floor = helper.absolutePos(new BlockPos(20, 2, 32)).getY(); boolean[] landed = {false};
+        helper.onEachTick(() -> {
+            landed[0] |= "pouso".equals(gaia.animation());
+            helper.assertTrue(gaia.animation() == null || !gaia.animation().startsWith("ataque_"), "She lands before she strikes, not hanging in the air over her prey");
+        });
+        helper.succeedWhen(() -> helper.assertTrue(landed[0] && gaia.isGrounded() && gaia.animation() == null && Math.abs(gaia.getY() - floor) < 0.1, "She must land on her paws: " + landed[0] + ", " + (gaia.getY() - floor)));
     }
 
     /** Only the dragon can be hit, head to tail; not the empty air of the box that keeps her out of walls. */

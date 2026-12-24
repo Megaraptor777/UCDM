@@ -43,8 +43,9 @@ public class GaiaRenderer extends MobRenderer<MaterNaturaGaiaEntity, BbEntityMod
         float acting = entity.acting(partial), calm = 1 - acting;
         String act = entity.lastAnimation();
         if (act != null) model.apply(pose, act, Math.min(entity.lastAnimationTicks(partial) / 20F, act.equals("disparada") ? Float.MAX_VALUE : model.length(act)), acting);
-        float standing = entity.standing(partial), descending = entity.descending(partial) * (1 - standing), flying = entity.flying(partial) * (1 - standing) * (1 - descending);
-        model.apply(pose, "parada", age / 20F, calm * standing);
+        float standing = entity.standing(partial), walking = entity.walking(partial), descending = entity.descending(partial) * (1 - standing), flying = entity.flying(partial) * (1 - standing) * (1 - descending);
+        model.apply(pose, "parada", age / 20F, calm * standing * (1 - walking));
+        model.apply(pose, "andar", entity.strideTicks(partial) / 20F, calm * standing * walking);   // her paws are where the ground she has covered puts them
         model.apply(pose, "descida", age / 20F, calm * descending);
         model.apply(pose, "voar", age / 20F, calm * flying);
         model.apply(pose, "pairar", age / 20F, calm * (1 - standing - descending - flying));

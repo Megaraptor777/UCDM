@@ -73,8 +73,8 @@ public class MadeInSauronEntity extends Monster {
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(MadeInSauronEntity.class, EntityDataSerializers.INT);
     private static final int FLAME = 1, FIREBALLS = 2, QUAKE = 3, PULL = 4, PUSH = 5, THUNDER = 6, METEORS = 7, LEAP = 8, DASH = 9, ABILITIES = 10,
             DAZED = 10;   // not a skill: what a dash into something too dense leaves it
-    /** The renderer draws the model 1.65 times its size: 12.5 blocks from the snout to the tip of the tail, 6 up to the horns. */
-    public static final float SCALE = 1.65F;
+    /** The renderer draws the model 2.15 times its size: some 16 blocks from the snout to the tip of the tail, 8 up to the horns. */
+    public static final float SCALE = 2.15F;
     private static final ModelPaths PATHS = new ModelPaths("made_in_sauron");
     /** Ticks each skill's animation lasts (the leap ends LEAP_RECOVERY ticks after it lands), and the beats on which it acts. */
     private static final int[] CAST_LENGTH = {0, 72, 50, 64, 60, 46, 58, 108, Integer.MAX_VALUE, 23, 44};
@@ -89,13 +89,13 @@ public class MadeInSauronEntity extends Monster {
     private static final int[] ATTACK_LENGTH = {0, 23, 28, 23, 29, 36};
     static final int[] ATTACK_HIT = {0, 11, 14, 12, 16, 20};
     /** How far, from the middle of its body, the jaws, the horns, a hand and the tail reach. */
-    public static final double BITE_REACH = 6.2, HORNS_REACH = 6.6, CLAW_REACH = 4.4, TAIL_REACH = 8.3, STOMP_RADIUS = 5.5;
+    public static final double BITE_REACH = 8.1, HORNS_REACH = 8.6, CLAW_REACH = 5.7, TAIL_REACH = 10.8, STOMP_RADIUS = 7;
     /** The attack under way (0: none), negative when mirrored: with the left paw, or the tail toward its left. */
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(MadeInSauronEntity.class, EntityDataSerializers.INT);
     private final java.util.Set<Entity> struck = new java.util.HashSet<>();
     private int attackTicks, attackCooldown, tailCooldown, stompCooldown;
-    private final BodyPart head = new BodyPart(this, 1.8F, 1.7F), neck = new BodyPart(this, 1.6F, 2.2F), tail = new BodyPart(this, 1.5F, 1.4F),
-            tailMiddle = new BodyPart(this, 1.3F, 1.1F), tailEnd = new BodyPart(this, 1.1F, 0.9F);
+    private final BodyPart head = new BodyPart(this, 2.3F, 2.2F), neck = new BodyPart(this, 2.1F, 2.9F), tail = new BodyPart(this, 2F, 1.8F),
+            tailMiddle = new BodyPart(this, 1.7F, 1.4F), tailEnd = new BodyPart(this, 1.4F, 1.2F);
     private final BodyPart[] parts = {head, neck, tail, tailMiddle, tailEnd};
     private static final int QUAKE_RADIUS = 16;
     private static final int LEAP_RADIUS = 12, LEAP_MIN_FLIGHT = 20, LEAP_MAX_FLIGHT = 40;
@@ -240,7 +240,8 @@ public class MadeInSauronEntity extends Monster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> cast() == 0 && attack() == 0 && bracing == 0) {
             @Override protected void checkAndPerformAttack(LivingEntity target) {
-                if (attackCooldown > 0 || !getSensing().hasLineOfSight(target)) return;
+                // goals are only weighed every other tick, so this one may still be running a tick into an attack or a skill
+                if (attack() != 0 || cast() != 0 || attackCooldown > 0 || !getSensing().hasLineOfSight(target)) return;
                 int kind = chooseAttack(target);
                 if (kind != 0) startAttack(kind, target);
                 else if (withinReach(target)) turnTo(target, 8);   // too far round for the jaws: it wheels about
@@ -255,7 +256,7 @@ public class MadeInSauronEntity extends Monster {
     }
     private double flatDistance(Entity entity) { return Math.hypot(entity.getX() - getX(), entity.getZ() - getZ()); }
     /** Neither over its head nor under its feet. */
-    private boolean level(Entity entity) { return entity.getY() < getY() + 6 && entity.getY() + entity.getBbHeight() > getY() - 1.5; }
+    private boolean level(Entity entity) { return entity.getY() < getY() + 8 && entity.getY() + entity.getBbHeight() > getY() - 1.5; }
     /** 1 when it is straight ahead of the body, 0 at its side, -1 behind it. */
     private double ahead(Entity entity) {
         Vec3 to = entity.position().subtract(position()).multiply(1, 0, 1);
@@ -274,10 +275,10 @@ public class MadeInSauronEntity extends Monster {
     }
     /** Everything before it, up to {@code reach} blocks away and no further round than {@code minAhead}. */
     private java.util.List<LivingEntity> before(double reach, double minAhead) {
-        return victims(reach, e -> flatDistance(e) <= reach + e.getBbWidth() / 2 && (ahead(e) >= minAhead || flatDistance(e) < 1.5));
+        return victims(reach, e -> flatDistance(e) <= reach + e.getBbWidth() / 2 && (ahead(e) >= minAhead || flatDistance(e) < 2));
     }
     /** Where its two hands come down on the ground. */
-    private Vec3 paws() { return position().add(BodyPart.offset(yBodyRot, 0, 0, 1.7)); }
+    private Vec3 paws() { return position().add(BodyPart.offset(yBodyRot, 0, 0, 2.2)); }
     private java.util.List<LivingEntity> underPaws() {
         Vec3 paws = paws();
         return victims(STOMP_RADIUS + 2, e -> Math.hypot(e.getX() - paws.x, e.getZ() - paws.z) <= STOMP_RADIUS + e.getBbWidth() / 2);
@@ -327,9 +328,9 @@ public class MadeInSauronEntity extends Monster {
             }
             case CLAW -> {
                 if (attackTicks == hit) {
-                    for (LivingEntity victim : before(CLAW_REACH, 0.35)) if (toTheRight(victim) * side() > -1.3 - victim.getBbWidth() / 2) wound(victim, BodyPart.offset(yBodyRot, -0.5 * side(), 0, 0.4), 0.2);
-                    Vec3 paw = position().add(BodyPart.offset(yBodyRot, 0.3 * side(), 0, 3.3));
-                    server.sendParticles(ParticleTypes.SWEEP_ATTACK, paw.x, paw.y + 0.8, paw.z, 3, 0.7, 0.3, 0.7, 0);
+                    for (LivingEntity victim : before(CLAW_REACH, 0.35)) if (toTheRight(victim) * side() > -1.7 - victim.getBbWidth() / 2) wound(victim, BodyPart.offset(yBodyRot, -0.5 * side(), 0, 0.4), 0.2);
+                    Vec3 paw = position().add(BodyPart.offset(yBodyRot, 0.4 * side(), 0, 4.3));
+                    server.sendParticles(ParticleTypes.SWEEP_ATTACK, paw.x, paw.y + 1, paw.z, 3, 0.9, 0.4, 0.9, 0);
                     dust(server, paw, 25, 0.8);
                     playSound(SoundEvents.PLAYER_ATTACK_STRONG, 2, 0.5F);
                 }
@@ -358,7 +359,7 @@ public class MadeInSauronEntity extends Monster {
         Vec3 before = PATHS.at(animation, "ponta", attackTicks - 1), now = PATHS.at(animation, "ponta", attackTicks);
         double from = Math.atan2(before.x, -before.z), to = Math.atan2(now.x, -now.z);   // 0: straight behind
         for (LivingEntity victim : victims(TAIL_REACH, e -> flatDistance(e) <= TAIL_REACH + e.getBbWidth() / 2)) {
-            double behind = -ahead(victim) * flatDistance(victim), angle = Math.atan2(toTheRight(victim), behind), margin = 0.25 + (0.8 + victim.getBbWidth() / 2) / Math.max(1.5, flatDistance(victim));
+            double behind = -ahead(victim) * flatDistance(victim), angle = Math.atan2(toTheRight(victim), behind), margin = 0.25 + (1 + victim.getBbWidth() / 2) / Math.max(2, flatDistance(victim));
             if (behind < 0.5 || angle < Math.min(from, to) - margin || angle > Math.max(from, to) + margin || struck.contains(victim)) continue;
             Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
             wound(victim, away.add(BodyPart.offset(yBodyRot, side(), 0, 0)).normalize().scale(1.7), 0.5);
@@ -503,7 +504,7 @@ public class MadeInSauronEntity extends Monster {
         }
         if (tickCount % 20 == 0) {
             boolean stuck = position().distanceToSqr(previousPosition) < 0.5;
-            if (!withinReach(target) && (!hasLineOfSight(target) || (stuck && getNavigation().isDone()) || Math.abs(target.getY() - getY()) > 6))
+            if (!withinReach(target) && (!hasLineOfSight(target) || (stuck && getNavigation().isDone()) || Math.abs(target.getY() - getY()) > 8))
                 unreachableTicks += 20;
             else unreachableTicks = Math.max(0, unreachableTicks - 20);
             previousPosition = position();
@@ -562,7 +563,7 @@ public class MadeInSauronEntity extends Monster {
             begin(FIREBALLS, 160);
         } else if (distance <= 24 && hasLineOfSight(target) && ready(FLAME) && random.nextFloat() < 0.45F) {
             begin(FLAME, 120);
-        } else if (distance >= 9 && distance <= 24 && onGround() && Math.abs(target.getY() - getY()) < 3 && hasLineOfSight(target) && ready(DASH) && random.nextFloat() < 0.5F) {
+        } else if (distance >= 11 && distance <= 26 && onGround() && Math.abs(target.getY() - getY()) < 3 && hasLineOfSight(target) && ready(DASH) && random.nextFloat() < 0.5F) {
             begin(DASH, 160);
         }
     }
@@ -638,7 +639,7 @@ public class MadeInSauronEntity extends Monster {
      */
     private void tickDash(ServerLevel server, LivingEntity target) {
         if (castTicks == DASH_LAUNCH) {
-            double distance = target == null ? 8 : Math.max(5, Math.min(18, flatDistance(target) - 3.5));
+            double distance = target == null ? 8 : Math.max(6, Math.min(20, flatDistance(target) - 4.6));
             dashStep = BodyPart.offset(yBodyRot, 0, 0, distance / (DASH_LAND - DASH_LAUNCH - 1));
             playSound(SoundEvents.ENDER_DRAGON_FLAP, 3, 0.8F);
             dust(server, position(), 40, 1.5);
@@ -647,7 +648,7 @@ public class MadeInSauronEntity extends Monster {
         else if (castTicks == DASH_LAND - 1) setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
         if (castTicks >= DASH_LAUNCH && castTicks < DASH_LAND - 1 && smash(server)) return;
         if (castTicks > DASH_LAUNCH && castTicks <= DASH_LAND) {
-            for (LivingEntity victim : before(5.8, 0.5)) if (!LightAreaEffects.sheltered(server, core(), victim)) wound(victim, BodyPart.offset(yBodyRot, 0, 0, 1.6), 0.5);
+            for (LivingEntity victim : before(7.5, 0.5)) if (!LightAreaEffects.sheltered(server, core(), victim)) wound(victim, BodyPart.offset(yBodyRot, 0, 0, 1.6), 0.5);
             server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.5, getZ(), 12, 1.2, 0.8, 1.2, 0.03);
             server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 4, 1.2, 0.5, 1.2, 0.02);
         }
@@ -756,7 +757,7 @@ public class MadeInSauronEntity extends Monster {
             }
             case QUAKE -> {
                 if (on(QUAKE_STEPS, castTicks)) {   // one foot, then the other
-                    Vec3 paw = position().add(BodyPart.offset(yBodyRot, castTicks == QUAKE_STEPS[0] ? 0.7 : -0.7, 0, -1));
+                    Vec3 paw = position().add(BodyPart.offset(yBodyRot, castTicks == QUAKE_STEPS[0] ? 0.9 : -0.9, 0, -1.3));
                     dust(server, paw, 60, 1.2);
                     ring(server, ParticleTypes.LARGE_SMOKE, paw, 4, 24, 0.1);
                     playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.5F);
@@ -856,7 +857,7 @@ public class MadeInSauronEntity extends Monster {
                 Vec3 crown = onWorld("chifres");
                 for (int i = 0; i < 3; i++) {
                     double a = castTicks * 0.35 + i * Math.PI * 2 / 3;
-                    server.sendParticles(STARS, crown.x + Math.cos(a) * 1.6, crown.y + 0.2 + Math.sin(a * 2) * 0.15, crown.z + Math.sin(a) * 1.6, 2, 0.05, 0.05, 0.05, 0);
+                    server.sendParticles(STARS, crown.x + Math.cos(a) * 2.1, crown.y + 0.2 + Math.sin(a * 2) * 0.15, crown.z + Math.sin(a) * 2.1, 2, 0.05, 0.05, 0.05, 0);
                 }
                 if (castTicks % 6 == 0) server.sendParticles(ParticleTypes.LARGE_SMOKE, head.x, head.y, head.z, 3, 0.3, 0.2, 0.3, 0.02);
             }
@@ -935,7 +936,7 @@ public class MadeInSauronEntity extends Monster {
     }
 
     /** How wide the breath is that far from the jaws. */
-    public static double flameRadius(double along) { return Math.min(4.5, 0.6 + along * 0.17); }
+    public static double flameRadius(double along) { return Math.min(4.8, 0.8 + along * 0.17); }
     /**
      * One tick of the breath: it goes where the snout points, so it sweeps from side to side with the head, and widens as it
      * goes. The fire takes its time to get there: far out it still is where the snout pointed some ticks before, and that is

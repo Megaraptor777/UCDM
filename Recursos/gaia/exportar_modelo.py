@@ -5,7 +5,7 @@ Leva a Mater Natura Gaia do Blockbench para o jogo, com as funções de Recursos
 
 Saem daqui também:
 - mater_natura_gaia_glow.png: os olhos em brasa, que brilham no escuro;
-- `ataque_garra_m`, a patada espelhada;
+- `ataque_garra_m` e `chao_ataque_garra_m`, a patada espelhada;
 - assets/ucdm/bbmodel/mater_natura_gaia_paths.json (lido por entity/GaiaPaths.java): em blocos à direita, acima e à frente dos pés, onde
   estão a boca, a base da cabeça e cada parte do corpo a cada tick de cada animação, para o servidor soltar o raio e as
   bombas da boca e pôr as caixas de acerto em cima do modelo. `mira`: quantos graus o focinho aponta para baixo.
@@ -20,6 +20,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, "..", "..")
 sys.path.insert(0, os.path.join(AQUI, "..", "sageki"))
 from exportar import export, rotation_matrix, mc, ASSETS
+sys.path.insert(0, AQUI)
+from animacoes import PASSADA
 
 ESCALA = 1.4 / 16        # MaterNaturaGaiaEntity.SCALE
 OLHOS = {(84, 16, 12), (206, 40, 14), (246, 92, 22), (255, 176, 74)}
@@ -68,8 +70,8 @@ def tabelas(bones, animations):
             pose = e.pose(a, tick / 20); linhas["boca"] += blocos(e.ponto(pose, "cabeca", BOCA)); linhas["pescoco"] += blocos(e.ponto(pose, "cabeca", (0, 110, -56)))
             f = pose[e.i["cabeca"]][0] @ np.array([0, math.sin(math.radians(12)), -math.cos(math.radians(12))]); miras.append(math.degrees(math.atan2(f[1], -f[2])))
             for k, (osso, c, alt) in PARTES.items(): x, y, z = blocos(e.ponto(pose, osso, c)); linhas["partes"][k] += [0.0 if osso[-2:] == "_e" else x, round(y - alt / 2, 2), z]
-        usa = range(20, 101) if nome == "raio_solar" else (25, 35, 45) if nome == "bomba_floral" else range(n + 1)
-        out[nome] = dict(mira=round(float(np.mean([miras[i] for i in usa])), 1), loop=a["loop"] == "loop", **linhas)
+        usa = range(20, 101) if nome.endswith("raio_solar") else (25, 35, 45) if nome.endswith("bomba_floral") else range(n + 1)
+        out[nome] = dict(mira=round(float(np.mean([miras[i] for i in usa])), 1), loop=a["loop"] == "loop", passada=round(PASSADA.get(nome, 0) * ESCALA, 3), **linhas)
     with open(os.path.join(ASSETS, "bbmodel", "mater_natura_gaia_paths.json"), "w", encoding="utf-8", newline="\n") as f: json.dump(out, f, separators=(",", ":"))
 
 
@@ -87,7 +89,9 @@ def confere(bones, animations):
 
 
 def edita(bones, animations):
-    animations["ataque_garra_m"] = espelhada(animations["ataque_garra"]); tabelas(bones, animations)
+    
+    for n in ("ataque_garra", "chao_ataque_garra"): animations[n + "_m"] = espelhada(animations[n])
+    tabelas(bones, animations)
     if "confere" in sys.argv: confere(bones, animations)
 
 

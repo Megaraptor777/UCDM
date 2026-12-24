@@ -21,8 +21,8 @@ public final class GaiaPaths {
     /** Hitbox by hitbox, in the order of {@link MaterNaturaGaiaEntity}'s parts. */
     static final String[] PARTS = {"cabeca", "pescoco_alto", "pescoco_baixo", "peito", "quadril", "patas_frente", "patas_tras", "cauda_1", "cauda_2", "cauda_3"};
 
-    /** One animation: the jaws, the base of the head, the hitboxes, and how many degrees downward the snout points in it. */
-    public record Path(float aim, boolean loop, int ticks, float[] mouth, float[] neck, float[][] parts) {
+    /** One animation: the jaws, the base of the head, the hitboxes, how many degrees downward the snout points in it, and the blocks a turn of it covers (0: none). */
+    public record Path(float aim, float stride, boolean loop, int ticks, float[] mouth, float[] neck, float[][] parts) {
         Vec3 at(float[] points, float tick) {
             float t = loop ? tick % ticks : Mth.clamp(tick, 0, ticks);
             int i = Math.min((int) t, ticks - 1);
@@ -45,7 +45,7 @@ public final class GaiaPaths {
                 float[] mouth = floats(path.getAsJsonArray("boca"));
                 float[][] parts = new float[PARTS.length][];
                 for (int i = 0; i < PARTS.length; i++) parts[i] = floats(boxes.getAsJsonArray(PARTS[i]));
-                paths.put(entry.getKey(), new Path(path.get("mira").getAsFloat(), path.get("loop").getAsBoolean(), mouth.length / 3 - 1, mouth, floats(path.getAsJsonArray("pescoco")), parts));
+                paths.put(entry.getKey(), new Path(path.get("mira").getAsFloat(), path.get("passada").getAsFloat(), path.get("loop").getAsBoolean(), mouth.length / 3 - 1, mouth, floats(path.getAsJsonArray("pescoco")), parts));
             }
             return Map.copyOf(paths);
         } catch (IOException e) {

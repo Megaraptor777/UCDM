@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.60.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.61.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.60.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.60.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.61.0**) e uma atualização
+Versão atual: **0.61.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.61.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.62.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -235,7 +235,7 @@ usando outra. Há **1 segundo de pausa global** depois de cada habilidade e
 | 5. Chuva de Meteoros | Alvo a até 96 blocos; 12% | 30 s | A partir de 1,2 s, cinco chamados de 2 meteoros de magma (10 ao todo), vindos de até 40 blocos de altura e **marcados no chão** até caírem. Sete caem numa área de 24 × 24 em volta do alvo e **três miram para onde ele está indo**. Poupam quem o chefe não ataca. |
 | 6. Bolas de Fogo | Alvo a até 64 blocos; 30% | 8 s | Cospe 1, 1 e depois um leque de 3 bolas de rocha derretida, separadas por 3 blocos: **100 de dano no contato** e explosão de poder 3 (Ghast: 1). **Um golpe as manda de volta**, e a devolvida tira 100 dele, ignorando a armadura. |
 | 7. Lança-chamas | Alvo a até 24 blocos e visível; 45% | 6 s | Inspira por 1 s e varre um jato de 24 blocos por 1,8 s; **20 de dano por tick** em quem está no jato, ignorando quadros de invulnerabilidade, e **carboniza**. O fogo leva alguns ticks para chegar longe, então o jato se curva como um chicote, e queima onde se vê. Paredes o detêm. Só põe fogo no chão com `mobGriefing`. |
-| 8. Investida | Alvo no chão entre 9 e 24 blocos, visível e no mesmo nível; 50% | 8 s | Agacha e salta até 18 blocos em menos de meio segundo; quem estiver no caminho leva o dano corpo a corpo (400) e é arremessado à frente. **Arrebenta os blocos do caminho, obsidiana e netherita inclusive**; mas de cabeça em algo denso demais (bedrock, ardósia-abissal reforçada ou blocos de titânio, tungstênio, nióbio, califórnio e ultracarbono, tag `ucdm:stuns_made_in_sauron`) ele fica **atordoado por 2 s**. |
+| 8. Investida | Alvo no chão entre 11 e 26 blocos, visível e no mesmo nível; 50% | 8 s | Agacha e salta até 20 blocos em menos de meio segundo; quem estiver no caminho leva o dano corpo a corpo (400) e é arremessado à frente. **Arrebenta os blocos do caminho, obsidiana e netherita inclusive**; mas de cabeça em algo denso demais (bedrock, ardósia-abissal reforçada ou blocos de titânio, tungstênio, nióbio, califórnio e ultracarbono, tag `ucdm:stuns_made_in_sauron`) ele fica **atordoado por 2 s**. |
 
 O tremor preserva bedrock e blocos indestrutíveis, e processa a destruição em
 lotes de até 512 blocos por tick. A detecção de inacessibilidade considera linha
@@ -283,17 +283,17 @@ quando vão ao chão ou golpeiam.
 `made_in_sauron_paths.json` diz onde estão a boca, as mãos e a cauda a cada tick. É por essa tabela que o servidor acerta **só o
 que o modelo encosta, e no tick em que encosta**.
 
-É desenhado a **1,65×**: ~12,5 blocos de comprimento e ~6 de altura até os chifres.
+É desenhado a **2,15×** (1,65× antes da 0.61.0): ~16 blocos de comprimento e ~8 de altura até os chifres.
 
 **Golpes físicos** (400 cada, um acerto por golpe):
 
 | Golpe | Quando | Acerta em |
 | --- | --- | --- |
-| Mordida | À frente, até 6,2 blocos | 0,55 s |
-| Chifrada | À frente, até 6,6 blocos; arremessa para cima | 0,7 s |
-| Garra | À frente, até 4,4 blocos, com a mão do lado do alvo | 0,6 s |
-| Cauda | Alvo dos lados ou atrás, até 8,3 blocos; ele gira a traseira para o alvo, varre e arremessa | 0,7 a 0,95 s |
-| Pisão | Dois ou mais por perto (ou às vezes); empina e cai sobre as mãos: raio de 5,5 em volta delas | 1 s |
+| Mordida | À frente, até 8,1 blocos | 0,55 s |
+| Chifrada | À frente, até 8,6 blocos; arremessa para cima | 0,7 s |
+| Garra | À frente, até 5,7 blocos, com a mão do lado do alvo | 0,6 s |
+| Cauda | Alvo dos lados ou atrás, até 10,8 blocos; ele gira a traseira para o alvo, varre e arremessa | 0,7 a 0,95 s |
+| Pisão | Dois ou mais por perto (ou às vezes); empina e cai sobre as mãos: raio de 7 em volta delas | 1 s |
 
 **Habilidades, no compasso da animação:**
 
@@ -307,13 +307,13 @@ que o modelo encosta, e no tick em que encosta**.
 | Eletrocinese (2,9 s) | Ruge para o céu com a corrente pulando de mão em mão; de 1,2 s em diante faíscas cercam o alvo, e a 2 s, quando os punhos descem, ela salta. |
 | Chuva de Meteoros (5,4 s) | Cinco chamados, um a cada 0,8 s, alternando as garras e os pés; dois meteoros por chamado. |
 | Salto Devastador | Agacha por 0,9 s, voa esticado por 1 a 2 s, aterrissa com as patas no chão no instante do impacto e ruge por mais 2,2 s antes de voltar a agir. |
-| Investida (1,15 s) | Agacha e salta de cabeça baixa sobre um alvo a 9–24 blocos. |
+| Investida (1,15 s) | Agacha e salta de cabeça baixa sobre um alvo a 11–26 blocos. |
 | Atordoado (2,2 s) | É jogado para trás, a cabeça roda com estrelas em volta e ele a sacode antes de voltar a si. |
 
 - **Passo:** andar e correr seguem a distância que ele realmente percorre; os pés e as mãos não patinam. Cada pisada que
   desce faz som e levanta poeira.
 - **Pulos e quedas** têm salto e aterrissagem próprios, e ele se firma por 0,6 s antes de seguir.
-- **Hitbox:** 3,2 × 4,6 no corpo, mais cinco caixas (cabeça, pescoço e três na cauda) que acompanham a animação, também parado,
+- **Hitbox:** 4,2 × 6 no corpo, mais cinco caixas (cabeça, pescoço e três na cauda) que acompanham a animação, também parado,
   andando e no galope.
 - As animações sempre tocam até o fim, mesmo que o alvo morra no meio.
 
@@ -639,6 +639,7 @@ dela no inventário. Assim ninguém chama um dragão de madeira gigante sem quer
 | Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 7,4 blocos do centro do corpo (até onde a cabeça chega) |
 | Escala visual | 1,4× (modelo da 0.47.0) |
+| Caminhada | ~5,4 blocos por segundo, subindo degraus de até 2 blocos |
 | Caixa de colisão | 3,6 × 12,6 blocos, só para não atravessar paredes |
 | Caixas de acerto | 10, sobre a cabeça, o pescoço, o tronco, as patas e a cauda |
 
@@ -647,7 +648,9 @@ uma criatura a fere, ela passa a retaliar esse agressor, mesmo sendo animal,
 monstro ou chefe, acompanhando-o através de paredes. Ataques corpo a corpo,
 laser e bombas florais podem atingir esse agressor. Animais e monstros que não
 a provocaram continuam protegidos de seus ataques diretos e áreas de dano.
-A Canção da Natureza continua sendo usada contra jogadores. Voa sem gravidade e pode
+A Canção da Natureza continua sendo usada contra jogadores.
+
+Desde a **0.61.0**, Gaia **anda**. Ela só voa quando precisa (veja [Gaia de patas no chão](#gaia-de-patas-no-chão-e-outros-ajustes--versão-0610)). Voando, pode
 quebrar obstáculos para alcançar um alvo conhecido **somente como último recurso**.
 Primeiro tenta o caminho livre, voo horizontal, subida e desvio lateral. Para
 abrir uma passagem, precisa ficar bloqueada por pelo menos 3 segundos. Remove no
@@ -728,7 +731,9 @@ brasa, que brilham no escuro (o brilho some durante a camuflagem).
 
 | Animação | Quando |
 | --- | --- |
-| `parada` | De pé no chão, sem nada para fazer |
+| `parada`, `andar` | De pé e andando, com as patas presas ao chão que pisam |
+| `decolagem`, `pouso` | Salta do chão abrindo as asas; pousa com o peso todo, levantando terra |
+| `chao_…` | Os golpes e habilidades abaixo com as patas no chão, nos mesmos tempos |
 | `pairar`, `voar`, `descida` | Parada no ar, em voo e na chegada pelo Altar do Bosque |
 | `ataque_mordida` | Golpe corpo a corpo; fere no tick 8, quando a boca alcança o alvo |
 | `ataque_garra` (e espelhada) | Golpe em alvos próximos, com a pata do lado deles; fere no tick 9 |
@@ -1101,7 +1106,7 @@ Nenhuma animação antiga foi aproveitada:
 | Olhar do laser | Recolhe a cabeça carregando o olho por 1 s, leva o tranco do disparo e treme segurando o feixe. |
 | Tempestade | Arranca um tornado do chão com cada garra e o arremessa. |
 | Clonagem | Encolhe-se tremendo e se abre de uma vez; os clones nascem já nessa pose, iguais ao original. |
-| Parede Falsa | Crava as garras no ar, rasga a passagem, salta para dentro e sai berrando do outro lado. |
+| Passo do Pesadelo | Encolhe-se tremendo e some; surge agachado ao lado do alvo, ergue-se de um salto e berra na cara dele. |
 | Pesadelo Enigmático | A cabeça tomba aos estalos e as garras puxam o alvo. |
 | Riso | Os ombros sacodem e a mandíbula bate junto com a risada. |
 | Morte | Cambaleia, cai de joelhos, a garupa cede e o tronco tomba enquanto o olho se apaga. |
@@ -1148,7 +1153,7 @@ reverberação. O gemido toca no máximo uma vez a cada 1,5 s.
 
 - **Regeneração Contínua:** 2 de vida por segundo.
 - **Imunidade às próprias habilidades.**
-- **Combustível de Pesadelo:** ao matar um alvo, recupera **50% da vida máxima**.
+- **Combustível de Pesadelo:** ao matar um alvo, recupera **8% da vida máxima** (50% antes da 0.61.0).
   Mortes causadas por clones alimentam o Kakareko original.
 
 ### Habilidades
@@ -1157,9 +1162,9 @@ Decisões a cada 0,5 s, com 3 s iniciais de espera e 1,25 s de pausa global.
 
 | Prioridade / habilidade | Condição e chance | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Parede Falsa | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Ergue um portal vertical em elipse (7 × 10, contorno de blocos de carvão e interior de blocos de redstone) à sua frente, rasgando o ar com as garras (0,7 s), salta para dentro e sai, 1,3 s depois, de outro portal igual a 7 blocos à frente, atrás ou de um dos lados do alvo. Os blocos substituídos são restaurados. |
+| 1. Passo do Pesadelo | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Treme por 0,45 s, some num instante, como um Enderman, e surge a uns 5 blocos do alvo, de preferência às costas dele. Depois berra, até 1,7 s após começar. Não coloca nem quebra nenhum bloco. |
 | 2. Pesadelo Enigmático | Só contra **jogadores**, a até 32 blocos; 10% | 45 s | Após 1,5 s, leva o alvo e a si mesmo para a dimensão `ucdm:nightmare` por **30 s**. Lá, todas as habilidades causam **5× mais dano**. Depois, ambos voltam às posições de origem; se o alvo morrer ou sair, Kakareko volta mais cedo, sozinho. |
-| 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Após 1 s, divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Parede Falsa, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
+| 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Após 1 s, divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Passo do Pesadelo, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
 | 4. Tempestade do Terror | Alvo a até 40 blocos; 30% | 10 s | Arremessa dois tornados negros (5 × 10 blocos), um com cada garra, com 1 s de intervalo e desvio de até ±18°. Seguem o relevo por 4,5 s; cada um causa **100 de dano** uma vez por vítima e a arremessa para cima numa direção aleatória. |
 | 5. Raio Laser Ocular | Alvo a até 64 blocos; 40% | 9 s | Após 1 s carregando, dispara um feixe vermelho-escuro por 4 s, que sai do olho do modelo mesmo com a cabeça em movimento, causando **15 de dano por tick** e ignorando quadros de invulnerabilidade. Toca o som de feixe com pitch 0,6. |
 
@@ -1203,8 +1208,8 @@ G G G
 
 Os GameTests cobrem atributos, tamanho, imunidades e posição do olho; clones
 (4–7, somem ao primeiro dano e junto com o original); Combustível de Pesadelo;
-tornado (100 de dano uma vez e arremesso para cima); Parede Falsa (portais de
-carvão e redstone, restauração dos blocos e saída perto do alvo); e a arena e o
+tornado (100 de dano uma vez e arremesso para cima); Passo do Pesadelo (some, surge
+perto do alvo e não mexe em nenhum bloco); e a arena e o
 retorno à posição salva. O servidor de GameTest não carrega dimensões de
 datapack, então a viagem para `ucdm:nightmare` e o pesadelo após dormir precisam
 ser conferidos no jogo.
@@ -2216,6 +2221,40 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Gaia de patas no chão e outros ajustes — versão 0.61.0
+
+### Mater Natura Gaia
+
+- **Anda.** No chão, ela vai até a presa sobre as quatro patas, com o passo no ritmo do terreno: a pata que pisa fica onde pisou. Cada
+  uma faz som e levanta terra. Sobe degraus de até 2 blocos e afasta as folhas do caminho; troncos e pedras, não.
+- **Voa só quando precisa:** o alvo está mais de 6 blocos acima (ou abaixo), a mais de 28 de distância, há algo que ela não consegue
+  contornar por 1,5 s, ela está em água funda ou na lava, ou usa o Voo Supersônico. Perto da presa, pousa de novo.
+- Animações novas para andar, decolar e pousar, e uma versão com as patas no chão de cada golpe e habilidade, no mesmo tempo da versão em voo.
+- **Madeira mais escura**, com o musgo num tom mais fechado para acompanhar.
+
+### Made In Sauron
+
+- **30% maior** (de 1,65× para 2,15×). As caixas de acerto, o alcance dos golpes e o pisão cresceram na mesma medida. A investida parte de
+  um pouco mais longe. O dano e o raio das habilidades são os mesmos.
+- No **Laboratório Maximus**, ele fica 2 blocos mais à frente na jaula, para a cauda caber. Em laboratórios já gerados, a ponta da cauda
+  atravessa o vidro.
+
+### Kakareko
+
+- A **Parede Falsa** saiu, e com ela os portais de carvão e redstone. No lugar entra o **Passo do Pesadelo**, um teleporte de Enderman:
+  treme, some e surge ao lado do alvo, berrando. Nenhum bloco é mexido. Um portal salvo num mundo antigo devolve os blocos ao carregar.
+- **Combustível de Pesadelo:** cada morte cura **8%** da vida dele, não mais 50%.
+
+### Detalhes
+
+- **Cubos em conflito:** na Gaia e no Made In Sauron, faces de cubos diferentes ficavam no mesmo plano e piscavam. Agora
+  `Recursos/sem_conflito.py` procura e separa essas faces sempre que os modelos são montados, e nenhuma sobrou nos dois.
+- **Conquista do Sageki Kyiozaki:** agora se chama **"Hemorragia Divina"**. Antes tinha o mesmo nome da do Scathrax, "Doador Universal".
+- **Golpes cortados:** o Made In Sauron e o Zasworder às vezes começavam um golpe e o trocavam por outro no instante seguinte, cortando
+  a animação. Agora o golpe que começa vai até o fim.
+- Testes: Gaia andando e subindo um degrau, decolando para um alvo no alto e pousando perto de um no chão; o Passo do Pesadelo; os portais
+  antigos devolvendo os blocos; e a cura de 8%.
 
 ## Pyrotitan: habilidades novas e a Afronta ao Fogo — versão 0.60.0
 
@@ -4075,7 +4114,7 @@ redstone** acesas (cada uma ligada a um bloco de redstone escondido no telhado o
     compactado, neve e flocos caindo). Dentro dela, **Made In Sauron, inerte**: não se mexe, não faz som, não mostra a
     barra de chefe e nada o fere. A vela em chamas fica apagada e uma camada de gelo cobre o corpo.
   - A jaula tem 6 × 19 × 10 blocos por dentro (4 de largura antes da 0.46.0) e ele fica de comprido, porque o modelo tem
-    uns 14 blocos do focinho à cauda e 5 de chifre a chifre.
+    uns 16 blocos do focinho à cauda (14 antes da 0.61.0).
 - **Libertação:**
   - **um clique no computador** liberta o Sauron;
   - **quebrar qualquer vidro da jaula** (à mão, com explosão, como for) também.
