@@ -65,6 +65,10 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::render);
         NeoForge.EVENT_BUS.addListener(BossBarStyles::logout);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::fog);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::fogColor);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.LightEffects::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.LightEffects::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.MonochromeWorldEffect::tick);
@@ -250,7 +254,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemRenderers.SpikeModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemRenderers.SpikeModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxModel.LAYER_LOCATION, net.megonha.ucdm.client.SaurophaganaxModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.PyrotitanModel.LAYER_LOCATION, net.megonha.ucdm.client.PyrotitanModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AerocolossusModel.LAYER_LOCATION, net.megonha.ucdm.client.AerocolossusModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.FIREBALL_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::fireball);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.MAGMA_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::magma);

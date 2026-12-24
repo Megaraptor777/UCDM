@@ -66,9 +66,9 @@ public final class Config {
     public static final BossSettings PYROTITAN = boss("pyrotitan", 6500, 550, 60, 20,
             new Object[]{"flamethrower", 25, "fireballs", 75, "pyrodama", 500, "drag", 500, "drag_path", 240, "nuclear_dive", 800,
                     "piston_punch", 1100, "piston_block", 80, "seismic_hammer", 450, "mountain", 700, "mountain_fragment", 150,
-                    "supernova", 3000, "supernova_interrupt", 650, "thermal_aura", 40},
+                    "supernova", 3000, "supernova_interrupt", 650, "thermal_aura", 40,
+                    "horn_charge", 650, "ash_gale", 150, "volcanic_column", 350, "magma_chains", 40, "chain_slam", 900},
             "heat_absorption", "thermal_aura", "incandescent_touch", "pyrokinesis");
-    public static final ModConfigSpec.DoubleValue PYROTITAN_LAVA_SECONDS;
     public static final BossSettings AEROCOLOSSUS = boss("aerocolossus", 5000, 430, 50, 20,
             new Object[]{"steel_wings", 300, "eye_beam", 125, "cyclones", 200, "drill", 40, "soul_tornado", 500, "soul_heal_percent", 40});
     public static final ModConfigSpec.DoubleValue AEROCOLOSSUS_FLIGHT_SECONDS;
@@ -109,10 +109,6 @@ public final class Config {
         ELECTRONITE_OVERLOAD_CHANCE = BUILDER.comment("Chance (0 a 1) de cada Recarga se estender demais e sobrecarregar Electronite.")
                 .defineInRange("overload_chance", 0.12, 0.0, 1.0);
         BUILDER.pop();
-        BUILDER.push("pyrotitan").push("summoning");
-        PYROTITAN_LAVA_SECONDS = BUILDER.comment("Segundos (somados) que um jogador precisa ficar mergulhado em lava no Nether para Pyrotitan surgir.")
-                .defineInRange("lava_seconds", 30.0, 1.0, 3600.0);
-        BUILDER.pop(2);
         BUILDER.push("aerocolossus").push("summoning");
         AEROCOLOSSUS_FLIGHT_SECONDS = BUILDER.comment("Segundos (somados) que um jogador precisa planar de elitro acima da altura 200 durante uma tempestade para Aerocolossus surgir.")
                 .defineInRange("storm_flight_seconds", 30.0, 1.0, 3600.0);

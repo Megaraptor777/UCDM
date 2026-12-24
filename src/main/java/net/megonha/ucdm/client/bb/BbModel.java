@@ -175,6 +175,13 @@ public final class BbModel {
         }
     }
 
+    /** Draws only that bone and what hangs from it, where the pose puts them. */
+    public void render(PoseStack stack, VertexConsumer vertices, Pose pose, int bone, int light, int overlay, int color) {
+        stack.pushPose();
+        transformTo(stack, pose, bones[bone].parent);
+        renderBone(bone, stack, vertices, pose, light, overlay, color);
+        stack.popPose();
+    }
     /** Draws the whole model in the current (ModelPart-style) model space. */
     public void render(PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) {
         for (int root : roots) renderBone(root, stack, vertices, pose, light, overlay, color);

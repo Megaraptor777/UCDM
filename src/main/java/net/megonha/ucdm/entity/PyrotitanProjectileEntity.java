@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  *   <li>a fireball (Bolas de Fogo): held in the ring behind his head until thrown, then straight and fast: 75 to what
  *   it hits, and it explodes;</li>
- *   <li>the boulder (Arremesso de Montanha): the block of ground he tore out, burning, thrown in an arc: 700 to
+ *   <li>the boulder (Arremesso de Montanha): the hill he tore out of the ground, 10 blocks across, burning, thrown in an arc: 700 to
  *   everything where it lands, an explosion, and it bursts into 6 to 10 fragments;</li>
  *   <li>a fragment: a burning rock that bounces twice, setting fires where it lands: 150 to whatever it hits.</li>
  * </ul>
@@ -42,7 +42,7 @@ public class PyrotitanProjectileEntity extends Projectile {
     private static final EntityDataAccessor<Integer> FLAME = SynchedEntityData.defineId(PyrotitanProjectileEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> HELD = SynchedEntityData.defineId(PyrotitanProjectileEntity.class, EntityDataSerializers.BOOLEAN);
     static final double GRAVITY = 0.06;
-    static final float FIREBALL_POWER = 2.5F, BOULDER_POWER = 5F;
+    static final float FIREBALL_POWER = 2.5F, BOULDER_POWER = 7F;
     private int life, bounces = 2;
 
     public PyrotitanProjectileEntity(EntityType<? extends PyrotitanProjectileEntity> type, Level level) { super(type, level); }
@@ -63,7 +63,7 @@ public class PyrotitanProjectileEntity extends Projectile {
         return flat.normalize().scale(speed).add(0, vy, 0);
     }
     @Override public EntityDimensions getDimensions(Pose pose) {
-        return switch (kind()) { case BOULDER -> EntityDimensions.fixed(4F, 4F); case FRAGMENT -> EntityDimensions.fixed(0.8F, 0.8F); default -> EntityDimensions.fixed(1.2F, 1.2F); };
+        return switch (kind()) { case BOULDER -> EntityDimensions.fixed(8F, 8F); case FRAGMENT -> EntityDimensions.fixed(0.8F, 0.8F); default -> EntityDimensions.fixed(1.2F, 1.2F); };
     }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) { super.onSyncedDataUpdated(key); if (KIND.equals(key)) refreshDimensions(); }
 
@@ -72,7 +72,7 @@ public class PyrotitanProjectileEntity extends Projectile {
         Vec3 velocity = getDeltaMovement();
         if (level().isClientSide) {   // a trail of fire and smoke
             level().addParticle(flame() == 0 ? ParticleTypes.FLAME : PyrotitanEntity.DUST[flame()], getRandomX(0.6), getRandomY(), getRandomZ(0.6), -velocity.x * 0.1, -velocity.y * 0.1, -velocity.z * 0.1);
-            if (kind() == BOULDER) { level().addParticle(ParticleTypes.LARGE_SMOKE, getX(), getY() + 3, getZ(), 0, 0.05, 0); level().addParticle(ParticleTypes.LAVA, getRandomX(1), getRandomY(), getRandomZ(1), 0, 0, 0); }
+            if (kind() == BOULDER) for (int i = 0; i < 4; i++) { level().addParticle(ParticleTypes.LARGE_SMOKE, getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, 0.05, 0); if (i < 2) level().addParticle(ParticleTypes.LAVA, getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, 0, 0); }
             else if (random.nextInt(2) == 0) level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.4, getZ(), 0, 0.02, 0);
             if (!isHeld()) setPos(getX() + velocity.x, getY() + velocity.y, getZ() + velocity.z);
             return;
@@ -87,15 +87,17 @@ public class PyrotitanProjectileEntity extends Projectile {
         HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         if (hit.getType() != HitResult.Type.MISS) {
             if (kind() == FRAGMENT && hit instanceof BlockHitResult block) { bounce(server, block); return; }
-            impact(server, hit instanceof EntityHitResult entity ? entity.getEntity() : null); return;
+            impact(server, hit instanceof EntityHitResult entity ? whole(entity.getEntity()) : null); return;
         }
         setPos(getX() + velocity.x, getY() + velocity.y, getZ() + velocity.z);
         setDeltaMovement(kind() == FIREBALL ? velocity : velocity.add(0, -GRAVITY, 0));
     }
     @Override protected boolean canHitEntity(Entity entity) {
         if (!super.canHitEntity(entity) || entity instanceof PyrotitanProjectileEntity || entity instanceof ScorchingSunEntity) return false;
-        return !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && (living == owner || DryoskelRules.allied(owner, living)));
+        Entity whole = whole(entity);   // his head and his chest are boxes of their own, and his ring turns right behind them
+        return !(getOwner() instanceof LivingEntity owner && whole instanceof LivingEntity living && (living == owner || DryoskelRules.allied(owner, living)));
     }
+    private static Entity whole(Entity entity) { return entity instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : entity; }
     private boolean validVictim(LivingEntity victim) {
         Entity owner = getOwner();
         return victim != owner && victim.isAlive() && (!(owner instanceof Mob mob) || BossTargeting.validVictim(mob, victim));

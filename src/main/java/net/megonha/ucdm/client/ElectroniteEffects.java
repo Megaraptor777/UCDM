@@ -47,7 +47,6 @@ public final class ElectroniteEffects {
                 || payload.kind() == ElectroniteArcPayload.GAMMA_RAY || payload.kind() == ElectroniteArcPayload.DEATH_RAY
                 || payload.kind() == ElectroniteArcPayload.TELEKINESIS || payload.kind() == ElectroniteArcPayload.GOLEM_LASER
                 || payload.kind() == ElectroniteArcPayload.GOLEM_LASER_BIG || payload.kind() == ElectroniteArcPayload.FLAME_JET
-                || payload.kind() >= ElectroniteArcPayload.PYRO_JET && payload.kind() <= ElectroniteArcPayload.PYRO_JET + 3
                 || payload.kind() == ElectroniteArcPayload.ABSORB_BEAM || payload.kind() == ElectroniteArcPayload.AERO_BEAM || payload.kind() == ElectroniteArcPayload.SAURON_JET)
             ARCS.removeIf(arc -> arc.payload.casterId() == payload.casterId() && arc.payload.kind() == payload.kind() && arc.payload.anchor() == payload.anchor());
         if (payload.kind() == ElectroniteArcPayload.SAURON_JET) {
@@ -65,6 +64,8 @@ public final class ElectroniteEffects {
         FIELDS.removeIf(field -> field.payload.entityId() == payload.entityId());
         FIELDS.add(new Field(payload, level, level.getGameTime()));
     }
+    /** Where that anchor is this frame, in the renderer's space, or null if its model was not drawn. */
+    static Vec3 anchorAt(int entityId, int anchor) { return ANCHORS.get(((long) entityId << 8) | anchor); }
     public static void anchor(int entityId, int anchor, Vec3 vertexPosition) { ANCHORS.put(((long) entityId << 8) | anchor, vertexPosition); }
 
     public static void tick(ClientTickEvent.Post event) {
@@ -124,14 +125,11 @@ public final class ElectroniteEffects {
                 case ElectroniteArcPayload.GOLEM_LASER_BIG -> golemLaser(vertices, pose, start, end, age, 2.6);
                 case ElectroniteArcPayload.TELEKINESIS -> telekinesis(vertices, pose, start, end, age, payload.anchor());
                 case ElectroniteArcPayload.FLAME_JET -> flameJet(vertices, pose, start, end, age);
-                case ElectroniteArcPayload.SAURON_JET -> { var sent = JETS.get(payload.casterId()); if (sent != null) SauronBreath.draw(vertices, pose, start, new ArrayList<>(sent), age, time % 24000 + partial); }
+                case ElectroniteArcPayload.SAURON_JET -> { var sent = JETS.get(payload.casterId()); if (sent != null) SauronBreath.draw(vertices, pose, start, new ArrayList<>(sent), age, time % 24000 + partial, SauronBreath.SAURON); }
                 case ElectroniteArcPayload.MAYFLY_STREAK -> mayflyStreak(vertices, start, end, age, payload.ticks(), arc.seed);
                 case ElectroniteArcPayload.ABSORB_BEAM -> absorbBeam(vertices, pose, start, end, age);
                 case ElectroniteArcPayload.AERO_BEAM -> aeroBeam(vertices, pose, start, end, age);
-                default -> {
-                    int fire = payload.kind() - ElectroniteArcPayload.PYRO_JET;
-                    if (fire >= 0 && fire < PYRO_FIRES.length) flameJet(vertices, pose, start, end, age, PYRO_FIRES[fire], 4.5, 0.08);
-                }
+                default -> { }
             }
         }
         for (Pulse pulse : PULSES) {

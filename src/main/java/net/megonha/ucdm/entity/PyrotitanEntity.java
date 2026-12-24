@@ -1,6 +1,8 @@
 package net.megonha.ucdm.entity;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,6 +11,7 @@ import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.network.ElectroniteArcPayload;
 import net.megonha.ucdm.network.EnergySpherePayload;
+import net.megonha.ucdm.network.PyrotitanEffectPayload;
 import net.megonha.ucdm.network.PyrotitanShakePayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -67,6 +71,9 @@ import org.joml.Vector3f;
  * with brute force (above 60% of his health), in the air (to 25%) and, at the end, both, with the black fire unleashed
  * and the Supernova. Everything he touches burns; heat (fire, lava, magma) heals him, he regenerates like Gaia, the air
  * around him boils water and melts ice, and he tears through any block but bedrock to reach his prey.
+ *
+ * <p>Every blow and skill has its own animation (Recursos/pyrotitan/animacoes.py), and acts where and when the model does: his
+ * punches land as the fist arrives, the fire leaves his palms, the boulder follows his hands. ModelPaths knows where they are.
  */
 public class PyrotitanEntity extends Monster {
     public final AnimationState deathAnimation = new AnimationState();
@@ -79,25 +86,53 @@ public class PyrotitanEntity extends Monster {
     private static final EntityDataAccessor<Boolean> GRABBING = SynchedEntityData.defineId(PyrotitanEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> EXPOSED = SynchedEntityData.defineId(PyrotitanEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> COUNTDOWN = SynchedEntityData.defineId(PyrotitanEntity.class, EntityDataSerializers.INT);
+    /** The blow under way (0: none), and how far a skill told in several animations has come (the drag and the dive). */
+    private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(PyrotitanEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(PyrotitanEntity.class, EntityDataSerializers.INT);
 
     public static final int FLAMETHROWER = 1, FIREBALLS = 2, PYRODAMA = 3, DRAG = 4, DIVE = 5, PISTON = 6, SEISMIC = 7, MOUNTAIN = 8, SUPERNOVA = 9, ROAR = 10,
-            ABILITY_COUNT = 11;
+            CHARGE = 11, GALE = 12, COLUMN = 13, CHAINS = 14,
+            DAZED = 15,   // not a skill: what charging into obsidian leaves him
+            ABILITY_COUNT = 16;
     public static final int FLAME_START = 20, FLAME_END = 80, FLAME_CAST = 90;
     public static final int FIREBALL_LAUNCH = 30, FIREBALL_GAP = 3, FIREBALL_CAST = 75;
     public static final int PYRODAMA_LAUNCH = 90, PYRODAMA_CAST = 110;
     public static final int DRAG_REACH = 50, DRAG_TICKS = 40, DRAG_LANDING = 40;
     /** How deep the prey's feet are pressed under the surface while dragged. */
     static final double DRAG_SINK = 0.15;
-    public static final int DIVE_AIM = 30, DIVE_FALL = 40;
+    /** The end of the drag: the fists come up with his prey for some ticks, then let go; and the whole animation. */
+    static final int DRAG_FLING = 4, DRAG_THROW = 16;
+    public static final int DIVE_MARK = 8, DIVE_AIM = 30, DIVE_FALL = 40, DIVE_LANDING = 23;
     public static final int PISTON_CHARGE = 20, PISTON_FLIGHT = 15, PISTON_CAST = 40;
     public static final int SEISMIC_SLAM = 15, SEISMIC_WAVE = 30, SEISMIC_CAST = 50;
     public static final int MOUNTAIN_RIP = 15, MOUNTAIN_THROW = 40, MOUNTAIN_CAST = 55;
     public static final int SUPERNOVA_BLAST = 160, SUPERNOVA_CAST = 175, EXPOSED_TICKS = 80;
     public static final int ROAR_CAST = 40;
-    static final double FLAME_RANGE = 80, SEISMIC_RADIUS = 28, CRATER_RADIUS = 15, CRATER_DEPTH = 7, AURA_RADIUS = 12, SUPERNOVA_RADIUS = 48,
-            PYRODAMA_RADIUS = 18, PISTON_DISTANCE = 30, BOULDER_RADIUS = 4.5;
-    /** Model pixels to blocks: the model is drawn at 3.3 times its size. */
-    static final double PX = 3.3 / 16.0;
+    public static final int CHARGE_WIND = 24, CHARGE_RUN = 50, CHARGE_TOSS = 18, DAZED_CAST = 60;
+    /** When, tossing his head, he lets go of whoever is on his horns. */
+    static final int TOSS_LET_GO = 6;
+    public static final int GALE_BEAT = 20, GALE_CAST = 37, ASH_TICKS = 200;
+    /** The three heaves of his buried hands, each sending up a column under everyone {@link #GEYSER_WARNING} ticks later. */
+    static final int[] COLUMN_PUMPS = {15, 27, 39};
+    public static final int GEYSER_WARNING = 18, GEYSER_LIFE = 14, COLUMN_CAST = 65;
+    public static final int CHAINS_THROW = 12, CHAINS_SLAM = 53, CHAINS_CAST = 70;
+    private static final int[][] HEAVES = {{17, 24}, {26, 33}, {35, 42}};
+    public static final double FLAME_RANGE = 80, FLAME_SPEED = 5;
+    static final double SEISMIC_RADIUS = 28, CRATER_RADIUS = 15, CRATER_DEPTH = 7, AURA_RADIUS = 12, SUPERNOVA_RADIUS = 48,
+            PYRODAMA_RADIUS = 18, PISTON_DISTANCE = 30, CHARGE_SPEED = 1.05, GALE_RADIUS = 26, COLUMN_RANGE = 48, GEYSER_RADIUS = 2.6, GEYSER_HEIGHT = 14, CHAINS_RANGE = 36;
+    /** The mountain he throws: a ball of rock 10 blocks across (Lord Golem's boulder, at its largest, is 5.6), and how far around it crushes. */
+    public static final double ROCK_RADIUS = 5;
+    static final double BOULDER_RADIUS = 7;
+    /** The renderer draws the model 3.5 times its size: 15.5 blocks to the top of his head. */
+    public static final float SCALE = 3.5F;
+    /** Model pixels to blocks. */
+    static final double PX = SCALE / 16.0;
+    private static final ModelPaths PATHS = new ModelPaths("pyrotitan");
+    /** The blows: a hook with either fist, both fists brought down, the horns, and (in the air) both claws. */
+    public static final int RIGHT_HOOK = 1, LEFT_HOOK = 2, SLAM = 3, HORNS = 4, CLAWS = 5;
+    private static final String[] ATTACK_NAME = {null, "attack_hook", "attack_hook_m", "attack_slam", "attack_horns", "fly_claw"};
+    private static final int[] ATTACK_LENGTH = {0, 22, 22, 25, 22, 18};
+    static final int[] ATTACK_HIT = {0, 10, 10, 13, 11, 8};
     /** The four fires: common, blue, green and black, each hotter than the last. */
     public static final int COMMON = 0, BLUE = 1, GREEN = 2, BLACK = 3;
     public static final float[] MULTIPLIER = {1, 1.4F, 2.2F, 3.5F};
@@ -107,19 +142,17 @@ public class PyrotitanEntity extends Monster {
     static final DustParticleOptions[] DUST = {dust(COLOR[0]), dust(COLOR[1]), dust(COLOR[2]), dust(COLOR[3])};
     private static DustParticleOptions dust(int rgb) { return new DustParticleOptions(new Vector3f((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F), 2F); }
 
-    public final AnimationState attackAnimation = new AnimationState(), castAnimation = new AnimationState();
-    /** Client: the cast being animated (kept after it ends, so the pose can blend out). */
-    public int shownCast;
-    private boolean rightAttack;
+    private final BodyPart head = new BodyPart(this, 3.0F, 3.0F), chest = new BodyPart(this, 5.0F, 4.6F);
+    private final BodyPart[] parts = {head, chest};
     private float flight, flightO;
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_20);
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final int[] cooldowns = new int[ABILITY_COUNT];
-    private int castTicks, globalCooldown = 40, meleeCooldown, meleeAnimationTicks, lastHurtSound = -100, flashTicks, flyHold, exposedTicks, lastPhase,
+    private int castTicks, stageAt, attackTicks, lastAttack, globalCooldown = 40, meleeCooldown, lastHurtSound = -100, flashTicks, flyHold, exposedTicks, lastPhase,
             idleTicks, grabbedAt = -1, fireballCount, launched, punchTicks;
     private long nextBreak;
     private float supernovaDamage;
-    private boolean vertical, impacted, landed;
+    private boolean vertical, impacted, landed, flung;
     private float dragYaw;
     private Vec3 aim, aim2, dragDirection, divePoint, punchDirection;
     private LivingEntity second, punched;
@@ -129,8 +162,25 @@ public class PyrotitanEntity extends Monster {
     private PyrotitanProjectileEntity boulder;
     private ScorchingSunEntity sun;
     private final Set<UUID> struck = new HashSet<>();
+    /** The directions each palm's fire was sent in, newest first: it still flies that way far out, so the jets bend as he turns. */
+    private final Deque<Vec3> rightJet = new ArrayDeque<>(), leftJet = new ArrayDeque<>();
+    private Vec3 chargeDirection;
+    private LivingEntity gored;
+    private static final class Chained { final LivingEntity victim; Vec3 last; Chained(LivingEntity victim) { this.victim = victim; last = victim.position(); } }
+    private final List<Chained> chained = new ArrayList<>();
+    private record Geyser(Vec3 at, long due, int fire, Set<UUID> struck) { }
+    private final List<Geyser> geysers = new ArrayList<>();
+    private int emerging;
 
-    public PyrotitanEntity(EntityType<? extends Monster> type, Level level) { super(type, level); setPersistenceRequired(); xpReward = 1800; Config.initialize(this); }
+    public PyrotitanEntity(EntityType<? extends Monster> type, Level level) { super(type, level); setPersistenceRequired(); xpReward = 1800; Config.initialize(this);
+        setId(ENTITY_COUNTER.getAndAdd(parts.length + 1) + 1);   // the parts take the ids after his own, as the Ender Dragon's do
+    }
+    @Override public void setId(int id) {
+        super.setId(id);
+        for (int i = 0; i < parts.length; i++) parts[i].setId(id + i + 1);
+    }
+    @Override public boolean isMultipartEntity() { return true; }
+    @Override public net.neoforged.neoforge.entity.PartEntity<?>[] getParts() { return parts; }
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 6500).add(Attributes.ATTACK_DAMAGE, 550)
                 .add(Attributes.ARMOR, 60).add(Attributes.MOVEMENT_SPEED, 0.45).add(Attributes.KNOCKBACK_RESISTANCE, 1)
@@ -140,13 +190,13 @@ public class PyrotitanEntity extends Monster {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CAST, 0); builder.define(FLAME, COMMON); builder.define(FLYING, false); builder.define(GRABBING, false);
-        builder.define(EXPOSED, false); builder.define(COUNTDOWN, 0);
+        builder.define(EXPOSED, false); builder.define(COUNTDOWN, 0); builder.define(ATTACK, 0); builder.define(STAGE, 0);
     }
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> cast() == 0 && !isFlying()) {
-            @Override protected boolean canPerformAttack(LivingEntity target) { return isTimeToAttack() && withinReach(target, 0); }
+        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> cast() == 0 && attack() == 0 && !exposed() && !isFlying()) {
+            @Override protected void checkAndPerformAttack(LivingEntity target) { if (meleeCooldown == 0 && withinReach(target, 0)) startAttack(target); }
         });
     }
 
@@ -162,7 +212,8 @@ public class PyrotitanEntity extends Monster {
     public boolean exposed() { return entityData.get(EXPOSED); }
     /** Seconds left before the Supernova, or 0. */
     public int countdown() { return entityData.get(COUNTDOWN); }
-    public boolean attackWithRight() { return rightAttack; }
+    /** The blow under way (0: none). */
+    public int attack() { return entityData.get(ATTACK); }
     /** Client: 0 on the ground, 1 in the air, eased in between. */
     public float flightBlend(float partial) { return Mth.lerp(partial, flightO, flight); }
     /** 1 above 60% of his health (the ground), 2 to 25% (the air) and 3 below (both, and the Supernova). */
@@ -203,12 +254,63 @@ public class PyrotitanEntity extends Monster {
     boolean withinReach(LivingEntity target, double extra) {
         return getBoundingBox().inflate(getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + extra).intersects(target.getBoundingBox());
     }
+    /** Begins a blow: in the air his claws; on the ground a hook with the fist on his prey's side, both fists or the horns, never the same twice. */
+    void startAttack(LivingEntity target) {
+        int kind = CLAWS;
+        if (!isFlying()) {
+            Vec3 to = target.position().subtract(position());
+            boolean right = to.dot(Vec3.directionFromRotation(0, yBodyRot + 90)) >= 0;
+            do kind = switch (random.nextInt(4)) { case 0 -> SLAM; case 1 -> HORNS; default -> right ? RIGHT_HOOK : LEFT_HOOK; }; while (kind == lastAttack && kind >= SLAM);
+        }
+        startAttack(target, kind);
+    }
+    void startAttack(LivingEntity target, int kind) {
+        if (attack() != 0) return;
+        chooseFlame(target); flashTicks = ATTACK_LENGTH[kind];
+        entityData.set(ATTACK, kind); lastAttack = kind; attackTicks = 0;
+        getNavigation().stop();
+        playSound(SoundEvents.RAVAGER_ROAR, 2, 0.5F);
+    }
+    private void tickAttack(LivingEntity target) {
+        int kind = attack(), hit = ATTACK_HIT[kind];
+        attackTicks++;
+        boolean air = isFlying();
+        if (!air) setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (target != null && attackTicks < hit) faceTarget(target.position());
+        if (attackTicks == hit - 3) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 3, 0.4F);
+        if (attackTicks == hit) land(kind, target);
+        if (attackTicks < ATTACK_LENGTH[kind]) return;
+        entityData.set(ATTACK, 0); attackTicks = 0; meleeCooldown = 2;
+    }
+    /** The blow arrives: his prey, if it is still within reach, and whoever else is where the fists, the horns or the claws are. */
+    private void land(int kind, LivingEntity target) {
+        Vec3 at = switch (kind) {
+            case RIGHT_HOOK -> on("punho_d"); case LEFT_HOOK -> on("punho_e"); case HORNS -> on("chifres");
+            default -> on("punho_d").add(on("punho_e")).scale(0.5);
+        };
+        playSound(SoundEvents.RAVAGER_ATTACK, 3, 0.45F);
+        Set<LivingEntity> victims = new java.util.LinkedHashSet<>();
+        if (target != null && withinReach(target, 1)) victims.add(target);
+        victims.addAll(level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(2.5, 3.5, 2.5), e -> BossTargeting.validVictim(this, e)));
+        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+        for (LivingEntity victim : victims) if (doHurtTarget(victim) && victim.isAlive() && BossCategory.of(victim) == null) switch (kind) {
+            case RIGHT_HOOK, LEFT_HOOK -> launch(victim, Vec3.directionFromRotation(0, yBodyRot + (kind == RIGHT_HOOK ? -50 : 50)).scale(0.9).add(0, 0.3, 0));
+            case HORNS -> launch(victim, ahead.scale(0.4).add(0, 1.0, 0));
+            case CLAWS -> launch(victim, ahead.scale(0.6).add(0, -0.3, 0));
+            default -> { }
+        }
+        if (!(level() instanceof ServerLevel server)) return;
+        server.sendParticles(DUST[flame()], at.x, at.y, at.z, 14, 0.8, 0.8, 0.8, 0.1);
+        if (kind == CLAWS || kind <= LEFT_HOOK) server.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 4, 1.2, 0.8, 1.2, 0);
+        if (kind == SLAM) {
+            BlockState ground = server.getBlockState(BlockPos.containing(at.x, getY() - 0.5, at.z));
+            if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, getY() + 0.2, at.z, 60, 1.6, 0.2, 1.6, 0.3);
+            PacketDistributor.sendToPlayersNear(server, null, at.x, at.y, at.z, 32, new PyrotitanShakePayload(at, 16, 0.4F, 8));
+            playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.5F);
+        }
+    }
     @Override public boolean doHurtTarget(Entity target) {
         if (!(target instanceof LivingEntity victim) || !BossTargeting.validVictim(this, victim)) return false;
-        chooseFlame(victim); flashTicks = 16;
-        rightAttack = !rightAttack;
-        level().broadcastEntityEvent(this, rightAttack ? (byte) 4 : (byte) 71);
-        playSound(SoundEvents.RAVAGER_ATTACK, 3, 0.45F);
         victim.invulnerableTime = 0;
         boolean hit = victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * MULTIPLIER[flame()]);
         if (hit) touch(victim, 5);
@@ -221,8 +323,63 @@ public class PyrotitanEntity extends Monster {
     }
     /** His Seismic Hammer, for the echo of light Monochromatic calls. */
     void echoSlam() { entityData.set(CAST, SEISMIC); }
-    @Override public void handleEntityEvent(byte event) {
-        if (event == 4 || event == 71) { rightAttack = event == 4; attackAnimation.start(tickCount); meleeAnimationTicks = 12; } else super.handleEntityEvent(event);
+
+    // --- Where the model is ---
+    /** The animation that moves his whole body, or null when none does: the name the renderer plays it by. */
+    @javax.annotation.Nullable public String acting() {
+        if (exposed()) return "exposed";
+        if (attack() != 0) return ATTACK_NAME[attack()];
+        int stage = entityData.get(STAGE);
+        return switch (cast()) {
+            case FLAMETHROWER -> isFlying() ? "fly_flame" : "skill_flame";
+            case FIREBALLS -> isFlying() ? "fly_fireballs" : "skill_fireballs";
+            case PYRODAMA -> "skill_pyrodama";
+            case DRAG -> stage == 0 ? "drag_rush" : stage == 1 ? "drag" : "drag_throw";
+            case DIVE -> stage == 1 ? "dive_land" : actingSince(CAST) < DIVE_AIM ? "dive_rise" : "dive_fall";
+            case PISTON -> "skill_piston"; case SEISMIC -> "skill_seismic"; case MOUNTAIN -> "skill_mountain";
+            case SUPERNOVA -> "skill_supernova"; case ROAR -> "skill_roar";
+            case CHARGE -> stage == 0 ? "charge_wind" : stage == 1 ? "charge" : "charge_toss"; case DAZED -> "dazed";
+            case GALE -> isFlying() ? "fly_gale" : "skill_gale"; case COLUMN -> "skill_column"; case CHAINS -> "skill_chains";
+            default -> null;
+        };
+    }
+    /** Client: when each of those began, in ticks of his own life. */
+    private int castStarted = -100, attackStarted = -100, stageStarted = -100, exposedStarted = -100;
+    private int actingSince(EntityDataAccessor<?> what) {
+        boolean client = level().isClientSide;
+        if (what == EXPOSED) return client ? tickCount - exposedStarted : EXPOSED_TICKS - exposedTicks;
+        if (what == ATTACK) return client ? tickCount - attackStarted : attackTicks;
+        if (what == STAGE) return client ? tickCount - stageStarted : castTicks - stageAt;
+        return client ? tickCount - castStarted : castTicks;
+    }
+    /** How far into {@code animation}, one from {@link #acting()}, he is, in ticks. */
+    public int actingTicks(String animation) {
+        return switch (animation) {
+            case "exposed" -> actingSince(EXPOSED);
+            case "drag", "drag_throw", "dive_land", "charge", "charge_toss" -> actingSince(STAGE);
+            case "dive_fall" -> actingSince(CAST) - DIVE_AIM;
+            default -> animation.startsWith("attack") || animation.equals("fly_claw") ? actingSince(ATTACK) : actingSince(CAST);
+        };
+    }
+    private void stage(int stage) { entityData.set(STAGE, stage); stageAt = castTicks; }
+    /** Where a point of the model is this tick: blocks to his right, up and ahead. */
+    private Vec3 onModel(String point) {
+        String animation = acting();
+        return animation != null ? PATHS.at(animation, point, actingTicks(animation)) : PATHS.at(isFlying() ? "fly_idle" : "idle", point, tickCount);
+    }
+    /** The same, in the world. */
+    Vec3 on(String point) { Vec3 p = onModel(point); return local(p.x, p.y, p.z); }
+    @Override public void aiStep() {
+        super.aiStep();
+        Vec3 h = onModel("cabeca"), c = onModel("peito");
+        head.place(h.x, Math.max(0, h.y - head.getBbHeight() / 2), h.z); chest.place(c.x, Math.max(0, c.y - chest.getBbHeight() / 2), c.z - 1);
+    }
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CAST.equals(key) && cast() != 0) castStarted = tickCount;
+        if (ATTACK.equals(key) && attack() != 0) attackStarted = tickCount;
+        if (STAGE.equals(key)) stageStarted = tickCount;
+        if (EXPOSED.equals(key) && exposed()) exposedStarted = tickCount;
     }
 
     // --- Positions in the world ---
@@ -230,15 +387,23 @@ public class PyrotitanEntity extends Monster {
         Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot), side = Vec3.directionFromRotation(0, yBodyRot + 90);
         return position().add(side.scale(right)).add(0, up, 0).add(ahead.scale(forward));
     }
-    /** A fist, thrust forward at his prey (the flamethrower) or wherever the drag holds it. */
-    public Vec3 hand(boolean right, boolean forward) {
-        double side = right ? 17.5 * PX : -17.5 * PX;
-        return forward ? local(side, 56 * PX, 34 * PX) : local(side, 24 * PX, 0);
-    }
-    Vec3 core() { return position().add(0, 54 * PX, 0); }
+    /** Before a palm, wherever the animation has it. */
+    public Vec3 hand(boolean right) { return on(right ? "palma_d" : "palma_e"); }
+    Vec3 core() { return on("peito"); }
     /** The ring the fireballs kindle in, upright behind his head. */
     Vec3 ringCenter() { return local(0, 72 * PX, -14 * PX); }
-    Vec3 aboveHead(double radius) { return local(0, 96 * PX + radius, 4 * PX); }
+    /** A sphere of that radius resting on both his palms, raised over his head. */
+    Vec3 aboveHands(double radius) {
+        Vec3 right = hand(true), left = hand(false);
+        double half = right.distanceTo(left) / 2;
+        return right.add(left).scale(0.5).add(0, 0.3 + Math.sqrt(Math.max(0, radius * radius - half * half)), 0);
+    }
+    /** The mountain in his hands: resting on both palms, on the far side from his chest (in the ground, then ahead, then overhead). */
+    Vec3 inHands() {
+        Vec3 right = hand(true), left = hand(false), middle = right.add(left).scale(0.5);
+        double half = right.distanceTo(left) / 2, radius = ROCK_RADIUS - 0.5;
+        return middle.add(middle.subtract(on("peito").subtract(0, 1.5, 0)).normalize().scale(0.3 + Math.sqrt(Math.max(0, radius * radius - half * half))));
+    }
 
     // --- Main loop ---
     @Override public void tick() {
@@ -255,11 +420,16 @@ public class PyrotitanEntity extends Monster {
         bossBar.setColor(countdown() > 0 ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.RED);
         bossBar.setProgress(getHealth() / getMaxHealth());
         if (tickCount % 20 == 0) heal(Config.PYROTITAN.regeneration());
-        if (tickCount % 20 == 0 && Config.PYROTITAN.passive("heat_absorption") && touchingHeat()) absorbHeat(server);
+        if (tickCount % 20 == 0 && Config.PYROTITAN.passive("heat_absorption") && drinkHeat(server)) absorbHeat(server);
+        if (!geysers.isEmpty()) tickGeysers(server);
+        if (emerging > 0) { emerge(server); return; }
         if (tickCount % 20 == 10 && Config.PYROTITAN.passive("thermal_aura")) thermalAura(server);
         if (flashTicks > 0) flashTicks--;
         if (!isCasting() && flashTicks == 0 && flame() != restingFlame()) entityData.set(FLAME, restingFlame());
-        if (exposedTicks > 0 && --exposedTicks == 0) entityData.set(EXPOSED, false);
+        if (exposedTicks > 0) {   // on his knees, his chest open: he can do nothing until he is up again
+            if (--exposedTicks == 0) entityData.set(EXPOSED, false);
+            else { setFlying(false); getNavigation().stop(); setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0); return; }
+        }
         if (meleeCooldown > 0) meleeCooldown--;
         if (flyHold > 0) flyHold--;
         if (flying && tickCount % 24 == 0) playSound(UCDM.PYROTITAN_WINGS.get(), 4, 0.9F + random.nextFloat() * 0.1F);
@@ -271,6 +441,11 @@ public class PyrotitanEntity extends Monster {
         if (BossTargeting.afraid(this)) { endCast(); return; }
         int phase = phase();
         if (lastPhase == 0) lastPhase = phase;
+        if (attack() != 0) {
+            tickAttack(target);
+            if (isFlying() && target != null && !withinReach(target, 0)) flyToward(server, target.position().add(0, 1, 0), 0.5);
+            return;
+        }
         if (isCasting()) { tickCast(server, target); return; }
         if (phase > lastPhase && !isNoAi()) { lastPhase = phase; begin(ROAR, 0); return; }
         if (target == null || !BossTargeting.validVictim(this, target)) { if (!isNoAi()) prowl(server); return; }
@@ -280,24 +455,63 @@ public class PyrotitanEntity extends Monster {
         if (isFlying()) {
             faceTarget(target.position());
             if (!withinReach(target, 0)) flyToward(server, target.position().add(0, 1, 0), 0.65);
-            if (meleeCooldown == 0 && withinReach(target, 0)) { doHurtTarget(target); meleeCooldown = 20; }
+            if (meleeCooldown == 0 && withinReach(target, 0)) startAttack(target);
         } else breakthrough(server, target);
         if (globalCooldown > 0 || tickCount % 10 != 0) return;
         chooseAbility(target, phase);
     }
     private void clientTick() {
-        if (cast() != 0 && (cast() != shownCast || !castAnimation.isStarted())) { shownCast = cast(); castAnimation.start(tickCount); }
-        if (cast() == 0 && castAnimation.isStarted()) castAnimation.stop();
-        if (--meleeAnimationTicks <= 0) attackAnimation.stop();
         if (cast() != 0) castTicks++; else castTicks = 0;
+        gaitTick();
         // Smoke from the nostrils, embers from the shoulders and the tuft of the tail, hotter as he weakens.
         int color = flame();
-        if (random.nextInt(6) == 0) { Vec3 nose = local(0, 66 * PX, 17 * PX); level().addParticle(ParticleTypes.SMOKE, nose.x, nose.y, nose.z, 0, 0.05, 0); }
+        if (random.nextInt(6) == 0) { Vec3 nose = on("boca").add(0, 0.5, 0); level().addParticle(ParticleTypes.SMOKE, nose.x, nose.y, nose.z, 0, 0.05, 0); }
         if (random.nextInt(4 - Math.min(3, veins())) == 0)
             level().addParticle(color == COMMON ? ParticleTypes.FLAME : DUST[color], getRandomX(0.5), getY() + getBbHeight() * (0.4 + random.nextDouble() * 0.5), getRandomZ(0.5), 0, 0.04, 0);
         if (exposed() && random.nextInt(2) == 0) { Vec3 c = core(); level().addParticle(ParticleTypes.LAVA, c.x, c.y, c.z, 0, 0, 0); }
-        if (cast() == PISTON && castTicks < PISTON_CHARGE) { Vec3 h = hand(true, false); level().addParticle(ParticleTypes.FLAME, h.x, h.y, h.z, random.nextGaussian() * 0.05, 0.05, random.nextGaussian() * 0.05); }
+        if (cast() == CHARGE && entityData.get(STAGE) == 0 && random.nextBoolean()) { Vec3 nose = on("boca").add(0, 0.4, 0), out = Vec3.directionFromRotation(20, yBodyRot).scale(0.15); level().addParticle(ParticleTypes.LARGE_SMOKE, nose.x, nose.y, nose.z, out.x, out.y, out.z); }
+        if (cast() == CHAINS && castTicks < CHAINS_SLAM || cast() == COLUMN && castTicks < COLUMN_PUMPS[0]) for (String fist : new String[]{"punho_d", "punho_e"}) { Vec3 h = on(fist); level().addParticle(color == COMMON ? ParticleTypes.FLAME : DUST[color], h.x + random.nextGaussian() * 0.4, h.y + random.nextGaussian() * 0.4, h.z + random.nextGaussian() * 0.4, 0, 0.04, 0); }
+        if (cast() == PISTON && castTicks < PISTON_CHARGE) { Vec3 h = on("punho_d"); level().addParticle(ParticleTypes.FLAME, h.x, h.y, h.z, random.nextGaussian() * 0.05, 0.05, random.nextGaussian() * 0.05); }
     }
+
+    // --- Client: what the renderer needs to keep the hooves where the ground is and to pass from one animation to the next ---
+    /** Blocks one turn of each gait covers, so the hooves on the ground do not slide. */
+    private static final float WALK_STRIDE = PATHS.stride("walk"), RUN_STRIDE = PATHS.stride("run");
+    private float stride, strideO, gait, gaitO, pace, paceO, soar, soarO;
+    public float stride(float partial) { return Mth.lerp(partial, strideO, stride); }
+    /** 0 walking, 1 running. */
+    public float gait(float partial) { return Mth.lerp(partial, gaitO, gait); }
+    /** 0 standing, 1 on the move. */
+    public float pace(float partial) { return Mth.lerp(partial, paceO, pace); }
+    /** In the air: 0 hovering, 1 flying ahead. */
+    public float soar(float partial) { return Mth.lerp(partial, soarO, soar); }
+    /** The animation he plays (null: standing, walking or flying) and the one it follows, fading out since {@link #turnedAt}. */
+    @javax.annotation.Nullable public String shown, faded;
+    public int turnedAt = -100, fadedTicks;
+    private void gaitTick() {
+        strideO = stride; gaitO = gait; paceO = pace; soarO = soar;
+        double dx = getX() - xo, dz = getZ() - zo;
+        float moved = (float) Math.sqrt(dx * dx + dz * dz);
+        boolean busy = acting() != null, air = isFlying();
+        if (moved > 3 || busy) moved = 0;
+        soar = Mth.approach(soar, air && moved > 0.25F ? 1 : 0, 0.12F);
+        pace = Mth.approach(pace, air ? 0 : Math.min(1, moved / 0.05F), 0.2F);
+        gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.16F : 0.22F) ? 1 : 0, 0.2F);
+        float before = stride;
+        if (!air) stride += moved / Mth.lerp(gait, WALK_STRIDE, RUN_STRIDE);
+        if (onGround() && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) {   // a hoof comes down
+            level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, net.minecraft.sounds.SoundSource.HOSTILE, 2.2F, 0.5F, false);
+            BlockState ground = level().getBlockState(blockPosition().below());
+            if (!ground.isAir()) for (int i = 0; i < 10; i++)
+                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), getRandomX(0.6), getY() + 0.1, getRandomZ(0.6), 0, 0.15, 0);
+        }
+        String now = acting();
+        if (!java.util.Objects.equals(now, shown)) { faded = shown; fadedTicks = shownTicks; shown = now; turnedAt = tickCount; }
+        shownTicks = now == null ? 0 : actingTicks(now);
+    }
+    private int shownTicks;
+    /** How much of him {@link #shown} moves by now (the rest is still {@link #faded}'s). */
+    public float turned(float partial) { return Mth.clamp((tickCount + partial - turnedAt) / 4, 0, 1); }
 
     // --- Ground or air ---
     /** The ground in the first phase (unless his prey is out of reach above him), the air in the second, both in the third. */
@@ -317,6 +531,7 @@ public class PyrotitanEntity extends Monster {
         if (direction.horizontalDistanceSqr() < 1.0E-4) return;
         float yaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90);
         setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
+        setXRot(Mth.clamp((float) -Math.toDegrees(Math.atan2(point.y + 1 - getEyeY(), direction.horizontalDistance())), -50, 50));
     }
     void flyToward(ServerLevel server, Vec3 destination, double speed) {
         Vec3 difference = destination.subtract(position());
@@ -357,16 +572,36 @@ public class PyrotitanEntity extends Monster {
     }
 
     // --- Passives ---
-    private boolean touchingHeat() {
-        if (isInLava() || isOnFire()) return true;
-        AABB box = getBoundingBox().inflate(0.1);
-        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.minY + 1, box.maxZ))) {
-            BlockState state = level().getBlockState(pos);
-            if (state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.LAVA) || state.getBlock() instanceof BaseFireBlock) return true;
+    /**
+     * He drinks the heat of what he touches, and it goes cold: the lava around and under his hooves sets into obsidian, magma
+     * into blackstone, and fire goes out; so a place has only so much to heal him with. Lava that only runs (his own trail
+     * too) goes out without feeding him. Returns whether he drank any.
+     */
+    boolean drinkHeat(ServerLevel server) {
+        AABB body = getBoundingBox().deflate(0.01), touch = body.inflate(0.11);
+        boolean drank = isOnFire();
+        clearFire();
+        int feet = Mth.floor(body.minY), cooled = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(touch.minX, body.minY - 1, touch.minZ), BlockPos.containing(touch.maxX, touch.maxY, touch.maxZ))) {
+            BlockState state = server.getBlockState(pos), cold = Blocks.AIR.defaultBlockState();
+            boolean lava = state.is(Blocks.LAVA), source = lava && state.getFluidState().isSource(), fire = state.getBlock() instanceof BaseFireBlock;
+            if (state.is(Blocks.MAGMA_BLOCK)) { if (pos.getY() < Mth.floor(touch.minY)) continue; cold = Blocks.BLACKSTONE.defaultBlockState(); }
+            else if (lava && !new AABB(pos).intersects(body)) {
+                if (pos.getY() > feet) continue;   // what stands higher runs down to him by itself
+                cold = (source ? Blocks.OBSIDIAN : Blocks.BASALT).defaultBlockState();
+            } else if (!lava && !fire || fire && pos.getY() < feet) continue;
+            server.setBlockAndUpdate(pos, cold); cooled++;
+            if (!lava || source) drank = true;
+            if (cooled % 3 == 0) server.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 2, 0.3, 0.1, 0.3, 0.02);
+            if (cooled % 2 == 0 && (!lava || source)) {
+                Vec3 way = core().subtract(Vec3.atCenterOf(pos)).normalize();
+                server.sendParticles(ParticleTypes.FLAME, pos.getX() + random.nextDouble(), pos.getY() + 1, pos.getZ() + random.nextDouble(), 0, way.x, way.y, way.z, 0.35);
+            }
         }
-        return false;
+        if (cooled > 0) playSound(SoundEvents.LAVA_EXTINGUISH, 2, 0.5F);
+        return drank;
     }
-    /** Heat Absorption: any touch of fire, lava or magma heals him 4% of his health (once a second). */
+    /** Heat Absorption: any fire, lava or magma he drinks heals him 4% of his health (once a second). */
     void absorbHeat(ServerLevel server) {
         heal(getMaxHealth() * 0.04F);
         server.sendParticles(ParticleTypes.FLAME, getX(), getY() + getBbHeight() * 0.4, getZ(), 16, getBbWidth() * 0.4, getBbHeight() * 0.3, getBbWidth() * 0.4, 0.03);
@@ -413,17 +648,23 @@ public class PyrotitanEntity extends Monster {
         else if (!air && distance <= getBbWidth() / 2 + 8 && ready(PISTON) && random.nextFloat() < 0.4F) begin(PISTON, 160);
         else if (!air && onGround() && distance <= SEISMIC_RADIUS - 4 && target.onGround() && ready(SEISMIC) && random.nextFloat() < 0.3F) begin(SEISMIC, 240);
         else if (!air && onGround() && distance >= 10 && distance <= 64 && ready(MOUNTAIN) && random.nextFloat() < 0.25F) begin(MOUNTAIN, 360);
+        else if (!air && onGround() && distance >= 12 && distance <= 52 && Math.abs(target.getY() - getY()) < 6 && ready(CHARGE) && random.nextFloat() < 0.25F) begin(CHARGE, 320);
+        else if (!air && onGround() && visible && distance >= 9 && distance <= CHAINS_RANGE - 2 && ready(CHAINS) && random.nextFloat() < 0.22F) begin(CHAINS, 380);
+        else if (!air && onGround() && distance <= COLUMN_RANGE - 6 && ready(COLUMN) && random.nextFloat() < 0.2F) begin(COLUMN, 360);
+        else if (phase >= 2 && distance <= GALE_RADIUS - 4 && ready(GALE) && random.nextFloat() < 0.2F) begin(GALE, 640);
         else if (distance <= 32 && ready(DRAG) && random.nextFloat() < 0.2F) begin(DRAG, 400);
         else if (visible && distance <= FLAME_RANGE - 8 && ready(FLAMETHROWER) && random.nextFloat() < 0.3F) begin(FLAMETHROWER, 220);
         else if (visible && distance >= 6 && distance <= 80 && ready(FIREBALLS) && random.nextFloat() < 0.3F) begin(FIREBALLS, 180);
     }
     private boolean ready(int ability) { return cooldowns[ability] == 0; }
     void begin(int ability, int cooldown) {
-        entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = cooldown;
+        entityData.set(ATTACK, 0); attackTicks = 0;
+        entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = cooldown; stage(0); flung = false;
         getNavigation().stop(); setDeltaMovement(0, getDeltaMovement().y, 0);
         aim = aim2 = null; second = null; struck.clear(); held.clear(); grabbedAt = -1; impacted = false; launched = 0; supernovaDamage = 0;
+        rightJet.clear(); leftJet.clear(); chained.clear(); gored = null; chargeDirection = null;
         LivingEntity target = getTarget();
-        if (ability != ROAR) chooseFlame(target);
+        if (ability != ROAR && ability != DAZED) chooseFlame(target);
         switch (ability) {
             case FLAMETHROWER -> playSound(UCDM.SAUROPHAGANAX_FLAMETHROWER.get(), 5, 0.8F);
             case FIREBALLS -> { fireballCount = 7 + random.nextInt(6); playSound(UCDM.PYROTITAN_ROAR.get(), 5, 1.1F); }
@@ -432,7 +673,11 @@ public class PyrotitanEntity extends Monster {
             case SUPERNOVA -> { setFlying(true); entityData.set(COUNTDOWN, SUPERNOVA_BLAST / 20); playSound(SoundEvents.WARDEN_SONIC_CHARGE, 6, 0.5F); }
             case ROAR -> { playSound(UCDM.PYROTITAN_ROAR.get(), 8, 0.8F); flyHold = phase() >= 2 ? 200 : 0; }
             case PISTON -> playSound(SoundEvents.BLAZE_AMBIENT, 4, 0.5F);
-            case MOUNTAIN, SEISMIC -> playSound(UCDM.PYROTITAN_ROAR.get(), 4, 1.2F);
+            case MOUNTAIN, SEISMIC, COLUMN -> playSound(UCDM.PYROTITAN_ROAR.get(), 4, 1.2F);
+            case CHARGE -> playSound(SoundEvents.RAVAGER_ROAR, 5, 0.5F);
+            case DAZED -> playSound(SoundEvents.RAVAGER_STUNNED, 5, 0.6F);
+            case GALE -> playSound(UCDM.PYROTITAN_WINGS.get(), 6, 0.6F);
+            case CHAINS -> { playSound(SoundEvents.CHAIN_PLACE, 5, 0.5F); playSound(UCDM.PYROTITAN_ROAR.get(), 4, 1.1F); }
             default -> { }
         }
     }
@@ -449,13 +694,18 @@ public class PyrotitanEntity extends Monster {
             case MOUNTAIN -> tickMountain(server, target);
             case SUPERNOVA -> tickSupernova(server);
             case ROAR -> tickRoar(server);
+            case CHARGE -> tickCharge(server, target);
+            case DAZED -> tickDazed(server);
+            case GALE -> tickGale(server, target);
+            case COLUMN -> tickColumn(server, target);
+            case CHAINS -> tickChains(server, target);
             default -> endCast();
         }
     }
     void endCast() {
-        if (grabbing()) release();
+        if (!held.isEmpty()) release();
         entityData.set(CAST, 0); entityData.set(COUNTDOWN, 0); globalCooldown = 16; aim = aim2 = null; second = null; punched = null;
-        noPhysics = false;
+        noPhysics = false; chained.clear(); gored = null;
         for (var ball : ring) if (ball.isHeld()) ball.discard();
         ring.clear();
         if (boulder != null && boulder.isHeld()) boulder.discard();
@@ -466,8 +716,9 @@ public class PyrotitanEntity extends Monster {
 
     // --- Lança-chamas ---
     /**
-     * Both arms thrust out and a wide jet of fire pours from each hand, each after its own prey (two at most), for 3 s:
-     * 25 damage per tick per jet (ignoring invulnerability), carbonizing whoever it touches and the ground it washes.
+     * Both arms thrust out and a cone of fire pours from each hand, each after its own prey (two at most), for 3 s:
+     * 25 damage per tick per jet (ignoring invulnerability), carbonizing whoever it touches and the ground it washes. The fire
+     * takes its time to get there, so the jets bend as he turns, and it spreads over whatever wall stops it.
      */
     private void tickFlame(ServerLevel server, LivingEntity target) {
         if (target == null || !target.isAlive()) { endCast(); return; }
@@ -477,12 +728,12 @@ public class PyrotitanEntity extends Monster {
         aim2 = aim2 == null ? other.position().add(0, other.getBbHeight() * 0.4, 0) : aim2.lerp(other.position().add(0, other.getBbHeight() * 0.4, 0), 0.12);
         faceTarget(aim.add(aim2).scale(0.5));
         if (castTicks < FLAME_START) {   // the fire gathers in his palms
-            for (boolean right : new boolean[]{true, false}) { Vec3 h = hand(right, true); server.sendParticles(ParticleTypes.FLAME, h.x, h.y, h.z, 4, 0.4, 0.4, 0.4, 0.02); }
+            for (boolean right : new boolean[]{true, false}) { Vec3 h = hand(right); server.sendParticles(ParticleTypes.FLAME, h.x, h.y, h.z, 4, 0.4, 0.4, 0.4, 0.02); }
             return;
         }
         if (castTicks <= FLAME_END) {
-            jet(server, hand(true, true), aim, ElectroniteArcPayload.PYRO_RIGHT_HAND);
-            jet(server, hand(false, true), aim2, ElectroniteArcPayload.PYRO_LEFT_HAND);
+            jet(server, hand(true), aim, true);
+            jet(server, hand(false), aim2, false);
         }
         if (castTicks >= FLAME_CAST) endCast();
     }
@@ -495,29 +746,47 @@ public class PyrotitanEntity extends Monster {
         }
         return best;
     }
-    /** The cone's radius at a distance from the hand: half a block at the palm, widening to 4.5 blocks far out. */
-    static double flameRadius(double along) { return Math.min(4.5, 0.6 + along * 0.08); }
-    Vec3 jet(ServerLevel server, Vec3 from, Vec3 toward, int anchor) {
+    /** The cone's radius at a distance from the palm: half a block there, widening to 5 blocks far out. */
+    public static double flameRadius(double along) { return Math.min(5, 0.6 + along * 0.15); }
+    Vec3 jet(ServerLevel server, Vec3 from, Vec3 toward, boolean right) {
         Vec3 direction = toward.subtract(from).normalize(), far = from.add(direction.scale(FLAME_RANGE));
         BlockHitResult block = server.clip(new ClipContext(from, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
         double length = from.distanceTo(end);
-        PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 192, new ElectroniteArcPayload(getId(), ElectroniteArcPayload.PYRO_JET + flame(), anchor, -1, from, end, 3));
+        Deque<Vec3> sent = right ? rightJet : leftJet;
+        sent.addFirst(direction);
+        while (sent.size() > FLAME_RANGE / FLAME_SPEED + 2) sent.removeLast();
+        double front = sent.size() * FLAME_SPEED;   // how far the fire has got
+        effect(server, PyrotitanEffectPayload.JET, right ? ElectroniteArcPayload.PYRO_RIGHT_HAND : ElectroniteArcPayload.PYRO_LEFT_HAND, -1, flame(), from, end, 0, (int) (FLAME_RANGE / FLAME_SPEED) + 1);
         for (int i = 0; i < 10; i++) {
-            double along = random.nextDouble() * length, spread = flameRadius(along) * 0.6;
-            Vec3 p = from.add(direction.scale(along)).add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread);
-            server.sendParticles(flame() == COMMON ? ParticleTypes.FLAME : DUST[flame()], p.x, p.y, p.z, 0, direction.x, direction.y, direction.z, 0.6 + random.nextDouble() * 0.5);
+            double along = random.nextDouble() * Math.min(length, front), spread = flameRadius(along) * 0.5;
+            Vec3 way = fired(sent, along), p = from.add(way.scale(along)).add(random.nextGaussian() * spread, random.nextGaussian() * spread, random.nextGaussian() * spread);
+            server.sendParticles(flame() == COMMON ? ParticleTypes.FLAME : DUST[flame()], p.x, p.y, p.z, 0, way.x, way.y, way.z, 0.6 + random.nextDouble() * 0.5);
         }
-        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(5), e -> BossTargeting.validVictim(this, e))) {
+        boolean washes = block.getType() == HitResult.Type.BLOCK && length <= front;
+        Vec3 splash = end.subtract(direction.scale(0.6));
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(FLAME_RANGE + 5), e -> BossTargeting.validVictim(this, e))) {
             Vec3 center = victim.getBoundingBox().getCenter(), offset = center.subtract(from);
-            double along = offset.dot(direction);
-            if (along < 0 || along > length + victim.getBbWidth()) continue;
-            if (offset.subtract(direction.scale(along)).length() > flameRadius(along) + Math.max(victim.getBbWidth(), victim.getBbHeight()) / 2) continue;
+            double away = offset.length(), size = Math.max(victim.getBbWidth(), victim.getBbHeight()) / 2;
+            Vec3 way = fired(sent, away);
+            double along = offset.dot(way);
+            boolean burnt = away <= Math.min(FLAME_RANGE, front) + size && along >= 0 && offset.subtract(way.scale(along)).length() <= flameRadius(along) + size && !LightAreaEffects.sheltered(server, from, victim);
+            // Against a wall it blossoms: whoever is beside the spot it washes burns too, unless something covers them from it.
+            if (!burnt && !(washes && center.distanceTo(end) <= flameRadius(length) * 1.6 + size && !LightAreaEffects.sheltered(server, splash, victim))) continue;
             victim.invulnerableTime = 0;
             if (victim.hurt(SaurophaganaxEntity.flame(this), power("flamethrower"))) { SaurophaganaxEntity.carbonize(victim); touch(victim, 8); }
         }
         if (block.getType() == HitResult.Type.BLOCK && castTicks % 2 == 0) scorch(server, block.getLocation(), flameRadius(length));
         return end;
+    }
+    /** Where the fire now that far from the palm was sent. */
+    private static Vec3 fired(Deque<Vec3> sent, double along) {
+        int ago = Math.min(sent.size() - 1, (int) (along / FLAME_SPEED));
+        for (Vec3 way : sent) if (ago-- == 0) return way;
+        return sent.getLast();
+    }
+    private void effect(ServerLevel server, int kind, int anchor, int target, int fire, Vec3 from, Vec3 to, double size, int ticks) {
+        PacketDistributor.sendToPlayersNear(server, null, from.x, from.y, from.z, 192, new PyrotitanEffectPayload(kind, getId(), anchor, target, fire, from, to, (float) size, ticks));
     }
     /** The ground the fire washes over is carbonized (as by Royal Saurophaganax's fire). */
     int scorch(ServerLevel server, Vec3 center, double radius) {
@@ -589,10 +858,10 @@ public class PyrotitanEntity extends Monster {
                 if (sun == null) { endCast(); return; }
                 sun.setup(this, 0.4F);
                 sun.configure(power("pyrodama"), ScorchingSunEntity.LIFE * 3 / 2, COLOR[flame()]);
-                Vec3 at = aboveHead(0.4); sun.moveTo(at.x, at.y, at.z);
+                Vec3 at = aboveHands(0.4); sun.moveTo(at.x, at.y, at.z);
                 server.addFreshEntity(sun);
             }
-            sun.holdAt(aboveHead(radius), (float) Math.max(0.4, radius));
+            sun.holdAt(aboveHands(radius), (float) Math.max(0.4, radius));
             for (int i = 0; i < 4; i++) {   // fire streams up into it from all around
                 Vec3 dir = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize(), p = sun.position().add(dir.scale(radius + 4));
                 Vec3 v = dir.scale(-0.4);
@@ -618,13 +887,20 @@ public class PyrotitanEntity extends Monster {
      * never held in the air. 500 damage every 2 ticks to those he holds, 240 to whatever is in his way. Then he flings them away.
      */
     private void tickDrag(ServerLevel server, LivingEntity target) {
+        if (entityData.get(STAGE) == 2) {   // the fists come up out of the ground with them, and let them go at the top
+            int t = castTicks - stageAt;
+            if (t < DRAG_FLING) for (int i = 0; i < held.size(); i++) hold(held.get(i), on(i == 0 ? "punho_d" : "punho_e").subtract(0, held.get(i).getBbHeight() / 2, 0));
+            else if (!flung) { flung = true; release(); }
+            if (t >= DRAG_THROW) endCast();
+            return;
+        }
         if (grabbedAt < 0) {
             if (target == null || !target.isAlive() || castTicks > DRAG_REACH) { endCast(); return; }
             faceTarget(target.position());
             Vec3 toward = target.position().subtract(position());
             // In the air he swoops to the spot that puts his prey right under his fists, not on top of it.
             Vec3 flat = toward.multiply(1, 0, 1);
-            if (isFlying()) flyToward(server, target.position().subtract(flat.lengthSqr() < 0.01 ? Vec3.ZERO : flat.normalize().scale(34.6 * PX)), 1.6);
+            if (isFlying()) flyToward(server, target.position().subtract(flat.lengthSqr() < 0.01 ? Vec3.ZERO : flat.normalize().scale(GRIP_AHEAD)), 1.6);
             else {
                 Vec3 run = flat.normalize().scale(0.9);
                 setDeltaMovement(run.x, getDeltaMovement().y, run.z); hurtMarked = true;
@@ -635,13 +911,13 @@ public class PyrotitanEntity extends Monster {
             return;
         }
         held.removeIf(victim -> !victim.isAlive());
-        if (held.isEmpty() || castTicks - grabbedAt > DRAG_TICKS + DRAG_LANDING) { endCast(); return; }
+        if (held.isEmpty() || castTicks - grabbedAt > DRAG_TICKS + DRAG_LANDING) { finishDrag(); return; }
         setYRot(dragYaw); setYBodyRot(dragYaw); setYHeadRot(dragYaw);
         if (!landed) {   // caught in the air: down to the ground first, his prey in his fists
             Double ground = surface(server, getX(), getZ(), getY() + 1, 64);
             if (ground == null || getY() - ground <= 0.6 || castTicks - grabbedAt >= DRAG_LANDING) {
                 if (ground != null && getY() - ground <= 2) setPos(getX(), ground, getZ());
-                landed = true; grabbedAt = castTicks; setFlying(false);
+                landed = true; grabbedAt = castTicks; setFlying(false); stage(1);
                 Vec3 c = position();
                 server.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 1, c.z, 3, 2, 0.5, 2, 0);
                 PacketDistributor.sendToPlayersNear(server, null, c.x, c.y, c.z, 64, new PyrotitanShakePayload(c, 32, 0.7F, 12));
@@ -656,7 +932,7 @@ public class PyrotitanEntity extends Monster {
             }
         }
         int t = castTicks - grabbedAt;
-        if (t > DRAG_TICKS) { endCast(); return; }
+        if (t > DRAG_TICKS) { finishDrag(); return; }
         double x = getX(), y = getY(), z = getZ();
         if (vertical) {   // straight down, digging a pit: his feet and their bodies on the bottom of it
             if (y - 0.8 > server.getMinBuildHeight() + 6) y -= 0.8;
@@ -703,11 +979,13 @@ public class PyrotitanEntity extends Monster {
         if (t % 4 == 0) playSound(SoundEvents.GENERIC_EXPLODE.value(), 2, 0.6F);
     }
     /**
-     * Where a fist holds its prey during the drag: bent double, the fists on the ground 7 blocks in front of his feet
-     * and 3.6 to each side (34.6 and 17.5 model pixels; the drag pose in the model puts them exactly there). The prey
-     * is pinned against the front of the knuckles: the fist is almost 2 blocks wide, and inside it, it would vanish.
+     * Where a fist holds its prey during the drag: bent double, the fists on the ground almost 7 blocks in front of his feet
+     * and 3.7 to each side (31 and 17 model pixels; the drag animation puts them exactly there). The prey is pinned
+     * against the front of the knuckles: the fist is almost 2 blocks wide, and inside it, it would vanish.
      */
-    Vec3 grip(boolean right) { return local(right ? 17.5 * PX : -17.5 * PX, 0, 34.6 * PX + 1.4); }
+    Vec3 grip(boolean right) { return local(right ? 17 * PX : -17 * PX, 0, GRIP_AHEAD); }
+    static final double GRIP_AHEAD = 31 * PX + 1.4;
+    private void finishDrag() { if (held.isEmpty()) endCast(); else { entityData.set(GRABBING, false); stage(2); playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 5, 0.5F); } }
     /** Whether this drag goes straight down into a pit rather than along the surface. */
     boolean dragsDown() { return vertical; }
     /** The top of the ground under a column, searching down from {@code from} at most {@code depth} blocks; null if none. */
@@ -733,11 +1011,13 @@ public class PyrotitanEntity extends Monster {
         }
         Double ground = surface(server, getX(), getZ(), getY() + 1, 2);
         landed = !isFlying() && ground != null;
+        if (landed) stage(1);
         entityData.set(GRABBING, true); noPhysics = true; setNoGravity(true); getNavigation().stop(); setDeltaMovement(Vec3.ZERO);
         playSound(UCDM.PYROTITAN_ROAR.get(), 6, 1.1F);
     }
     private static void hold(LivingEntity victim, Vec3 at) {
         if (victim instanceof ServerPlayer player) player.teleportTo(at.x, at.y, at.z); else { victim.setPos(at); victim.setDeltaMovement(Vec3.ZERO); }
+        victim.hasImpulse = true;   // sent every tick, as he is: otherwise it is seen trailing behind his fist
         victim.fallDistance = 0;
     }
     private void release() {
@@ -762,19 +1042,24 @@ public class PyrotitanEntity extends Monster {
 
     // --- Mergulho Nuclear ---
     /**
-     * He soars 30 blocks up, takes aim and dives on his prey with such force that he opens a crater 30 blocks across,
-     * shaking everything around: 800 damage to everything in it.
+     * He soars 30 blocks up while the crater he is about to open is marked on the ground, following his prey; the moment he
+     * dives it stops, and there he falls, with such force that he opens it, 30 blocks across: 800 damage to everything in it.
      */
     private void tickDive(ServerLevel server, LivingEntity target) {
         if (castTicks <= DIVE_AIM) {
             flyStep(server, new Vec3(0, 1.0, 0), true);
             if (target != null && target.isAlive()) faceTarget(target.position());
             server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 4, 1.5, 0.3, 1.5, 0.02);
-            if (castTicks == DIVE_AIM) divePoint = target != null && target.isAlive() ? target.position() : position().subtract(0, 30, 0);
+            Vec3 prey = target != null && target.isAlive() ? target.position() : divePoint != null ? divePoint : position().subtract(0, castTicks, 0);
+            if (castTicks >= DIVE_MARK && castTicks % 2 == 0) {
+                divePoint = castTicks == DIVE_MARK || divePoint == null ? prey : divePoint.lerp(prey, 0.3);
+                Double ground = surface(server, divePoint.x, divePoint.z, divePoint.y + 1, 48);
+                effect(server, PyrotitanEffectPayload.DIVE_MARK, 0, -1, flame(), ground == null ? divePoint : new Vec3(divePoint.x, ground, divePoint.z), divePoint, CRATER_RADIUS, DIVE_AIM - castTicks + 14);
+                if (castTicks % 6 == 0) server.playSound(null, divePoint.x, divePoint.y, divePoint.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), net.minecraft.sounds.SoundSource.HOSTILE, 4, 0.5F + castTicks * 0.03F);
+            }
             return;
         }
-        if (impacted) { if (castTicks >= DIVE_AIM + DIVE_FALL + 15 || castTicks - launched >= 15) endCast(); return; }
-        if (target != null && target.isAlive()) divePoint = divePoint.lerp(target.position(), 0.15);
+        if (impacted) { setFlying(false); if (castTicks - launched >= DIVE_LANDING) endCast(); return; }
         noPhysics = true;
         Vec3 difference = divePoint.subtract(position());
         Vec3 step = difference.length() <= 2.6 ? difference : difference.normalize().scale(2.6);
@@ -783,7 +1068,7 @@ public class PyrotitanEntity extends Monster {
         server.sendParticles(DUST[flame()], getX(), getY() + getBbHeight() * 0.5, getZ(), 12, 2, 4, 2, 0.1);
         server.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 10, 1.5, 1, 1.5, 0.1);
         boolean landed = castTicks > DIVE_AIM + 3 && !server.getBlockState(BlockPos.containing(getX(), getY() - 0.6, getZ())).getCollisionShape(server, blockPosition().below()).isEmpty();
-        if (difference.length() <= 2.6 || landed || castTicks >= DIVE_AIM + DIVE_FALL) { impact(server); impacted = true; launched = castTicks; noPhysics = false; }
+        if (difference.length() <= 2.6 || landed || castTicks >= DIVE_AIM + DIVE_FALL) { impact(server); impacted = true; launched = castTicks; noPhysics = false; stage(1); }
     }
     /** The impact: a bowl 30 blocks across and 7 deep blown out of the ground, 800 damage in it, and the shock. */
     void impact(ServerLevel server) {
@@ -844,7 +1129,7 @@ public class PyrotitanEntity extends Monster {
                     Vec3 away = target.position().subtract(position()).multiply(1, 0, 1);
                     punchDirection = (away.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, yBodyRot) : away.normalize()).add(0, 0.08, 0).normalize();
                 }
-                Vec3 h = hand(true, true);
+                Vec3 h = on("punho_d");
                 server.sendParticles(ParticleTypes.EXPLOSION, h.x, h.y, h.z, 2, 0.5, 0.5, 0.5, 0);
                 playSound(SoundEvents.ANVIL_LAND, 4, 0.5F); playSound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.8F);
             } else playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 4, 0.5F);
@@ -924,27 +1209,26 @@ public class PyrotitanEntity extends Monster {
 
     // --- Arremesso de Montanha ---
     /**
-     * He tears a block of ground 5×5×5 out of the earth in front of him, sets the rock alight, heaves it overhead and
-     * hurls it: 700 on impact and an explosion, and the rock bursts into 6 to 10 burning fragments that bounce around
-     * (150 each).
+     * He tears a whole hill out of the earth in front of him (a ball of rock 10 blocks across, some 400 blocks), sets it
+     * alight, heaves it overhead and hurls it: 700 on impact and an explosion, and the rock bursts into 6 to 10 burning
+     * fragments that bounce around (150 each).
      */
     private void tickMountain(ServerLevel server, LivingEntity target) {
         if (target != null && target.isAlive()) faceTarget(target.position());
         if (castTicks == MOUNTAIN_RIP) {
-            Vec3 front = local(0, 0, 9);
-            BlockPos corner = BlockPos.containing(front).offset(-2, -5, -2);
-            int torn = carve(server, new AABB(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + 5, corner.getY() + 5, corner.getZ() + 5).deflate(0.01), 125, false);
+            Vec3 front = inHands();
+            int torn = rip(server, front);
             boulder = UCDM.PYROTITAN_PROJECTILE.get().create(server);
             if (boulder == null) { endCast(); return; }
             boulder.setup(this, PyrotitanProjectileEntity.BOULDER, flame(), Vec3.ZERO, true);
-            boulder.moveTo(front.x, front.y, front.z); server.addFreshEntity(boulder);
-            server.sendParticles(ParticleTypes.EXPLOSION, front.x, front.y, front.z, 3, 2, 1, 2, 0);
+            boulder.holdAt(front); server.addFreshEntity(boulder);
+            server.sendParticles(ParticleTypes.EXPLOSION, front.x, getY() + 1, front.z, 8, 3, 1, 3, 0);
+            PacketDistributor.sendToPlayersNear(server, null, front.x, front.y, front.z, 64, new PyrotitanShakePayload(front, 40, 0.7F, 26));
             playSound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.5F); playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 4, 0.4F);
             if (torn == 0) server.sendParticles(ParticleTypes.LARGE_SMOKE, front.x, front.y, front.z, 20, 2, 1, 2, 0.05);
         }
         if (boulder != null && boulder.isHeld() && castTicks > MOUNTAIN_RIP && castTicks < MOUNTAIN_THROW) {
-            Vec3 from = local(0, 0, 9), over = aboveHead(3);
-            boulder.holdAt(from.lerp(over, Mth.clamp((castTicks - MOUNTAIN_RIP) / 15.0, 0, 1)));
+            boulder.holdAt(inHands());
         }
         if (castTicks == MOUNTAIN_THROW && boulder != null && !boulder.isRemoved()) {
             Vec3 to = target != null && target.isAlive() ? target.position() : local(0, 0, 30);
@@ -953,6 +1237,293 @@ public class PyrotitanEntity extends Monster {
             boulder = null;
         }
         if (castTicks >= MOUNTAIN_CAST) endCast();
+    }
+    /** Tears the ball of ground the rock is made of out of the earth; returns how many blocks came with it. */
+    int rip(ServerLevel server, Vec3 center) {
+        int torn = 0, r = (int) ROCK_RADIUS;
+        BlockPos middle = BlockPos.containing(center);
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-r, -r, -r), middle.offset(r, r, r))) {
+            if (pos.distToCenterSqr(center) > ROCK_RADIUS * ROCK_RADIUS || !server.hasChunkAt(pos)) continue;
+            BlockState state = server.getBlockState(pos);
+            if (!ElectroniteEntity.breakable(server, pos, state) || server.getBlockEntity(pos) != null) continue;
+            server.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (torn++ % 8 == 0) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 8, 0.5, 0.5, 0.5, 0.2);
+        }
+        return torn;
+    }
+
+    // --- Investida do Minotauro ---
+    /**
+     * He lowers his horns and scrapes the ground twice (1.2 s), then charges, all but straight, for 50 blocks at most, through
+     * walls, leaving a trail of lava that burns out by itself. Whoever he runs over takes 650 and is thrown aside; his prey is caught on
+     * the horns and tossed high into the air. But if there is obsidian in his way (or anything as hard), he hits it with his
+     * head and is left dazed for 3 s.
+     */
+    private void tickCharge(ServerLevel server, LivingEntity target) {
+        int stage = entityData.get(STAGE), t = castTicks - stageAt;
+        boolean alive = target != null && target.isAlive();
+        if (stage == 0) {
+            if (alive && castTicks < CHARGE_WIND - 4) faceTarget(target.position());
+            if (castTicks >= 8 && castTicks <= 11 || castTicks >= 16 && castTicks <= 19) {   // the hoof rakes the ground back
+                Vec3 hoof = local(1.6, 0.1, 1.6 - 1.2 * ((castTicks - 8) % 8));
+                BlockState ground = server.getBlockState(BlockPos.containing(hoof.x, getY() - 0.5, hoof.z));
+                if (!ground.isAir()) { Vec3 back = Vec3.directionFromRotation(-35, yBodyRot + 180); for (int i = 0; i < 14; i++) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), hoof.x, hoof.y, hoof.z, 0, back.x + random.nextGaussian() * 0.3, back.y, back.z + random.nextGaussian() * 0.3, 0.8); }
+                if (castTicks % 8 == 0) { playSound(SoundEvents.GRAVEL_BREAK, 4, 0.5F); playSound(SoundEvents.RAVAGER_STEP, 4, 0.5F); }
+            }
+            if (castTicks >= CHARGE_WIND) { chargeDirection = Vec3.directionFromRotation(0, yBodyRot); stage(1); playSound(UCDM.PYROTITAN_ROAR.get(), 6, 1.2F); }
+            return;
+        }
+        if (stage == 1) {
+            float yaw = yBodyRot;
+            if (alive) {   // he can only bend his course a little
+                Vec3 to = target.position().subtract(position());
+                float turn = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90 - yaw);
+                if (Math.abs(turn) < 60) yaw += Mth.clamp(turn, -1.5F, 1.5F);
+            }
+            setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
+            chargeDirection = Vec3.directionFromRotation(0, yaw);
+            BlockPos hard = rush(server, CHARGE_SPEED, true);
+            if (hard != null) { crash(server, hard); return; }
+            trail(server);
+            if (t % 5 == 0) { playSound(SoundEvents.RAVAGER_STEP, 5, 0.4F); PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 48, new PyrotitanShakePayload(position(), 24, 0.35F, 6)); }
+            if (gored != null || t >= CHARGE_RUN) { stage(2); playSound(SoundEvents.RAVAGER_ROAR, 4, 0.7F); }
+            return;
+        }
+        if (t < 5 && rush(server, CHARGE_SPEED * (1 - t / 5.0), false) == null) trail(server);
+        if (gored != null) {
+            if (!gored.isAlive()) gored = null;
+            else if (t < TOSS_LET_GO) hold(gored, on("chifres").add(chargeDirection.scale(0.6)).subtract(0, gored.getBbHeight() / 2, 0));
+            else { launch(gored, chargeDirection.scale(0.9).add(0, 1.6, 0)); gored = null; playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 5, 0.5F); }
+        }
+        if (t >= CHARGE_TOSS) endCast();
+    }
+    /** One step of the charge: walls go down, whoever is ahead is struck. Returns the block that stopped him, if one that hard is in the way. */
+    @javax.annotation.Nullable private BlockPos rush(ServerLevel server, double speed, boolean gores) {
+        Vec3 step = chargeDirection.scale(speed);
+        AABB ahead = getBoundingBox().expandTowards(step.scale(1.4)).deflate(0.01, 0, 0.01), wall = ahead.setMinY(Math.floor(getY() + 0.01) + 1);
+        BlockPos hard = null;
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(wall.minX, wall.minY, wall.minZ), BlockPos.containing(wall.maxX, wall.maxY, wall.maxZ))) {
+            BlockState state = server.getBlockState(pos);
+            if (state.isAir() || !state.getFluidState().isEmpty()) continue;
+            if (state.getBlock().getExplosionResistance() >= 1200 || state.getDestroySpeed(server, pos) < 0) { hard = pos.immutable(); break; }
+        }
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, ahead.expandTowards(chargeDirection.scale(1.6)), e -> e != gored && !struck.contains(e.getUUID()) && BossTargeting.validVictim(this, e))) {
+            struck.add(victim.getUUID());
+            victim.invulnerableTime = 0;
+            if (!victim.hurt(damageSources().mobAttack(this), power("horn_charge"))) continue;
+            touch(victim, 6); playSound(SoundEvents.RAVAGER_ATTACK, 5, 0.4F);
+            if (!victim.isAlive() || BossCategory.of(victim) != null) continue;
+            if (gores && gored == null && victim == getTarget()) gored = victim;
+            else { Vec3 side = victim.position().subtract(position()).multiply(1, 0, 1); launch(victim, chargeDirection.scale(0.8).add(side.lengthSqr() < 0.01 ? Vec3.ZERO : side.normalize().scale(0.9)).add(0, 0.8, 0)); }
+        }
+        if (hard != null) return hard;
+        if (carve(server, wall, 260, false) > 0) playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 3, 0.4F);
+        move(MoverType.SELF, step.add(0, -0.4, 0)); hurtMarked = true;
+        return null;
+    }
+    /** Lava welling up out of his hoofprints: running lava without a source, so it dries up in a few seconds. */
+    private void trail(ServerLevel server) {
+        for (double side : new double[]{-1.2, 0, 1.2}) {
+            Vec3 at = local(side, 0.1, -3.4);
+            BlockPos pos = BlockPos.containing(at);
+            if (!server.hasChunkAt(pos) || !server.getBlockState(pos).canBeReplaced() || !server.getFluidState(pos).isEmpty() || server.getBlockState(pos.below()).getCollisionShape(server, pos.below()).isEmpty()) continue;
+            server.setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 2));
+            server.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.6, at.z, 2, 0.3, 0.1, 0.3, 0);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.6, at.z, 1, 0.3, 0.1, 0.3, 0.02);
+        }
+    }
+    private void crash(ServerLevel server, BlockPos hard) {
+        Vec3 at = Vec3.atCenterOf(hard), h = on("chifres");
+        BlockState state = server.getBlockState(hard);
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, h.y, at.z, 80, 1.2, 1.2, 1.2, 0.3);
+        server.sendParticles(ParticleTypes.EXPLOSION, h.x, h.y, h.z, 3, 0.8, 0.8, 0.8, 0);
+        PacketDistributor.sendToPlayersNear(server, null, h.x, h.y, h.z, 64, new PyrotitanShakePayload(h, 40, 1F, 14));
+        playSound(SoundEvents.ANVIL_LAND, 6, 0.4F); playSound(SoundEvents.GENERIC_EXPLODE.value(), 4, 0.7F);
+        begin(DAZED, 0);
+    }
+    private void tickDazed(ServerLevel server) {   // stars go round his head
+        Vec3 crown = on("cabeca").add(0, 2.6, 0);
+        if (castTicks < DAZED_CAST - 12) for (int i = 0; i < 4; i++) {
+            double a = castTicks * 0.3 + i * Math.PI / 2;
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, crown.x + Math.cos(a) * 2.4, crown.y + Math.sin(a * 2) * 0.2, crown.z + Math.sin(a) * 2.4, 3, 0.08, 0.08, 0.08, 0);
+        }
+        if (castTicks == 46) playSound(SoundEvents.RAVAGER_ROAR, 4, 0.6F);
+        if (castTicks >= DAZED_CAST) endCast();
+    }
+
+    // --- Vendaval de Cinzas ---
+    /**
+     * He spreads his wings to the full and beats them once: everyone within 26 blocks takes 150 and is blown away, and the whole
+     * place fills with ash for 10 s. In it nothing can be seen a few blocks away, except his glowing eyes.
+     */
+    private void tickGale(ServerLevel server, LivingEntity target) {
+        if (castTicks < GALE_BEAT) {
+            if (target != null && target.isAlive()) faceTarget(target.position());
+            for (int i = 0; i < 5; i++) {   // the ash gathers behind his wings
+                double a = random.nextDouble() * Math.PI * 2;
+                Vec3 p = local(Math.cos(a) * 9, 5 + random.nextDouble() * 9, Math.sin(a) * 9), v = local(0, 10, -2).subtract(p).normalize();
+                server.sendParticles(i == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.ASH, p.x, p.y, p.z, 0, v.x, v.y, v.z, 0.3);
+            }
+        }
+        if (castTicks == GALE_BEAT) gale(server);
+        if (castTicks >= GALE_CAST) endCast();
+    }
+    /** The beat; returns how many it blew away. */
+    int gale(ServerLevel server) {
+        Vec3 c = position().add(0, 5, 0);
+        int blown = 0;
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(GALE_RADIUS), e -> BossTargeting.validVictim(this, e) && e.position().distanceTo(position()) <= GALE_RADIUS)) {
+            victim.invulnerableTime = 0;
+            victim.hurt(damageSources().mobAttack(this), power("ash_gale"));
+            if (!victim.isAlive() || BossCategory.of(victim) != null) continue;
+            Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1);
+            away = away.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, yBodyRot) : away.normalize();
+            launch(victim, away.scale(2.6 - 1.4 * victim.distanceTo(this) / GALE_RADIUS).add(0, 0.7, 0)); blown++;
+        }
+        effect(server, PyrotitanEffectPayload.ASH, 0, -1, flame(), position(), position(), GALE_RADIUS, ASH_TICKS);
+        for (int i = 0; i < 90; i++) {
+            double a = i * Math.PI * 2 / 90;
+            server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX() + Math.cos(a) * 3, getY() + 0.6 + random.nextDouble() * 8, getZ() + Math.sin(a) * 3, 0, Math.cos(a), 0.05, Math.sin(a), 0.5 + random.nextDouble() * 0.5);
+        }
+        PacketDistributor.sendToPlayersNear(server, null, c.x, c.y, c.z, 96, new PyrotitanShakePayload(c, 48, 0.7F, 16));
+        playSound(UCDM.PYROTITAN_WINGS.get(), 8, 0.5F); playSound(SoundEvents.WIND_CHARGE_BURST.value(), 8, 0.4F); playSound(SoundEvents.GENERIC_EXTINGUISH_FIRE, 6, 0.4F);
+        return blown;
+    }
+
+    // --- Coluna Vulcânica ---
+    /**
+     * He drives his claws into the ground and heaves three times: each time, the ground glows under everyone within 48
+     * blocks (six at most), and 0.9 s later a column of magma shoots up there, 14 blocks high: 350, and into the air.
+     */
+    private void tickColumn(ServerLevel server, LivingEntity target) {
+        if (castTicks < COLUMN_PUMPS[0] - 4 && target != null && target.isAlive()) faceTarget(target.position());
+        for (int pump : COLUMN_PUMPS) if (castTicks == pump) {
+            Vec3 c = local(0, 0.2, 28.5 * PX);
+            server.sendParticles(ParticleTypes.LAVA, c.x, c.y, c.z, 20, 2.5, 0.2, 2.5, 0.2);
+            BlockState ground = server.getBlockState(BlockPos.containing(c.x, getY() - 0.5, c.z));
+            if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), c.x, c.y, c.z, 60, 3, 0.2, 1.5, 0.3);
+            PacketDistributor.sendToPlayersNear(server, null, c.x, c.y, c.z, 80, new PyrotitanShakePayload(c, 56, pump == COLUMN_PUMPS[0] ? 0.8F : 0.5F, 14));
+            playSound(SoundEvents.GENERIC_EXPLODE.value(), 5, 0.5F); playSound(SoundEvents.WARDEN_DIG, 5, 0.5F);
+            LivingEntity first = target;
+            server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(COLUMN_RANGE, 32, COLUMN_RANGE), e -> BossTargeting.validVictim(this, e) && e.position().subtract(position()).horizontalDistance() <= COLUMN_RANGE)
+                    .stream().sorted(java.util.Comparator.comparingDouble(e -> e == first ? -1 : e.distanceToSqr(this))).limit(6).forEach(victim -> geyser(server, victim.position()));
+        }
+        if (castTicks >= COLUMN_CAST) endCast();
+    }
+    /** Marks a column of magma under that point: it comes up {@link #GEYSER_WARNING} ticks from now. */
+    void geyser(ServerLevel server, Vec3 under) {
+        Double ground = surface(server, under.x, under.z, under.y + 0.5, 32);
+        if (ground == null) return;
+        Vec3 at = new Vec3(under.x, ground, under.z);
+        geysers.add(new Geyser(at, server.getGameTime() + GEYSER_WARNING, flame(), new HashSet<>()));
+        effect(server, PyrotitanEffectPayload.GEYSER_MARK, 0, -1, flame(), at, at, GEYSER_RADIUS, GEYSER_WARNING);
+        server.playSound(null, at.x, at.y, at.z, SoundEvents.LAVA_POP, net.minecraft.sounds.SoundSource.HOSTILE, 3, 0.5F);
+    }
+    private void tickGeysers(ServerLevel server) {
+        long now = server.getGameTime();
+        geysers.removeIf(geyser -> now - geyser.due >= GEYSER_LIFE);
+        for (Geyser geyser : geysers) {
+            Vec3 at = geyser.at; long t = now - geyser.due;
+            if (t < 0) { if (now % 3 == 0) server.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.1, at.z, 5, GEYSER_RADIUS * 0.4, 0.05, GEYSER_RADIUS * 0.4, 0.03); continue; }
+            if (t == 0) {
+                effect(server, PyrotitanEffectPayload.GEYSER, 0, -1, geyser.fire, at, at.add(0, GEYSER_HEIGHT, 0), GEYSER_RADIUS, GEYSER_LIFE + 8);
+                server.playSound(null, at.x, at.y, at.z, UCDM.SAUROPHAGANAX_MAGMA_IMPACT.get(), net.minecraft.sounds.SoundSource.HOSTILE, 5, 0.8F);
+                server.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, net.minecraft.sounds.SoundSource.HOSTILE, 5, 0.5F);
+                PacketDistributor.sendToPlayersNear(server, null, at.x, at.y, at.z, 48, new PyrotitanShakePayload(at, 20, 0.6F, 10));
+                BlockPos middle = BlockPos.containing(at.x, at.y - 0.5, at.z);
+                for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, 0, -2), middle.offset(2, 0, 2))) {   // the mouth it leaves is magma
+                    BlockState state = server.getBlockState(pos);
+                    if (pos.distToCenterSqr(at.x, pos.getY() + 0.5, at.z) < 5 && ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null && state.isCollisionShapeFullBlock(server, pos)) server.setBlockAndUpdate(pos, Blocks.MAGMA_BLOCK.defaultBlockState());
+                }
+            }
+            double height = GEYSER_HEIGHT * Math.min(1, (t + 1) / 4.0);
+            server.sendParticles(ParticleTypes.LAVA, at.x, at.y + height * 0.8, at.z, 5, 0.8, 1, 0.8, 0.2);
+            server.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + height, at.z, 3, 1, 0.4, 1, 0.05);
+            for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(GEYSER_RADIUS + 1, 0, GEYSER_RADIUS + 1).setMaxY(at.y + height),
+                    e -> BossTargeting.validVictim(this, e) && !geyser.struck.contains(e.getUUID()) && e.position().subtract(at).horizontalDistance() <= GEYSER_RADIUS + e.getBbWidth() / 2)) {
+                geyser.struck.add(victim.getUUID());
+                victim.invulnerableTime = 0;
+                if (!victim.hurt(damageSources().mobAttack(this), skill("volcanic_column") * MULTIPLIER[geyser.fire])) continue;
+                touch(victim, 8);
+                if (BossCategory.of(victim) == null) launch(victim, new Vec3(0, 1.35, 0));
+            }
+        }
+    }
+
+    // --- Correntes de Magma ---
+    /**
+     * Chains of magma fly from his fists and shackle his prey and two more (within 36 blocks, in sight). In three heaves he drags
+     * them to his feet, burning (40 every 5 ticks), and brings both fists down on them: 900 to everyone there. A leap far
+     * out of the chain's reach in an instant (an ender pearl's) snaps it.
+     */
+    private void tickChains(ServerLevel server, LivingEntity target) {
+        if (castTicks < CHAINS_THROW) { if (target != null && target.isAlive()) faceTarget(target.position()); return; }
+        if (castTicks == CHAINS_THROW) {
+            Vec3 eye = getEyePosition(), ahead = Vec3.directionFromRotation(0, yBodyRot);
+            LivingEntity first = target;
+            server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(CHAINS_RANGE), e -> BossTargeting.validVictim(this, e) && e.distanceTo(this) <= CHAINS_RANGE
+                            && (e == first || e.position().subtract(position()).multiply(1, 0, 1).normalize().dot(ahead) > 0.25) && !LightAreaEffects.sheltered(server, eye, e))
+                    .stream().sorted(java.util.Comparator.comparingDouble(e -> e == first ? -1 : e.distanceToSqr(this))).limit(3).forEach(victim -> chained.add(new Chained(victim)));
+            for (Chained link : chained) { link.victim.invulnerableTime = 0; if (link.victim.hurt(damageSources().mobAttack(this), power("magma_chains"))) touch(link.victim, 5); }
+            playSound(SoundEvents.TRIDENT_THROW.value(), 6, 0.5F); playSound(SoundEvents.CHAIN_BREAK, 6, 0.5F);
+        }
+        if (chained.isEmpty()) { if (castTicks >= CHAINS_THROW + 12 && castTicks < CHAINS_SLAM) endCast(); else if (castTicks >= CHAINS_CAST) endCast(); return; }
+        if (castTicks < CHAINS_SLAM) {
+            boolean heave = false;
+            for (int[] pull : HEAVES) { heave |= castTicks >= pull[0] && castTicks <= pull[1]; if (castTicks == pull[0]) { playSound(SoundEvents.CHAIN_HIT, 6, 0.4F); playSound(SoundEvents.RAVAGER_ATTACK, 4, 0.5F); } }
+            for (int i = chained.size() - 1; i >= 0; i--) {
+                Chained link = chained.get(i); LivingEntity victim = link.victim;
+                if (!victim.isAlive() || !BossTargeting.validVictim(this, victim) || victim.position().distanceTo(link.last) > 7) {   // torn out of it
+                    Vec3 p = link.last; server.sendParticles(ParticleTypes.LAVA, p.x, p.y + 1, p.z, 12, 0.4, 0.4, 0.4, 0.1);
+                    server.playSound(null, p.x, p.y, p.z, SoundEvents.CHAIN_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 4, 0.7F);
+                    chained.remove(i); continue;
+                }
+                link.last = victim.position();
+                boolean right = i != 1;
+                effect(server, PyrotitanEffectPayload.CHAIN, right ? ElectroniteArcPayload.PYRO_RIGHT_HAND : ElectroniteArcPayload.PYRO_LEFT_HAND, victim.getId(), flame(), hand(right), victim.getBoundingBox().getCenter(), heave ? 1 : 0, 5);
+                if (castTicks % 5 == 0) { victim.invulnerableTime = 0; if (victim.hurt(damageSources().mobAttack(this), power("magma_chains"))) touch(victim, 4); }
+                if (BossCategory.of(victim) != null) continue;   // it burns another boss, but does not budge it
+                Vec3 to = local(i == 0 ? 0 : i == 1 ? -2.2 : 2.2, 0.1, CHAINS_FEET).subtract(victim.position());
+                double far = to.length();
+                Vec3 pull = far < 0.3 ? Vec3.ZERO : to.normalize().scale(heave ? Math.min(far, 0.5 + far * 0.13) : Math.min(far, castTicks > HEAVES[2][1] ? 1.2 : 0.05));
+                launch(victim, new Vec3(pull.x, victim.horizontalCollision ? 0.55 : Math.max(pull.y, heave && far > 6 ? 0.08 : -0.3), pull.z));
+                victim.fallDistance = 0;
+            }
+            return;
+        }
+        if (castTicks == CHAINS_SLAM) {
+            Vec3 at = on("punho_d").add(on("punho_e")).scale(0.5);
+            for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(6, 5, 6), e -> BossTargeting.validVictim(this, e) && e.position().subtract(at).horizontalDistance() <= 5 + e.getBbWidth() / 2)) {
+                victim.invulnerableTime = 0;
+                if (!victim.hurt(damageSources().mobAttack(this), power("chain_slam"))) continue;
+                touch(victim, 8);
+                if (BossCategory.of(victim) == null) launch(victim, victim.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.7).add(0, 1.1, 0));
+            }
+            BlockState ground = server.getBlockState(BlockPos.containing(at.x, getY() - 0.5, at.z));
+            if (!ground.isAir()) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, getY() + 0.3, at.z, 120, 2.5, 0.3, 2.5, 0.4);
+            server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, getY() + 0.5, at.z, 1, 0, 0, 0, 0);
+            server.sendParticles(ParticleTypes.LAVA, at.x, getY() + 0.5, at.z, 40, 2, 0.4, 2, 0.4);
+            PacketDistributor.sendToPlayersNear(server, null, at.x, at.y, at.z, 64, new PyrotitanShakePayload(at, 40, 1F, 18));
+            playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 6, 0.4F); playSound(SoundEvents.GENERIC_EXPLODE.value(), 5, 0.6F); playSound(SoundEvents.CHAIN_BREAK, 6, 0.5F);
+        }
+        if (castTicks >= CHAINS_CAST) endCast();
+    }
+    int chainedNow() { return chained.size(); }
+    /** Where the chains bring them: under his fists. */
+    static final double CHAINS_FEET = 29 * PX;
+
+    // --- Bursting out of the lava they froze ---
+    static final int EMERGE = 18;
+    /** He shoots up out of the lake, from below its surface, and roars over it (PyrotitanCall). */
+    void beginEmerging() { emerging = EMERGE; noPhysics = true; setFlying(true); }
+    private void emerge(ServerLevel server) {
+        setNoGravity(true); setDeltaMovement(Vec3.ZERO);
+        LivingEntity target = getTarget(); if (target != null) faceTarget(target.position());
+        double rise = 1.25 * emerging / EMERGE + 0.25;
+        setPos(getX(), getY() + rise, getZ()); hurtMarked = true;
+        server.sendParticles(ParticleTypes.LAVA, getX(), getY() + 2, getZ(), 12, 2, 1, 2, 0.4);
+        server.sendParticles(DUST[emerging % 4], getX(), getY() + 5, getZ(), 16, 2.5, 4, 2.5, 0.1);
+        if (--emerging == 0) { noPhysics = false; begin(ROAR, 0); flyHold = 120; }
     }
 
     // --- Supernova ---
@@ -1047,7 +1618,7 @@ public class PyrotitanEntity extends Monster {
             BlockState state = server.getBlockState(pos);
             if (ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null && server.destroyBlock(pos, broken % 6 == 0, this)) broken++;
         }
-        if (broken > 0 && !isCasting()) level().broadcastEntityEvent(this, (byte) 4);
+        if (broken > 0 && !isCasting()) startAttack(target);
     }
 
     // --- Damage, passives and sounds ---
@@ -1074,7 +1645,7 @@ public class PyrotitanEntity extends Monster {
     @Override public float getVoicePitch() { return 0.95F + random.nextFloat() * 0.1F; }
     @Override public int getAmbientSoundInterval() { return 240; }
     @Override protected float getSoundVolume() { return 4F; }
-    @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(SoundEvents.RAVAGER_STEP, 1.8F, 0.5F); }
+    @Override protected void playStepSound(BlockPos pos, BlockState state) { }   // his steps sound when the hooves come down
     @Override protected void playHurtSound(DamageSource source) {
         if (tickCount - lastHurtSound < 16) return;
         lastHurtSound = tickCount; playSound(getHurtSound(source), getSoundVolume(), getVoicePitch());

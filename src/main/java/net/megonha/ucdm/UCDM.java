@@ -396,7 +396,7 @@ public class UCDM {
             () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant(), net.minecraft.ChatFormatting.RED));
     // ---- Pyrotitan, the Elemental Guardian of Fire ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.PyrotitanEntity>> PYROTITAN = ENTITIES.register("pyrotitan",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.PyrotitanEntity::new, MobCategory.MONSTER).sized(5.0F, 14.5F).eyeHeight(12.8F).fireImmune()
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.PyrotitanEntity::new, MobCategory.MONSTER).sized(5.2F, 15.4F).eyeHeight(13.9F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:pyrotitan"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.PyrotitanProjectileEntity>> PYROTITAN_PROJECTILE = ENTITIES.register("pyrotitan_projectile",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.PyrotitanProjectileEntity>of(net.megonha.ucdm.entity.PyrotitanProjectileEntity::new, MobCategory.MISC).sized(1.2F, 1.2F).fireImmune()
@@ -732,7 +732,8 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.item.SauronEquipment::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteCall::tridentThrown);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteCall::playerTick);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PyrotitanCall::playerTick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PyrotitanCall::iceTick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PyrotitanCall::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.AerocolossusCall::playerTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::blockMelee);
@@ -809,6 +810,8 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ElectroniteEffects.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.NecromancyMarkPayload.TYPE, net.megonha.ucdm.network.NecromancyMarkPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.NecromancyRender.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.PyrotitanEffectPayload.TYPE, net.megonha.ucdm.network.PyrotitanEffectPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.PyrotitanEffects.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.PyrotitanShakePayload.TYPE, net.megonha.ucdm.network.PyrotitanShakePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.CameraShake.receive(payload)));
         registrar.playToServer(net.megonha.ucdm.network.ComputerActionPayload.TYPE, net.megonha.ucdm.network.ComputerActionPayload.STREAM_CODEC,

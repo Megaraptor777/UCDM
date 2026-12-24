@@ -104,7 +104,7 @@ def export(path, name, textures=None, edit=None, flip=1):
         offset = pivot if parent_index < 0 else sub(pivot, mc(parent_origin))
         quads = []
         for child in entry.get("children", []):
-            if isinstance(child, str) and child in elements and elements[child].get("visibility", True) is not False:
+            if isinstance(child, str) and child in elements and elements[child].get("type", "cube") == "cube" and elements[child].get("visibility", True) is not False:
                 quads += cube_quads(elements[child], pivot)
         index = len(bones)
         bones.append({"name": info["name"], "parent": parent_index, "pivot": [round(c, 4) for c in offset],

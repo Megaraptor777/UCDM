@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.58.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.60.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.58.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.57.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.58.0**) e uma atualização
+Versão atual: **0.60.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.60.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.61.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2217,6 +2217,82 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
 
+## Pyrotitan: habilidades novas e a Afronta ao Fogo — versão 0.60.0
+
+Quatro habilidades novas, quatro melhoradas e outro jeito de chamá-lo.
+
+### Invocação: Afronta ao Fogo
+
+O gelo é o elemento de Cryoloft, o rival dele. Colocá-lo na lava é uma ofensa pessoal.
+
+1. No **Nether**, jogue um **gelo azul** (o item, com a tecla de largar) num **lago de lava** de uns 18 blocos de largura. Só um é
+   gasto; o resto da pilha volta para você. Numa poça pequena demais, nada acontece: o gelo volta e aparece um aviso.
+2. Em 3 s, a lava congela em obsidiana num raio de 9 blocos.
+3. Por mais 6 s, a obsidiana racha: a luz corre pelas rachaduras em fogo comum, depois azul, verde e negro, e o chão treme cada vez mais.
+4. Ele explode para fora, voando sobre o lago, e ruge. A lava volta a ser lava. Lajes de obsidiana caem em volta e servem de abrigo.
+
+O banho de lava de 30 s, que o chamava sem querer, **não existe mais** (nem a opção `pyrotitan.summoning.lava_seconds`).
+
+### Habilidades novas
+
+| Habilidade | Quando | O que faz | Como escapar |
+| --- | --- | --- | --- |
+| **Investida do Minotauro** | No chão, a 12–52 blocos | Raspa o casco duas vezes (1,2 s) e corre até 50 blocos com os chifres baixos, atravessando paredes e deixando um rastro de lava que seca sozinho. 650; o alvo é jogado para o alto e os outros, para o lado | Ele quase não faz curva. Se bater em **obsidiana** (ou algo tão duro, com 2 blocos de altura ou mais), fica **3 s tonto** |
+| **Coluna Vulcânica** | No chão, a até 42 blocos | Crava as garras no chão e empurra três vezes. A cada vez, o chão acende sob cada presa (até 6) e, 0,9 s depois, sobe um gêiser de magma de 14 blocos. 350 e joga para cima | Sair do círculo |
+| **Correntes de Magma** | No chão, a 9–34 blocos, com o alvo à vista | Prende até 3 alvos, puxa todos em três trancos (40 a cada 5 ticks) e desce os dois punhos neles. 900 | Uma parede entre vocês na hora do lançamento, ou uma pérola do ender depois |
+| **Vendaval de Cinzas** | Da 2ª fase em diante, no chão ou no ar | Uma batida de asas empurra todos em 26 blocos (150) e cobre a área de cinza por 10 s. Dentro dela não se enxerga nada a poucos blocos, só os **olhos dele** | Sair da nuvem |
+
+Outros chefes levam o dano, mas não são empurrados, puxados nem arremessados.
+
+### Habilidades melhoradas
+
+- **Lança-chamas:** cada mão solta um cone em camadas, como o do Made In Sauron, na cor do fogo dele. O fogo leva um tempo para chegar
+  longe, então o jato se curva quando ele se vira. Ao bater numa parede, **se espalha por ela** e queima quem estiver ao lado; quem está
+  atrás fica protegido.
+- **Mergulho Nuclear:** enquanto ele sobe, a cratera aparece **marcada no chão** e segue o alvo. Quando ele começa a descer, a marca para,
+  e é ali que ele cai. Antes, ele corrigia a queda até o último instante.
+- **Absorção de Calor:** ele bebe o calor, e o calor acaba. A lava vira **obsidiana**, o magma vira pedra-negra e o fogo se apaga. A cura
+  (4% por segundo) só vem enquanto houver o que beber; a lava que só escorre não cura.
+- **Arremesso de Montanha:** a rocha passou de 4 para **10 blocos de largura**, com umas 400 pedras. A do Lord Golem tem no máximo 90 e
+  5,6 blocos de largura. Ele a arranca de um buraco do mesmo tamanho, e o esmagamento e a explosão cresceram junto. O dano é o mesmo (700).
+
+### Detalhes
+
+- **8 animações novas** (preparo, corrida, cabeçada, tontura, vendaval no chão e no ar, coluna e correntes), feitas no mesmo processo da
+  0.59.0. O dano sai no instante certo de cada uma.
+- **Configuração**, em `pyrotitan.skill_damage`: `horn_charge`, `ash_gale`, `volcanic_column`, `magma_chains` e `chain_slam`.
+- Os sons novos são do Minecraft (Mojang), mais graves.
+- Código: `PyrotitanEntity`, `PyrotitanCall`, `PyrotitanEffects` e `SauronBreath` (o cone é compartilhado). Testes: `PyrotitanGameTests`.
+
+## Pyrotitan refeito — versão 0.59.0
+
+Modelo, texturas, animações e golpes do Pyrotitan refeitos do zero a partir da imagem de referência do autor. As habilidades, os
+fogos, as fases e a invocação são os da [seção dele](#pyrotitan--guardião-elementar-do-fogo-versão-0220).
+
+- **Modelo:** 134 cubos em 49 ossos, montado no Blockbench, com uns 15,5 blocos até o alto da cabeça. As membranas das asas são
+  malhas presas aos dedos: esticam, dobram e batem junto com eles, sem se soltar.
+- **Texturas:** as quatro peles (vermelha, azul, verde e negra), os olhos e os três estágios de veios foram refeitos.
+- **28 animações novas:** parado, andar, correr, pairar e voar; cinco golpes; uma ou mais por habilidade; núcleo exposto, rugido e
+  morte. Uma passa para a outra aos poucos, e os cascos acompanham a distância percorrida, sem deslizar.
+- **Golpes no tempo certo.** O dano cai quando o punho, os chifres ou as garras chegam, e não mais no começo do movimento. Quem sair
+  do alcance antes disso escapa:
+
+| Golpe | Acerta em | O que faz além do dano |
+| --- | --- | --- |
+| Gancho (direito ou esquerdo, conforme o lado do alvo) | 0,5 s | Joga para o lado |
+| Marretada com os dois punhos | 0,65 s | Treme o chão |
+| Chifrada | 0,55 s | Joga para cima |
+| Garras (no ar) | 0,4 s | Empurra para longe e para baixo |
+
+- **Habilidades saindo do corpo dele:** as chamas saem das palmas, a Pyrodama infla sobre as duas mãos erguidas, a montanha fica entre
+  elas, a Supernova cresce no peito e o Punho Pistão esquenta só o braço direito.
+- **Passeio no Asfalto:** no fim, ele arranca as vítimas do chão, ergue os punhos e só então as solta.
+- **Núcleo exposto:** ele cai de joelhos e não faz nada durante os 4 s. Antes, continuava lutando.
+- **Hitbox:** ajustada ao corpo novo (5,2 × 15,4), com caixas próprias para a cabeça e o peito.
+- Tudo sai de `Recursos/pyrotitan/` (`modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e `exportar_modelo.py`); a
+  versão antiga ficou em `antigo/`. No jogo: `PyrotitanRenderers` e `PyrotitanWings`. Testes: `PyrotitanGameTests`.
+- Os sons continuam os do Minecraft (Mojang), quase todos do Ender Dragon e do Ravager, mais graves.
+
 ## Habilidades de Made In Sauron melhoradas — versão 0.58.0
 
 As tabelas de [Habilidades e condições](#habilidades-e-condições) já trazem os números novos. O que mudou:
@@ -3646,25 +3722,14 @@ desgaste.
 - A imagem sai de `Recursos/pyrotitan/gerar_bossbar.py`. Todos os outros estilos de barra foram conferidos e já tinham
   imagem.
 
-Um minotauro alado de pele vermelha, chifres pretos curvados para baixo e asas de dragão, refeito do zero a partir da
-referência enviada pelo autor e das proporções do modelo antigo (`Pyrotitan.bbmodel`, que tinha 296 px de altura).
+Um minotauro alado de pele vermelha, chifres pretos curvados para baixo e asas de dragão.
 
-**Modelo e texturas:**
-- O modelo tem 76 px e é desenhado em escala 3,3, ficando com uns 15,7 blocos, um pouco maior que a Mater Natura Gaia.
-- Tem 48 cubos: cabeça com mandíbula e chifres de quatro segmentos, braços com antebraço e punho, pernas com canela e
-  casco, tanga, cauda de três partes e asas de dragão em duas metades.
-- As membranas das asas são recortadas entre os dedos.
-- As animações foram feitas à mão para cada ação:
-  - asas fechadas no chão e batendo no voo;
-  - um golpe de martelo com o punho;
-  - uma pose para cada habilidade.
-- Tudo sai de `Recursos/pyrotitan/gerar_modelo.py`, que gera o `Pyrotitan.bbmodel` (editável no Blockbench), as
-  texturas, o ovo, o item e o modelo Java (`modelo.java.txt`). As texturas usam só padrões regulares, sem ruído.
+**Modelo e texturas** (o modelo atual é o da [0.59.0](#pyrotitan-refeito--versão-0590)):
 - **A pele muda de cor com o fogo.** São quatro peles: vermelha (fogo comum), magenta (azul), vinho (verde) e
   carvão (negro).
   - Durante uma habilidade ou golpe, ele fica com a cor do fogo usado.
   - Parado, a cor acompanha a vida: comum acima de 75%, depois azul, verde e, abaixo de 25%, negro.
-- Olhos e narinas brilham na cor do fogo. **Veios de magma** se espalham pelo corpo em três estágios (75%, 50% e 25%
+- Os olhos brilham na cor do fogo. **Veios de magma** se espalham pelo corpo em três estágios (75%, 50% e 25%
   da vida).
 
 | Atributo | Valor |
@@ -3719,7 +3784,7 @@ Cada troca de fase é marcada por um **rugido** com uma onda de fogo.
 
 ### Passivas
 
-- **Absorção de Calor:** qualquer contato com fogo, lava ou magma cura 4% da vida (uma vez por segundo).
+- **Absorção de Calor:** qualquer contato com fogo, lava ou magma cura 4% da vida (uma vez por segundo); desde a 0.60.0, o calor que ele bebe acaba.
 - **Regeneração Contínua:** 20 por segundo.
 - **Toque Incandescente:** todo ataque e habilidade põe fogo no alvo.
 - **Aura Térmica:** a até 12 blocos, a água ferve (fontes, correntes e blocos alagados) e gelo e neve derretem.
@@ -3745,9 +3810,9 @@ Os danos abaixo são os do fogo comum; o fogo colorido multiplica todos eles.
 - **Passeio no Asfalto:**
   - Avança (correndo ou voando) e agarra o alvo e, se houver, um segundo alvo perto dele.
   - Arrasta os dois por 2 s, na horizontal ou para baixo (35% das vezes), cavando uma trincheira ou um buraco.
-  - 500 a cada 2 ticks em quem está preso e 240 em quem estiver no caminho; depois os arremessa.
+  - 500 a cada 2 ticks em quem está preso e 240 em quem estiver no caminho; depois os arranca do chão e os arremessa.
 - **Mergulho Nuclear:**
-  - Sobe 30 blocos, mira e mergulha no alvo.
+  - Sobe 30 blocos, mira e mergulha no alvo (desde a 0.60.0, no lugar marcado no chão).
   - Abre uma **cratera de 30 blocos de diâmetro** e 7 de fundo, com magma e fogo no fundo.
   - 800 em tudo que estiver nela; **a tela de quem está perto treme**.
 - **Punho Pistão:**
@@ -3758,21 +3823,19 @@ Os danos abaixo são os do fogo comum; o fogo colorido multiplica todos eles.
   - Quem estiver no chão quando ela passar leva 450 e é lançado 8 blocos para cima.
   - Quem estiver no ar (pulando ou voando) escapa.
 - **Arremesso de Montanha:**
-  - Arranca um bloco de terreno de 5×5×5 à frente, ergue-o sobre a cabeça e o arremessa em arco.
+  - Arranca um pedaço de terreno à frente (10 blocos de largura desde a 0.60.0), ergue-o sobre a cabeça e o arremessa em arco.
   - 700 e uma explosão no impacto.
   - A rocha se parte em 6 a 10 fragmentos em chamas que quicam duas vezes e acendem fogo (150 cada).
 - **Supernova** (só abaixo de 25%, no máximo uma vez por minuto):
   - Ele para no ar brilhando e conta 8 segundos, com a contagem na barra de chefe.
-  - **650 de dano** nesse tempo interrompem a contagem e deixam o **núcleo exposto** por 4 s (dano em dobro).
+  - **650 de dano** nesse tempo interrompem a contagem e deixam o **núcleo exposto** por 4 s: de joelhos, sem agir e levando o dobro do dano.
   - Se não for interrompida, a explosão causa 3000 a até 48 blocos. Só se salva quem tiver **obsidiana** (ou um bloco
     tão resistente quanto ela) entre si e ele.
 
 ### Invocação, drops e o resto
 
-- **Invocação:** fique **30 segundos (somados) mergulhado em lava no Nether**. Ele sobe da rocha 20 blocos à sua
-  frente, com título e mensagem.
-  - O tempo fora da lava vai diminuindo a contagem aos poucos.
-  - A duração pode ser ajustada em `pyrotitan.summoning.lava_seconds` na configuração do mundo.
+- **Invocação:** desde a 0.60.0, jogue **gelo azul num lago de lava do Nether** (veja a
+  [Afronta ao Fogo](#pyrotitan-habilidades-novas-e-a-afronta-ao-fogo--versão-0600)). Antes, eram 30 segundos mergulhado em lava.
 - **Drops:** Orbe Caótico, 8–16 blocos de magma, 6–12 varas de blaze e 1–3 sucatas de netherite.
 - **Orbe Caótico:** troféu, um orbe vermelho como uma pérola (ainda sem função; até a 0.23.0 era o Coração Pyro).
 - **Também ganhou:**

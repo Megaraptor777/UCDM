@@ -137,9 +137,9 @@ tasks.named('processResources').configure {
         include '*_spawn_egg.png'
         into 'assets/ucdm/textures/item'
     }
-    // Pyrotitan: his four skins and glow masks, his egg (gerar_modelo.py) and the Chaotic Orb (gerar_orbe.py)
+    // Pyrotitan: his four skins and glow masks (exportar_modelo.py), his egg and the Chaotic Orb (gerar_orbe.py)
     from('Recursos/pyrotitan') {
-        include '*.png'
+        include 'pyrotitan.png', 'pyrotitan_*.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/pyrotitan/itens') {

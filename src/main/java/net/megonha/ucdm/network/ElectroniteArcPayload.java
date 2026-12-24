@@ -17,7 +17,6 @@ public record ElectroniteArcPayload(int casterId, int kind, int anchor, int targ
     public static final int LIGHTNING_BLUE = 0, LIGHTNING_YELLOW = 1, TRACER = 2, LASER = 3, TASER = 4, HARPOON = 5, BLOOD_JET = 6,
             VIOLET_LASER = 7, VIOLET_BEAM = 8, VIOLET_TRACER = 9, POISON_JET = 10, VINE_ROPE = 11, GAMMA_RAY = 12, DEATH_RAY = 13, TELEKINESIS = 14, GOLEM_LASER = 15, GOLEM_LASER_BIG = 16,
             FLAME_JET = 17, MAYFLY_STREAK = 18,
-            PYRO_JET = 19,   // Pyrotitan's jets: 19 to 22, one per fire (common, blue, green, black)
             ABSORB_BEAM = 23,   // Rocket Tyrant's Absorption Ray
             AERO_BEAM = 24,   // Aerocolossus's Ocular Energy Ray
             SAURON_JET = 25;   // Made In Sauron's flamethrower
