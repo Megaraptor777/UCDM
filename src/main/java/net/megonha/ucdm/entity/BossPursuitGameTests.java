@@ -39,36 +39,36 @@ public class BossPursuitGameTests {
     }
 
     @GameTest(template = "pursuit_arena", timeoutTicks = 30, batch = "boss_long_range_sight")
-    public static void allBossesSeeBeyondVanillaLimitButRespectWallsAndTrackingRange(GameTestHelper helper) {
-        var target = player(helper, new BlockPos(400, 2, 24));
+    public static void allBossesSeeToTheEdgeOfTheirRangeButRespectWalls(GameTestHelper helper) {
+        var target = player(helper, new BlockPos(152, 2, 24));
         Mob[] bosses = {helper.spawn(UCDM.SAURON.get(), new BlockPos(32, 2, 20)),
                 helper.spawn(UCDM.ZASWORDER.get(), new BlockPos(32, 2, 24)), helper.spawn(UCDM.GAIA.get(), new BlockPos(32, 2, 28))};
         for (Mob boss : bosses) {
             boss.setNoGravity(true); boss.setNoAi(false); boss.setTarget(target);
-            helper.assertTrue(boss.distanceTo(target) > 128 && boss.hasLineOfSight(target), "Boss vision must not stop at vanilla's 128-block limit");
+            helper.assertTrue(boss.distanceTo(target) > 115 && boss.hasLineOfSight(target), "A boss must see almost to the edge of its 128 blocks");
             BossTargeting.validateCurrent(boss);
-            helper.assertTrue(boss.getTarget() == target, "A visible player hundreds of blocks away must remain a valid pursuit target");
+            helper.assertTrue(boss.getTarget() == target, "A visible player near the edge of the range must remain a valid pursuit target");
             boss.setNoAi(true);
         }
-        for (int y = 1; y <= 25; y++) for (int z = 8; z <= 40; z++) helper.setBlock(new BlockPos(220, y, z), Blocks.OBSIDIAN);
+        for (int y = 1; y <= 25; y++) for (int z = 8; z <= 40; z++) helper.setBlock(new BlockPos(92, y, z), Blocks.OBSIDIAN);
         for (Mob boss : bosses) {
             helper.assertTrue(!boss.hasLineOfSight(target), "Long-range vision must still be blocked by walls");
             helper.assertTrue(boss.hurt(boss.damageSources().mobAttack(target), 100), "Player provocation must register");
             helper.assertTrue(boss.hasLineOfSight(target), "The known aggressor must remain visible through the wall");
         }
-        target.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(545, 2, 24))));
+        target.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(165, 2, 24))));
         for (Mob boss : bosses) {
             boss.setNoAi(false); BossTargeting.validateCurrent(boss); boss.setNoAi(true);
-            helper.assertTrue(boss.getTarget() == null, "Tracking must stop only beyond the configured 512-block range");
+            helper.assertTrue(boss.getTarget() == null, "Tracking must stop beyond the 128-block range");
             boss.discard();
         }
         target.discard(); helper.succeed();
     }
 
     @GameTest(template = "pursuit_arena", timeoutTicks = 150, batch = "boss_long_range_movement")
-    public static void allBossesMoveTowardPlayerHundredsOfBlocksAway(GameTestHelper helper) {
-        for (int x = 20; x <= 430; x++) for (int z = 12; z <= 38; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
-        var target = player(helper, new BlockPos(400, 2, 24));
+    public static void allBossesMoveTowardAPlayerAtTheEdgeOfTheirRange(GameTestHelper helper) {
+        for (int x = 20; x <= 180; x++) for (int z = 12; z <= 38; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        var target = player(helper, new BlockPos(150, 2, 24));
         Mob[] bosses = {helper.spawn(UCDM.SAURON.get(), new BlockPos(32, 2, 16)),
                 helper.spawn(UCDM.ZASWORDER.get(), new BlockPos(32, 2, 24)), helper.spawn(UCDM.GAIA.get(), new BlockPos(32, 2, 32))};
         BossPursuitActivity[] startup = new BossPursuitActivity[3];
@@ -89,7 +89,7 @@ public class BossPursuitGameTests {
             for (int i = 0; i < bosses.length; i++) {
                 Mob boss = bosses[i];
                 helper.assertTrue(boss.getTarget() == target && boss.getX() > startX[i] + 10,
-                        "Boss must continue advancing toward a player beyond 128 blocks: " + boss.getType() + " at " + boss.position());
+                        "Boss must continue advancing toward a distant player: " + boss.getType() + " at " + boss.position());
                 boss.discard(); startup[i].clear();
                 helper.assertTrue(!startup[i].isActive(), "Temporary pursuit activity must be released on cleanup");
             }
@@ -110,6 +110,35 @@ public class BossPursuitGameTests {
         boss.setNoAi(false); target.discard(); activity.update(boss, target);
         helper.assertTrue(!activity.isActive(), "A dead or removed target must release pursuit activity");
         boss.discard(); helper.succeed();
+    }
+
+    /** Creatures far from every player are left alone, or the boss would follow them past the horizon and freeze there. */
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "boss_leash")
+    public static void bossesDoNotFollowCreaturesPastTheHorizon(GameTestHelper helper) {
+        helper.assertTrue(BossTargeting.leash(12, 12) == 128 && BossTargeting.leash(8, 12) == 112 && BossTargeting.leash(12, 5) == 64 && BossTargeting.leash(2, 2) == 32,
+                "The leash follows the smaller of the two distances, up to the tracking range");
+        var level = helper.getLevel();
+        var player = player(helper, new BlockPos(20, 2, 32));
+        Vec3 home = player.position(), far = home.add(50000, 0, 0);   // away from the always active chunks of the tests
+        var list = level.getServer().getPlayerList();
+        int leash = BossTargeting.leash(Math.min(player.requestedViewDistance(), list.getViewDistance()), list.getSimulationDistance());
+        player.setPos(far);
+        // None of these joins the world: only the decision is under test, and nothing out there gets loaded.
+        var boss = UCDM.ZASWORDER.get().create(level); var cow = EntityType.COW.create(level);
+        boss.getPersistentData().putUUID("UcdmRevealedAggressor", cow.getUUID());   // known without needing to see it
+        boss.setPos(far.add(leash - 10, 0, 0));
+        cow.setPos(far.add(leash - 5, 0, 0));
+        helper.assertTrue(BossTargeting.canTrack(boss, cow), "A creature near the player is prey");
+        cow.setPos(far.add(leash + 5, 0, 0));
+        helper.assertTrue(!BossTargeting.canTrack(boss, cow), "A creature beyond the leash is not, however close to the boss");
+        boss.setTarget(cow); BossTargeting.validateCurrent(boss);
+        helper.assertTrue(boss.getTarget() == null, "Prey that runs past the leash is given up");
+        boss.setPos(far.add(leash + 60, 0, 0));
+        helper.assertTrue(BossTargeting.canTrack(boss, cow), "A boss already out there may hunt its way back towards the player");
+        cow.setPos(far.add(leash + 70, 0, 0));
+        helper.assertTrue(!BossTargeting.canTrack(boss, cow), "but never further away");
+        helper.assertTrue(BossTargeting.nearPlayers(boss, home), "Chunks that never sleep have no leash");
+        player.discard(); helper.succeed();
     }
 
     /** Every boss: a player it has seen is chased through walls however long they hide; one it never saw is not. */

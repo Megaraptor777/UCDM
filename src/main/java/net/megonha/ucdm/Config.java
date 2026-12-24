@@ -5,17 +5,16 @@ import java.util.Map;
 import net.megonha.ucdm.entity.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.LargeFireball;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /** Server-authoritative boss settings, generated separately for each world. */
 public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-    public static final BossSettings SAURON = boss("made_in_sauron", 4000, 300, 40, 2,
-            new Object[]{"flamethrower", 15, "gravity_push", 10, "quake", 200, "devastating_leap", 500,
-                    "thunder", 100, "meteor_impact", 120, "fireball_hit", 6},
+    public static final BossSettings SAURON = boss("made_in_sauron", 4000, 400, 40, 2,
+            new Object[]{"flamethrower", 20, "gravity_push", 10, "quake", 200, "devastating_leap", 500,
+                    "electrokinesis", 35, "meteor_impact", 120, "fireball_hit", 100},
             "heat_absorption", "adaptation");
     public static final BossSettings ZASWORDER = boss("zasworder", 2000, 180, 16, 2,
             new Object[]{"rust_slash", 100, "jump_impact", 80, "jump_slash", 20, "primordial_slash", 400, "rising_cut", 100, "dread_cut", 150,
@@ -84,6 +83,8 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue LUSHFIEND_AXOLOTL_KILLS;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
+    /** Which revision of Made In Sauron's numbers the file has: 0 in one written before 0.58.0 (and in a new one, until it is read). */
+    public static final ModConfigSpec.IntValue SAURON_REVISION;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
     public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[6];
     public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
@@ -94,7 +95,9 @@ public final class Config {
         BUILDER.push("made_in_sauron").push("explosions");
         FIREBALL_POWER = BUILDER.comment("Poder da explosao das bolas de fogo; 0 desativa a explosao.").defineInRange("fireball_power", 3.0, 0.0, 16.0);
         METEOR_POWER = BUILDER.comment("Poder da explosao adicional do meteoro; separado do dano de impacto.").defineInRange("meteor_power", 4.0, 0.0, 16.0);
-        BUILDER.pop(2);
+        BUILDER.pop();
+        SAURON_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao deste chefe. Nao altere.").defineInRange("revision", 0, 0, 1000);
+        BUILDER.pop();
         BUILDER.push("lushfiend").push("summoning");
         LUSHFIEND_AXOLOTL_KILLS = BUILDER.comment("Axolotes que um jogador precisa matar para Lushfiend surgir quando ele estiver numa caverna verdejante.")
                 .defineInRange("axolotl_kills", 10.0, 1.0, 1000.0);
@@ -199,9 +202,15 @@ public final class Config {
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof LivingEntity boss) apply(boss, false);
     }
-    public static void fireballDamage(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof LargeFireball fireball
-                && fireball.getPersistentData().getBoolean("SauronSkill")
-                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) event.setAmount(SAURON.skill("fireball_hit"));
+    /**
+     * 0.58.0 raised some of Made In Sauron's numbers, and a file from before would keep the old ones for ever: those still at
+     * the old default move to the new one, once. Numbers the user chose stay.
+     */
+    public static void upgrade(ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() != SPEC || !SPEC.isLoaded() || SAURON_REVISION.get() >= 1) return;
+        raise(SAURON.baseDamage, 300); raise(SAURON.skills.get("flamethrower"), 15); raise(SAURON.skills.get("fireball_hit"), 6);
+        SAURON_REVISION.set(1);
+        SPEC.save();
     }
+    public static void raise(ModConfigSpec.DoubleValue value, double old) { if (value.get() == old) value.set(value.getDefault()); }
 }

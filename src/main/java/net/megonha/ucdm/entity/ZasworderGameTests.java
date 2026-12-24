@@ -41,7 +41,7 @@ public class ZasworderGameTests {
         ZasworderEntity boss = boss(helper, new BlockPos(5, 2, 5));
         helper.assertTrue(boss.getMaxHealth() == 2000 && boss.getHealth() == 2000, "Zasworder must have 2000 health");
         helper.assertTrue(boss.getArmorValue() == 16 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 180, "Incorrect armor or melee damage");
-        helper.assertTrue(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.5 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512
+        helper.assertTrue(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.5 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128
                 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect mobility attributes");
         helper.assertTrue(Math.abs(boss.getBbWidth() - 3.6) < 0.001 && Math.abs(boss.getBbHeight() - 5.375) < 0.001,
                 "Zasworder's collision must match the scaled head height");

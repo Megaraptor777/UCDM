@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "ucdm:ritual_cut",
-    "ucdm:ricochet"
+    "ucdm:ricochet",
+    "ucdm:returned_fireball"
   ]
 }

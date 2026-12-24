@@ -41,7 +41,7 @@ public class MonochromaticGameTests {
         var mono = mono(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(mono.getMaxHealth() == 13000 && mono.getHealth() == 13000 && mono.getArmorValue() == 80, "Monochromatic requires 13000 real health and 80 armor");
         helper.assertTrue(mono.getAttributeValue(Attributes.ATTACK_DAMAGE) == 1100 && mono.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.5
-                && mono.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && mono.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Monochromatic attributes");
+                && mono.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && mono.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Monochromatic attributes");
         helper.assertTrue(mono.isNoGravity() && mono.getBbWidth() == 4 && mono.getBbHeight() == 7, "Monochromatic must fly, with a hitbox around his chest");
         helper.assertTrue(!mono.hurt(mono.damageSources().lava(), 100) && !mono.hurt(mono.damageSources().fall(), 100)
                 && !mono.hurt(mono.damageSources().cactus(), 100) && !mono.hurt(mono.damageSources().explosion(null, null), 100), "Elemental immunities failed");

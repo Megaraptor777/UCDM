@@ -176,7 +176,7 @@ public class MaterNaturaGaiaEntity extends Monster {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 6000).add(Attributes.ATTACK_DAMAGE, 500)
                 .add(Attributes.ARMOR, 50).add(Attributes.MOVEMENT_SPEED, 0.4).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.FOLLOW_RANGE, 512);
+                .add(Attributes.FOLLOW_RANGE, BossTargeting.TRACKING_RANGE);
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {

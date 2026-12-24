@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.megonha.ucdm.UCDM;
+import net.megonha.ucdm.entity.MadeInSauronEntity;
+import net.megonha.ucdm.network.BossBarAdaptationPayload;
 import net.megonha.ucdm.network.BossBarStylePayload;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -22,6 +24,10 @@ public final class BossBarStyles {
     private record Style(ResourceLocation atlas, int nameColor, float scrollSpeed) {}
     private static final Map<String, Style> STYLES = new HashMap<>();
     private static final Map<UUID, Style> BARS = new HashMap<>();
+    /** What Made In Sauron has adapted to, per bar; an icon for each kind of damage (12x12, in a row) and how much less it takes. */
+    private static final Map<UUID, Integer> ADAPTATIONS = new HashMap<>();
+    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "textures/gui/bossbar/adaptation_icons.png");
+    private static final int ICON = 12;
 
     static {
         style("sauron", 0xFFA040, 0.6F);       // churning lava
@@ -57,6 +63,23 @@ public final class BossBarStyles {
         if (style != null) BARS.put(payload.id(), style);
     }
 
+    public static void receive(BossBarAdaptationPayload payload) {
+        if (payload.levels() == 0) ADAPTATIONS.remove(payload.id()); else ADAPTATIONS.put(payload.id(), payload.levels());
+    }
+    /** A row under the frame: icon and reduction of each kind of damage it has adapted to. */
+    private static void adaptations(GuiGraphics graphics, int packed, int middle, int y) {
+        var font = Minecraft.getInstance().font;
+        int kinds = MadeInSauronEntity.ADAPTS.size(), width = -6;
+        for (int i = 0; i < kinds; i++) if (MadeInSauronEntity.level(packed, i) > 0) width += ICON + 2 + font.width(less(packed, i)) + 6;
+        int x = middle - width / 2;
+        for (int i = 0; i < kinds; i++) if (MadeInSauronEntity.level(packed, i) > 0) {
+            graphics.blit(ICONS, x, y, i * ICON, 0, ICON, ICON, 64, 16);
+            graphics.drawString(font, less(packed, i), x + ICON + 2, y + 2, MadeInSauronEntity.ADAPT_COLORS[i], true);
+            x += ICON + 2 + font.width(less(packed, i)) + 6;
+        }
+    }
+    private static String less(int packed, int kind) { return "-" + MadeInSauronEntity.level(packed, kind) * 25 + "%"; }
+
     public static void render(CustomizeGuiOverlayEvent.BossEventProgress event) {
         Style style = BARS.get(event.getBossEvent().getId());
         if (style == null) return;
@@ -77,8 +100,10 @@ public final class BossBarStyles {
         var font = Minecraft.getInstance().font;
         var name = event.getBossEvent().getName();
         graphics.drawString(font, name, event.getX() + BAR_W / 2 - font.width(name) / 2, y - 8, style.nameColor(), true);
-        event.setIncrement(FRAME_H + 12);
+        Integer adapted = ADAPTATIONS.get(event.getBossEvent().getId());
+        if (adapted != null) adaptations(graphics, adapted, event.getX() + BAR_W / 2, y + FRAME_H + 1);
+        event.setIncrement(FRAME_H + 12 + (adapted == null ? 0 : ICON + 2));
     }
 
-    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { BARS.clear(); }
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { BARS.clear(); ADAPTATIONS.clear(); }
 }

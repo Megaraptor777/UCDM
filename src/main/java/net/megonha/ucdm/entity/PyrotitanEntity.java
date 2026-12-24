@@ -353,7 +353,7 @@ public class PyrotitanEntity extends Monster {
         double angle = random.nextDouble() * Math.PI * 2, distance = 10 + random.nextDouble() * 14;
         Vec3 goal = position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
         Vec3 landing = BossMovement.nearbyLanding(server, this, goal); if (landing != null) goal = landing;
-        getNavigation().moveTo(goal.x, goal.y, goal.z, 0.6);
+        if (BossTargeting.nearPlayers(this, goal)) getNavigation().moveTo(goal.x, goal.y, goal.z, 0.6);
     }
 
     // --- Passives ---

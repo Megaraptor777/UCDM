@@ -5,11 +5,11 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.57.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.58.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.57.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.58.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.57.1**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.58.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
@@ -43,7 +43,7 @@ armadura têm seus tetos globais ampliados para suportar os limites configuráve
 
 | Chefe | Chaves de dano em `skill_damage` |
 | --- | --- |
-| Made In Sauron | `flamethrower`, `gravity_push`, `quake`, `devastating_leap`, `thunder`, `meteor_impact`, `fireball_hit` |
+| Made In Sauron | `flamethrower`, `gravity_push`, `quake`, `devastating_leap`, `electrokinesis`, `meteor_impact`, `fireball_hit` |
 | Zasworder | `rust_slash`, `jump_impact`, `jump_slash`, `primordial_slash`, `rising_cut`, `dread_cut`, `rust_harvest`, `counter_slash`, `cleave_rush` |
 | Gaia | `solar_beam`, `floral_bomb`, `song_contact` |
 | Monochromatic | `chromatic_beam`, `solar_explosion`, `stellar_meteor`, `prism_beam`, `prism_ricochet`, `colorless_flash`, `light_spear`; e, sem ser dano: `mirror_health` e `crown_health` (vida dos espelhos e da coroa) e `shield_reflect_percent` (quanto o Escudo Térmico devolve) |
@@ -61,7 +61,12 @@ normais dos efeitos aplicados pela habilidade.
 
 Em **`[made_in_sauron.explosions]`**, `fireball_power` e `meteor_power` configuram
 o poder das explosões vanilla, separado do dano direto de contato/impacto.
-`fireball_power` é arredondado para inteiro; ambos aceitam valores de 0 a 16.
+Ambos aceitam valores de 0 a 16.
+
+A **0.58.0** mudou três padrões de Made In Sauron (`base_damage` 300 → 400, `flamethrower` 15 → 20 e `fireball_hit` 6 → 100).
+Num arquivo de antes, os valores que ainda estiverem no padrão antigo passam sozinhos para o novo, uma única vez; os que você
+tiver mudado ficam como estão. `made_in_sauron.revision` só marca que isso já foi feito. A chave `thunder` virou
+`electrokinesis` (dano por pulso) e começa no padrão novo.
 
 Todos têm **`regeneration`** e **`immunities`** em `passives`. A chave de imunidades
 controla poções, queda, cactos e dano das próprias habilidades, além de fogo nos
@@ -120,11 +125,11 @@ imediata, disponível com `/give @s ucdm:made_in_sauron_spawn_egg`.
 | Atributo | Valor |
 | --- | --- |
 | Vida máxima | 4.000 |
-| Dano corpo a corpo | 300 |
+| Dano corpo a corpo | 400 |
 | Armadura | 40 |
 | Velocidade | 0,425 |
 | Resistência à repulsão | 1 |
-| Rastreamento de alvo | 512 blocos |
+| Rastreamento de alvo | 128 blocos |
 | Alcance corpo a corpo | 4,6 a 8,3 blocos do centro do corpo, conforme o golpe |
 | Escala visual | 1,3× (modelo da 0.46.0) |
 | Caixa de colisão | 3,4 blocos de largura × 5,2 de altura, mais cabeça, pescoço e cauda |
@@ -135,17 +140,17 @@ do próprio chunk, para que a IA não congele ao sair da distância de simulaç�
 jogador. Esses tickets acompanham o boss, são liberados ao perder o alvo,
 desativar a IA ou remover/matar a entidade, e expiram em 2 segundos sem renovação.
 Não são gravados como chunks permanentemente forçados no mundo. A distância de envio
-da entidade aos clientes também é configurada para 32 chunks (512 blocos),
+da entidade aos clientes é configurada para 32 chunks (512 blocos),
 sujeita à distância de visão do servidor. O chefe tem barra de vida, não despawna
 por distância nem no Pacífico e concede 1.000 pontos de experiência ao morrer.
 Jogadores no Criativo e Espectador são ignorados pela seleção de alvos e pelas áreas das habilidades.
 **Made In Sauron e Zasworder atacam jogadores, monstros, outros chefes e animais** em chunks
 carregados, procurando o alvo elegível mais próximo **com linha de visão** dentro
-de 512 blocos. Para **avistar** um alvo é preciso linha de visão; depois disso, desde a
+de 128 blocos. Para **avistar** um alvo é preciso linha de visão; depois disso, desde a
 **0.47.1**, árvores e paredes não fazem nenhum boss esquecer um jogador (ver
 [Memória do alvo](#memória-do-alvo--versão-0471)). **A partir da versão 0.0.5, os três bosses revelam
 o último agressor que efetivamente os feriu** e conseguem acompanhá-lo através
-de paredes, respeitando o limite de 512 blocos e suas restrições de alvo. Essa
+de paredes, respeitando o limite de 128 blocos e suas restrições de alvo. Essa
 memória é salva com a entidade e é substituída quando outro agressor causa dano.
 Gaia busca jogadores naturalmente, mas, desde a versão **0.0.6**, também pode
 atacar o último agressor que a feriu, incluindo animais, monstros e outros chefes.
@@ -157,7 +162,7 @@ própria espécie. Made In Sauron e Zasworder podem lutar um contra o outro.
 ### Memória do alvo — versão 0.47.1
 
 - **Jogadores:** depois de avistado, o jogador continua sendo o alvo mesmo atrás de árvores, paredes ou debaixo da terra,
-  por quanto tempo for. Só escapa morrendo, mudando de dimensão ou ficando a mais de 512 blocos.
+  por quanto tempo for. Só escapa morrendo, mudando de dimensão ou ficando a mais de 128 blocos.
 - **Mais de um jogador:** se o alvo passar 5 s escondido e houver outro jogador à vista, o boss troca para ele.
 - **Outras criaturas:** são esquecidas depois de 10 s fora de vista, para o boss não ficar preso atrás de um animal numa caverna.
 - **Quem o feriu** é sempre lembrado, mesmo sem nunca ter sido visto. King Lurker, Lord Golem, Saurophaganax, Xalthurion,
@@ -165,12 +170,24 @@ própria espécie. Made In Sauron e Zasworder podem lutar um contra o outro.
 - Vale para os 20 bosses que usam `BossTargeting`. O Rocket Tyrant já tinha regra própria: mantém o alvo sem precisar vê-lo,
   até 128 blocos.
 
+### Alcance e limite de distância — versão 0.57.1
+
+Até a 0.57.0 os bosses avistavam presas a até 512 blocos. Iam atrás de um animal ou monstro distante, saíam da área que
+o jogo mantém ativa ao redor dos jogadores e ficavam congelados no horizonte. Agora:
+
+- O rastreamento é de **128 blocos** (8 chunks) para os 20 bosses que usam `BossTargeting` e para o Megahorn.
+- **Criaturas** só são caçadas perto de algum jogador: até um chunk a menos que a menor entre a distância de renderização
+  e a de simulação, no mínimo 32 e no máximo 128 blocos. Ao passar desse limite, a presa é abandonada.
+- Os passeios sem alvo de Dryoskel, King Lurker, Lord Golem, Saurophaganax, Xalthurion e Pyrotitan respeitam o mesmo limite.
+- Um boss que já esteja longe demais só caça ou passeia **na direção** dos jogadores.
+- **Jogadores** não têm esse limite: a perseguição a eles mantém os chunks do próprio boss ativos.
+- Chunks sempre carregados (`/forceload`) ficam de fora, porque lá nada congela.
+
 ### Perseguição de longa distância — versão 0.0.11
 
-Os bosses usam visão com alcance real de **512 blocos**, substituindo o
-limite oculto de 128 blocos da implementação vanilla. Paredes continuam escondendo
+Os bosses usam visão própria, com alcance de **128 blocos** (512 até a 0.57.0). Paredes continuam escondendo
 quem o boss ainda não viu; a exceção do agressor revelado é preservada. Um jogador já
-visto é mantido até morrer, mudar de dimensão, ficar inelegível ou sair dos 512 blocos.
+visto é mantido até morrer, mudar de dimensão, ficar inelegível ou sair dos 128 blocos.
 
 Made In Sauron e Zasworder refazem trajetos por etapas de até **16 blocos**, com
 busca de caminho limitada a uma região local de 32 blocos, sem abandonar o alvo
@@ -186,15 +203,19 @@ permite os valores solicitados sem alterar os atributos-base dos demais mobs.
 ## Passivas
 
 - **Imunidades:** fogo, lava, cactos, queda, efeitos de poção e dano produzido
-  pelas próprias habilidades, incluindo bolas de fogo devolvidas.
+  pelas próprias habilidades, **menos a bola de fogo que alguém rebate nele**.
 - **Absorção de calor:** em contato com fogo, lava ou magma, cura **120 de vida
-  (3% da vida máxima) por segundo**, limitada à vida máxima.
+  (3% da vida máxima) por segundo**, limitada à vida máxima. **O que ele bebe esfria**: o fogo que ele toca some, o
+  magma vira pedra-negra e a lava, obsidiana (ou basalto, se só escorria), então uma poça não o cura para sempre.
 - **Regeneração contínua:** cura **2 de vida por segundo**.
 - **Adaptação:** registra categorias independentes de dano desarmado, armado,
   projétil, explosão e demais fontes. Cada **3 acertos efetivamente recebidos**
   na mesma categoria acrescenta um nível. Os níveis reduzem o dano em
-  **25%, 50%, 75% e 100%**, a partir do próximo acerto. Cada janela dura
+  **25%, 50% e 75%** (o teto), a partir do próximo acerto. Cada janela dura
   **20 segundos desde o primeiro acerto**; depois disso a categoria é reiniciada.
+  Ela **aparece**: as escamas acendem na cor do dano a que ele se adaptou (armado vermelho, desarmado âmbar, projétil azul,
+  explosão roxo, demais verde; mais forte a cada nível, revezando se houver várias), e sob a barra de vida ficam o ícone e a
+  redução de cada uma.
   Adaptações e recargas são salvas com a entidade.
 
 ## Habilidades e condições
@@ -206,15 +227,15 @@ usando outra. Há **1 segundo de pausa global** depois de cada habilidade e
 
 | Prioridade / habilidade | Condição e chance por avaliação elegível | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Tremor de Nível | Alvo inacessível por 3 segundos e a até 32 blocos; 100% | 15 s | Impacto a 2,3 s; causa 200 de dano num raio de 16 e destrói obstáculos num disco de raio 16, de um bloco abaixo até 12 acima do centro. Centraliza no alvo quando ele está num buraco mais de 3 blocos abaixo; caso contrário, no chefe. |
-| 2a. Puxão Gravitacional | Alvo entre 30 e 125 blocos, ou inacessível por 3 s e a até 125; 65% de ativar uma das alternativas, com 50% de escolher o puxão | 10 s, compartilhada com o salto | Suga por 1,6 s; eleva até 5 blocos acima do nível inicial/chefe e puxa para perto, por até 5 s. |
-| 2b. Salto Devastador | Mesmas condições do puxão; 50% de escolher o salto quando a aproximação é ativada | 10 s, compartilhada com o puxão | Carrega por 0,9 s e salta em arco por até 3 s até a posição do alvo, com elevação de até 32 blocos sobre o percurso. O impacto causa 500 de dano em área e nivela o terreno num raio de 12 blocos. |
-| 3. Empurrão Gravitacional | Alvo a até 16 blocos, com menos de 20 de dano recebido nos últimos ciclos de 5 s, ou inacessível por 2 s; 25% | 12 s | Carrega por 0,9 s; causa 10 de dano e mantém uma força horizontal e vertical por até 5 s, limitada a 300 blocos. Dano de queda segue as regras normais. |
-| 4. Trovoada | Alvo a até 20 blocos; 20% | 15 s | Carrega por 2 s; raios visuais e 100 de dano em todas as criaturas válidas num raio de 20. |
-| 5. Chuva de Meteoros | Alvo a até 96 blocos; 12% | 30 s | A partir de 1,2 s, cinco chamados de 2 meteoros de magma (10 ao todo) numa área de 24 × 24 blocos sobre o alvo, vindos de até 40 blocos de altura. |
-| 6. Bolas de Fogo | Alvo a até 64 blocos; 30% | 8 s | Cospe 1, 1 e depois um leque de 3 bolas separadas por 3 blocos, com dispersão; poder de explosão 3, contra 1 do Ghast. As bolas da habilidade não colidem umas com as outras. |
-| 7. Lança-chamas | Alvo a até 24 blocos e visível; 45% | 6 s | Inspira por 1 s e varre um jato de 24 blocos, que alarga com a distância, por 1,8 s; 15 de dano a cada 2 ticks em quem está no jato, ignorando quadros de invulnerabilidade, com fogo no alvo e no chão. |
-| 8. Investida | Alvo no chão entre 9 e 24 blocos, visível e no mesmo nível; 50% | 8 s | Agacha e salta até 18 blocos em menos de meio segundo; quem estiver no caminho leva o dano corpo a corpo (300) e é arremessado à frente. |
+| 1. Tremor de Nível | Alvo inacessível por 3 segundos e a até 32 blocos; 100% | 15 s | O chão **embaixo do alvo** é marcado no começo e estoura a 2,3 s: 200 de dano num raio de 16 e obstáculos destruídos num disco de raio 16, de um bloco abaixo até 12 acima do centro. |
+| 2a. Puxão Gravitacional | Alvo entre 30 e 125 blocos, ou inacessível por 3 s e a até 125; 65% de ativar uma das alternativas, com 50% de escolher o puxão | 10 s, compartilhada com o salto | Suga por 1,6 s; ergue o alvo e o traz por até 5 s, **quebrando os blocos fracos do caminho** (obsidiana, netherita e afins seguram, e ele solta), e o larga diante da boca: em seguida vem **a mordida ou a chifrada**. |
+| 2b. Salto Devastador | Mesmas condições do puxão; 50% de escolher o salto quando a aproximação é ativada | 10 s, compartilhada com o puxão | Carrega por 0,9 s, **marca no chão onde vai cair** e voa por **1 a 2 s, conforme a distância**, subindo até 28 blocos. O impacto causa 500 de dano em área e nivela o terreno num raio de 12 blocos. |
+| 3. Empurrão Gravitacional | Alvo a até 12 blocos, com menos de 20 de dano recebido nos últimos ciclos de 5 s, ou inacessível por 2 s; 25% | 12 s | Carrega por 0,9 s; **todos** dentro da esfera vermelha (raio de 13) levam 10 de dano e são arremessados para longe dele, até **40 blocos**. Dano de queda segue as regras normais. |
+| 4. Eletrocinese | Alvo visível a até 20 blocos; 20% | 15 s | Carrega por 2 s e solta **5 pulsos** em 0,6 s, das mãos ao alvo (até 24 blocos): 35 de dano por pulso. De cada atingido a corrente **salta para outro a até 9 blocos**, até 8 vezes, perdendo 15% a cada salto. Paredes a detêm. |
+| 5. Chuva de Meteoros | Alvo a até 96 blocos; 12% | 30 s | A partir de 1,2 s, cinco chamados de 2 meteoros de magma (10 ao todo), vindos de até 40 blocos de altura e **marcados no chão** até caírem. Sete caem numa área de 24 × 24 em volta do alvo e **três miram para onde ele está indo**. Poupam quem o chefe não ataca. |
+| 6. Bolas de Fogo | Alvo a até 64 blocos; 30% | 8 s | Cospe 1, 1 e depois um leque de 3 bolas de rocha derretida, separadas por 3 blocos: **100 de dano no contato** e explosão de poder 3 (Ghast: 1). **Um golpe as manda de volta**, e a devolvida tira 100 dele, ignorando a armadura. |
+| 7. Lança-chamas | Alvo a até 24 blocos e visível; 45% | 6 s | Inspira por 1 s e varre um jato de 24 blocos por 1,8 s; **20 de dano por tick** em quem está no jato, ignorando quadros de invulnerabilidade, e **carboniza**. O fogo leva alguns ticks para chegar longe, então o jato se curva como um chicote, e queima onde se vê. Paredes o detêm. Só põe fogo no chão com `mobGriefing`. |
+| 8. Investida | Alvo no chão entre 9 e 24 blocos, visível e no mesmo nível; 50% | 8 s | Agacha e salta até 18 blocos em menos de meio segundo; quem estiver no caminho leva o dano corpo a corpo (400) e é arremessado à frente. **Arrebenta os blocos do caminho, obsidiana e netherita inclusive**; mas de cabeça em algo denso demais (bedrock, ardósia-abissal reforçada ou blocos de titânio, tungstênio, nióbio, califórnio e ultracarbono, tag `ucdm:stuns_made_in_sauron`) ele fica **atordoado por 2 s**. |
 
 O tremor preserva bedrock e blocos indestrutíveis, e processa a destruição em
 lotes de até 512 blocos por tick. A detecção de inacessibilidade considera linha
@@ -253,7 +274,9 @@ quando vão ao chão ou golpeiam.
 | --- | --- |
 | `medidas.json`, `modelo.py` | As caixas medidas na imagem e o esqueleto montado com elas. |
 | `pintura.py`, `camera.py` | Pintam cada texel com a cor que ele tem na imagem, em paletas curtas. |
-| `animacoes.py` | As 22 animações, todas novas. |
+| `animacoes.py` | As 23 animações, todas novas. |
+| `animar.py` | Leva só as animações pedidas ao `.bbmodel`, sem abrir o Blockbench. |
+| `gerar_efeitos.py` | Desenha a bola de fogo, o contorno das escamas e os ícones da Adaptação. |
 | `construir_modelo.py` | Monta tudo no Blockbench (MCP na porta 3000) e grava `made_in_sauron.bbmodel`. |
 | `exportar_modelo.py` | Leva o modelo ao jogo, gera brilho, gelo e golpes espelhados e grava `made_in_sauron_paths.json`. |
 
@@ -262,7 +285,7 @@ que o modelo encosta, e no tick em que encosta**.
 
 É desenhado a **1,65×**: ~12,5 blocos de comprimento e ~6 de altura até os chifres.
 
-**Golpes físicos** (300 cada, um acerto por golpe):
+**Golpes físicos** (400 cada, um acerto por golpe):
 
 | Golpe | Quando | Acerta em |
 | --- | --- | --- |
@@ -281,10 +304,11 @@ que o modelo encosta, e no tick em que encosta**.
 | Tremor de Nível (3,2 s) | Pisa com um pé (0,65 s) e com o outro (1,25 s), e cada pisada tira do chão quem está a até 8 blocos; empina e crava as duas mãos a 2,3 s. |
 | Puxão Gravitacional (3 s) | Suga a gravidade azul pela boca aberta e arranca o alvo quando joga a cabeça para trás, a 1,6 s. |
 | Empurrão Gravitacional (2,3 s) | Encolhe-se e dispara quando o pescoço estala para cima, a 0,9 s. |
-| Trovoada (2,9 s) | Ruge para o céu juntando a tempestade; os raios caem quando a cabeça desce, a 2 s. |
+| Eletrocinese (2,9 s) | Ruge para o céu com a corrente pulando de mão em mão; de 1,2 s em diante faíscas cercam o alvo, e a 2 s, quando os punhos descem, ela salta. |
 | Chuva de Meteoros (5,4 s) | Cinco chamados, um a cada 0,8 s, alternando as garras e os pés; dois meteoros por chamado. |
-| Salto Devastador | Agacha por 0,9 s, voa esticado por 3 s, aterrissa com as patas no chão no instante do impacto e ruge por mais 2,2 s antes de voltar a agir. |
+| Salto Devastador | Agacha por 0,9 s, voa esticado por 1 a 2 s, aterrissa com as patas no chão no instante do impacto e ruge por mais 2,2 s antes de voltar a agir. |
 | Investida (1,15 s) | Agacha e salta de cabeça baixa sobre um alvo a 9–24 blocos. |
+| Atordoado (2,2 s) | É jogado para trás, a cabeça roda com estrelas em volta e ele a sacode antes de voltar a si. |
 
 - **Passo:** andar e correr seguem a distância que ele realmente percorre; os pés e as mãos não patinam. Cada pisada que
   desce faz som e levanta poeira.
@@ -425,7 +449,7 @@ Comandos para desenvolvimento:
 | Armadura | 16 |
 | Velocidade | 0,5 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 4,4 blocos a partir do centro (lâminas) e 3,7 (ganchos) |
 | Escala visual | 1,65× (cerca de 6 blocos até os chifres e 9 do focinho à ponta da cauda) |
 | Caixa de colisão | 3,6 × 5,375 blocos |
@@ -612,7 +636,7 @@ dela no inventário. Assim ninguém chama um dragão de madeira gigante sem quer
 | Armadura | 50 |
 | Velocidade | 0,4 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 7,4 blocos do centro do corpo (até onde a cabeça chega) |
 | Escala visual | 1,4× (modelo da 0.47.0) |
 | Caixa de colisão | 3,6 × 12,6 blocos, só para não atravessar paredes |
@@ -792,7 +816,7 @@ Também dá para usar o ovo da aba criativa e os comandos:
 | Armadura | 80 |
 | Velocidade | 0,5 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do peito |
 | Escala visual | 3× |
 | Caixa de colisão | 4 × 7 blocos no peito, mais 11 caixas de acerto da cabeça à ponta da cauda e uma na coroa, enquanto ela está acesa |
@@ -970,7 +994,7 @@ Disponível pelo ovo na aba criativa e pelos comandos:
 | Armadura | 8 |
 | Velocidade | 0,45 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 | Escala visual | 1,1× (cerca de 5,7 blocos de altura) |
 | Caixa de colisão | 2,2 × 5,7 blocos, no tronco |
@@ -1097,7 +1121,7 @@ Nenhuma animação antiga foi aproveitada:
 | Armadura | 6 |
 | Velocidade | 0,47 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 | Escala visual | 1,6× (cerca de 6,4 blocos até a ponta dos chifres) |
 | Caixa de colisão | 2,4 × 6 blocos, na metade de pé |
@@ -1218,7 +1242,7 @@ linhas ciano da textura brilham no escuro (`vankyu_glow.png`). Animações feita
 | Armadura | 12 |
 | Velocidade | 0,4 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 | Escala visual | Original do modelo (~7 blocos de altura) |
 | Caixa de colisão | 3,0 × 6,6 blocos |
@@ -1453,7 +1477,7 @@ O jato do Vale do Sangue sai agora da ponta do focinho novo, mais comprido.
 | Armadura | 20 |
 | Velocidade | 0,37 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 
 Imune a poções, queda, cactos e às próprias habilidades. Quebra blocos para
@@ -1574,7 +1598,7 @@ Lushfiend a até 128 blocos, ele espera.
 | Armadura | 24 |
 | Velocidade | 0,3 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 
 Imune a poções, queda, cactos e às próprias habilidades. Som de dano a partir do
@@ -1671,7 +1695,7 @@ grave. A contagem diminui aos poucos quando o tempo abre.
 | Armadura | 75 |
 | Velocidade | 0,3 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 
 É imune a fogo, explosões, raios, efeitos de poção, queda, cactos e ao que vem das próprias
@@ -1861,7 +1885,7 @@ chão embaixo sair. As texturas da adaga e dos pentagramas foram desenhadas para
 | Armadura | 10 |
 | Velocidade | 0,5 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 
 É imune a fogo, explosões, efeitos de poção, queda, cactos e às próprias habilidades, e
@@ -1935,7 +1959,7 @@ mundo** de dentro do supercomputador dos **Laboratórios Vortex** (veja abaixo);
 | Armadura | 30 |
 | Velocidade | 0,5 |
 | Resistência à repulsão | 1 |
-| Rastreamento | 512 blocos |
+| Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 
 É imune a fogo, explosões, efeitos de poção, queda e cactos, e **derruba paredes** (nunca bedrock,
@@ -2126,7 +2150,7 @@ muda ou o altar forem desfeitos antes da resposta, nada vem. A resposta vale por
 
 | Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1250 | 90 | 10 | 0,43 | 1 | 512 blocos | 3 blocos |
+| 1250 | 90 | 10 | 0,43 | 1 | 128 blocos | 3 blocos |
 
 Imune a explosões, efeitos de poção, queda e cactos (e não fica preso em arbustos de bagas nem teias). Quebra
 blocos (menos bedrock) para chegar ao alcance do alvo. Som ambiente de zoglin e de dor de warden, os dois bem mais
@@ -2192,6 +2216,24 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Habilidades de Made In Sauron melhoradas — versão 0.58.0
+
+As tabelas de [Habilidades e condições](#habilidades-e-condições) já trazem os números novos. O que mudou:
+
+- **Dano:** golpes físicos de 300 para 400, a escala das Anomalias.
+- **Eletrocinese** no lugar da Trovoada: choques em cadeia, das mãos dele de um alvo ao outro.
+- **Bolas de fogo próprias**, com 100 de dano e que podem ser rebatidas nele.
+- **Lança-chamas** no estilo do Royal Saurophaganax: cone em camadas, fitas de ouro derretido, rolos e línguas de fogo; ele se
+  curva com a varredura da cabeça e floresce contra a parede que o detém.
+- **Empurrão** limitado a 40 blocos (eram 300) e em todos dentro da esfera; **puxão** que atravessa paredes fracas e emenda em mordida ou chifrada.
+- **Tremor** no esconderijo do alvo; **meteoros** marcados no chão, três deles antecipando a corrida; **salto** de 1 a 2 s, com o pouso marcado.
+- **Investida** que arrebenta blocos, mas o atordoa por 2 s contra os densos demais.
+- **Adaptação** visível no corpo e sob a barra, com teto de 75%; **absorção de calor** que esfria o que bebe.
+- **Desempenho:** o terreno destruído pelo tremor e pelo salto sai em lotes, sem uma atualização por bloco.
+- Sons: os do Lança-chamas e do cuspe são os do Royal Saurophaganax, e o choque é o do Electronite; os demais são do Minecraft (Mojang).
+- Testes: `SauronAbilityGameTests` cobre a corrente e as paredes, o empurrão, o puxão, a investida contra titânio, obsidiana e
+  netherita, os meteoros, o fogo contra paredes e a bola devolvida; `BossConfigGameTests`, a passagem dos padrões antigos aos novos.
 
 ## Fluidos de verdade — versão 0.51.0
 
@@ -2623,7 +2665,7 @@ costas. Tem **75% do tamanho do Made In Sauron** antigo, o de antes da 0.46.0, c
 comprimento) e hitbox de 4 × 5 blocos.
 
 - **Atributos:** 4200 de vida, 400 de dano, 20 de armadura, velocidade 0,5, resistência total a repulsão, rastreia a
-  512 blocos, alcance de 3 blocos. Quebra qualquer bloco menos bedrock para chegar ao alvo. Imune a fogo, explosões,
+  128 blocos, alcance de 3 blocos. Quebra qualquer bloco menos bedrock para chegar ao alvo. Imune a fogo, explosões,
   poções, queda, cactos e às próprias habilidades (e os chupacabras dele nunca o ferem, nem ele a eles).
 - **Passivas:** regenera **20/s** (como Gaia); **Absorção de Sangue**: toda vítima dele ou da sua corte vira uma poça
   de sangue que ele drena a até 24 blocos (30 de cura a cada meio segundo por poça; o triplo enquanto inspira);
@@ -3054,7 +3096,7 @@ Um dragão celeste de escamas **branco-peroladas**, marcas **douradas**, um úni
 do céu, mas desde a versão 0.29.0 também pousa para andar e lutar no chão.
 
 - **Atributos:** 5000 de vida, 430 de dano (mordida), 50 de armadura, velocidade 0,5, resistência total a repulsão,
-  rastreio de 512 blocos e alcance de 3.
+  rastreio de 128 blocos e alcance de 3.
 - **Tamanho:** o modelo é desenhado 2,22× maior, com **21 blocos de envergadura** (4× a do Flighter). A hitbox é
   de 6 × 6,5 blocos em volta do tronco: o Minecraft só aceita hitbox de base quadrada, então a cabeça, a cauda e as
   pontas das asas ficam para fora dela (os golpes das habilidades usam as medidas do desenho).
@@ -3632,7 +3674,7 @@ referência enviada pelo autor e das proporções do modelo antigo (`Pyrotitan.b
 | Armadura | 60 |
 | Velocidade | 0,45 |
 | Resistência a repulsão | 1 |
-| Rastreio de jogadores | 512 blocos |
+| Rastreio de jogadores | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
 | Regeneração | 20 por segundo (como Gaia) |
 
@@ -4529,7 +4571,7 @@ comentário do Nexus, que o odeia) e barra de chefe própria (escamas de ardósi
 
 | Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3200 | 380 | 25 | 0,55 | 1 | 512 blocos | 3 blocos |
+| 3200 | 380 | 25 | 0,55 | 1 | 128 blocos | 3 blocos |
 
 Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
 alcance e caça jogadores primeiro; ataca com uma mordida (a cabeça ganhou uma **mandíbula** que abre e fecha). Som
@@ -4733,7 +4775,7 @@ do supercomputador e barra de chefe própria (pedra preta com corrente ciano).
 
 | Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3000 | 300 | 32 | 0,4 | 1 | 512 blocos | 3 blocos |
+| 3000 | 300 | 32 | 0,4 | 1 | 128 blocos | 3 blocos |
 
 Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
 alcance e caça jogadores primeiro; o soco joga o alvo para cima, como o de um golem de ferro. Som ambiente e de dor:
@@ -4801,7 +4843,7 @@ de ouro).
 
 | Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2600 | 280 | 20 | 0,45 | 1 | 512 blocos | 3 blocos |
+| 2600 | 280 | 20 | 0,45 | 1 | 128 blocos | 3 blocos |
 
 Imune a fogo, explosões, efeitos de poção, queda e cactos. Quebra blocos (menos bedrock) para manter o alvo ao
 alcance e caça jogadores primeiro. Som ambiente: a **risada** enviada; som de dor: o do devastador bem mais lento e
@@ -4884,7 +4926,7 @@ Torto, entrada no banco de dados do supercomputador e barra de chefe própria (q
 
 | Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2400 | 260 | 16 | 0,5 | 1 | 512 blocos | 3 blocos |
+| 2400 | 260 | 16 | 0,5 | 1 | 128 blocos | 3 blocos |
 
 Imune a fogo, explosões, efeitos de poção, queda e cactos (e não fica preso em teias nem arbustos de bagas).
 Escala paredes como uma aranha e quebra blocos (menos bedrock) para manter o alvo ao alcance; caça jogadores
@@ -4928,7 +4970,7 @@ as membranas batem. Também tem ovo gerador próprio (logo depois do ovo do King
 
 | Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
 | --- | --- | --- | --- | --- | --- | --- |
-| 240 | 50 | 10 | 0,4 | 1 | 512 blocos | 2 blocos |
+| 240 | 50 | 10 | 0,4 | 1 | 128 blocos | 2 blocos |
 
 Imune a efeitos de poção, queda e cactos; quebra blocos (menos bedrock) para chegar ao alvo — andando abre um túnel
 reto, voando fura direto até ele, para cima ou para baixo. Sons de aranha e de devastador misturados e totalmente
@@ -5868,8 +5910,8 @@ renderer do chefe, com uma caixa de colisão correspondente ao tamanho maior.
 ```
 
 Os GameTests verificam a eclosão após 400 ticks, os atributos reais acima dos
-limites vanilla, imunidades, cura por magma, quatro níveis de adaptação e sua
-expiração, dano da trovoada, alcance de 16 blocos do tremor, espaçamento das bolas
+limites vanilla, imunidades, cura por magma, três níveis de adaptação e sua
+expiração, a corrente da Eletrocinese, alcance de 16 blocos do tremor, espaçamento das bolas
 de fogo, salto com deslocamento vertical/horizontal e impacto de 500, preservação
 da bedrock e depósitos de meteoros predominantemente de magma, sem lava.
 Também verificam atributos e oxidação do Zasworder, transformação na água após
@@ -5895,9 +5937,9 @@ precisão em coordenadas grandes, acompanhamento dos olhos de um alvo em movimen
 limite de alcance, obstrução por bedrock e geometria perpendicular do feixe.
 Há regressões para abertura de paredes durante conjuração, alvos elevados,
 proteção do piso e estabilidade da cabeça durante a carga e disparo do laser.
-As verificações de perseguição cobrem visão e manutenção de alvo além de 128
-blocos, paredes e limite de 512, avanço real dos três bosses em direção a um
-jogador a centenas de blocos, etapas locais de navegação e liberação dos tickets
+As verificações de perseguição cobrem visão e manutenção de alvo até o limite de 128
+blocos, paredes, o limite de distância das criaturas em relação aos jogadores, avanço real dos três bosses em direção a um
+jogador perto desse limite, etapas locais de navegação e liberação dos tickets
 temporários de atividade.
 Monochromatic também é verificado quanto a atributos reais de 13.000/80, caixas de acerto da cabeça à cauda, dano no instante do golpe,
 imunidades, absorção de energia, regeneração solar e sua pausa, Supremacia e quem está fora dela, investidas e

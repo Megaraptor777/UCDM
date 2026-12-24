@@ -250,7 +250,7 @@ public class DryoskelEntity extends Monster {
             Vec3 landing = BossMovement.nearbyLanding(server, this, goal);
             if (landing != null) goal = landing;
         }
-        getNavigation().moveTo(goal.x, goal.y, goal.z, 0.6);
+        if (BossTargeting.nearPlayers(this, goal)) getNavigation().moveTo(goal.x, goal.y, goal.z, 0.6);
     }
 
     // --- Ability selection ---

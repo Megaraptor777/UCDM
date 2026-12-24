@@ -44,7 +44,7 @@ public class VankyuGameTests {
         var boss = vankyu(helper, new BlockPos(32, 2, 32), false);
         helper.assertTrue(boss.getMaxHealth() == 1350 && boss.getHealth() == 1350 && boss.getArmorValue() == 12, "Vankyu requires 1350 health and 12 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 95 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.4
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Vankyu attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Vankyu attributes");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.explosion(null, null), 100)
                 && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)) && !boss.canFreeze() && boss.fireImmune(),

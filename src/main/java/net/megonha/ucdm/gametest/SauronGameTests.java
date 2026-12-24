@@ -20,10 +20,10 @@ public class SauronGameTests {
         MadeInSauronEntity boss = helper.spawn(UCDM.SAURON.get(), new BlockPos(5, 2, 5));
         helper.assertTrue(boss.getMaxHealth() == 4000 && boss.getHealth() == 4000, "Health must be 4000, not the vanilla cap");
         helper.assertTrue(boss.getArmorValue() == 40, "Armor must be 40");
-        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 300, "Melee damage must be 300");
+        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 400, "Melee damage must be 400");
         helper.assertTrue(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.425, "Speed must be 0.425");
         helper.assertTrue(boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Knockback resistance must be 1");
-        helper.assertTrue(boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512, "Follow range must be 512");
+        helper.assertTrue(boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128, "Follow range must be 128");
         helper.assertTrue(!boss.hurt(boss.damageSources().lava(), 100), "Lava must not damage the boss");
         helper.assertTrue(!boss.hurt(boss.damageSources().cactus(), 100), "Cactus must not damage the boss");
         helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100), "Fall must not damage the boss");
@@ -48,12 +48,18 @@ public class SauronGameTests {
         }
         float adaptedHealth = boss.getHealth();
         boss.invulnerableTime = 0;
-        helper.assertTrue(!boss.hurt(boss.damageSources().generic(), 100) && boss.getHealth() == adaptedHealth, "Fourth adaptation must block that damage category");
-        helper.runAtTickTime(22, () -> helper.assertTrue(boss.getHealth() >= adaptedHealth + 120, "Magma contact must heal 3% plus regeneration"));
+        helper.assertTrue(boss.hurt(boss.damageSources().generic(), 100) && Math.abs(adaptedHealth - 25 - boss.getHealth()) < 0.01, "It never adapts beyond 75%");
+        helper.assertTrue(boss.adaptation(4) == 3 && boss.adaptation(0) == 0, "And shows it: other damage, third level");
+        float hurt = boss.getHealth();
+        helper.runAtTickTime(22, () -> {
+            helper.assertTrue(boss.getHealth() >= hurt + 120, "Magma contact must heal 3% plus regeneration");
+            helper.assertBlockPresent(Blocks.BLACKSTONE, pos.below());
+        });
+        helper.runAtTickTime(82, () -> helper.assertTrue(boss.getHealth() < hurt + 140, "Once the magma has gone cold it heals no more, but for its regeneration: " + (boss.getHealth() - hurt)));
         helper.runAtTickTime(405, () -> {
             float before = boss.getHealth();
             boss.invulnerableTime = 0;
-            helper.assertTrue(boss.hurt(boss.damageSources().generic(), 100), "Adaptation must expire after 20 seconds");
+            helper.assertTrue(boss.adaptation(4) == 0 && boss.hurt(boss.damageSources().generic(), 100), "Adaptation must expire after 20 seconds");
             helper.assertTrue(Math.abs(before - boss.getHealth() - 100) < 0.01, "Expired adaptation must restore full incoming damage");
             helper.succeed();
         });

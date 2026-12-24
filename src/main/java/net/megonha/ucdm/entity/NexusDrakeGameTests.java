@@ -35,7 +35,7 @@ public class NexusDrakeGameTests {
         var sauron = helper.spawn(UCDM.SAURON.get(), new BlockPos(50, 2, 50)); sauron.setNoAi(true);
         helper.assertTrue(boss.getMaxHealth() == 3600 && boss.getHealth() == 3600 && boss.getArmorValue() == 30, "Nexus Drake requires 3600 health and 30 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 360 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.5
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Nexus Drake attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Nexus Drake attributes");
         helper.assertTrue(boss.getBbHeight() > 9 && boss.getBbWidth() >= 3, "Nexus Drake is twice the model's size");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.onFire(), 100) && !boss.hurt(sources.lava(), 100)

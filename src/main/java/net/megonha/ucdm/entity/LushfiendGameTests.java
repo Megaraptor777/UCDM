@@ -49,7 +49,7 @@ public class LushfiendGameTests {
         var mothok = helper.spawn(UCDM.MOTHOK.get(), new BlockPos(44, 2, 32)); mothok.setNoAi(true);
         helper.assertTrue(boss.getMaxHealth() == 2200 && boss.getHealth() == 2200 && boss.getArmorValue() == 24, "Lushfiend requires 2200 health and 24 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 240 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.3
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Lushfiend attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Lushfiend attributes");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)),
                 "Lushfiend must ignore falls, cacti and potions");

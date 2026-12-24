@@ -159,7 +159,7 @@ public class ZasworderEntity extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 2000)
                 .add(Attributes.ATTACK_DAMAGE, 180).add(Attributes.ARMOR, 16)
                 .add(Attributes.MOVEMENT_SPEED, 0.5).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.FOLLOW_RANGE, 512).add(Attributes.STEP_HEIGHT, 2);
+                .add(Attributes.FOLLOW_RANGE, BossTargeting.TRACKING_RANGE).add(Attributes.STEP_HEIGHT, 2);
     }
 
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }

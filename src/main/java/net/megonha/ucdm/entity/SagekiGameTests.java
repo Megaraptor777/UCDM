@@ -48,8 +48,8 @@ public class SagekiGameTests {
         var boss = sageki(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 4200 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 400 && boss.getArmorValue() == 20
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.5) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
-                "Sageki: 4200 health, 400 damage, 20 armor, 0.5 speed, full knockback resistance, 512 tracking, 3 reach");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
+                "Sageki: 4200 health, 400 damage, 20 armor, 0.5 speed, full knockback resistance, 128 tracking, 3 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ANOMALIES, "An Anomaly");
         // three quarters of Made In Sauron as it was drawn when he was made (49.8 x 91 px at 2.5x); its model of 0.46.0 is as long, but lower
         float height = 73.6F * SagekiEntity.SCALE / (49.8F * 2.5F), length = 146F * SagekiEntity.SCALE / (91F * 2.5F);

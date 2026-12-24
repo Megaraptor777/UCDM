@@ -56,7 +56,7 @@ public class PenasydGameTests {
         biome(helper, Biomes.PLAINS); var boss = penasyd(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 1000 && boss.getHealth() == 1000 && boss.getArmorValue() == 8, "Penasyd requires 1000 health and 8 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 80 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.45
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Penasyd attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Penasyd attributes");
         helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && !boss.hurt(boss.damageSources().cactus(), 100)
                 && !boss.hurt(boss.damageSources().mobAttack(boss), 100) && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "Penasyd immunities failed");
         helper.assertTrue(boss.getHurtSound(boss.damageSources().generic()) == net.minecraft.sounds.SoundEvents.WITHER_SKELETON_HURT, "Penasyd must use wither skeleton hurt audio");

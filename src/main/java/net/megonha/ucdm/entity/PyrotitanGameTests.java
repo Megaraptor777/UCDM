@@ -42,8 +42,8 @@ public class PyrotitanGameTests {
         var boss = titan(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 6500 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 550 && boss.getArmorValue() == 60
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.45) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
-                "Pyrotitan: 6500 health, 550 damage, 60 armor, 0.45 speed, full knockback resistance, 512 tracking, 3 reach");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
+                "Pyrotitan: 6500 health, 550 damage, 60 armor, 0.45 speed, full knockback resistance, 128 tracking, 3 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ELEMENTAL_GUARDIANS && boss.getBbHeight() > UCDM.GAIA.get().getHeight(),
                 "An Elemental Guardian, a little taller than Mater Natura Gaia");
         var sources = helper.getLevel().damageSources();

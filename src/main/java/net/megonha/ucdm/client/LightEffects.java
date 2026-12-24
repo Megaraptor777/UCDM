@@ -79,6 +79,7 @@ public final class LightEffects {
                 case LightMarkPayload.DASH -> dash(brush, mark.payload, age, time);
                 case LightMarkPayload.SPEAR -> spear(brush, mark, age);
                 case LightMarkPayload.METEOR -> meteor(brush, mark, age, time);
+                case LightMarkPayload.EMBER -> ring(brush, mark, age, 255, 72, 16);
                 default -> ring(brush, mark, age, 255, 214, 90);
             }
         }

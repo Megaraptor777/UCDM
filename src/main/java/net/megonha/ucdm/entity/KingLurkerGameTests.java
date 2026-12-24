@@ -42,8 +42,8 @@ public class KingLurkerGameTests {
         var boss = king(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 2400 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 260 && boss.getArmorValue() == 16
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.5) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
-                "King Lurker: 2400 health, 260 damage, 16 armor, 0.5 speed, full knockback resistance, 512 tracking, 3 reach");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
+                "King Lurker: 2400 health, 260 damage, 16 armor, 0.5 speed, full knockback resistance, 128 tracking, 3 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ELDERS, "King Lurker is an Elder");
         helper.assertTrue(boss.getBbWidth() > 6 && boss.getBbHeight() > 7, "Twice the size of the model");
         var sources = helper.getLevel().damageSources();
@@ -212,8 +212,8 @@ public class KingLurkerGameTests {
         var soldier = megahorn(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(soldier.getMaxHealth() == 240 && soldier.getAttributeValue(Attributes.ATTACK_DAMAGE) == 50 && soldier.getArmorValue() == 10
                 && Math.abs(soldier.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.4) < 1e-6 && soldier.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && soldier.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && soldier.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 2,
-                "Megahorn: 240 health, 50 damage, 10 armor, 0.4 speed, full knockback resistance, 512 tracking, 2 reach");
+                && soldier.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && soldier.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 2,
+                "Megahorn: 240 health, 50 damage, 10 armor, 0.4 speed, full knockback resistance, 128 tracking, 2 reach");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!soldier.hurt(sources.fall(), 100) && !soldier.hurt(sources.cactus(), 100) && !soldier.addEffect(new MobEffectInstance(MobEffects.POISON, 100))
                 && soldier.getHealth() == 240, "Immune to falls, cacti and potions");

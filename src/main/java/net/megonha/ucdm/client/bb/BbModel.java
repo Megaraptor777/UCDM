@@ -207,6 +207,13 @@ public final class BbModel {
         float sx = pose.scale[i * 3], sy = pose.scale[i * 3 + 1], sz = pose.scale[i * 3 + 2];
         if (sx != 1 || sy != 1 || sz != 1) stack.scale(sx, sy, sz);
     }
+    /** Moves {@code stack} to a point of {@code bone}, given where Blockbench has it on the model at rest (its bones unturned). */
+    public void transformTo(PoseStack stack, Pose pose, int bone, float x, float y, float z) {
+        transformTo(stack, pose, bone);
+        float px = 0, py = 0, pz = 0;
+        for (int b = bone; b >= 0; b = bones[b].parent) { px += bones[b].px; py += bones[b].py; pz += bones[b].pz; }
+        stack.translate((-x - px) / 16F, (24 - y - py) / 16F, (z - pz) / 16F);
+    }
     /** Moves {@code stack} to the pivot of {@code bone} (through all its parents), as posed. */
     public void transformTo(PoseStack stack, Pose pose, int bone) {
         if (bone < 0) return;

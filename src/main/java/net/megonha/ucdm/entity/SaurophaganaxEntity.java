@@ -228,7 +228,7 @@ public class SaurophaganaxEntity extends Monster {
         double angle = random.nextDouble() * Math.PI * 2, distance = 10 + random.nextDouble() * 14;
         Vec3 goal = position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
         if (level() instanceof ServerLevel server) { Vec3 landing = BossMovement.nearbyLanding(server, this, goal); if (landing != null) goal = landing; }
-        getNavigation().moveTo(goal.x, goal.y, goal.z, 0.6);
+        if (BossTargeting.nearPlayers(this, goal)) getNavigation().moveTo(goal.x, goal.y, goal.z, 0.6);
     }
 
     // --- Ability selection ---
@@ -338,7 +338,8 @@ public class SaurophaganaxEntity extends Monster {
         victim.addEffect(new MobEffectInstance(UCDM.CARBONIZED, 160, 0));
     }
     /** The ground the fire washes over is carbonized: wood turns to charcoal, soil and stone to blackstone, plants and snow burn away. */
-    int scorch(ServerLevel server, Vec3 center, double radius) {
+    int scorch(ServerLevel server, Vec3 center, double radius) { return scorch(server, random, center, radius); }
+    static int scorch(ServerLevel server, net.minecraft.util.RandomSource random, Vec3 center, double radius) {
         BlockPos middle = BlockPos.containing(center);
         int r = Mth.ceil(radius), changed = 0;
         for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-r, -r, -r), middle.offset(r, r, r))) {

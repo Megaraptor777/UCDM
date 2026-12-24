@@ -82,6 +82,7 @@ public class UCDMClient {
         event.registerBlockEntityRenderer(net.megonha.ucdm.block.KakarekoPlush.BLOCK_ENTITY.get(), net.megonha.ucdm.client.KakarekoPlushRenderer::new);
         event.registerEntityRenderer(UCDM.SAURON.get(), SauronRenderer::new);
         event.registerEntityRenderer(UCDM.METEOR.get(), MeteorRenderer::new);
+        event.registerEntityRenderer(UCDM.SAURON_FIREBALL.get(), net.megonha.ucdm.client.SauronFireballRenderer::new);
         event.registerEntityRenderer(UCDM.ZASWORDER.get(), ZasworderRenderer::new);
         event.registerEntityRenderer(UCDM.GAIA.get(), GaiaRenderer::new);
         event.registerEntityRenderer(UCDM.FLORAL_BOMB.get(), FloralBombRenderer::new);

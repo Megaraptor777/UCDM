@@ -41,7 +41,7 @@ public class MothokGameTests {
         var boss = mothok(helper, new BlockPos(32, 2, 32), false);
         helper.assertTrue(boss.getMaxHealth() == 2000 && boss.getHealth() == 2000 && boss.getArmorValue() == 20, "Mothok requires 2000 health and 20 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 200 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.37
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Mothok attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Mothok attributes");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ELDERS, "Mothok belongs to the Elders");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)),

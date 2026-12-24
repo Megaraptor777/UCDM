@@ -25,7 +25,7 @@ import org.joml.Vector3f;
  * harpoon ropes and the lilac Electromagnetic Pulse, plus Nexus Drake's violet chest laser, drone beams and tracers. Lines start at anchors recorded on the animated model this frame
  * (so they leave exactly from the hands, chest, crown, turrets or mechanical arms) and end on the live target.
  * Also King Lurker's violet Gamma Ray from the forehead and the orange force fields around him and his servants, and
- * Royal Saurophaganax's jet of fire and the red blurs of Mayfly.
+ * Royal Saurophaganax's jet of fire and the red blurs of Mayfly, and Made In Sauron's sweeping flamethrower.
  */
 public final class ElectroniteEffects {
     private static final List<Arc> ARCS = new ArrayList<>();
@@ -33,6 +33,8 @@ public final class ElectroniteEffects {
     private static final List<Field> FIELDS = new ArrayList<>();
     /** Vertex-space anchor points per entity and anchor id, valid for the current frame only. */
     private static final Map<Long, Vec3> ANCHORS = new HashMap<>();
+    /** Made In Sauron's breath: where it was sent on each of the last ticks (as far as it could go), newest first, per caster. */
+    private static final Map<Integer, java.util.ArrayDeque<Vec3>> JETS = new HashMap<>();
     private ElectroniteEffects() { }
 
     public static void receive(ElectroniteArcPayload payload) {
@@ -46,8 +48,13 @@ public final class ElectroniteEffects {
                 || payload.kind() == ElectroniteArcPayload.TELEKINESIS || payload.kind() == ElectroniteArcPayload.GOLEM_LASER
                 || payload.kind() == ElectroniteArcPayload.GOLEM_LASER_BIG || payload.kind() == ElectroniteArcPayload.FLAME_JET
                 || payload.kind() >= ElectroniteArcPayload.PYRO_JET && payload.kind() <= ElectroniteArcPayload.PYRO_JET + 3
-                || payload.kind() == ElectroniteArcPayload.ABSORB_BEAM || payload.kind() == ElectroniteArcPayload.AERO_BEAM)
+                || payload.kind() == ElectroniteArcPayload.ABSORB_BEAM || payload.kind() == ElectroniteArcPayload.AERO_BEAM || payload.kind() == ElectroniteArcPayload.SAURON_JET)
             ARCS.removeIf(arc -> arc.payload.casterId() == payload.casterId() && arc.payload.kind() == payload.kind() && arc.payload.anchor() == payload.anchor());
+        if (payload.kind() == ElectroniteArcPayload.SAURON_JET) {
+            var sent = JETS.computeIfAbsent(payload.casterId(), id -> new java.util.ArrayDeque<>());
+            sent.addFirst(payload.end().subtract(payload.start()));
+            while (sent.size() > 10) sent.removeLast();
+        }
         ARCS.add(new Arc(payload, level, level.getGameTime(), level.random.nextLong()));
     }
     public static void receive(EnergySpherePayload payload) {
@@ -63,6 +70,7 @@ public final class ElectroniteEffects {
     public static void tick(ClientTickEvent.Post event) {
         var level = Minecraft.getInstance().level;
         ARCS.removeIf(arc -> arc.level != level || level.getGameTime() - arc.started >= arc.payload.ticks());
+        JETS.keySet().removeIf(id -> ARCS.stream().noneMatch(arc -> arc.payload.kind() == ElectroniteArcPayload.SAURON_JET && arc.payload.casterId() == id));
         PULSES.removeIf(pulse -> pulse.level != level || level.getGameTime() - pulse.started >= pulse.payload.ticks());
         FIELDS.removeIf(field -> field.level != level || level.getGameTime() - field.started >= field.payload.ticks()
                 || !(level.getEntity(field.payload.entityId()) instanceof LivingEntity entity) || !entity.isAlive());
@@ -116,6 +124,7 @@ public final class ElectroniteEffects {
                 case ElectroniteArcPayload.GOLEM_LASER_BIG -> golemLaser(vertices, pose, start, end, age, 2.6);
                 case ElectroniteArcPayload.TELEKINESIS -> telekinesis(vertices, pose, start, end, age, payload.anchor());
                 case ElectroniteArcPayload.FLAME_JET -> flameJet(vertices, pose, start, end, age);
+                case ElectroniteArcPayload.SAURON_JET -> { var sent = JETS.get(payload.casterId()); if (sent != null) SauronBreath.draw(vertices, pose, start, new ArrayList<>(sent), age, time % 24000 + partial); }
                 case ElectroniteArcPayload.MAYFLY_STREAK -> mayflyStreak(vertices, start, end, age, payload.ticks(), arc.seed);
                 case ElectroniteArcPayload.ABSORB_BEAM -> absorbBeam(vertices, pose, start, end, age);
                 case ElectroniteArcPayload.AERO_BEAM -> aeroBeam(vertices, pose, start, end, age);
@@ -430,7 +439,7 @@ public final class ElectroniteEffects {
     static Vec3 transform(Matrix4f pose, Vec3 point) {
         Vector3f value = new Vector3f((float) point.x, (float) point.y, (float) point.z); pose.transformPosition(value); return new Vec3(value.x, value.y, value.z);
     }
-    private static Vec3 transformDirection(Matrix4f pose, Vec3 direction) {
+    static Vec3 transformDirection(Matrix4f pose, Vec3 direction) {
         Vector3f value = new Vector3f((float) direction.x, (float) direction.y, (float) direction.z); pose.transformDirection(value); return new Vec3(value.x, value.y, value.z);
     }
     static void tube(VertexConsumer vertices, Vec3 start, Vec3 end, double radius, int r, int g, int b, int alpha) {
@@ -443,7 +452,7 @@ public final class ElectroniteEffects {
             quad(vertices, start.add(first), end.add(first), end.add(second), start.add(second), r, g, b, alpha);
         }
     }
-    private static void quad(VertexConsumer vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int r, int g, int bColor, int alpha) {
+    static void quad(VertexConsumer vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int r, int g, int bColor, int alpha) {
         for (Vec3 point : new Vec3[]{a, b, c, d}) vertices.addVertex((float) point.x, (float) point.y, (float) point.z).setColor(r, g, bColor, alpha);
     }
 

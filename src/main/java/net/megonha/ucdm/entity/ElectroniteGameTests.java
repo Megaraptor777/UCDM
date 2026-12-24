@@ -51,7 +51,7 @@ public class ElectroniteGameTests {
         var gaia = helper.spawn(UCDM.GAIA.get(), new BlockPos(48, 2, 32)); gaia.setNoAi(true);
         helper.assertTrue(boss.getMaxHealth() == 7800 && boss.getHealth() == 7800 && boss.getArmorValue() == 75, "Electronite requires 7800 health and 75 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 650 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.3
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Electronite attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Electronite attributes");
         helper.assertTrue(boss.getBbHeight() > 19.5F && boss.getBbWidth() > 6, "Electronite is four times the model's size");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.onFire(), 100) && !boss.hurt(sources.lava(), 100)

@@ -50,6 +50,20 @@ public class BossConfigGameTests {
         }
         helper.succeed();
     }
+    /** A file from before an update: the old defaults become the new ones, the numbers the user chose stay. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "boss_config_upgrade")
+    public static void oldDefaultsInAnOldFileMoveToTheNewOnes(GameTestHelper helper) {
+        loadConfig(helper);
+        helper.assertTrue(Config.SAURON_REVISION.get() == 1, "The file read by this server has been brought up to date");
+        var damage = Config.SAURON.baseDamage; double before = damage.get();
+        try {
+            damage.set(300.0); Config.raise(damage, 300);
+            helper.assertTrue(damage.get() == 400, "The old default moves on");
+            damage.set(250.0); Config.raise(damage, 300);
+            helper.assertTrue(damage.get() == 250, "A number of the user's own stays");
+        } finally { damage.set(before); }
+        helper.succeed();
+    }
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "boss_config_skill_damage")
     public static void configuredSkillDamageReachesActualVictimsForAllFiveBosses(GameTestHelper helper) {
         loadConfig(helper);
@@ -65,15 +79,17 @@ public class BossConfigGameTests {
         var old = values.stream().map(value -> value.get()).toList(); boolean desert = Config.PENASYD.passives.get("desert_bonus").get();
         try {
             for (var value : values) value.set(17.0); Config.PENASYD.passives.get("desert_bonus").set(false);
-            var fireball = new net.minecraft.world.entity.projectile.LargeFireball(level, sauron, new net.minecraft.world.phys.Vec3(1, 0, 0), 0);
-            fireball.getPersistentData().putBoolean("SauronSkill", true);
-            cow.hurt(level.damageSources().fireball(fireball, sauron), 6);
+            double power = Config.FIREBALL_POWER.get(); Config.FIREBALL_POWER.set(0.0);
+            var fireball = UCDM.SAURON_FIREBALL.get().create(level); fireball.setup(sauron, new net.minecraft.world.phys.Vec3(1, 0, 0)); fireball.setPos(cow.position());
+            fireball.impact(level, cow); Config.FIREBALL_POWER.set(power);
             helper.assertTrue(cow.getHealth() == 9983, "Fireball contact must use configured damage");
             cow.invulnerableTime = 0; zasworder.primordial(level); for (int i = 0; i < 10; i++) zasworder.tickRings(level);
             helper.assertTrue(cow.getHealth() == 9966, "Primordial Slash must use configured damage");
             BossTargeting.revealAggressor(gaia, gaia.damageSources().mobAttack(cow));
             var bomb = helper.spawn(UCDM.FLORAL_BOMB.get(), new BlockPos(44, 2, 32)); bomb.setOwner(gaia); bomb.impact(level);
             helper.assertTrue(cow.getHealth() == 9949, "Floral Bomb must use configured damage");
+            // what the bomb made grow at random must not stand between the cow and the next light
+            for (BlockPos pos : BlockPos.betweenClosed(cow.blockPosition().offset(-10, 0, -10), cow.blockPosition().offset(10, 12, 10))) level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             mono.setPos(cow.position().add(6, 0, 0)); mono.solarExplosion(level); helper.assertTrue(cow.getHealth() == 9932, "Solar Explosion must use configured damage");
             penasyd.goldenBeam(level, cow); helper.assertTrue(cow.getHealth() == 9915, "Four golden beams must apply the configured combined damage once");
             helper.succeed();

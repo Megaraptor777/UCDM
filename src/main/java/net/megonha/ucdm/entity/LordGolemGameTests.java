@@ -37,8 +37,8 @@ public class LordGolemGameTests {
         var boss = golem(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 3000 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 300 && boss.getArmorValue() == 32
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.4) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
-                "Lord Golem: 3000 health, 300 damage, 32 armor, 0.4 speed, full knockback resistance, 512 tracking, 3 reach");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
+                "Lord Golem: 3000 health, 300 damage, 32 armor, 0.4 speed, full knockback resistance, 128 tracking, 3 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ELDERS && boss.getBbHeight() > 12 && boss.getBbWidth() > 6.5, "An Elder, three times the model's size");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.explosion(null, null), 100)

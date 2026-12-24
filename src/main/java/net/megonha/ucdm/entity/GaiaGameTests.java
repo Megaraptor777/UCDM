@@ -48,7 +48,7 @@ public class GaiaGameTests {
         var boss = gaia(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 6000 && boss.getHealth() == 6000 && boss.getArmorValue() == 50, "Gaia requires 6000 health and 50 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 500 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.4
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Gaia attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Gaia attributes");
         helper.assertTrue(boss.isNoGravity() && Math.abs(boss.getBbWidth() - 3.6) < 0.001 && Math.abs(boss.getBbHeight() - 12.6) < 0.001, "Gaia must fly and have scaled collision");
         helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && !boss.hurt(boss.damageSources().cactus(), 100)
                 && !boss.hurt(boss.damageSources().mobAttack(boss), 100), "Gaia immunities failed");

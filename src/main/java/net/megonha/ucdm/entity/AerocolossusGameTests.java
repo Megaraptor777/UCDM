@@ -40,8 +40,8 @@ public class AerocolossusGameTests {
         var boss = colossus(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 5000 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 430 && boss.getArmorValue() == 50
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.5) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
-                "Aerocolossus: 5000 health, 430 damage, 50 armor, 0.5 speed, full knockback resistance, 512 tracking, 3 reach");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 3,
+                "Aerocolossus: 5000 health, 430 damage, 50 armor, 0.5 speed, full knockback resistance, 128 tracking, 3 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.ELEMENTAL_GUARDIANS, "An Elemental Guardian");
         helper.assertTrue(Math.abs(AerocolossusEntity.SCALE * 151.4F / 16 - 4 * 84F / 16) < 0.2F, "Its wingspan is four times a Flighter's");
         var sources = helper.getLevel().damageSources();

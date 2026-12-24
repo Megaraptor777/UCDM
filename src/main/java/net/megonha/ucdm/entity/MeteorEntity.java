@@ -15,7 +15,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
+/** One of Made In Sauron's meteors: it falls straight, wounds within 8 blocks whoever he would (never those he spares) and leaves magma. */
 public class MeteorEntity extends Entity {
+    static final double RADIUS = 8, START_SPEED = 0.6, PULL = 0.08;
+    /** How many ticks it takes to fall that far. */
+    static int fall(double height) {
+        double speed = START_SPEED, fallen = 0;
+        int ticks = 0;
+        while (fallen < height && ticks < 200) { speed += PULL; fallen += speed; ticks++; }
+        return ticks;
+    }
     private UUID owner;
     public MeteorEntity(EntityType<? extends MeteorEntity> type, Level level) { super(type, level); }
     public void setOwner(MadeInSauronEntity boss) { owner = boss.getUUID(); }
@@ -25,7 +34,7 @@ public class MeteorEntity extends Entity {
 
     @Override public void tick() {
         super.tick();
-        setDeltaMovement(getDeltaMovement().add(0, -0.08, 0));
+        setDeltaMovement(getDeltaMovement().add(0, -PULL, 0));
         move(MoverType.SELF, getDeltaMovement());
         if (!(level() instanceof ServerLevel server)) return;
         server.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 8, 1, 1, 1, 0.04);
@@ -37,12 +46,13 @@ public class MeteorEntity extends Entity {
         Entity caster = owner == null ? null : server.getEntity(owner);
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(8))) {
             if (!victim.isAlive() || victim instanceof MadeInSauronEntity || distanceToSqr(victim) > 64
-                    || victim instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
+                    || victim instanceof Player p && (p.isCreative() || p.isSpectator())
+                    || caster instanceof MadeInSauronEntity boss && !BossTargeting.validVictim(boss, victim)) continue;
             victim.invulnerableTime = 0;
             victim.hurt(damageSources().explosion(this, caster), net.megonha.ucdm.Config.SAURON.skill("meteor_impact"));
             victim.igniteForSeconds(10);
         }
-        server.explode(this, damageSources().explosion(this, caster), null, getX(), getY(), getZ(), net.megonha.ucdm.Config.number(net.megonha.ucdm.Config.METEOR_POWER), true, Level.ExplosionInteraction.MOB);
+        SauronBlast.explode(server, this, caster, position(), net.megonha.ucdm.Config.number(net.megonha.ucdm.Config.METEOR_POWER));
         scatterDebris(server);
         server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 3, 1, 1, 1, 0);
         discard();

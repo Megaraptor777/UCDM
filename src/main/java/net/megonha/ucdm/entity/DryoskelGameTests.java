@@ -40,7 +40,7 @@ public class DryoskelGameTests {
         var boss = dryoskel(helper, new BlockPos(32, 2, 32), false);
         helper.assertTrue(boss.getMaxHealth() == 1250 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 90 && boss.getArmorValue() == 10
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.43) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512, "Dryoskel: 1250 health, 90 damage, 10 armor, 0.43 speed, full knockback resistance, 512 tracking");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128, "Dryoskel: 1250 health, 90 damage, 10 armor, 0.43 speed, full knockback resistance, 128 tracking");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.PENTAGON_DEMONS, "Dryoskel is a Pentagon Demon");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.explosion(null, null), 100)

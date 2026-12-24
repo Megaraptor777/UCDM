@@ -1,6 +1,9 @@
 package net.megonha.ucdm.entity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -10,11 +13,14 @@ import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class BossTargeting {
-    public static final int TRACKING_RANGE = 512;
+    /** Eight chunks: what it hunts stays inside a common render distance. It was 512 until 0.57.0. */
+    public static final int TRACKING_RANGE = 128;
     private BossTargeting() { }
 
     public static boolean validVictim(Mob boss, LivingEntity victim) {
@@ -66,7 +72,33 @@ public final class BossTargeting {
         return inReach(boss, victim) && (boss.hasLineOfSight(victim) || isRevealed(boss, victim));
     }
     private static boolean inReach(Mob boss, LivingEntity victim) {
-        return victim.level() == boss.level() && validVictim(boss, victim) && boss.distanceToSqr(victim) <= TRACKING_RANGE * TRACKING_RANGE;
+        return victim.level() == boss.level() && validVictim(boss, victim) && boss.distanceToSqr(victim) <= TRACKING_RANGE * TRACKING_RANGE
+                && (victim instanceof Player || nearPlayers(boss, victim.position()));
+    }
+
+    // --- Leash: chasing one animal after another must not lead it past the horizon, where the game stops moving it ---
+    /**
+     * Whether it may go to this spot of its own accord, after a creature or just roaming. A chase after a player has
+     * no such limit: it keeps its own chunks active. One that is already too far may still come back towards the players.
+     */
+    public static boolean nearPlayers(Mob boss, Vec3 spot) {
+        if (!(boss.level() instanceof ServerLevel level)) return true;
+        BlockPos block = BlockPos.containing(spot);
+        if (level.getForcedChunks().contains(ChunkPos.asLong(block))) return true;   // always active: nothing freezes there
+        if (level.players().isEmpty()) return level.isPositionEntityTicking(block);
+        var list = level.getServer().getPlayerList();
+        double fromSpot = Double.MAX_VALUE, fromBoss = Double.MAX_VALUE;
+        for (ServerPlayer player : level.players()) {
+            double distance = player.position().subtract(spot).horizontalDistance();
+            if (distance <= leash(Math.min(player.requestedViewDistance(), list.getViewDistance()), list.getSimulationDistance())) return true;
+            fromSpot = Math.min(fromSpot, distance);
+            fromBoss = Math.min(fromBoss, player.position().subtract(boss.position()).horizontalDistance());
+        }
+        return fromSpot < fromBoss;
+    }
+    /** One chunk short of what the player sees and of what the game keeps moving, both given in chunks. */
+    static int leash(int viewDistance, int simulationDistance) {
+        return Mth.clamp((Math.min(viewDistance, simulationDistance) - 1) * 16, 32, TRACKING_RANGE);
     }
 
     // --- Memory of the prey: hiding behind a tree or a wall is no escape from a boss that has already seen you ---

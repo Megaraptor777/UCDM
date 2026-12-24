@@ -33,7 +33,7 @@ public class ScathraxGameTests {
         var vankyu = helper.spawn(UCDM.VANKYU.get(), new BlockPos(44, 2, 32)); vankyu.setNoAi(true);
         helper.assertTrue(boss.getMaxHealth() == 1100 && boss.getHealth() == 1100 && boss.getArmorValue() == 10, "Scathrax requires 1100 health and 10 armor");
         helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 85 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.5
-                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 512 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Scathrax attributes");
+                && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Scathrax attributes");
         helper.assertTrue(boss.getBbHeight() < vankyu.getBbHeight() && boss.getBbHeight() > vankyu.getBbHeight() * 0.85F, "Scathrax is just a little smaller than Vankyu");
         var sources = helper.getLevel().damageSources();
         helper.assertTrue(!boss.hurt(sources.fall(), 100) && !boss.hurt(sources.cactus(), 100) && !boss.hurt(sources.onFire(), 100)

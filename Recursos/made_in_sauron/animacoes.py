@@ -231,6 +231,20 @@ def dash(t):
     return p.cauda(0, 20 * a + 15 * v + 24 * q - 12 * i, 0, 0)
 
 
+def dazed(t):
+    """A investida acabou de cabeça num bloco denso: do voo é jogado para trás, senta-se quase, com a cabeça rodando e os braços bambos, e aos 1,7 s a sacode e volta a si."""
+    p = Pose(); v = linha(t, (0, 1), (.16, 0)); r = linha(t, (0, 0), (.16, 1), (.42, .25), (.60, 0)); g = linha(t, (.25, 0), (.55, 1), (1.50, 1), (1.80, 0)); s = linha(t, (1.55, 0), (1.68, 1), (1.95, 1), (2.12, 0)) * onda((t - 1.55) / .19)
+    x, y = onda(t / .82), onda(t / .82, math.pi / 2); i = impacto(t, .05, 1.3)
+    p.soma("corpo", -13 * v + 17 * r - 4 * g + 2 * y * g, 3 * x * g, 3.5 * x * g, .8 * x * g, -5 * v - 2.5 * r - 3.2 * g - .5 * i, -5 * v + 5 * r + 1.5 * g); p.soma("torax", -4 * v + 6 * r - 4 * g, 0, 2.5 * x * g)
+    p.pescoco(-24 * v + 26 * r - 12 * g + 7 * y * g + 5 * i, -20 * v + 8 * r - 12 * g + 5 * y * g, 15 * x * g + 20 * s, 15 * x * g + 13 * s); p.boca(4 * v + 26 * r + 17 * g)
+    for k, d in (("_e", 0), ("_d", 1)):
+        o = -1 if d else 1; p.mao(k, (7.6, 15, 3), v); p.mao(k, (12.5, 21, -11), r * (1 - v)); p.mao(k, (8.6 + .9 * o * x, 10.6 + .5 * y, -9.0 + 1.2 * o * x), g); p.vira(k, 10 * v + 50 * r + 14 * g, -34 * v + 20 * r - 16 * g); p.fecha[k] += 30 * v - 26 * r + 12 * g
+        p.pe(k, 0, 5.5 * v, 12 * v * (1 if d else .75), -62 * v)
+    p.pe("_d", -1.2 * linha(t, (.16, 0), (.34, 1), (1.85, 1), (2.10, 0)), 2.6 * morro(t, .16, .36) + 2 * morro(t, 1.85, 2.12), 5 * linha(t, (.16, 0), (.36, 1), (1.85, 1), (2.12, 0)))
+    p.pe("_e", 1.0 * linha(t, (.62, 0), (.82, 1), (1.62, 1), (1.84, 0)), 1.8 * morro(t, .62, .82) + 1.6 * morro(t, 1.62, 1.84), -2.5 * linha(t, (.62, 0), (.82, 1), (1.62, 1), (1.84, 0)))
+    return p.cauda(0, 15 * v - 10 * r + 13 * g, 0, 0, 9 * x * g)
+
+
 # ======================================================== golpes ========================================================
 def attack_bite(t):
     """Arma o pescoço em S, dá o bote com um passo e fecha a mandíbula em 0,55 s; sacode a presa e solta."""
@@ -400,7 +414,7 @@ def death(t):
     return p
 
 
-LISTA = [("idle", 4, "loop", idle), ("walk", 1.6, "loop", walk), ("run", .8, "loop", run), ("jump", .75, "hold", jump), ("land", 1.1, "once", land), ("dash", 1.15, "once", dash),
+LISTA = [("idle", 4, "loop", idle), ("walk", 1.6, "loop", walk), ("run", .8, "loop", run), ("jump", .75, "hold", jump), ("land", 1.1, "once", land), ("dash", 1.15, "once", dash), ("dazed", 2.2, "once", dazed),
          ("attack_bite", 1.15, "once", attack_bite), ("attack_horns", 1.4, "once", attack_horns), ("attack_claw", 1.15, "once", attack_claw), ("attack_tail", 1.45, "once", attack_tail), ("attack_stomp", 1.8, "once", attack_stomp),
          ("skill_flame", 3.6, "once", skill_flame), ("skill_fireballs", 2.5, "once", skill_fireballs), ("skill_quake", 3.2, "once", skill_quake), ("skill_pull", 3, "once", skill_pull), ("skill_push", 2.3, "once", skill_push), ("skill_thunder", 2.9, "once", skill_thunder),
          ("skill_meteors", 5.4, "once", skill_meteors), ("skill_leap", 1.3, "once", skill_leap), ("skill_leap_air", 1, "loop", skill_leap_air), ("skill_leap_land", 2.4, "once", skill_leap_land), ("death", 3, "hold", death)]

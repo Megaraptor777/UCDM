@@ -339,9 +339,12 @@ tasks.named('processResources').configure {
     }
     // Made In Sauron: the model's texture, its glow and its ice (Recursos/made_in_sauron/exportar_modelo.py)
     from('Recursos/made_in_sauron') {
-        include 'made_in_sauron.png', 'made_in_sauron_glow.png', 'made_in_sauron_frost.png'
+        include 'made_in_sauron.png', 'made_in_sauron_glow.png', 'made_in_sauron_frost.png', 'made_in_sauron_scales.png'
+        include 'made_in_sauron_fireball.png', 'made_in_sauron_fireball_glow.png'
         into 'assets/ucdm/textures/entity'
     }
+    // ... and the icons of its Adaptation, under the boss bar (Recursos/made_in_sauron/gerar_efeitos.py)
+    from('Recursos/made_in_sauron') { include 'adaptation_icons.png'; into 'assets/ucdm/textures/gui/bossbar' }
     from('Recursos') {
         include 'nexus_drake.png', 'nexus_drake_glow.png', 'nexus_drone.png', 'nexus_drone_glow.png'
         into 'assets/ucdm/textures/entity'

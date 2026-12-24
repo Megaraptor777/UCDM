@@ -31,7 +31,6 @@ import net.megonha.ucdm.network.GoldBeamPayload;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -47,7 +46,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -220,6 +218,9 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<MeteorEntity>> METEOR = ENTITIES.register("sauron_meteor",
             () -> EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC)
                     .sized(2.5F, 2.5F).fireImmune().clientTrackingRange(16).updateInterval(1).build("ucdm:sauron_meteor"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SauronFireballEntity>> SAURON_FIREBALL = ENTITIES.register("made_in_sauron_fireball",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.SauronFireballEntity>of(net.megonha.ucdm.entity.SauronFireballEntity::new, MobCategory.MISC).sized(1.25F, 1.25F).fireImmune()
+                    .clientTrackingRange(12).updateInterval(1).build("ucdm:made_in_sauron_fireball"));
     public static final DeferredHolder<EntityType<?>, EntityType<ZasworderEntity>> ZASWORDER = ENTITIES.register("zasworder",
             () -> EntityType.Builder.of(ZasworderEntity::new, MobCategory.MONSTER)
                     .sized(3.6F, 5.375F).fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:zasworder"));
@@ -644,6 +645,7 @@ public class UCDM {
     }
 
     public UCDM(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        bus.addListener(Config::upgrade);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, Config.SPEC, "ucdm-bosses.toml");
         BLOCKS.register(bus);
         ITEMS.register(bus);
@@ -692,7 +694,6 @@ public class UCDM {
         bus.addListener(this::payloads);
         bus.addListener(this::capabilities);
         if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) NeoForge.EVENT_BUS.addListener(GameTestPlayers::tick);
-        NeoForge.EVENT_BUS.addListener(this::projectileImpact);
         NeoForge.EVENT_BUS.addListener(RustRitual::entityTick);
         NeoForge.EVENT_BUS.addListener(RustRitual::golemStruck);
         NeoForge.EVENT_BUS.addListener(RustRitual::startTracking);
@@ -774,7 +775,6 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, net.megonha.ucdm.entity.UniversalRules::percentDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.UniversalRules::damageCap);
         bus.addListener(net.megonha.ucdm.entity.MonsterUpdate::spawnPlacements);
-        NeoForge.EVENT_BUS.addListener(Config::fireballDamage);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.MonsterUpdate::pack);
         NeoForge.EVENT_BUS.addListener(this::brewing);
     }
@@ -800,6 +800,8 @@ public class UCDM {
         registrar.playToClient(net.megonha.ucdm.network.RustedGolemPayload.TYPE, net.megonha.ucdm.network.RustedGolemPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.RustedGolemLayer.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.BossBarStylePayload.TYPE, net.megonha.ucdm.network.BossBarStylePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.BossBarStyles.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.BossBarAdaptationPayload.TYPE, net.megonha.ucdm.network.BossBarAdaptationPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.BossBarStyles.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.ElectroniteArcPayload.TYPE, net.megonha.ucdm.network.ElectroniteArcPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ElectroniteEffects.receive(payload)));
@@ -877,14 +879,6 @@ public class UCDM {
         event.registerBlock(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, (level, pos, state, entity, side) ->
                 level.getBlockEntity(net.megonha.ucdm.block.SupercomputerBlock.base(state, pos)) instanceof net.megonha.ucdm.block.SupercomputerBlockEntity computer
                         ? computer.energy() : null, SUPERCOMPUTER.get());
-    }
-
-    private void projectileImpact(ProjectileImpactEvent event) {
-        // The salvo can converge near its target; its own projectiles must pass through each other, and out of its own jaws.
-        if (event.getProjectile().getPersistentData().getBoolean("SauronSkill")
-                && event.getRayTraceResult() instanceof EntityHitResult hit
-                && (hit.getEntity().getPersistentData().getBoolean("SauronSkill")
-                || hit.getEntity() instanceof net.megonha.ucdm.entity.BodyPart part && part.getParent() == event.getProjectile().getOwner())) event.setCanceled(true);
     }
 
     private void setup(FMLCommonSetupEvent event) {
