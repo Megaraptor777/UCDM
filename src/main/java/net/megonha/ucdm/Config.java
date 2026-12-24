@@ -18,11 +18,13 @@ public final class Config {
                     "thunder", 100, "meteor_impact", 120, "fireball_hit", 6},
             "heat_absorption", "adaptation");
     public static final BossSettings ZASWORDER = boss("zasworder", 2000, 180, 16, 2,
-            new Object[]{"rust_slash", 100, "jump_impact", 80, "jump_slash", 20, "primordial_slash", 400}, "oxidation");
+            new Object[]{"rust_slash", 100, "jump_impact", 80, "jump_slash", 20, "primordial_slash", 400, "rising_cut", 100, "dread_cut", 150,
+                    "rust_harvest", 120, "counter_slash", 200, "cleave_rush", 45}, "oxidation");
     public static final BossSettings GAIA = boss("mater_natura_gaia", 6000, 500, 50, 20,
             new Object[]{"solar_beam", 20, "floral_bomb", 400, "song_contact", 2}, "nature_aura", "fire_vulnerability");
     public static final BossSettings MONOCHROMATIC = boss("monochromatic", 13000, 1100, 80, 60,
-            new Object[]{"chromatic_beam", 100, "solar_explosion", 1500, "stellar_meteor", 2000},
+            new Object[]{"chromatic_beam", 100, "solar_explosion", 1500, "stellar_meteor", 2000, "prism_beam", 60, "prism_ricochet", 650, "mirror_health", 60,
+                    "colorless_flash", 600, "light_spear", 350, "crown_health", 800, "shield_reflect_percent", 25},
             "solar_regeneration", "beam_absorption", "supremacy");
     public static final BossSettings PENASYD = boss("penasyd", 1000, 80, 8, 2,
             new Object[]{"sandstorm", 50, "gold_spear", 30, "gold_beam", 8, "greed_web", 100},
@@ -80,7 +82,6 @@ public final class Config {
     public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
     public static final ModConfigSpec.DoubleValue LUSHFIEND_AXOLOTL_KILLS;
-    public static final ModConfigSpec.DoubleValue RAINBOW_CHANCE;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
@@ -97,10 +98,6 @@ public final class Config {
         BUILDER.push("lushfiend").push("summoning");
         LUSHFIEND_AXOLOTL_KILLS = BUILDER.comment("Axolotes que um jogador precisa matar para Lushfiend surgir quando ele estiver numa caverna verdejante.")
                 .defineInRange("axolotl_kills", 10.0, 1.0, 1000.0);
-        BUILDER.pop(2);
-        BUILDER.push("monochromatic").push("summoning");
-        RAINBOW_CHANCE = BUILDER.comment("Chance (0 a 1) de um arco-iris aparecer quando a chuva para durante o dia; onde ele toca o chao surge o pedestal de Monochromatic.")
-                .defineInRange("rainbow_chance", 0.3, 0.0, 1.0);
         BUILDER.pop(2);
         BUILDER.push("electronite").push("summoning");
         ELECTRONITE_CHANNELING_THROWS = BUILDER.comment("Arremessos de tridente com Canalizacao durante chuva/tempestade para Electronite surgir no horizonte.")

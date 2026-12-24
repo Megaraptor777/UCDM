@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#J#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:rusted_metal_block"
+    },
+    "J": {
+      "item": "ucdm:rust_gem"
+    }
+  },
+  "result": {
+    "id": "minecraft:iron_block",
+    "count": 8
+  }
+}

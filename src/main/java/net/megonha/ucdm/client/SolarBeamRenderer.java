@@ -12,7 +12,6 @@ import net.megonha.ucdm.entity.PenasydEntity;
 import java.util.List;
 import net.megonha.ucdm.entity.MaterNaturaGaiaEntity;
 import net.megonha.ucdm.entity.MonochromaticEntity;
-import net.megonha.ucdm.entity.ChromaticBeamGeometry;
 import net.minecraft.util.Mth;
 import net.megonha.ucdm.entity.SolarBeamGeometry;
 import net.minecraft.client.Minecraft;
@@ -28,7 +27,6 @@ public final class SolarBeamRenderer {
     private static final Map<Integer, Beam> BEAMS = new HashMap<>();
     private static final Map<Integer, HeadAnchor> HEADS = new HashMap<>();
     private static final Map<Integer, ChromaticBeam> CHROMATIC = new HashMap<>();
-    private static final Map<Integer, ArmAnchor> ARMS = new HashMap<>();
     private static final Map<Integer, GoldBeam> GOLD = new HashMap<>();
     private static final Map<Integer, NightmareBeam> NIGHTMARE = new HashMap<>();
     private SolarBeamRenderer() { }
@@ -44,18 +42,15 @@ public final class SolarBeamRenderer {
         CHROMATIC.values().removeIf(beam -> beam.level != level || level.getGameTime() - beam.started >= 6);
         GOLD.values().removeIf(beam -> beam.level != level || level.getGameTime() - beam.started >= 6);
         NIGHTMARE.values().removeIf(beam -> beam.level != level || level.getGameTime() - beam.started >= 6);
-        if (level == null) { HEADS.clear(); ARMS.clear(); }
+        if (level == null) HEADS.clear();
     }
 
     public static void receive(ChromaticBeamPayload payload) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         if (CHROMATIC.size() >= 64 && !CHROMATIC.containsKey(payload.entityId())) CHROMATIC.remove(CHROMATIC.keySet().iterator().next());
-        CHROMATIC.put(payload.entityId(), new ChromaticBeam(payload, level, level.getGameTime()));
-    }
-    public static void attachArms(MonochromaticEntity entity, Vec3 left, Vec3 right) {
-        var level = Minecraft.getInstance().level;
-        if (level != null) ARMS.put(entity.getId(), new ArmAnchor(left, right, level));
+        ChromaticBeam old = CHROMATIC.get(payload.entityId());
+        CHROMATIC.put(payload.entityId(), new ChromaticBeam(old != null && old.level == level ? old.payload : payload, payload, level, level.getGameTime()));
     }
     public static void receive(GoldBeamPayload payload) {
         var level = Minecraft.getInstance().level; if (level == null) return;
@@ -76,7 +71,7 @@ public final class SolarBeamRenderer {
 
     public static void render(RenderLevelStageEvent event) {
         // Never reuse a vertex-space point from a previous camera frame.
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) { HEADS.clear(); ARMS.clear(); return; }
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) { HEADS.clear(); return; }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || BEAMS.isEmpty() && CHROMATIC.isEmpty() && GOLD.isEmpty() && NIGHTMARE.isEmpty()) return;
         var minecraft = Minecraft.getInstance(); if (minecraft.level == null) return;
         Vec3 camera = event.getCamera().getPosition();
@@ -115,20 +110,13 @@ public final class SolarBeamRenderer {
         int red = rgb >> 16 & 255, green = rgb >> 8 & 255, blue = rgb & 255;
         for (ChromaticBeam beam : CHROMATIC.values()) {
             if (beam.level != minecraft.level) continue;
-            var anchor = ARMS.get(beam.payload.entityId());
             var caster = minecraft.level.getEntity(beam.payload.entityId());
-            var target = minecraft.level.getEntity(beam.payload.targetId());
+            float moved = Math.min(1, minecraft.level.getGameTime() - beam.started + partialTick);
             for (int arm = 0; arm < 2; arm++) {
-                Vec3 startWorld = arm == 0 ? beam.payload.left() : beam.payload.right(), startVertex;
-                if (anchor != null && anchor.level == minecraft.level) {
-                    startVertex = arm == 0 ? anchor.left : anchor.right;
-                    startWorld = transform(inverseWorldPose, startVertex).add(camera);
-                } else {
-                    if (caster instanceof MonochromaticEntity mono) startWorld = mono.armEmitter(arm == 1, partialTick);
-                    startVertex = transform(worldPose, startWorld.subtract(camera));
-                }
-                Vec3 endWorld = arm == 0 ? beam.payload.leftEnd() : beam.payload.rightEnd();
-                if (target instanceof LivingEntity living && living.isAlive()) endWorld = ChromaticBeamGeometry.visualEnd(minecraft.level, startWorld, living.getEyePosition(partialTick));
+                Vec3 startWorld = caster instanceof MonochromaticEntity mono ? mono.armEmitter(arm == 1, partialTick) : arm == 0 ? beam.payload.left() : beam.payload.right();
+                Vec3 startVertex = transform(worldPose, startWorld.subtract(camera));
+                // where the server's ray really ends: it trails behind his prey, it is not on it
+                Vec3 endWorld = arm == 0 ? beam.before.leftEnd().lerp(beam.payload.leftEnd(), moved) : beam.before.rightEnd().lerp(beam.payload.rightEnd(), moved);
                 Vec3 endVertex = transform(worldPose, endWorld.subtract(camera));
                 if (startVertex.distanceToSqr(endVertex) < 0.000001) continue;
                 float fade = Math.max(0, Math.min(1, (6 - (minecraft.level.getGameTime() - beam.started + partialTick)) / 3));
@@ -194,8 +182,7 @@ public final class SolarBeamRenderer {
 
     private record Beam(SolarBeamPayload payload, ClientLevel level, long started) { }
     private record HeadAnchor(Vec3 vertexPosition, ClientLevel level) { }
-    private record ChromaticBeam(ChromaticBeamPayload payload, ClientLevel level, long started) { }
-    private record ArmAnchor(Vec3 left, Vec3 right, ClientLevel level) { }
+    private record ChromaticBeam(ChromaticBeamPayload before, ChromaticBeamPayload payload, ClientLevel level, long started) { }
     private record GoldBeam(GoldBeamPayload payload, ClientLevel level, long started) { }
     private record NightmareBeam(NightmareBeamPayload payload, ClientLevel level, long started) { }
 }

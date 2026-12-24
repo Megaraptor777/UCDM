@@ -160,6 +160,8 @@ public class ElectroniteEntity extends Monster {
         playSound(SoundEvents.IRON_GOLEM_ATTACK, 3, 0.5F);
         return victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
     }
+    /** His Brutal Discharge, for the echo of light Monochromatic calls. */
+    void echoDischarge() { entityData.set(CAST, DISCHARGE); }
     @Override public void handleEntityEvent(byte event) {
         if (event == 4) { attackAnimation.start(tickCount); meleeAnimationTicks = 15; }
         else if (event == 5) { throwAnimation.start(tickCount); throwAnimationTicks = 14; }

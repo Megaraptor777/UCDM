@@ -60,7 +60,7 @@ public final class UniversalRules {
      */
     public static boolean capped(LivingEntity victim, DamageSource source) {
         int victimTier = tier(victim);
-        if (victimTier < 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if (victimTier < 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(MonochromaticEntity.RICOCHET)) return false;
         if (source.getEntity() instanceof Player player && (player.hasEffect(net.megonha.ucdm.UCDM.COSMIC_TRANSCENDENCE) || modWeapon(player, source))) return false;
         return tier(source.getEntity()) <= victimTier;
     }

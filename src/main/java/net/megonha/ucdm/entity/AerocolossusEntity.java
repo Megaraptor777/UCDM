@@ -164,6 +164,8 @@ public class AerocolossusEntity extends Monster {
         victim.invulnerableTime = 0;
         return victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
     }
+    /** Its Steel Wings, for the echo of light Monochromatic calls. */
+    void echoWings() { entityData.set(CAST, STEEL_WINGS); }
     @Override public void handleEntityEvent(byte event) {
         if (event == 4) { attackAnimation.start(tickCount); biteTicks = 10; } else super.handleEntityEvent(event);
     }

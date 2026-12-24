@@ -128,6 +128,7 @@ public class BossUpdateGameTests {
         for (Mob mob : risen) {
             // vanilla makes 5% of the zombies "leaders", with extra health of their own
             mob.getAttribute(Attributes.MAX_HEALTH).removeModifier(net.minecraft.resources.ResourceLocation.withDefaultNamespace("leader_zombie_bonus"));
+            mob.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(net.minecraft.resources.ResourceLocation.withDefaultNamespace("baby"));   // and some are babies, which run faster
             double base = mob.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
             helper.assertTrue(mob.hasEffect(BossUpdate.NECROMANCY) && Math.abs(mob.getMaxHealth() - base * 0.5) < 0.01
                     && mob.getAttributeValue(Attributes.MOVEMENT_SPEED) < mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue(), mob + " is marked, has half its health and is slower");

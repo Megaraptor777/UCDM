@@ -63,7 +63,7 @@ public final class UCDMTabs {
             boss("gaia", "gaia_gem"),
             boss("pyrotitan", "chaotic_orb"),
             boss("electronite", "electronite_cpu"),
-            boss("monochromatic", "prismatic_pedestal", "chromatic_spike"));
+            boss("monochromatic", "colorless_statue", "chromatic_spike"));
     private static Boss boss(String name, String... items) { return new Boss(name + "_spawn_egg", List.of(items)); }
 
     /** Items that belong to two tabs on purpose: a block or processor that is also a boss's summon or trophy. */

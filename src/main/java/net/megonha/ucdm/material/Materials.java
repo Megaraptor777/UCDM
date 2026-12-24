@@ -81,6 +81,8 @@ public final class Materials {
     public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, UCDM.MODID);
     public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, GearUpgradeRecipe.Serializer> GEAR_UPGRADE =
             RECIPE_SERIALIZERS.register("gear_upgrade", GearUpgradeRecipe.Serializer::new);
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<RustproofRecipe>> RUSTPROOF =
+            RECIPE_SERIALIZERS.register("rustproof", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(RustproofRecipe::new));
 
     // --- tool tiers: the attack damage of each tool is set on the tool itself (see tools()) ---
     private static net.minecraft.tags.TagKey<Block> blockTag(String name) {

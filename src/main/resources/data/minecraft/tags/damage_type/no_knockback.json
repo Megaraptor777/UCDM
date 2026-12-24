@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "ucdm:ritual_cut"
+    "ucdm:ritual_cut",
+    "ucdm:ricochet"
   ]
 }

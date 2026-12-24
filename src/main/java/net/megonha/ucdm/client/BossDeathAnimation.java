@@ -42,7 +42,7 @@ public final class BossDeathAnimation {
 
     /** Renderer motion for a dying boss: shudder (first quarter), fall forward toward its face, then sink a little. */
     public static void collapse(LivingEntity boss, PoseStack pose, float partial) {
-        if (!boss.isDeadOrDying() || boss instanceof net.megonha.ucdm.entity.MadeInSauronEntity || boss instanceof net.megonha.ucdm.entity.MaterNaturaGaiaEntity || boss instanceof net.megonha.ucdm.entity.KakarekoEntity || boss instanceof net.megonha.ucdm.entity.PenasydEntity ||   // they collapse with animations of their own
+        if (!boss.isDeadOrDying() || boss instanceof net.megonha.ucdm.entity.MadeInSauronEntity || boss instanceof net.megonha.ucdm.entity.ZasworderEntity || boss instanceof net.megonha.ucdm.entity.MonochromaticEntity || boss instanceof net.megonha.ucdm.entity.MaterNaturaGaiaEntity || boss instanceof net.megonha.ucdm.entity.KakarekoEntity || boss instanceof net.megonha.ucdm.entity.PenasydEntity ||   // they collapse with animations of their own
                  BossCategory.of(boss) == null && !(boss instanceof net.megonha.ucdm.entity.RocketTyrantEntity)) return;
         float p = BossDeath.progress(boss, partial), age = boss.tickCount + partial;
         float shudder = p < 0.3F ? (0.3F - p) / 0.3F : 0;

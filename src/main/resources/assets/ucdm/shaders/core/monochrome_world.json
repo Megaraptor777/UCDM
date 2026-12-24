@@ -1,0 +1,10 @@
+{
+  "vertex": "ucdm:monochrome_world",
+  "fragment": "ucdm:monochrome_world",
+  "attributes": ["Position"],
+  "samplers": [{ "name": "SceneSampler" }, { "name": "BeforeSampler" }, { "name": "MaskSampler" }],
+  "uniforms": [
+    { "name": "Amount", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "Restored", "type": "float", "count": 1, "values": [0.0] }
+  ]
+}

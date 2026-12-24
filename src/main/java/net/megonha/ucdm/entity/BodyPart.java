@@ -36,7 +36,10 @@ public class BodyPart extends PartEntity<LivingEntity> {
         LivingEntity owner = getParent();
         float age = owner.getAgeScale();
         if (Math.abs(getBbWidth() - size.width() * age) > 1e-3) refreshDimensions();
-        Vec3 at = owner.position().add(offset(owner.yBodyRot, right, up, front).scale(age));
+        put(owner.position().add(offset(owner.yBodyRot, right, up, front).scale(age)));
+    }
+    /** Puts its base at that point of the world. */
+    void put(Vec3 at) {
         xo = xOld = getX(); yo = yOld = getY(); zo = zOld = getZ();
         setPos(at.x, at.y, at.z);
     }

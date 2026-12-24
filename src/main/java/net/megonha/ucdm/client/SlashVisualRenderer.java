@@ -12,7 +12,7 @@ import org.joml.Matrix4f;
 
 public final class SlashVisualRenderer {
     // TRAVEL: ticks the blade takes to reach its end; CLOSE: ticks the rift takes to seal at the end of its life.
-    private static final int LIFETIME = 26, TRAVEL = 4, CLOSE = 10, MAX_EFFECTS = 64;
+    private static final int LIFETIME = 26, TRAVEL = 4, CLOSE = 10, MAX_EFFECTS = 160;
     private static final ArrayList<Visual> EFFECTS = new ArrayList<>();
     private SlashVisualRenderer() { }
 
@@ -25,7 +25,7 @@ public final class SlashVisualRenderer {
 
     public static void tick(ClientTickEvent.Post event) {
         ClientLevel level = Minecraft.getInstance().level;
-        EFFECTS.removeIf(visual -> visual.level != level || level.getGameTime() - visual.started >= LIFETIME);
+        EFFECTS.removeIf(visual -> visual.level != level || level.getGameTime() - visual.started >= visual.life());
     }
 
     public static void render(RenderLevelStageEvent event) {
@@ -42,9 +42,9 @@ public final class SlashVisualRenderer {
         for (Visual visual : EFFECTS) {
             if (visual.level != minecraft.level) continue;
             float age = minecraft.level.getGameTime() - visual.started + partialTick;
-            if (age < 0 || age >= LIFETIME) continue;
+            if (age < 0 || age >= visual.life()) continue;
             // 1 while the rift is open, shrinking to 0 as it seals.
-            float open = Math.min(1, (LIFETIME - age) / CLOSE);
+            float open = Math.min(1, (visual.life() - age) / CLOSE);
             if (visual.payload.circular()) circle(vertices, matrix, visual.payload, camera, age, open);
             else blade(vertices, matrix, visual.payload, camera, age, open);
         }
@@ -57,6 +57,7 @@ public final class SlashVisualRenderer {
         side = side.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : side.normalize();
         Vec3 up = forward.cross(side).normalize();
         Vec3 bladeAxis = payload.vertical() ? up : side;
+        if (payload.roll() != 0) bladeAxis = side.scale(Math.cos(payload.roll())).add(up.scale(Math.sin(payload.roll())));
         double travel = payload.reach() * Math.min(1, age / TRAVEL);
         double halfWidth = payload.halfWidth();
 
@@ -104,7 +105,7 @@ public final class SlashVisualRenderer {
     }
 
     private static void circle(VertexConsumer vertices, Matrix4f matrix, SlashVisualPayload payload, Vec3 camera, float age, float open) {
-        double radius = payload.reach() * Math.min(1, age / (TRAVEL * 2F));
+        double radius = payload.reach() * Math.min(1, age / (payload.wide() ? SlashVisualPayload.WIDE_RING_TICKS : TRAVEL * 2F));
         if (radius < 0.1) return;
         Vec3[] ring = new Vec3[145];
         for (int i = 0; i < ring.length; i++) {
@@ -149,5 +150,7 @@ public final class SlashVisualRenderer {
             vertices.addVertex(matrix, (float) (point.x - camera.x), (float) (point.y - camera.y), (float) (point.z - camera.z)).setColor(color >> 16 & 255, color >> 8 & 255, color & 255, opacity);
     }
 
-    private record Visual(SlashVisualPayload payload, ClientLevel level, long started) { }
+    private record Visual(SlashVisualPayload payload, ClientLevel level, long started) {
+        int life() { return payload.wide() ? SlashVisualPayload.WIDE_RING_TICKS + CLOSE : LIFETIME; }
+    }
 }

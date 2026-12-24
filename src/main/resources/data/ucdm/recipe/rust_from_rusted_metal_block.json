@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:rusted_metal_block"
+    }
+  ],
+  "result": {
+    "id": "ucdm:rust",
+    "count": 9
+  }
+}

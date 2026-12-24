@@ -23,7 +23,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The summonings of Xal'thurion (the Forbidden Book) and Monochromatic (the end of the rainbow). */
+/** The summonings of Xal'thurion (the Forbidden Book) and Monochromatic (the Colorless Statue). */
 @GameTestHolder(UCDM.MODID)
 @PrefixGameTestTemplate(false)
 public class SummonsGameTests {
@@ -56,25 +56,27 @@ public class SummonsGameTests {
         bosses.forEach(XalthurionEntity::discard); helper.succeed();
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "summon_monochromatic")
-    public static void theEndOfTheRainbowCallsMonochromatic(GameTestHelper helper) {
+    @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "summon_monochromatic")
+    public static void sevenDyesOnTheColorlessStatueWakeMonochromatic(GameTestHelper helper) {
         floor(helper);
         var level = helper.getLevel();
-        ServerPlayer player = player(helper, new BlockPos(8, 2, 8), "ucdm_rainbow_chaser");
-        BlockPos foot = helper.absolutePos(new BlockPos(40, 2, 40));
-        var rainbow = RainbowCall.appear(level, player.position(), foot.getX() + 0.5, foot.getZ() + 0.5, 90);
-        var pictures = level.getEntities(Summons.RAINBOW.get(), e -> e.shows(rainbow.x(), rainbow.z()));
-        helper.assertTrue(RainbowCall.active(level).contains(rainbow) && pictures.size() == 1, "A rainbow stands in the sky, and the clients are shown it");
-        helper.assertTrue(RainbowCall.reach(player, level) == null, "Far from its foot, nothing happens");
-        player.moveTo(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5);
-        BlockPos pedestal = RainbowCall.reach(player, level);
-        helper.assertTrue(pedestal != null && level.getBlockState(pedestal).is(Summons.PRISMATIC_PEDESTAL.get()) && !RainbowCall.active(level).contains(rainbow),
-                "At its foot a prismatic pedestal rises, and the rainbow is spent");
-        helper.assertTrue(pictures.get(0).isRemoved(), "Its picture fades from the sky");
-        helper.assertTrue(level.getBlockState(pedestal).getDestroySpeed(level, pedestal) < 0, "The pedestal cannot be broken");
-        helper.assertTrue(PrismaticPedestalBlock.awaken(level, pedestal, player), "Touching it calls the guardian");
-        var bosses = level.getEntitiesOfClass(MonochromaticEntity.class, area(helper));
-        helper.assertTrue(bosses.size() == 1 && bosses.get(0).getTarget() == player && level.getBlockState(pedestal).isAir(), "Monochromatic comes down, and the pedestal is spent");
-        bosses.forEach(MonochromaticEntity::discard); helper.succeed();
+        BlockPos spot = new BlockPos(32, 2, 32), statue = helper.absolutePos(spot);
+        ServerPlayer player = player(helper, new BlockPos(32, 2, 26), "ucdm_statue_painter");
+        helper.setBlock(spot, Summons.COLORLESS_STATUE.get());
+        helper.assertTrue(level.getServer().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "colorless_statue")).isPresent(), "The statue can be crafted");
+        for (int i = 6; i > 0; i--) helper.assertTrue(ColorlessStatueBlock.paint(level, statue, player, i), "Each dye paints its own crests, in any order");
+        helper.assertTrue(!ColorlessStatueBlock.paint(level, statue, player, 3), "A colour it already has is not spent again");
+        helper.setBlock(new BlockPos(32, 5, 32), Blocks.STONE);
+        helper.assertTrue(!ColorlessStatueBlock.paint(level, statue, player, 0), "The last colour is refused where he would not fit");
+        helper.setBlock(new BlockPos(32, 5, 32), Blocks.AIR);
+        helper.assertTrue(ColorlessStatueBlock.paint(level, statue, player, 0) && level.getBlockState(statue).getValue(ColorlessStatueBlock.AWAKENING), "With the seventh colour the stone begins to crack");
+        helper.assertTrue(level.getEntitiesOfClass(MonochromaticEntity.class, area(helper)).isEmpty(), "He is not out yet");
+        helper.runAtTickTime(ColorlessStatueBlockEntity.CRACKING + 6, () -> {
+            var bosses = level.getEntitiesOfClass(MonochromaticEntity.class, area(helper));
+            helper.assertTrue(bosses.size() == 1 && level.getBlockState(statue).isAir(), "The stone is gone and he is in its place");
+            var boss = bosses.get(0);
+            helper.assertTrue(new AABB(statue).intersects(boss.getBoundingBox()) && !boss.hurt(boss.damageSources().magic(), 100), "He grows from the statue, and nothing hurts him meanwhile");
+            boss.discard(); helper.succeed();
+        });
     }
 }

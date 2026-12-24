@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NSN",
+    "SSS",
+    "NSN"
+  ],
+  "key": {
+    "N": {
+      "item": "ucdm:californium_nugget"
+    },
+    "S": {
+      "item": "minecraft:stone"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "ucdm:colorless_statue"
+  }
+}

@@ -23,8 +23,6 @@ import net.megonha.ucdm.entity.VankyuAura;
 import net.megonha.ucdm.network.NightmareBeamPayload;
 import net.megonha.ucdm.item.RustedSwordItem;
 import net.megonha.ucdm.ritual.RustRitual;
-import net.megonha.ucdm.network.ChallengeAnswerPayload;
-import net.megonha.ucdm.network.ChallengePromptPayload;
 import net.megonha.ucdm.network.DreadLookPayload;
 import net.megonha.ucdm.network.SlashVisualPayload;
 import net.megonha.ucdm.network.SolarBeamPayload;
@@ -189,7 +187,7 @@ public class UCDM {
     public static final DeferredItem<net.megonha.ucdm.item.SauronArmorItem> SAURON_BOOTS = ITEMS.register("sauron_boots",
             () -> new net.megonha.ucdm.item.SauronArmorItem(SAURON_ARMOR_MATERIAL, net.minecraft.world.item.ArmorItem.Type.BOOTS));
     public static final DeferredItem<net.megonha.ucdm.item.ExtinctionBladeItem> EXTINCTION_BLADE = ITEMS.register("extinction_blade", net.megonha.ucdm.item.ExtinctionBladeItem::new);
-    public static final DeferredBlock<Block> RUSTED_METAL = BLOCKS.registerSimpleBlock("rusted_metal_block", BlockBehaviour.Properties.of().strength(3, 6));
+    public static final DeferredBlock<Block> RUSTED_METAL = BLOCKS.registerSimpleBlock("rusted_metal_block", BlockBehaviour.Properties.of().strength(3, 6).sound(net.minecraft.world.level.block.SoundType.COPPER));
     public static final DeferredItem<BlockItem> RUSTED_METAL_ITEM = ITEMS.registerSimpleBlockItem(RUSTED_METAL);
     public static final DeferredBlock<net.megonha.ucdm.block.ColdMagmaBlock> COLD_MAGMA = BLOCKS.register("cold_magma",
             () -> new net.megonha.ucdm.block.ColdMagmaBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
@@ -238,11 +236,17 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> GAIA_EGG = ITEMS.register("gaia_spawn_egg",
             () -> new DeferredSpawnEggItem(GAIA, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<MonochromaticEntity>> MONOCHROMATIC = ENTITIES.register("monochromatic",
-            () -> EntityType.Builder.of(MonochromaticEntity::new, MobCategory.MONSTER).sized(4.5F, 13.5F)
+            () -> EntityType.Builder.of(MonochromaticEntity::new, MobCategory.MONSTER).sized(4F, 7F).eyeHeight(10.4F)   // the chest; the neck, head and body have hitboxes of their own
                     .fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:monochromatic"));
     public static final DeferredHolder<EntityType<?>, EntityType<StellarMeteorEntity>> STAR_METEOR = ENTITIES.register("stellar_meteor",
             () -> EntityType.Builder.<StellarMeteorEntity>of(StellarMeteorEntity::new, MobCategory.MISC).sized(12, 12)
                     .fireImmune().clientTrackingRange(32).updateInterval(1).build("ucdm:stellar_meteor"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LightMirrorEntity>> LIGHT_MIRROR = ENTITIES.register("light_mirror",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.LightMirrorEntity>of(net.megonha.ucdm.entity.LightMirrorEntity::new, MobCategory.MISC).sized(2.6F, 4)
+                    .fireImmune().noSummon().clientTrackingRange(12).updateInterval(2).build("ucdm:light_mirror"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LightEchoEntity>> LIGHT_ECHO = ENTITIES.register("light_echo",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.LightEchoEntity>of(net.megonha.ucdm.entity.LightEchoEntity::new, MobCategory.MISC).sized(4, 10)
+                    .fireImmune().noSummon().clientTrackingRange(12).updateInterval(1).build("ucdm:light_echo"));
     public static final DeferredItem<DeferredSpawnEggItem> MONOCHROMATIC_EGG = ITEMS.register("monochromatic_spawn_egg",
             () -> new DeferredSpawnEggItem(MONOCHROMATIC, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<PenasydEntity>> PENASYD = ENTITIES.register("penasyd",
@@ -690,6 +694,8 @@ public class UCDM {
         if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) NeoForge.EVENT_BUS.addListener(GameTestPlayers::tick);
         NeoForge.EVENT_BUS.addListener(this::projectileImpact);
         NeoForge.EVENT_BUS.addListener(RustRitual::entityTick);
+        NeoForge.EVENT_BUS.addListener(RustRitual::golemStruck);
+        NeoForge.EVENT_BUS.addListener(RustRitual::startTracking);
         NeoForge.EVENT_BUS.addListener(DreadController::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.WallBreaking::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Hatchling::tick);
@@ -784,15 +790,15 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("19");
+        var registrar = event.registrar("20");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) net.megonha.ucdm.ritual.GoldRitual.answer(player, payload.accepted());
                 }));
-        registrar.playToClient(ChallengePromptPayload.TYPE, ChallengePromptPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openChallenge()));
+        registrar.playToClient(net.megonha.ucdm.network.RustedGolemPayload.TYPE, net.megonha.ucdm.network.RustedGolemPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.RustedGolemLayer.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.BossBarStylePayload.TYPE, net.megonha.ucdm.network.BossBarStylePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.BossBarStyles.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.ElectroniteArcPayload.TYPE, net.megonha.ucdm.network.ElectroniteArcPayload.STREAM_CODEC,
@@ -843,6 +849,12 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
         registrar.playToClient(ChromaticBeamPayload.TYPE, ChromaticBeamPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.PrismBeamPayload.TYPE, net.megonha.ucdm.network.PrismBeamPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.LightEffects.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.LightMarkPayload.TYPE, net.megonha.ucdm.network.LightMarkPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.LightEffects.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.MonochromeWorldPayload.TYPE, net.megonha.ucdm.network.MonochromeWorldPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.MonochromeWorldEffect.receive(payload)));
         registrar.playToClient(GoldBeamPayload.TYPE, GoldBeamPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
         registrar.playToClient(NightmareBeamPayload.TYPE, NightmareBeamPayload.STREAM_CODEC,
@@ -857,10 +869,6 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player
                             && player.level().getBlockEntity(payload.pos()) instanceof net.megonha.ucdm.block.SupercomputerBlockEntity computer) computer.answer(player, payload.answer());
-                }));
-        registrar.playToServer(ChallengeAnswerPayload.TYPE, ChallengeAnswerPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
-                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) RustRitual.answer(player, payload.accepted());
                 }));
     }
 

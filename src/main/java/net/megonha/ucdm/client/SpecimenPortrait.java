@@ -1,5 +1,6 @@
 package net.megonha.ucdm.client;
 
+import net.megonha.ucdm.entity.MonochromaticEntity;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -30,11 +31,15 @@ public final class SpecimenPortrait {
         });
     }
 
+    /** How tall and wide it is drawn: its hitbox, unless that is only one piece of it. */
+    static float height(LivingEntity model) { return model instanceof MonochromaticEntity ? 13.5F : model.getBbHeight(); }
+    static float width(LivingEntity model) { return model instanceof MonochromaticEntity ? 16 : model.getBbWidth(); }
+
     /** Draws the mob scaled to fit the box, turned by {@code yaw} degrees and seen slightly from above. */
     public static void draw(GuiGraphics g, EntityType<?> type, int x, int y, int w, int h, float yaw) {
         LivingEntity model = model(type);
         if (model == null) return;
-        float height = Math.max(0.4F, model.getBbHeight()), length = Math.max(0.4F, model.getBbWidth() * 1.3F);
+        float height = Math.max(0.4F, height(model)), length = Math.max(0.4F, width(model) * 1.3F);
         float scale = Math.min((h - 10) / height, (w - 8) / length);
         model.yBodyRot = yaw; model.yBodyRotO = yaw; model.setYRot(yaw); model.yRotO = yaw;
         model.yHeadRot = yaw; model.yHeadRotO = yaw; model.setXRot(0); model.xRotO = 0;

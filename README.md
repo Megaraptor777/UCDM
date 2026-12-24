@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.54.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.57.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.54.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.54.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.55.0**) e uma atualização
+Versão atual: **0.57.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.57.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.58.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -44,9 +44,9 @@ armadura têm seus tetos globais ampliados para suportar os limites configuráve
 | Chefe | Chaves de dano em `skill_damage` |
 | --- | --- |
 | Made In Sauron | `flamethrower`, `gravity_push`, `quake`, `devastating_leap`, `thunder`, `meteor_impact`, `fireball_hit` |
-| Zasworder | `rust_slash`, `jump_impact`, `jump_slash`, `primordial_slash` |
+| Zasworder | `rust_slash`, `jump_impact`, `jump_slash`, `primordial_slash`, `rising_cut`, `dread_cut`, `rust_harvest`, `counter_slash`, `cleave_rush` |
 | Gaia | `solar_beam`, `floral_bomb`, `song_contact` |
-| Monochromatic | `chromatic_beam`, `solar_explosion`, `stellar_meteor` |
+| Monochromatic | `chromatic_beam`, `solar_explosion`, `stellar_meteor`, `prism_beam`, `prism_ricochet`, `colorless_flash`, `light_spear`; e, sem ser dano: `mirror_health` e `crown_health` (vida dos espelhos e da coroa) e `shield_reflect_percent` (quanto o Escudo Térmico devolve) |
 | Penasyd | `sandstorm`, `gold_spear`, `gold_beam`, `greed_web` |
 
 Os feixes mantêm suas frequências originais; o dano é **por pulso**, e os quatro
@@ -77,7 +77,7 @@ chefes originalmente imunes e explosões para Monochromatic. As demais chaves s�
 
 Regeneração solar e absorção de calor/ouro/feixes têm suas próprias chaves.
 A Regeneração Ultra de Gaia continua sendo uma habilidade ativa. Desativar
-Supremacia permite que mobs selecionem e firam Monochromatic e encerra a fuga
+Supremacia permite que as criaturas comuns selecionem e firam Monochromatic e encerra a fuga
 forçada. A absorção de feixes e as imunidades são independentes; desative também
 as proteções relevantes para permitir que uma fonte de dano o machuque.
 
@@ -390,25 +390,21 @@ Os itens estão na aba criativa e podem ser obtidos por comando:
 
 ## Zasworder — Demônio Primordial da Lâmina Enferrujada
 
-### Ritual de invocação
+Refeito do zero na **0.55.0**, a partir da imagem de referência (`Recursos/zasworder/referencia.png`): modelo, 26 animações,
+golpes, invocação e habilidades.
 
-1. Jogue uma **espada de ferro** na água e deixe-a submersa por **200 ticks
-   consecutivos (10 segundos a 20 TPS)**. Ao sair da água, o temporizador reinicia.
-2. Pegue a **Espada Enferrujada**, que tem **5 pontos de durabilidade**.
-3. Segure **Shift + botão direito** para se cortar: cada uso causa **2 de dano
-   mágico** e consome exatamente **1 de durabilidade**, com intervalo mínimo de
-   0,5 segundo. O dano precisa ser efetivamente recebido para consumir um uso.
-4. Ao quebrar a espada por esse uso, estando vivo, abre-se a pergunta:
-   **“Você vai lutar até essa espada enferrujar?”**, com botões **Sim** e **Não**.
-5. **Sim** invoca Zasworder a aproximadamente **16 blocos na horizontal**, em uma
-   posição com chão e espaço para seu corpo. A confirmação é consumida uma única
-   vez e é validada pelo servidor. **Não**, ou fechar a tela, não invoca nada.
+### Ritual de invocação: o Golem Enferrujado
 
-A distância foi fixada em 16 blocos porque o pedido original não especificava
-um número. O servidor tenta posições nesse raio e ajusta a altura ao terreno;
-caso não encontre espaço, exibe uma mensagem. A tela não pausa o mundo.
-A confirmação pendente expira em 5 minutos. Quebrar a espada no combate normal
-não abre o ritual. O Criativo não recebe o dano necessário para o ritual.
+1. Jogue uma **espada de ferro** na água e deixe-a submersa por **10 segundos seguidos**. Ela vira uma **Espada Enferrujada**,
+   com **5 pontos de durabilidade**.
+2. **Na chuva**, golpeie um **Golem de Ferro** 5 vezes com ela. A cada golpe a ferrugem desce mais pelo corpo dele e ele fica
+   mais lento e mais fraco. Fora da chuva o golpe não conta, e um aviso diz por quê.
+3. No quinto golpe o golem trava, enferrujado da cabeça aos pés, e racha por 2 segundos.
+4. Zasworder o **rasga de dentro para fora** (4 s, intocável enquanto sai), no lugar onde o golem estava. O corpo do golem se
+   parte e deixa 4 de Ferrugem.
+
+É preciso espaço para o corpo de Zasworder perto do golem: se não houver, um aviso aparece já no primeiro golpe e ele não conta.
+A ferrugem do golem é salva com ele. O antigo ritual (cortar a si mesmo e responder à pergunta) não existe mais.
 
 Comandos para desenvolvimento:
 
@@ -430,8 +426,8 @@ Comandos para desenvolvimento:
 | Velocidade | 0,5 |
 | Resistência à repulsão | 1 |
 | Rastreamento | 512 blocos |
-| Alcance corpo a corpo | 3 blocos além do corpo |
-| Escala visual | 2× em todos os eixos |
+| Alcance corpo a corpo | 4,4 blocos a partir do centro (lâminas) e 3,7 (ganchos) |
+| Escala visual | 1,65× (cerca de 6 blocos até os chifres e 9 do focinho à ponta da cauda) |
 | Caixa de colisão | 3,6 × 5,375 blocos |
 
 Zasworder tem barra de vida, regenera **2 de vida por segundo**, não despawna por
@@ -439,16 +435,18 @@ distância ou no Pacífico e concede 750 de experiência. É imune a fogo, lava,
 poções, queda, cactos e ao dano das próprias habilidades.
 Ao ser golpeado, usa `minecraft:entity.wither.hurt` com **pitch 0,5**, uma oitava
 mais grave que o som original. Essa alteração é aplicada apenas ao som de dano.
-Na versão **0.0.14**, a altura da hitbox foi reduzida até o topo da cabeça do
-modelo em escala 2×: `(24 - (-11 - 8)) / 16 × 2 = 5,375` blocos.
+A cabeça, o pescoço e a cauda têm hitboxes próprias, que seguem a animação.
 O spawn egg de Zasworder está disponível na aba criativa.
 
-**Oxidação Primordial:** espadas de ferro, ouro e netherita que o atingem viram
-espadas enferrujadas novas. Outras ferramentas dessas matérias viram **Ferrugem**.
-Quando Zasworder causa dano, peças de armadura metálicas viram Ferrugem no próprio
-slot de equipamento, perdendo seus atributos de armadura. Itens metálicos jogados
-no mundo que tocam seu corpo também oxidam. Materiais não metálicos, como couro,
-madeira e diamante, são preservados. Metais em pilhas preservam a quantidade.
+**Oxidação Primordial:** cada golpe dele enferruja **uma** peça de metal da vítima em **um estágio**, e cada golpe corpo a corpo
+que o fere enferruja em um estágio a arma usada. A peça mostra "Enferrujando 1/3" e "2/3" na descrição; no **terceiro estágio**
+ela se perde: espadas viram Espadas Enferrujadas e o resto vira **Ferrugem**, no próprio slot. Golpes que não causam dano não
+enferrujam nada, e cada habilidade enferruja uma peça por vítima, não importa quantos cortes acertem. Itens metálicos jogados
+no mundo que tocam seu corpo oxidam de uma vez, com a quantidade preservada.
+
+Enferrujam o ferro, o ouro, a netherita, o cobre e, desde a 0.55.0, os metais do UCDM: **adamantita, cobalto, tungstênio,
+califórnio, nióbio e urânio** (minérios, blocos, lingotes, pepitas, pós, ferramentas, arcos e armaduras). **Titânio e platina não
+enferrujam**, nem couro, madeira, diamante, as peças de Sauron ou qualquer peça tratada com a Jóia da Ferrugem.
 
 A classificação usa os materiais das ferramentas/armaduras, uma lista de itens
 metálicos vanilla e as tags comuns de ferro, ouro, netherita e **cobre**. Lingotes,
@@ -462,26 +460,51 @@ depende de espaço livre na mochila.
 
 ### Habilidades
 
-As decisões são avaliadas a cada **0,5 segundo**, com 3 segundos iniciais de
-espera e 1,5 segundo de pausa global após cada habilidade. As chances abaixo
-são por avaliação elegível; as recargas começam no início da conjuração.
+As decisões são avaliadas a cada **0,5 segundo**, com 3 segundos iniciais de espera e 1,5 segundo de pausa após cada
+habilidade. As chances são por avaliação elegível; as recargas começam no início da conjuração. Cada habilidade e cada golpe tem
+animação própria, e o dano sai no instante em que a lâmina passa.
 
-| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
+| Habilidade | Condição e chance | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Teletransporte | Alvo a mais de 24 blocos, sem linha de visão ou com diferença de altura maior que 5; 65% | 8 s | Desce em no-clip por um portal de concreto preto e lã preta e emerge a cerca de 6 blocos à frente ou atrás do alvo, ao longo de 2 s. O chão original é restaurado. |
-| 2. Corte Primordial | Alvo a até 50 blocos; 12% | 30 s | Carrega por 3 s; causa 400 de dano num raio de 50 e emite um corte circular horizontal de 5 blocos de altura que remove blocos e fluidos. |
-| 3. Vício de Pavor | Alvo a até 60 blocos; 20% | 15 s | Após 1 s, força criaturas e jogadores num raio de 60 a olharem para ele por 4 s, com Lentidão IV e Fadiga III. A câmera dos jogadores é sincronizada no cliente. |
-| 4. Super Salto | Alvo entre 6 e 96 blocos; 30% | 10 s | Carrega por 1 s e salta em arco de até 24 blocos de elevação durante até 2 s. O impacto causa 80 de dano num raio de 6 e dispara 5 cortes aleatórios de alcance 14 e 8 de largura, causando 20 cada. |
-| 5. Corte de Ferrugem | Alvo a até 24 blocos; 45% | 5 s | Após 1 s, lança um corte horizontal ou vertical de 28 blocos de alcance, 8 de largura e 3 de espessura; causa 100 de dano, corta blocos e fluidos e deixa uma cicatriz de metal enferrujado no fim do corte. |
+| Teletransporte | Alvo a mais de 24 blocos, sem linha de visão ou com mais de 5 de altura de diferença; 65% | 8 s | Afunda num portal preto, surge a cerca de 6 blocos do alvo e já sai **cortando para cima**: 100 num corte em pé de 14 blocos, que joga a vítima para o alto. O chão é restaurado. |
+| Colheita de Ferrugem | 3 ou mais cicatrizes a até 10 blocos do alvo; 60% | 10 s | Crava as lâminas no chão: as cicatrizes de metal enferrujado a até 48 blocos brilham por 0,5 s e **explodem em lâminas**, 120 num raio de 2 (cada vítima uma vez). Quebrar as cicatrizes antes evita. |
+| Contra-Corte | Foi golpeado corpo a corpo há pouco, alvo a até 9 blocos; 40% | 12 s | Fica em guarda por 1,5 s. Quem bater corpo a corpo não causa dano e leva **200** de volta. Um **projétil** atravessa a guarda e o deixa **atordoado por 2 s**. |
+| Corte Primordial | Alvo a até 50 blocos; 12% | 30 s | Carrega por 3 s e solta um anel que se abre até 50 blocos em 1,25 s. Causa 400 **só onde passa, quando passa**, numa faixa entre 0,3 e 1 bloco acima dos pés dele: dá para **pular por cima** ou **se abaixar numa vala**. O terreno se abre junto com o anel, do centro para fora. |
+| Chuva de Cortes | Alvo a até 40 blocos; 20% | 13 s | **Seis ondas de cortes cruzados em 1,25 s**, lançadas ao mesmo tempo em **até 4 alvos**: 45 por corte. A mira de cada onda trava 0,15 s antes, então correr de lado desvia. |
+| Magnetismo Corrosivo | Alvo com metal, entre 6 e 24 blocos; 35% | 14 s | Por 2 s puxa todos num raio de 24 com força **proporcional às peças de metal** vestidas e nas mãos. Sem metal, nada acontece. Atrai também o metal caído no chão. |
+| Vício de Pavor | Alvo a até 60 blocos; 20% | 15 s | Força todos num raio de 60 a olharem para ele por 4 s, com Lentidão IV e Fadiga III. Um segundo depois, **avança num corte cruzado** sobre quem ficou preso: 150, e o **escudo bloqueia**. |
+| Super Salto | Alvo entre 6 e 96 blocos; 30% | 10 s | Salta em arco de até 24 blocos de altura; paredes no caminho não o interrompem mais. O impacto causa 80 num raio de 6 e solta 5 cortes de 14 blocos **em leque na direção do alvo** (20 cada). |
+| Corte de Ferrugem | Alvo a até 24 blocos; 45% | 6 s | Dois cortes de 28 × 8 × 3 blocos, um com cada lâmina (100 cada). A mira de cada um **trava 0,4 s antes** e uma **linha laranja no chão** mostra por onde ele vai passar. Deixam a cicatriz de metal enferrujado no fim. |
 
-Os cortes preservam bedrock e blocos indestrutíveis e são processados em lotes
-de 512 blocos por tick. Água e lava removidas pelo corte podem voltar a fluir
-pelas regras normais do mundo. Os portais preservam blocos indestrutíveis e
-blocos com inventários; após o uso, os blocos substituídos são restaurados.
-Movimentos de portal e salto são salvos com a entidade. A oxidação e os cortes
-são efeitos explícitos das habilidades, independentes de `mobGriefing`.
-Os portais agora cobrem uma área de **5 × 5 blocos** para acompanhar o corpo
-maior do Zasworder. Partículas e pontos de origem dos cortes acompanham a escala.
+**Segunda fase (40% de vida):** ele ruge, empurra quem está perto e a **ferrugem começa a descer pelo corpo dele**, da cabeça aos
+pés, em 16 etapas, até cobri-lo inteiro perto dos 8% de vida. Fica 20% mais rápido, as recargas andam 50% mais rápido e os cortes
+vêm em pares: o golpe comum usa as duas lâminas, o Corte de Ferrugem vira uma cruz, o Corte Primordial solta dois anéis e a Chuva
+de Cortes lança três cortes por alvo em cada onda. A fase só termina se ele se curar acima de 55%.
+
+**Golpes comuns (180):** varrida com uma das lâminas, tesoura com as duas e a rasgada com os ganchos, que puxa a vítima para baixo.
+
+Os cortes preservam bedrock e blocos indestrutíveis. Água e lava removidas pelo corte podem voltar a fluir pelas regras normais do
+mundo. Os portais (5 × 5 blocos) preservam blocos com inventários. Portal, salto e cicatrizes são salvos com a entidade. A oxidação
+e os cortes não dependem de `mobGriefing`.
+
+### Modelo e animações — versão 0.55.0
+
+São 121 caixas em 33 ossos, montadas no Blockbench pelo MCP; medidas e cores saíram da imagem: oito olhos que brilham no escuro,
+uma lâmina em cada braço de cima, um gancho em cada braço de baixo e uma fileira de 15 espinhos no meio das costas, azuis e roxos alternados.
+A ferrugem da segunda fase é uma camada desenhada por cima da textura. Tudo é gerado por `Recursos/zasworder/`
+(`modelo.py` → `pintura.py` → `construir_modelo.py` → `exportar_modelo.py`; `ferrugem.py` pinta o golem e o bloco).
+
+### Ferrugem, Jóia da Ferrugem e Bloco de Metal Enferrujado
+
+| Receita | Resultado |
+| --- | --- |
+| 9 Ferrugens | 1 Bloco de Metal Enferrujado (e de volta) |
+| 1 Ferrugem | 1 corante laranja |
+| 1 Ferrugem na fornalha ou no alto-forno | 1 pepita de ferro |
+| Jóia da Ferrugem cercada por 8 Blocos de Metal Enferrujado | 8 blocos de ferro |
+| Jóia da Ferrugem + qualquer arma, ferramenta ou armadura que enferruje | A mesma peça, limpa e **imune à ferrugem para sempre** |
+
+O **Bloco de Metal Enferrujado** ganhou textura nova: duas chapas rebitadas com a ferrugem descendo em degraus regulares.
 
 ### Visual dos cortes remotos — versão 0.0.3
 
@@ -491,7 +514,7 @@ curvatura suave, pontas afiladas, dois rastros curtos e uma marca que desaparece
 rapidamente no ar. A lâmina percorre visualmente o alcance em 4 ticks (0,2 s),
 e o efeito desaparece em 10 ticks (0,5 s). Cortes verticais e horizontais mantêm
 suas orientações. O Corte Primordial agora mostra uma lâmina circular que se
-expande até 50 blocos em 8 ticks, com o mesmo contorno contrastante.
+expande até 50 blocos (em 25 ticks desde a 0.55.0, junto com o dano), com o mesmo contorno contrastante.
 
 Na versão **0.0.20**, os cortes passaram a deixar uma **fenda dimensional nítida**
 no espaço: núcleo preto sólido envolto por borda branca e halo claro, legível
@@ -718,7 +741,42 @@ com uma tempestade de pétalas e pólen, além do crescimento de plantas que já
 
 ## Monochromatic — Guardião Elementar da Iluminação
 
-Invocado no fim do arco-íris (veja **Invocações — versão 0.17.0**), além do ovo na aba criativa e dos comandos:
+Refeito do zero na **0.56.0**, a partir da imagem de referência (`Recursos/monochromatic/referencia.png`): uma serpente de luz
+de cerca de 57 blocos, com placas brancas e creme, a crista de todas as cores ao longo das costas, a coroa dourada de paredes
+grossas (com pedras e pontas em degraus), duas mãos de garras negras, língua bifurcada e olhos totalmente amarelos, sem pupila.
+São 224 caixas em 47 ossos (a coroa tem o seu, para poder quebrar), montadas no Blockbench pelo MCP. **O modelo é reto**: quem o entorta são as animações. Parado, ele
+se ergue enrolado como uma naja, na pose da imagem; em voo se estica, e cada junta passa por onde o peito passou.
+
+| Arquivo em `Recursos/monochromatic` | O que faz |
+| --- | --- |
+| `medidas.json`, `modelo.py`, `camera.py`, `pintura.py` | Medidas ajustadas à imagem, ossos e caixas, a câmera calibrada por ela e a pintura de todas as faces, inclusive as que a imagem não mostra |
+| `animacoes.py` | As 19 animações, com o corpo dobrado gomo a gomo |
+| `construir_modelo.py` | Monta tudo num projeto novo do Blockbench (MCP, porta 3000) e salva `monochromatic.bbmodel` |
+| `exportar_modelo.py` | Leva o modelo ao jogo, com o brilho dos olhos e das pedras e a posição das mãos e das caixas de acerto em cada tique |
+
+| `estatua.py` | Transforma o próprio modelo, na pose da imagem, na Estátua Sem Cor de um bloco |
+| `espelho.py` | Desenha os espelhos de luz do Prisma Vivo |
+
+### Invocação: a Estátua Sem Cor — versão 0.57.0
+
+A estátua é ele mesmo em miniatura, talhado em pedra na pose da imagem de referência, com os olhos e as pedras da coroa em
+califórnio, sobre uma base de pedra lisa (textura do Minecraft) cravejada de pepitas. Ocupa exatamente **1 bloco** e olha para quem a coloca.
+
+| Receita | |
+| --- | --- |
+| Pepita de Califórnio · Pedra · Pepita de Califórnio | |
+| Pedra · Pedra · Pedra | → 1 Estátua Sem Cor |
+| Pepita de Califórnio · Pedra · Pepita de Califórnio | |
+
+1. Pinte-a com os sete corantes, em qualquer ordem: **vermelho, laranja, amarelo, verde, azul-claro, azul e roxo**. Cada um colore
+   as suas cristas e toca uma nota mais alta. Com a mão vazia, ela diz quais faltam.
+2. No sétimo, a pedra racha por 3 s, com luz das sete cores saindo pelas rachaduras. Daí em diante não dá mais para quebrá-la.
+3. A pedra se desfaz e ele está lá dentro, do tamanho e na pose da estátua: treme, cresce girando e grita (4,5 s, sem poder ser ferido).
+
+A última cor só é aceita se não houver outro Monochromatic a até 160 blocos e se couber o peito dele ali (4 × 7 blocos livres).
+O arco-íris e o Pedestal Prismático, com a opção `rainbow_chance`, saíram do mod.
+
+Também dá para usar o ovo da aba criativa e os comandos:
 
 ```mcfunction
 /give @s ucdm:monochromatic_spawn_egg
@@ -735,9 +793,9 @@ Invocado no fim do arco-íris (veja **Invocações — versão 0.17.0**), além 
 | Velocidade | 0,5 |
 | Resistência à repulsão | 1 |
 | Rastreamento | 512 blocos |
-| Alcance corpo a corpo | 3 blocos além do corpo |
+| Alcance corpo a corpo | 3 blocos além do peito |
 | Escala visual | 3× |
-| Caixa de colisão | 4,5 × 13,5 blocos |
+| Caixa de colisão | 4 × 7 blocos no peito, mais 11 caixas de acerto da cabeça à ponta da cauda e uma na coroa, enquanto ela está acesa |
 
 Monochromatic voa sem gravidade, com o corpo voltado para o deslocamento, e
 seleciona naturalmente **jogadores e monstros hostis**, incluindo outros chefes.
@@ -746,7 +804,7 @@ Tem barra de vida, não despawna por distância ou no Pacífico e concede 4.000 
 experiência. Seu som de golpe é `minecraft:entity.wither.hurt`, com pitch 0,5.
 
 É imune a fogo, explosões, poções, queda, cactos, às próprias habilidades e ao
-dano causado por mobs. Abre passagens locais quando bloqueado por pelo menos
+dano causado por criaturas comuns. Abre passagens locais quando bloqueado por pelo menos
 3 segundos, com limite de 8 blocos por 0,5 segundo, preservando bedrock, blocos
 indestrutíveis e o solo abaixo do plano entre os pés dele e do alvo.
 
@@ -755,43 +813,80 @@ indestrutíveis e o solo abaixo do plano entre os pés dele e do alvo.
 - **Regeneração Avançada:** 60 de vida por segundo, três vezes o valor de Gaia.
 - **Regeneração Solar:** sob céu aberto durante o dia, sem chuva, cura **300 de
   vida por segundo** (5× a taxa avançada). A verificação de céu é feita acima do corpo.
+  Um golpe que tire pelo menos **1% da vida dele** (130) apaga essa cura por **3 s**; a avançada continua.
 - **Absorção de Feixes:** energia recebida cura pelo valor bruto do feixe, limitada
   à vida máxima. Inclui o laser de Gaia, os feixes dourados de Penasyd, feixes de guardiões vanilla e fontes na
   tag de tipos de dano `ucdm:energy_beams` (incluindo o sonic boom do Warden).
   Mods/datapacks podem estender essa tag para suas próprias fontes de feixe.
-- **Supremacia:** os bosses do UCDM nunca o selecionam como inimigo. Tentativas
-  de atribuí-lo como alvo de mobs são canceladas no próprio evento de seleção.
-  Alvos e memórias de ataque de mobs vanilla/modificados são removidos antes e depois
-  de seus ticks, e o dano de mobs é bloqueado. Mobs que sobrevivem aos ataques de
-  Monochromatic recebem **10 segundos de fuga forçada**, sem retaliação; isso
-  também prevalece sobre o controle da Canção da Natureza. Jogadores podem enfrentá-lo.
+- **Supremacia:** as criaturas comuns e os chefes sem categoria nunca o selecionam como inimigo. Tentativas
+  de atribuí-lo como alvo são canceladas no próprio evento de seleção, alvos e memórias de ataque são removidos
+  antes e depois de cada tique e o dano dessas criaturas é bloqueado. As que sobrevivem aos ataques dele recebem
+  **10 segundos de fuga forçada**, sem retaliação. **Demônios, Anciãos, Anomalias, Guardiões e Sentinelas não são
+  afetados** (0.57.0): escolhem-no como alvo, ferem-no e não fogem. As habilidades dele, por sua vez, poupam os
+  outros Guardiões Elementares, a menos que o ataquem.
+
+### Golpes — versão 0.56.0
+
+Cada golpe causa o dano corpo a corpo no instante em que a animação acerta, e não mais ao encostar:
+
+| Golpe | Acerta em | Efeito |
+| --- | --- | --- |
+| Bote | 0,45 s | A cabeça dispara para a frente e morde o alvo. |
+| Coroada | 0,5 s | Desce a coroa no chão à frente: quem estiver a até 3,5 blocos do impacto é atingido. |
+| Rabada | 0,75 s | A cauda varre em volta: atinge e arremessa todos a até 13 blocos. Preferida quando há mais de um inimigo perto ou o alvo está atrás dele. |
+
+Ele não gira mais no lugar de uma vez: vira até 14° por tique, e a cabeça acompanha a altura do alvo. Cada habilidade tem
+animação própria, com o efeito no momento certo dela: enrola-se numa bola que estoura na Explosão Solar, estica-se em cada
+investida da Velocidade da Luz, ergue o meteoro com as duas mãos.
 
 ### Habilidades e condições
 
 As decisões são avaliadas a cada 0,5 segundo. Há 3 segundos iniciais de espera e
 1 segundo de pausa global após a conjuração. As chances são por avaliação
-elegível; recargas começam no início do ataque.
+elegível; recargas começam no início do ataque. Tabela da versão **0.57.0**.
 
 | Prioridade / habilidade | Condição e chance | Recarga | Efeito |
 | --- | --- | --- | --- |
-| 1. Teletransporte Atemporal | Alvo a mais de 40 blocos ou inacessível; 35% | 9 s | Sucção em um buraco branco, azul e dourado por 0,5 s, reaparecendo em posição livre a cerca de 8 blocos à frente/atrás do alvo. |
-| 2. Velocidade da Luz | Alvo a mais de 20 blocos ou usando elytra; 70% | 8 s | Após 0,5 s, persegue por 4 s a 8–12 blocos/tick, antecipando movimento horizontal e emitindo luz branca, azul-clara e dourada. |
-| 3. Escudo Térmico | Céu aberto durante o dia por pelo menos 3 s; 20% | 20 s | Após 1 s, recebe contorno vermelho e imunidade total a dano por 5 s. |
-| 4. Explosão Solar | Alvo a até 20 blocos; 30% | 15 s | Carrega por 2 s e expande uma aura dourada esférica, causando 1.500 de dano num raio de 20, incendiando vítimas por 10 s e quebrando o terreno em todos os eixos. |
-| 5. Meteoro Estelar | Alvo a até 128 blocos; 15% | 40 s | Carrega por 4 s e invoca um meteoro de glowstone de **12 × 12 blocos**, vindo de até 64 blocos de altura. O impacto causa **2.000 de dano num raio de 32**, incêndio de 12 s, destruição esférica e depósitos de luz. |
-| 6. Cegueira | Alvo a até 60 blocos; 20% | 15 s | Após 1 s, brilha por 5 s. Criaturas não imunes que olham diretamente para ele a até 60 blocos recebem cegueira por 3 s, renovada enquanto olham. Paredes e olhar para longe evitam o efeito. |
-| 7. Raio Cromático | Alvo a até 128 blocos; 50% | 9 s | Após 1 s, dispara pelos dois braços um largo feixe RGB por 4 s, mudando de cor continuamente. Causa **100 de dano por tick** ignorando quadros de invulnerabilidade, contado uma única vez mesmo se ambos os raios acertarem a mesma vítima. |
+| Coroa do Meio-Dia | Uma vez, com 25% da vida | — | Veja abaixo. |
+| Graça do Líder | Uma vez, com 50% da vida | — | Veja abaixo. |
+| Teletransporte Atemporal | Alvo a mais de 40 blocos ou inacessível; 35% | 9 s | Sucção em um buraco branco, azul e dourado por 0,5 s, reaparecendo perto do alvo. Ele só começa depois de achar um lugar livre (procura em volta do alvo, cada vez mais longe e mais alto), então a animação não termina mais no mesmo lugar. |
+| Velocidade da Luz | Alvo a mais de 20 blocos ou usando elytra; 70% | 8 s | **Três investidas separadas.** Em cada uma, uma linha de luz mostra o caminho por 0,6 s e só então ele o percorre, em 0,4 s, atravessando o alvo e parando uns 10 blocos depois. Fere uma vez por investida quem estiver no caminho. |
+| Mundo Monocromático | Abaixo de 80% da vida, jogador a até 60 blocos; 20% | 80 s | Veja abaixo. |
+| Prisma Vivo | Alvo a até 48 blocos; 25% | 30 s | Veja abaixo. |
+| Escudo Térmico | Céu aberto durante o dia por pelo menos 3 s; 20% | 20 s | Após 1 s, recebe contorno vermelho e imunidade total por 5 s, **devolvendo 25% do dano** a quem o golpeia. Meio segundo debaixo de um teto **quebra o escudo**. |
+| Explosão Solar | Alvo a até 14 blocos; 30% | 15 s | Carrega por 2 s e expande uma aura dourada, causando 1.500 num raio de **12** (era 20), incendiando por 10 s e quebrando o terreno. **Quem está atrás de uma parede não é atingido.** |
+| Meteoro Estelar | Alvo a até 128 blocos; 15% | 40 s | O chão é marcado **3 s antes** da queda, com um anel que se fecha até o centro. Meteoro de glowstone de 12 × 12 blocos, raio de **16** (era 32): **2.000 a até 4 blocos do centro, caindo até 500 na borda**, incêndio de 12 s e depósitos de luz. |
+| Cegueira | Alvo a até 60 blocos; 20% | 15 s | Após 1 s, brilha por 5 s. Criaturas não imunes que olham diretamente para ele a até 60 blocos recebem cegueira por 3 s, renovada enquanto olham. Paredes e olhar para longe evitam o efeito. |
+| Raio Cromático | Alvo a até 128 blocos; 50% | 9 s | Após 1 s, dispara pelos dois braços um largo feixe RGB por 4 s, de **100 por tique**. O raio **persegue com atraso**: mira onde os olhos do alvo estavam 0,75 s antes. Quem continua andando não é atingido. |
 
-Os braços são mantidos numa pose conectada e voltada para a frente durante o
-Raio Cromático. A origem visual é capturada na matriz real das mãos e o destino
-acompanha os olhos do alvo por quadro, usando a infraestrutura de feixes de Gaia.
-O raio quebra até 32 blocos por braço/pulso e preserva bedrock e blocos
-indestrutíveis. Explosões e meteoros processam a destruição em lotes de até
-1.024 blocos por tick, com filas salvas em NBT. Um meteoro não aplica dano de
+**Prisma Vivo.** Três espelhos de luz sólida surgem em volta do alvo, e o raio dele vai das mãos ao primeiro, de um ao outro e do
+último para onde o alvo estava 0,75 s antes, nas sete cores, por 4 s. Fere **60 por tique**. Duas formas de escapar: quebrar os
+espelhos (60 de vida cada; sem nenhum, o raio acaba) ou deixá-lo entre você e o último espelho: o raio **volta contra ele e o fere
+uma única vez, em 650**, e o prisma se desfaz. Paredes seguram o raio, que não quebra blocos.
+
+**Graça do Líder.** Ecos de luz de **Gaia, Pyrotitan, Electronite e Aerocolossus** aparecem um a um (a cada 1,25 s). Cada um marca o
+chão onde o alvo está, dá um único golpe do original 1,3 s depois e some: a mordida de Gaia, o Martelo Sísmico, sete raios
+da Descarga Brutal e uma passada das Asas de Aço. O dano é o da habilidade original no `ucdm-bosses.toml`.
+
+**Mundo Monocromático.** A tela dos jogadores a até 96 blocos perde a cor; só ele continua colorido. Cada golpe nele devolve **uma cor**
+a quem bateu (no máximo uma a cada 0,4 s), com uma nota mais alta e a cor voltando ao mundo. São **20 s** para devolver as sete. Quem não
+consegue leva um clarão de **600** e 4 s de cegueira. O mostrador no topo da tela conta as cores e o tempo.
+
+**Coroa do Meio-Dia.** O céu corre até o meio-dia e a coroa acende como um sol. A cada 0,6 s caem duas **lanças de luz** (350, raio de 2)
+perto de cada jogador a até 64 blocos, com a sombra no chão 1,5 s antes; um teto protege. A coroa vira um alvo próprio: **800 de
+dano** nela a quebram, o sol se apaga (o céu corre até a meia-noite), as lanças param e ele fica **5 s atordoado**. A coroa não volta.
+Se já for dia, a hora não muda ao acender. Isso altera a hora do mundo para todos.
+
+A origem visual dos raios é a ponta das garras do modelo e o fim é o que o servidor calculou.
+O Raio Cromático quebra até 32 blocos por braço/pulso no caminho até a mira, para no primeiro
+bloco depois dela e preserva bedrock e blocos indestrutíveis. Explosões e meteoros processam a
+destruição em lotes de até 512 blocos por tique, com filas salvas em NBT; só um bloco em cada 24
+solta partículas e som e os vizinhos só são avisados onde algo pode escorrer ou cair, porque fazer
+isso com todos era o que travava o jogo. Um meteoro não aplica dano de
 impacto duas vezes após salvar/carregar.
 
 Os depósitos do meteoro usam **70% glowstone, 20% lanternas do mar, 5% tochas e
-5% lamparinas**, em até 160 colunas distintas. A decoração ocorre após terminar
+5% lamparinas**, em até 60 colunas distintas. A decoração ocorre após terminar
 a quebra dos blocos, sem substituir bedrock. Esses efeitos de terreno são
 explícitos e independentes de `mobGriefing`.
 
@@ -851,8 +946,7 @@ fumaça e chiados. Quem entra fica lento e pega fogo; criaturas imunes a fogo, c
 tem item nem drop. As texturas animadas são a lava do Minecraft (asset da Mojang) repintada de dourado por
 `Recursos/penasyd_forja/texturas.py`.
 
-A resposta é validada no servidor, só pode ser usada uma vez e expira em **5 minutos**. Os desafios de Penasyd e
-Zasworder são mutuamente exclusivos; abrir um substitui a autorização do outro. O movimento de emergência de
+A resposta é validada no servidor, só pode ser usada uma vez e expira em **5 minutos**. O movimento de emergência de
 Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
@@ -4042,12 +4136,12 @@ Três chefes que só vinham pelo ovo agora têm uma invocação própria no modo
   onde ele toca o chão gasta o arco-íris e faz surgir um **Pedestal Prismático**: branco, com anéis das sete
   cores, iluminado e **indestrutível**. Tocá-lo explode o pedestal em cores e faz Monochromatic descer num clarão.
   Os arco-íris sobrevivem a um reinício do servidor. Configurável: `monochromatic.summoning.rainbow_chance`
-  (padrão 0.3).
+  (padrão 0.3). *(Substituído na 0.57.0 pela Estátua Sem Cor; o arco-íris, o pedestal e a opção saíram.)*
 
 Cada invocação tem títulos, falas no chat, partículas e sons próprios. As entradas do banco de dados do
-supercomputador, as páginas do Bestiário Torto e o JEI (informações do livro e do pedestal) explicam como chamar
+supercomputador, as páginas do Bestiário Torto e o JEI (informações do livro) explicam como chamar
 cada um. As texturas novas saem de `Recursos/invocacoes/gerar_texturas.py`: o Livro Proibido é o livro do Minecraft
-(textura da Mojang) recolorido, e o pedestal é desenhado do zero.
+(textura da Mojang) recolorido.
 
 ## Ore Update V — versão 0.16.0
 
@@ -5565,9 +5659,8 @@ essa ele pode revidar.
 - **Caverna de Mothok:** chão só de Areia de Mothok, paredes só de Pedra de Mothok; os blocos refinados
   ficam só nas ruínas.
 - **Golpe Glacial de Vankyu:** veja a tabela de habilidades de Vankyu.
-- **Zasworder emerge do portal:** invocado pelo ritual, ele não aparece mais do nada: um **portal
-  sombrio** se abre no chão e ele **sobe lentamente** de dentro dele em 4 s (intocável enquanto sobe),
-  com fumaça e partículas de portal, e o portal se fecha quando ele termina de sair.
+- **Zasworder emerge:** invocado pelo ritual, ele não aparece mais do nada. Era por um portal no chão;
+  desde a 0.55.0 ele sai de dentro do Golem de Ferro enferrujado, em 4 s, intocável enquanto sai.
 - **Penasyd:** textura refinada (estratos de areia, granulação e pontinhos de ouro; membros de carvão
   polido); **lança de ouro remodelada** (pomo de rubi, haste com anéis e empunhadura de couro, colar com
   gema, guarda alada e lâmina em folha com nervura) com textura nova; **animações para todas as
@@ -5733,16 +5826,14 @@ Os arquivos originais estão em `Recursos/`:
 - `misanimation.java`: as animações antigas dele (fora do mod).
 - `MadeInSauronEgg.json` e `mis_egg.png`: modelo e textura do antigo ovo (fora do mod desde a 0.19.0).
 - `MadeInSauron.ogg`: som ambiente do chefe, registrado como `ucdm:made_in_sauron_ambient`.
-- `Zasworder.java`, `Zasworder.png` e `zasworderanimations.java`: modelo, textura
-  e animações idle, walk, run e attack do novo chefe.
+- `zasworder/`: modelo, texturas, ferrugem, animações e exportador do Zasworder, refeitos na 0.55.0; `antigo/` guarda o modelo da 0.54.0 (fora do mod).
 - `zasworder.ogg`: som ambiente do Zasworder, registrado como `ucdm:zasworder_ambient`.
 - `gaia/`: modelo, textura, animações e exportador da Gaia desde a 0.47.0.
 - `MaterNaturaGaia.java`, `Mater_Natura_Gaia.png`, `mater_natura_gaia_wood.png`, `mater_natura_gaia_glow.png` e
   `gaiaanimation.java`: modelo antigo da Gaia (fora do mod desde a 0.47.0).
 - `gaia_song.ogg`: Canção da Natureza, registrada como `ucdm:gaia_song` e
   reproduzida por streaming com pitch 0,65.
-- `Monochromatic.java`, `Monochromatic.png` e `monochromaticanimation.java`:
-  modelo, textura e animações idle, fly e attack do Guardião da Iluminação.
+- `monochromatic/`: modelo, texturas, animações e exportador do Monochromatic, refeitos na 0.56.0, mais a Estátua Sem Cor e os espelhos de luz (0.57.0); `antigo/` guarda o modelo da 0.55.0 (fora do mod).
 - `Penasyd.java`, `Penasyd.png` e `Penasydanimation.java`: modelo, textura e
   animações antigas do Demônio da Areia Dourada, guardados mas sem uso desde a 0.53.0 (veja `Recursos/penasyd`).
 - `gold_spear.png`: textura das lanças douradas. Desde a 0.0.56 o modelo é feito à mão em
@@ -5782,9 +5873,10 @@ expiração, dano da trovoada, alcance de 16 blocos do tremor, espaçamento das 
 de fogo, salto com deslocamento vertical/horizontal e impacto de 500, preservação
 da bedrock e depósitos de meteoros predominantemente de magma, sem lava.
 Também verificam atributos e oxidação do Zasworder, transformação na água após
-10 segundos, ritual de cinco cortes, confirmação única, IA contra criaturas e
-outros chefes, cortes de blocos/fluidos, portais com restauração do terreno,
-pavor com expiração e Super Salto.
+10 segundos, o ritual do golem na chuva, IA contra criaturas e outros chefes, cortes de
+blocos/fluidos, portais com restauração do terreno, pavor com expiração, Super Salto (também
+com parede no caminho), o anel que se pula ou se evita na vala, Chuva de Cortes, Colheita,
+Contra-Corte, Magnetismo, a segunda fase e a imunidade à ferrugem.
 Os testes de Gaia cobrem atributos acima dos limites vanilla, vulnerabilidade
 ao fogo, escudo, regeneração ultra estacionária, revelação e persistência do
 agressor, laser bloqueado por bedrock, bomba floral sem dano a animais, voo
@@ -5807,10 +5899,11 @@ As verificações de perseguição cobrem visão e manutenção de alvo além de
 blocos, paredes e limite de 512, avanço real dos três bosses em direção a um
 jogador a centenas de blocos, etapas locais de navegação e liberação dos tickets
 temporários de atividade.
-Monochromatic também é verificado quanto a atributos reais de 13.000/80,
-imunidades, absorção de energia, regeneração solar, Supremacia/fuga, voo e
-teletransporte, raio dos dois braços com dano único, explosão solar, cegueira
-direcional e impacto estelar com os quatro materiais luminosos.
+Monochromatic também é verificado quanto a atributos reais de 13.000/80, caixas de acerto da cabeça à cauda, dano no instante do golpe,
+imunidades, absorção de energia, regeneração solar e sua pausa, Supremacia e quem está fora dela, investidas e
+teletransporte, raio dos dois braços com dano único e atrasado, explosão solar e abrigo, cegueira
+direcional, impacto estelar no centro e na borda, Prisma Vivo e ricochete único, espelhos quebrados, os quatro ecos,
+Mundo Monocromático, Coroa do Meio-Dia, escudo na sombra e a Estátua Sem Cor.
 A estrutura vazia dos testes é gerada por `generateTestStructure`.
 Desde a 0.0.56, `MonsterUpdateGameTests` verifica os atributos e a área de surgimento das cinco
 criaturas, as comidas (sementes e carne crua), o roubo de vida da Chupacabra e da adaga (e os números

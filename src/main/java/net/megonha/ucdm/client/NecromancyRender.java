@@ -104,7 +104,7 @@ public final class NecromancyRender {
         return null;
     }
     /** Swallows what is not drawn (glints, untextured layers). */
-    private static final VertexConsumer NOTHING = new VertexConsumer() {
+    static final VertexConsumer NOTHING = new VertexConsumer() {
         @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
         @Override public VertexConsumer setColor(int red, int green, int blue, int alpha) { return this; }
         @Override public VertexConsumer setUv(float u, float v) { return this; }

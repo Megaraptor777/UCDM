@@ -77,6 +77,8 @@ public class UcdmJeiPlugin implements IModPlugin {
         // Where the new ores are found and what the crusher is for.
         info(registration, List.of(new ItemStack(Materials.MEGANIUM_ORE.get()), new ItemStack(Materials.DEEPSLATE_MEGANIUM_ORE.get())),
                 Component.translatable("jei.ucdm.info.meganium_ore"));
+        info(registration, new ItemStack(UCDM.RUST_GEM.get()), Component.translatable("tooltip.ucdm.rust_gem"));
+        info(registration, new ItemStack(UCDM.RUSTED_SWORD.get()), Component.translatable("database.ucdm.zasworder.origin"));
         info(registration, new ItemStack(Materials.ADAMANTITE_ORE.get()), Component.translatable("jei.ucdm.info.adamantite_ore"));
         info(registration, new ItemStack(Materials.PLATINUM_ORE.get()), Component.translatable("jei.ucdm.info.platinum_ore"));
         info(registration, new ItemStack(Materials.TITANIUM_ORE.get()), Component.translatable("jei.ucdm.info.titanium_ore"));
@@ -85,7 +87,7 @@ public class UcdmJeiPlugin implements IModPlugin {
                 Component.translatable("jei.ucdm.info.uranium_ore"));
         info(registration, new ItemStack(Materials.LIGHTNING_SHARD.get()), Component.translatable("jei.ucdm.info.lightning_shard"));
         info(registration, new ItemStack(net.megonha.ucdm.ritual.Summons.FORBIDDEN_BOOK.get()), Component.translatable("jei.ucdm.info.forbidden_book"));
-        info(registration, new ItemStack(net.megonha.ucdm.ritual.Summons.PRISMATIC_PEDESTAL_ITEM.get()), Component.translatable("jei.ucdm.info.prismatic_pedestal"));
+        info(registration, new ItemStack(net.megonha.ucdm.ritual.Summons.COLORLESS_STATUE_ITEM.get()), Component.translatable("jei.ucdm.info.colorless_statue"));
         info(registration, new ItemStack(TechContent.NUCLEAR_GENERATOR_ITEM.get()), Component.translatable("jei.ucdm.info.nuclear_generator",
                 EnergyBuffer.format(GeneratorBlockEntity.NUCLEAR_RATE)));
         info(registration, new ItemStack(TechContent.REACTOR_ITEM.get()), Component.translatable("jei.ucdm.info.megalomania_reactor",

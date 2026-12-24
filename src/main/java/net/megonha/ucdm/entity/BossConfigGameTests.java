@@ -69,12 +69,12 @@ public class BossConfigGameTests {
             fireball.getPersistentData().putBoolean("SauronSkill", true);
             cow.hurt(level.damageSources().fireball(fireball, sauron), 6);
             helper.assertTrue(cow.getHealth() == 9983, "Fireball contact must use configured damage");
-            cow.invulnerableTime = 0; zasworder.primordial(level);
+            cow.invulnerableTime = 0; zasworder.primordial(level); for (int i = 0; i < 10; i++) zasworder.tickRings(level);
             helper.assertTrue(cow.getHealth() == 9966, "Primordial Slash must use configured damage");
             BossTargeting.revealAggressor(gaia, gaia.damageSources().mobAttack(cow));
             var bomb = helper.spawn(UCDM.FLORAL_BOMB.get(), new BlockPos(44, 2, 32)); bomb.setOwner(gaia); bomb.impact(level);
             helper.assertTrue(cow.getHealth() == 9949, "Floral Bomb must use configured damage");
-            mono.solarExplosion(level); helper.assertTrue(cow.getHealth() == 9932, "Solar Explosion must use configured damage");
+            mono.setPos(cow.position().add(6, 0, 0)); mono.solarExplosion(level); helper.assertTrue(cow.getHealth() == 9932, "Solar Explosion must use configured damage");
             penasyd.goldenBeam(level, cow); helper.assertTrue(cow.getHealth() == 9915, "Four golden beams must apply the configured combined damage once");
             helper.succeed();
         } finally {
@@ -102,7 +102,8 @@ public class BossConfigGameTests {
             helper.assertTrue(PrimordialOxidation.convert(sword) == sword, "Disabling oxidation must preserve metal equipment");
             var mono = helper.spawn(UCDM.MONOCHROMATIC.get(), new BlockPos(32, 2, 32)); mono.setNoAi(true); mono.setHealth(5000);
             var sauron = helper.spawn(UCDM.SAURON.get(), new BlockPos(36, 2, 32)); sauron.setNoAi(true);
-            helper.assertTrue(BossTargeting.validVictim(sauron, mono), "Disabling Supremacy must allow mobs to target Monochromatic");
+            var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(40, 2, 32)); zombie.setNoAi(true);
+            helper.assertTrue(BossTargeting.validVictim(zombie, mono), "Disabling Supremacy must allow mobs to target Monochromatic");
             mono.hurt(EnergyBeams.source(sauron), 100);
             helper.assertTrue(mono.getHealth() < 5000, "Disabling absorption and Supremacy must let beams hurt Monochromatic");
             var penasyd = helper.spawn(UCDM.PENASYD.get(), new BlockPos(44, 2, 32)); penasyd.setNoAi(true); penasyd.setHealth(500);

@@ -26,98 +26,6 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
-// Keep the supplied Blockbench exports as the source of truth, adapting their API to 1.21.1.
-def importedSources = layout.buildDirectory.dir('generated/sources/blockbench')
-def zasworderExport = layout.projectDirectory.file('Recursos/Zasworder.java')
-def zasworderAnimationExport = layout.projectDirectory.file('Recursos/zasworderanimations.java')
-def monochromaticExport = layout.projectDirectory.file('Recursos/Monochromatic.java')
-def monochromaticAnimationExport = layout.projectDirectory.file('Recursos/monochromaticanimation.java')
-def importBlockbench = tasks.register('importBlockbench') {
-    inputs.files('Recursos/Zasworder.java', 'Recursos/zasworderanimations.java')
-    inputs.files('Recursos/Monochromatic.java', 'Recursos/monochromaticanimation.java')
-    outputs.dir(importedSources)
-    doLast {
-        def destination = importedSources.get().dir('net/megonha/ucdm/client').asFile
-        destination.deleteDir()   // start clean, so a model that moved to src/main/java is never generated twice
-        destination.mkdirs()
-        // Made In Sauron's model and animations now live in src/main/java (regrouped skeleton, one animation per skill).
-        def zasworder = zasworderExport.asFile.getText('UTF-8')
-                .replace('Zasworder<T extends Entity> extends EntityModel<T>', 'ZasworderModel extends HierarchicalModel<ZasworderEntity>')
-                .replace('public Zasworder(', 'public ZasworderModel(')
-                .replace('new ResourceLocation("modid", "zasworder")', 'ResourceLocation.fromNamespaceAndPath("ucdm", "zasworder")')
-                .replace('private final ModelPart head;', 'private final ModelPart root;\n\tprivate final ModelPart head;')
-                .replace('this.head =', 'this.root = root;\n\t\tthis.head =')
-        zasworder = zasworder.substring(0, zasworder.indexOf('\t@Override')) + '''
-    @Override public ModelPart root() { return root; }
-    @Override public void setupAnim(ZasworderEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        root.getAllParts().forEach(ModelPart::resetPose);
-        animate(entity.idleAnimation, ZasworderAnimation.IDLE, ageInTicks);
-        animateWalk(limbSwingAmount > 0.25F ? ZasworderAnimation.RUN : ZasworderAnimation.WALK, limbSwing, limbSwingAmount, 2F, 2.5F);
-        animate(entity.attackAnimation, ZasworderAnimation.ATTACK, ageInTicks);
-        animate(entity.deathAnimation, net.megonha.ucdm.client.BossDeathAnimation.DEATH, ageInTicks);
-        head.yRot += netHeadYaw * ((float) Math.PI / 180F);
-        head.xRot += headPitch * ((float) Math.PI / 180F);
-    }
-}
-'''
-        new File(destination, 'ZasworderModel.java').setText('''package net.megonha.ucdm.client;
-import net.megonha.ucdm.entity.ZasworderEntity;
-import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.*;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-''' + zasworder, 'UTF-8')
-        def zasworderAnimations = zasworderAnimationExport.asFile.getText('UTF-8')
-                .replace('zasworder.idle', 'IDLE').replace('zasworder.walk', 'WALK')
-                .replace('zasworder.run', 'RUN').replace('zasworder.attack', 'ATTACK')
-        new File(destination, 'ZasworderAnimation.java').setText('package net.megonha.ucdm.client;\nimport net.minecraft.client.animation.*;\n' + zasworderAnimations, 'UTF-8')
-        // Mater Natura Gaia's model and animations now come from Recursos/gaia, as a Blockbench json.
-        def mono = monochromaticExport.asFile.getText('UTF-8')
-                .replace('Monochromatic<T extends Entity> extends EntityModel<T>', 'MonochromaticModel extends HierarchicalModel<MonochromaticEntity>')
-                .replace('public Monochromatic(', 'public MonochromaticModel(')
-                .replace('new ResourceLocation("modid", "monochromatic")', 'ResourceLocation.fromNamespaceAndPath("ucdm", "monochromatic")')
-                .replace('private final ModelPart monochromatic;', 'private final ModelPart root;\n\tprivate final ModelPart monochromatic;')
-                .replace('this.monochromatic =', 'this.root = root;\n\t\tthis.monochromatic =')
-        mono = mono.substring(0, mono.indexOf('\t@Override')) + '''
-    @Override public ModelPart root() { return root; }
-    @Override public void setupAnim(MonochromaticEntity entity, float limbSwing, float limbSwingAmount, float age, float yaw, float pitch) {
-        root.getAllParts().forEach(ModelPart::resetPose);
-        animate(entity.flyAnimation, MonochromaticAnimation.FLY, age);
-        if (!entity.isCastingBeam()) animate(entity.attackAnimation, MonochromaticAnimation.ATTACK, age);
-        else { arm1.resetPose(); arm2.resetPose(); }
-        animate(entity.deathAnimation, net.megonha.ucdm.client.BossDeathAnimation.DEATH, age);
-        head.yRot += net.minecraft.util.Mth.clamp(yaw, -35, 35) * ((float) Math.PI / 180F);
-        head.xRot += net.minecraft.util.Mth.clamp(pitch, -15, 15) * ((float) Math.PI / 180F);
-    }
-    public net.minecraft.world.phys.Vec3 armEmitterModelPosition(boolean right) {
-        com.mojang.blaze3d.vertex.PoseStack pose = new com.mojang.blaze3d.vertex.PoseStack();
-        root.translateAndRotate(pose); monochromatic.translateAndRotate(pose);
-        ModelPart arm = right ? arm2 : arm1;
-        arm.translateAndRotate(pose); arm.getChild(right ? "cube_r6" : "cube_r2").translateAndRotate(pose);
-        var point = net.megonha.ucdm.entity.MonochromaticArmGeometry.fingerPoint(right);
-        org.joml.Vector3f value = new org.joml.Vector3f((float) point.x / 16, (float) point.y / 16, (float) point.z / 16);
-        pose.last().pose().transformPosition(value);
-        return new net.minecraft.world.phys.Vec3(value.x, value.y, value.z);
-    }
-}
-'''
-        new File(destination, 'MonochromaticModel.java').setText('''package net.megonha.ucdm.client;
-import net.megonha.ucdm.entity.MonochromaticEntity;
-import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.*;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
-''' + mono, 'UTF-8')
-        def monoAnimations = monochromaticAnimationExport.asFile.getText('UTF-8')
-                .replace('AnimationDefinition idle =', 'AnimationDefinition IDLE =').replace('AnimationDefinition fly =', 'AnimationDefinition FLY =')
-                .replace('AnimationDefinition attack =', 'AnimationDefinition ATTACK =')
-        new File(destination, 'MonochromaticAnimation.java').setText('package net.megonha.ucdm.client;\nimport net.minecraft.client.animation.*;\n' + monoAnimations, 'UTF-8')
-        // Penasyd's model and animations now come from Recursos/penasyd, as a Blockbench json.
-        // The golden spear's model now lives in src/main/java (GoldSpearModel, remodelled by hand).
-    }
-}
-sourceSets.main.java.srcDir(importedSources)
-tasks.named('compileJava').configure { dependsOn(importBlockbench) }
 tasks.named('processResources').configure {
     // Penasyd: the model's texture and its glowing eyes (Recursos/penasyd/exportar_modelo.py)
     from('Recursos/penasyd') {
@@ -154,11 +62,13 @@ tasks.named('processResources').configure {
         include 'vankyu_ambient*.ogg', 'vankyu_hurt*.ogg'
         into 'assets/ucdm/sounds'
     }
-    from('Recursos') {
-        include 'Monochromatic.png'
+    // Monochromatic: the model's texture and its glowing eyes and gems (Recursos/monochromatic/exportar_modelo.py)
+    from('Recursos/monochromatic') {
+        include 'monochromatic.png', 'monochromatic_glow.png'
         into 'assets/ucdm/textures/entity'
-        rename { 'monochromatic.png' }
     }
+    from('Recursos/monochromatic') { include 'colorless_statue.png'; into 'assets/ucdm/textures/block' }
+    from('Recursos/monochromatic') { include 'light_mirror.png'; into 'assets/ucdm/textures/entity' }
     // Mater Natura Gaia: the model's texture and its glowing eyes (Recursos/gaia/exportar_modelo.py)
     from('Recursos/gaia') {
         include 'mater_natura_gaia.png', 'mater_natura_gaia_glow.png'
@@ -178,10 +88,10 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/sounds'
         rename { 'zasworder_ambient.ogg' }
     }
-    from('Recursos') {
-        include 'Zasworder.png'
+    // Zasworder: the model's texture, his glowing eyes, the rust that runs down him and the one on the golem he comes out of (Recursos/zasworder)
+    from('Recursos/zasworder') {
+        include 'zasworder.png', 'zasworder_glow.png', 'zasworder_rust_*.png', 'golem_rust_*.png'
         into 'assets/ucdm/textures/entity'
-        rename { 'zasworder.png' }
     }
     from('Recursos') {
         include 'rusted_sword.png', 'rust.png', 'made_in_sauron_eye.png', 'gaia_gem.png', 'rust_gem.png', 'chromatic_spike.png'

@@ -1,11 +1,10 @@
-"""Textures of the new summonings: the Forbidden Book (Xal'thurion) and the Prismatic Pedestal (Monochromatic).
+"""Texture of the Forbidden Book, which summons Xal'thurion.
 
-The book is Minecraft's book with its leather turned to a cursed black-violet and a gold pentagon tooled on the cover;
-the pedestal is drawn pixel by pixel: white stone ringed with the seven colours of the rainbow.
+The book is Minecraft's book with its leather turned to a cursed black-violet and a gold pentagon tooled on the cover.
 
 Usage: python Recursos/invocacoes/gerar_texturas.py <minecraft resources jar>
 (the jar is build/moddev/artifacts/neoforge-*-client-extra-aka-minecraft-resources.jar after a Gradle build).
-Writes into item/ and block/ next to this script; the build copies them into the mod. Always the same result.
+Writes into item/ next to this script; the build copies it into the mod. Always the same result.
 """
 import colorsys
 import io
@@ -48,26 +47,4 @@ for i in range(5):   # the pentagon's five points, and a gold dot at the centre
     if (px, py) in cover: out.putpixel((px, py), (250, 206, 60, 255))
 if (round(cx), round(cy)) in cover: out.putpixel((round(cx), round(cy)), (255, 236, 140, 255))
 save(out, 'item', 'forbidden_book')
-
-# --- the Prismatic Pedestal ---
-RAINBOW = [(232, 58, 58), (240, 150, 44), (244, 222, 72), (88, 210, 88), (74, 160, 240), (90, 74, 220), (176, 90, 240)]
-WHITE, WHITE_L, WHITE_D, WHITE_O = (236, 236, 242), (252, 252, 255), (200, 200, 214), (160, 160, 178)
-side = Image.new('RGBA', (16, 16))
-for y in range(16):
-    for x in range(16):
-        c = WHITE_L if x == 0 or y == 0 else WHITE_D if x == 15 or y == 15 else WHITE
-        side.putpixel((x, y), c + (255,))
-for i, c in enumerate(RAINBOW):   # the seven colours in a band around the middle
-    for x in range(1, 15): side.putpixel((x, 4 + i), c + (255,))
-save(side, 'block', 'prismatic_pedestal_side')
-top = Image.new('RGBA', (16, 16))
-for y in range(16):
-    for x in range(16):
-        d = math.hypot(x - 7.5, y - 7.5)
-        c = WHITE_O if x in (0, 15) or y in (0, 15) else WHITE
-        ring = int(d)
-        if 1 <= ring <= 7 and d < 7.6: c = RAINBOW[7 - ring]   # concentric rings, red outside, violet inside
-        if d < 1.2: c = WHITE_L
-        top.putpixel((x, y), c + (255,))
-save(top, 'block', 'prismatic_pedestal_top')
 print('texturas geradas em', HERE)

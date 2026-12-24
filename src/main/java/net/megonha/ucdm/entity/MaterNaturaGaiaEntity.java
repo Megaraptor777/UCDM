@@ -150,6 +150,8 @@ public class MaterNaturaGaiaEntity extends Monster {
     /** What it mostly does while neither attacking nor casting. */
     String stance() { return standing > 0.5F ? "parada" : descending > 0.5F ? "descida" : flying > 0.5F ? "voar" : "pairar"; }
 
+    /** Its bite, for the echo of light Monochromatic calls. */
+    void echoBite() { entityData.set(ATTACK, BITE); }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (CAST.equals(key) && entityData.get(CAST) != 0) castStarted = tickCount;

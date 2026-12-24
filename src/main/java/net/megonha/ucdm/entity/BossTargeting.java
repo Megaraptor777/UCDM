@@ -21,7 +21,7 @@ public final class BossTargeting {
         return victim.isAlive() && victim.getType() != boss.getType() && !DryoskelRules.serves(victim, boss) && !XalthurionRules.bowsTo(boss, victim)
                 && !SagekiRules.allied(boss, victim)
                 && (!BossCategory.sameFamily(boss, victim) || isAggressor(boss, victim))
-                && (!(victim instanceof MonochromaticEntity) || !net.megonha.ucdm.Config.MONOCHROMATIC.passive("supremacy"))
+                && (!(victim instanceof MonochromaticEntity) || MonochromaticSupremacy.exempt(boss) || !net.megonha.ucdm.Config.MONOCHROMATIC.passive("supremacy"))
                 && (victim instanceof Mob || victim instanceof Player)
                 && (!aquatic(victim) || isAggressor(boss, victim))
                 && (!(boss instanceof NexusDrakeEntity || boss instanceof NexusDroneEntity) || !(victim instanceof NexusDrakeEntity || victim instanceof NexusDroneEntity))

@@ -48,6 +48,12 @@ public final class TechContent {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Photo>> PHOTO = COMPONENTS.registerComponentType("photo",
             builder -> builder.persistent(Photo.CODEC).networkSynchronized(Photo.STREAM_CODEC));
 
+    /** How far Zasworder's Primordial Oxidation has rusted a piece of metal (1 or 2: at 3 it is rust), and whether a Rust Gem made it immune. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> OXIDATION = COMPONENTS.registerComponentType("oxidation",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.util.Unit>> RUSTPROOF = COMPONENTS.registerComponentType("rustproof",
+            builder -> builder.persistent(net.minecraft.util.Unit.CODEC).networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)));
+
     private static BlockBehaviour.Properties machine(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(3.5F, 6).requiresCorrectToolForDrops().sound(SoundType.METAL);
     }

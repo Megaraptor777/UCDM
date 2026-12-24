@@ -4,14 +4,12 @@ import net.megonha.ucdm.client.SauronRenderer;
 import net.megonha.ucdm.client.BossBarStyles;
 import net.megonha.ucdm.client.MeteorRenderer;
 import net.megonha.ucdm.client.ZasworderRenderer;
-import net.megonha.ucdm.client.ZasworderModel;
 import net.megonha.ucdm.client.ZasworderClientPayloads;
 import net.megonha.ucdm.client.SlashVisualRenderer;
 import net.megonha.ucdm.client.GaiaRenderer;
 import net.megonha.ucdm.client.FloralBombRenderer;
 import net.megonha.ucdm.client.SolarBeamRenderer;
 import net.megonha.ucdm.client.MonochromaticRenderer;
-import net.megonha.ucdm.client.MonochromaticModel;
 import net.megonha.ucdm.client.StellarMeteorRenderer;
 import net.megonha.ucdm.client.PenasydRenderer;
 import net.megonha.ucdm.client.GoldSpearRenderer;
@@ -35,6 +33,7 @@ public class UCDMClient {
         bus.addListener(this::renderers);
         bus.addListener(net.megonha.ucdm.client.NecromancyRender::registerShaders);
         bus.addListener(this::layers);
+        bus.addListener(this::golemLayer);
         bus.addListener(net.megonha.ucdm.client.KakarekoPlushRenderer::registerItem);
         bus.addListener(net.megonha.ucdm.client.LiquidsClient::register);
         bus.addListener(net.megonha.ucdm.client.LiquidsClient::setup);
@@ -56,6 +55,7 @@ public class UCDMClient {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
                 net.minecraft.client.renderer.Sheets.addWoodType(net.megonha.ucdm.block.BananaWood.WOOD)));
         NeoForge.EVENT_BUS.addListener(ZasworderClientPayloads::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PrimordialOxidation::tooltip);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.CameraShake::camera);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::render);
@@ -65,7 +65,15 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::render);
         NeoForge.EVENT_BUS.addListener(BossBarStyles::logout);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RainbowRenderer::follow);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.LightEffects::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.LightEffects::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.MonochromeWorldEffect::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.MonochromeWorldEffect::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.MonochromeWorldEffect::drain);
+        bus.addListener(net.megonha.ucdm.client.MonochromeWorldEffect::registerShaders);
+        bus.addListener(net.megonha.ucdm.client.LightEchoRenderer::registerShaders);
+        bus.addListener(net.megonha.ucdm.client.ColorlessStatueRenderer::blockColours);
+        bus.addListener(net.megonha.ucdm.client.ColorlessStatueRenderer::itemColours);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.DryoskelRenderers::tintMinions);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NecromancyRender::render);
     }
@@ -77,7 +85,9 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.ZASWORDER.get(), ZasworderRenderer::new);
         event.registerEntityRenderer(UCDM.GAIA.get(), GaiaRenderer::new);
         event.registerEntityRenderer(UCDM.FLORAL_BOMB.get(), FloralBombRenderer::new);
-        event.registerEntityRenderer(net.megonha.ucdm.ritual.Summons.RAINBOW.get(), net.megonha.ucdm.client.RainbowRenderer::new);
+        event.registerBlockEntityRenderer(net.megonha.ucdm.ritual.Summons.COLORLESS_STATUE_ENTITY.get(), net.megonha.ucdm.client.ColorlessStatueRenderer::new);
+        event.registerEntityRenderer(UCDM.LIGHT_MIRROR.get(), net.megonha.ucdm.client.LightMirrorRenderer::new);
+        event.registerEntityRenderer(UCDM.LIGHT_ECHO.get(), net.megonha.ucdm.client.LightEchoRenderer::new);
         event.registerEntityRenderer(UCDM.MONOCHROMATIC.get(), MonochromaticRenderer::new);
         event.registerEntityRenderer(UCDM.STAR_METEOR.get(), StellarMeteorRenderer::new);
         event.registerEntityRenderer(UCDM.PENASYD.get(), PenasydRenderer::new);
@@ -189,16 +199,21 @@ public class UCDMClient {
         event.registerAboveAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "camera_flash"), net.megonha.ucdm.client.TerminalHud::renderFlash);
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "computer_gps"), net.megonha.ucdm.client.computer.GpsHud::render);
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "monochrome_world"), net.megonha.ucdm.client.MonochromeWorldEffect::hud);
     }
 
     private void particles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(UCDM.SLEEP_Z.get(), net.megonha.ucdm.client.SleepZParticle.Provider::new);
     }
 
+    /** The rust the Rusted Sword puts on the Iron Golem Zasworder comes out of. */
+    private void golemLayer(EntityRenderersEvent.AddLayers event) {
+        if (event.getRenderer(net.minecraft.world.entity.EntityType.IRON_GOLEM) instanceof net.minecraft.client.renderer.entity.IronGolemRenderer golem) golem.addLayer(new net.megonha.ucdm.client.RustedGolemLayer(golem));
+    }
+
     private void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(net.megonha.ucdm.client.KakarekoPlushRenderer.LAYER, net.megonha.ucdm.client.KakarekoPlushRenderer::createLayer);
-        event.registerLayerDefinition(ZasworderModel.LAYER_LOCATION, ZasworderModel::createBodyLayer);
-        event.registerLayerDefinition(MonochromaticModel.LAYER_LOCATION, MonochromaticModel::createBodyLayer);
         event.registerLayerDefinition(GoldSpearModel.LAYER_LOCATION, GoldSpearModel::createBodyLayer);
         event.registerLayerDefinition(VankyuModel.LAYER_LOCATION, VankyuModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MothokModel.LAYER_LOCATION, net.megonha.ucdm.client.MothokModel::createBodyLayer);

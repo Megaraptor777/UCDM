@@ -1,7 +1,6 @@
 package net.megonha.ucdm.entity;
 
 import net.megonha.ucdm.UCDM;
-import net.megonha.ucdm.item.RustedSwordItem;
 import net.megonha.ucdm.ritual.RustRitual;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -12,6 +11,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,17 +51,25 @@ public class ZasworderGameTests {
         helper.assertTrue(!boss.addEffect(new MobEffectInstance(MobEffects.POISON, 200)), "Boss must reject potion effects");
         var attacker = pig(helper, new BlockPos(8, 2, 5));
         attacker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
-        boss.hurt(boss.damageSources().mobAttack(attacker), 100);
+        for (int hit = 1; hit <= PrimordialOxidation.STAGES; hit++) {
+            helper.assertTrue(attacker.getMainHandItem().is(Items.NETHERITE_SWORD) && PrimordialOxidation.stage(attacker.getMainHandItem()) == hit - 1, "The sword must rust one stage per hit");
+            helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && PrimordialOxidation.stage(attacker.getMainHandItem()) == hit - 1, "Only a hit that lands rusts it");
+            boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(attacker), 100);
+        }
         helper.assertTrue(attacker.getMainHandItem().is(UCDM.RUSTED_SWORD.get()) && attacker.getMainHandItem().getMaxDamage() == 5,
                 "Netherite sword must oxidize to a five-durability sword");
         attacker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_AXE));
-        boss.invulnerableTime = 0;
-        boss.hurt(boss.damageSources().mobAttack(attacker), 100);
+        for (int hit = 0; hit < PrimordialOxidation.STAGES; hit++) { boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(attacker), 100); }
         helper.assertTrue(attacker.getMainHandItem().is(UCDM.RUST.get()), "Metal tools must turn into rust");
         attacker.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         attacker.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
         attacker.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-        boss.doHurtTarget(attacker);
+        for (int hit = 1; hit <= 2 * PrimordialOxidation.STAGES; hit++) {
+            attacker.invulnerableTime = 0; attacker.setHealth(1000); boss.doHurtTarget(attacker);
+            int rust = 0;
+            for (var slot : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.HEAD}) { var piece = attacker.getItemBySlot(slot); rust += piece.is(UCDM.RUST.get()) ? PrimordialOxidation.STAGES : PrimordialOxidation.stage(piece); }
+            helper.assertTrue(rust == hit, "Each hit must rust exactly one piece by one stage, not " + rust + " after " + hit);
+        }
         helper.assertTrue(attacker.getItemBySlot(EquipmentSlot.CHEST).is(UCDM.RUST.get())
                 && attacker.getItemBySlot(EquipmentSlot.HEAD).is(UCDM.RUST.get()), "Metal armor must become rust in its equipment slot");
         helper.assertTrue(attacker.getItemBySlot(EquipmentSlot.FEET).is(Items.LEATHER_BOOTS), "Nonmetal armor must survive oxidation");
@@ -96,38 +104,138 @@ public class ZasworderGameTests {
         });
     }
 
-    @GameTest(template = "large", timeoutTicks = 110, batch = "rust_ritual")
-    public static void ritualRequiresFiveCutsAndExplicitYes(GameTestHelper helper) {
+    @GameTest(template = "large", timeoutTicks = 230, batch = "rust_ritual", skyAccess = true)   // no barrier ceiling: it has to rain on the golem
+    public static void fiveBlowsInTheRainRustAGolemUntilZasworderTearsItOpen(GameTestHelper helper) {
         for (int x = 1; x < 63; x++) for (int z = 1; z < 63; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.OBSIDIAN);
+        var level = helper.getLevel();
         var player = helper.makeMockServerPlayerInLevel();
         net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(player.connection.getConnection());
-        player.setGameMode(GameType.SURVIVAL); player.setNoGravity(true);
-        player.setPos(helper.absoluteVec(new Vec3(32.5, 2, 32.5)));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(UCDM.RUSTED_SWORD.get()));
-        // A newly joined player has vanilla spawn protection for 60 ticks.
+        player.setGameMode(GameType.SURVIVAL); player.setNoGravity(true); player.setInvulnerable(true);
+        player.setPos(helper.absoluteVec(new Vec3(30.5, 2, 32.5)));
+        IronGolem golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(32, 2, 32));
+        float rain = level.getRainLevel(1);
         helper.runAtTickTime(65, () -> {
-        helper.assertTrue(!RustRitual.answer(player, true), "Unsolicited yes must not summon a boss");
-        for (int i = 1; i <= 4; i++) {
-            helper.assertTrue(RustedSwordItem.selfCut(player, InteractionHand.MAIN_HAND), "Self-cut must damage its user");
-            helper.assertTrue(player.getMainHandItem().getDamageValue() == i && !player.getPersistentData().contains("UcdmRustChallengeUntil"), "Prompt must wait for sword breakage");
-        }
-        RustedSwordItem.selfCut(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(player.getMainHandItem().isEmpty() && player.getHealth() == 10, "Five cuts must break the sword and deal 10 total damage");
-        helper.assertTrue(player.getPersistentData().contains("UcdmRustChallengeUntil"), "Breaking by self-cut must enable the prompt");
-        helper.assertTrue(!RustRitual.answer(player, false), "No must not summon a boss");
-        helper.assertEntityNotPresent(UCDM.ZASWORDER.get());
-        player.setHealth(20); player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(UCDM.RUSTED_SWORD.get()));
-        for (int i = 0; i < 5; i++) RustedSwordItem.selfCut(player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(RustRitual.answer(player, true), "Yes must summon Zasworder on available terrain");
-        // It now starts buried under its dark portal (below the test area) and rises from there.
-        var found = helper.getLevel().getEntitiesOfClass(ZasworderEntity.class, helper.getBounds().inflate(0, 16, 0));
-        helper.assertTrue(found.size() == 1 && found.get(0).isEmerging(), "Yes must summon Zasworder rising out of a portal");
-        ZasworderEntity summoned = found.get(0);
-        double horizontal = summoned.position().multiply(1, 0, 1).distanceTo(player.position().multiply(1, 0, 1));
-        helper.assertTrue(horizontal >= 15 && horizontal <= 17, "Summon must be around 16 blocks away");
-        helper.assertTrue(!RustRitual.answer(player, true), "One confirmation must not summon multiple bosses");
-        summoned.discard(); player.discard(); helper.succeed();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(UCDM.RUSTED_SWORD.get()));
+            level.setRainLevel(0);
+            helper.assertTrue(!RustRitual.strike(golem, player), "Without rain the golem must not rust");
+            level.setRainLevel(1);
+            for (int i = 1; i <= RustRitual.HITS; i++) {
+                helper.assertTrue(golem.getPersistentData().getInt(RustRitual.RUST) == i - 1, "The golem rusts one stage per blow");
+                golem.invulnerableTime = 0;
+                golem.hurt(golem.damageSources().playerAttack(player), 2);   // the real path: damage dealt with the Rusted Sword in hand
+            }
+            helper.assertTrue(golem.getPersistentData().getInt(RustRitual.RUST) == RustRitual.HITS && golem.isInvulnerable(), "The fifth blow must lock the golem");
+            helper.assertTrue(!RustRitual.strike(golem, player), "A locked golem must not be struck again");
+            helper.assertEntityNotPresent(UCDM.ZASWORDER.get());
+            level.setRainLevel(rain);
         });
+        helper.runAtTickTime(65 + RustRitual.LOCK_TICKS + 4, () -> {
+            var found = level.getEntitiesOfClass(ZasworderEntity.class, helper.getBounds().inflate(0, 16, 0));
+            helper.assertTrue(found.size() == 1 && found.get(0).isEmerging() && golem.isAlive(), "Zasworder must begin to come out while the golem still stands");
+            helper.assertTrue(found.get(0).distanceTo(golem) < 1.5, "He must come out of the golem itself");
+            helper.assertTrue(!found.get(0).hurt(found.get(0).damageSources().magic(), 10), "Untouchable while coming out");
+        });
+        helper.runAtTickTime(65 + RustRitual.LOCK_TICKS + RustRitual.BURST_TICKS + 6, () -> {
+            helper.assertTrue(golem.isRemoved(), "The golem must burst");
+            helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, helper.getBounds(), e -> e.getItem().is(UCDM.RUST.get())).size() > 0, "Its body leaves rust behind");
+        });
+        helper.runAtTickTime(65 + RustRitual.LOCK_TICKS + ZasworderEntity.EMERGE_TICKS + 6, () -> {
+            var found = level.getEntitiesOfClass(ZasworderEntity.class, helper.getBounds().inflate(0, 16, 0));
+            helper.assertTrue(found.size() == 1 && !found.get(0).isEmerging(), "Exactly one Zasworder, on his feet");
+            found.forEach(net.minecraft.world.entity.Entity::discard); player.discard(); helper.succeed();
+        });
+    }
+
+    @GameTest(template = "large", timeoutTicks = 70, batch = "zasworder_rush")
+    public static void cleaveRushCutsEveryoneAtOnce(GameTestHelper helper) {
+        ZasworderEntity boss = boss(helper, new BlockPos(32, 2, 32));
+        Pig first = pig(helper, new BlockPos(44, 2, 32)), second = pig(helper, new BlockPos(32, 2, 46));
+        first.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        boss.setTarget(first); boss.begin(ZasworderEntity.RUSH, 260);
+        helper.runAtTickTime(ZasworderEntity.RUSH_CUTS[0] + 2, () -> helper.assertTrue(first.getHealth() < 1000 && second.getHealth() < 1000, "The first wave must cut both at once"));
+        helper.runAtTickTime(52, () -> {
+            helper.assertTrue(second.getHealth() == 1000 - 12 * 45, "Six waves of two cuts of 45, left " + second.getHealth());
+            helper.assertTrue(PrimordialOxidation.stage(first.getItemBySlot(EquipmentSlot.CHEST)) == 1, "One rush must rust one stage, however many cuts land");
+            helper.assertTrue(boss.getHealth() == 2000 && boss.cast() == 0, "It must end unhurt");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "large", timeoutTicks = 40, batch = "zasworder_harvest")
+    public static void harvestBurstsTheScarsThatAreStillThere(GameTestHelper helper) {
+        for (int x = 24; x <= 40; x++) for (int z = 26; z <= 38; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.OBSIDIAN);
+        ZasworderEntity boss = boss(helper, new BlockPos(16, 2, 32));
+        boss.slash(helper.getLevel(), boss.position().add(0, 2.4, 0), new Vec3(1, 0, 0), 18, 100, false, true);
+        helper.runAtTickTime(4, () -> {
+            var scars = new java.util.ArrayList<BlockPos>();
+            for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(28, 2, 26), new BlockPos(40, 2, 38))) if (helper.getBlockState(pos).is(UCDM.RUSTED_METAL.get())) scars.add(pos.immutable());
+            helper.assertTrue(scars.size() >= 4, "The slash must leave a scar");
+            scars.sort(java.util.Comparator.comparingInt(BlockPos::getZ));
+            BlockPos kept = scars.get(0);
+            for (BlockPos pos : scars) if (!pos.equals(kept)) helper.setBlock(pos, Blocks.AIR);
+            Pig near = pig(helper, kept.above()), cleared = pig(helper, scars.get(scars.size() - 1));
+            boss.harvest(helper.getLevel());
+            helper.assertTrue(near.getHealth() == 880, "A scar must burst for 120");
+            helper.assertTrue(cleared.getHealth() == 1000, "Breaking the scar must avoid it");
+            helper.assertBlockNotPresent(UCDM.RUSTED_METAL.get(), kept);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "large", timeoutTicks = 40, batch = "zasworder_counter")
+    public static void guardReturnsBlowsAndBreaksToProjectiles(GameTestHelper helper) {
+        ZasworderEntity guard = boss(helper, new BlockPos(20, 2, 20)), shot = boss(helper, new BlockPos(44, 2, 44));
+        Pig fighter = pig(helper, new BlockPos(23, 2, 20)), archer = pig(helper, new BlockPos(52, 2, 44));
+        guard.begin(ZasworderEntity.COUNTER, 0); shot.begin(ZasworderEntity.COUNTER, 0);
+        helper.runAtTickTime(10, () -> {
+            helper.assertTrue(!guard.hurt(guard.damageSources().mobAttack(fighter), 50) && guard.getHealth() == 2000 && guard.cast() == ZasworderEntity.RIPOSTE, "A blow on the guard must do nothing and be answered");
+            var arrow = new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, helper.getLevel()); arrow.setOwner(archer);
+            helper.assertTrue(shot.hurt(shot.damageSources().arrow(arrow, archer), 50) && shot.getHealth() < 2000 && shot.cast() == ZasworderEntity.STUNNED, "A projectile must go through and stun him");
+        });
+        helper.runAtTickTime(20, () -> { helper.assertTrue(fighter.getHealth() == 800 && archer.getHealth() == 1000, "The counter must deal 200 to whoever struck"); helper.succeed(); });
+    }
+
+    @GameTest(template = "large", timeoutTicks = 40, batch = "zasworder_magnet")
+    public static void magnetismPullsMetalOnly(GameTestHelper helper) {
+        ZasworderEntity boss = boss(helper, new BlockPos(32, 2, 32));
+        Pig iron = pig(helper, new BlockPos(44, 2, 32)), leather = pig(helper, new BlockPos(20, 2, 32));
+        iron.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE)); iron.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
+        leather.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE)); leather.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        boss.begin(ZasworderEntity.MAGNET, 280);
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(iron.getDeltaMovement().x < -0.1, "Metal must be pulled towards him");
+            helper.assertTrue(leather.getDeltaMovement().horizontalDistance() < 1e-6, "Leather and diamond must not be");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40, batch = "zasworder_fury")
+    public static void rustFuryBeginsAtFortyPercent(GameTestHelper helper) {
+        ZasworderEntity boss = boss(helper, new BlockPos(5, 2, 5));
+        double speed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        boss.setHealth(900);
+        helper.runAtTickTime(3, () -> { helper.assertTrue(!boss.isFurious(), "Not yet at 45%"); boss.setHealth(780); });
+        helper.runAtTickTime(6, () -> {
+            helper.assertTrue(boss.isFurious() && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 1.2) < 1e-6, "Below 40% he must be 20% faster");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void ucdmMetalsRustButTitaniumPlatinumAndTreatedGearDoNot(GameTestHelper helper) {
+        java.util.function.Function<String, ItemStack> item = id -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, id)));
+        for (String id : new String[]{"adamantite_sword", "cobalt_chestplate", "tungsten_pickaxe", "niobium_ingot", "californium_ingot", "raw_uranium"})
+            helper.assertTrue(!item.apply(id).isEmpty() && PrimordialOxidation.metallic(item.apply(id)), id + " must rust");
+        for (String id : new String[]{"titanium_ingot", "titanium_sword", "titanium_chestplate", "platinum_ingot"})
+            helper.assertTrue(!item.apply(id).isEmpty() && !PrimordialOxidation.metallic(item.apply(id)), id + " must not rust");
+        ItemStack worn = new ItemStack(Items.IRON_SWORD); worn.set(net.megonha.ucdm.tech.TechContent.OXIDATION, 2); worn.setDamageValue(7);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(worn, new ItemStack(UCDM.RUST_GEM.get())));
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow();
+        ItemStack treated = recipe.value().assemble(input, helper.getLevel().registryAccess());
+        helper.assertTrue(treated.is(Items.IRON_SWORD) && treated.getDamageValue() == 7 && PrimordialOxidation.stage(treated) == 0 && !PrimordialOxidation.metallic(treated), "A Rust Gem must clean it and make it immune");
+        for (String id : new String[]{"rusted_metal_block", "rust_from_rusted_metal_block", "orange_dye_from_rust", "iron_nugget_from_rust_smelting", "iron_nugget_from_rust_blasting", "iron_block_from_rust_gem"})
+            helper.assertTrue(helper.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, id)).isPresent(), "Missing recipe " + id);
+        helper.succeed();
     }
 
     @GameTest(template = "large", timeoutTicks = 30, batch = "boss_targeting")
@@ -220,8 +328,13 @@ public class ZasworderGameTests {
         helper.setBlock(new BlockPos(112, 3, 72), Blocks.OBSIDIAN);
         helper.setBlock(new BlockPos(112, 3, 73), Blocks.BEDROCK);
         helper.setBlock(new BlockPos(123, 3, 72), Blocks.OBSIDIAN);
+        Pig above = pig(helper, new BlockPos(72, 4, 112)), below = pig(helper, new BlockPos(72, 1, 32));   // over the ring, and down in a ditch
         boss.primordial(helper.getLevel());
-        helper.assertTrue(near.getHealth() == 600 && far.getHealth() == 1000, "Primordial cut must deal 400 damage only within 50 blocks");
+        helper.runAtTickTime(8, () -> helper.assertTrue(near.getHealth() == 1000, "It must hurt only once the ring gets there"));
+        helper.runAtTickTime(32, () -> {
+            helper.assertTrue(near.getHealth() == 600 && far.getHealth() == 1000, "Primordial cut must deal 400 damage only within 50 blocks");
+            helper.assertTrue(above.getHealth() == 1000 && below.getHealth() == 1000, "Jumping over the ring or ducking under it must avoid it");
+        });
         helper.runAtTickTime(90, () -> {
             helper.assertBlockNotPresent(Blocks.OBSIDIAN, new BlockPos(112, 3, 72));
             helper.assertBlockPresent(Blocks.BEDROCK, new BlockPos(112, 3, 73));
@@ -244,5 +357,15 @@ public class ZasworderGameTests {
             helper.assertTrue(boss.getHealth() == 2000, "Super jump must not damage its caster");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "zasworder_jump_wall")
+    public static void superJumpClearsAWall(GameTestHelper helper) {
+        for (int x = 8; x <= 58; x++) for (int z = 24; z <= 40; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.OBSIDIAN);
+        for (int y = 2; y <= 14; y++) for (int z = 24; z <= 40; z++) helper.setBlock(new BlockPos(16, y, z), Blocks.OBSIDIAN);
+        ZasworderEntity boss = boss(helper, new BlockPos(12, 2, 32));
+        Pig target = pig(helper, new BlockPos(44, 2, 32)); boss.setTarget(target);
+        boss.begin(ZasworderEntity.JUMP, 200);
+        helper.runAtTickTime(80, () -> { helper.assertTrue(target.getHealth() <= 920 && Math.abs(boss.getX() - target.getX()) < 5, "A wall beside him must not spoil the leap, he is at " + helper.relativePos(boss.blockPosition())); helper.succeed(); });
     }
 }

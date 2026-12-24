@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "ucdm:block/colorless_statue"
+    },
+    "facing=east": {
+      "model": "ucdm:block/colorless_statue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "ucdm:block/colorless_statue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "ucdm:block/colorless_statue",
+      "y": 270
+    }
+  }
+}

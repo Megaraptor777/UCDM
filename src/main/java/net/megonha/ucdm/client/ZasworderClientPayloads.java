@@ -8,8 +8,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class ZasworderClientPayloads {
     private static int dreadBossId, dreadTicks;
     private ZasworderClientPayloads() { }
-    public static void openChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen()); }
-    public static void openGoldChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(true)); }
+    public static void openGoldChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(RustChallengeScreen.Kind.GOLD)); }
     public static void openGaiaChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(RustChallengeScreen.Kind.GAIA)); }
     public static void openDryoskelChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(RustChallengeScreen.Kind.DRYOSKEL)); }
     public static void openScathraxChallenge() { Minecraft.getInstance().setScreen(new RustChallengeScreen(RustChallengeScreen.Kind.SCATHRAX)); }

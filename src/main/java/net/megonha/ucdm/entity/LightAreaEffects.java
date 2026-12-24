@@ -3,11 +3,17 @@ package net.megonha.ucdm.entity;
 import java.util.HashSet;
 import java.util.Queue;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -25,8 +31,25 @@ public final class LightAreaEffects {
             BlockPos pos = queue.remove();
             if (!level.hasChunkAt(pos)) continue;
             var state = level.getBlockState(pos);
-            if (!state.isAir() && !state.is(Blocks.BEDROCK) && state.getDestroySpeed(level, pos) >= 0) level.destroyBlock(pos, false, source);
+            if (state.isAir() || state.is(Blocks.BEDROCK) || state.getDestroySpeed(level, pos) < 0) continue;
+            // the crash of breaking blocks is shown for a few only, and neighbours are told only where something could flow or fall:
+            // doing both for every block of a crater is what froze the game
+            if (i % 24 == 0) level.destroyBlock(pos, false, source);
+            else level.setBlock(pos, Blocks.AIR.defaultBlockState(), restless(level, pos) ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
+    }
+    private static boolean restless(ServerLevel level, BlockPos pos) {
+        for (Direction side : Direction.values()) {
+            var next = level.getBlockState(pos.relative(side));
+            if (!next.isAir() && (!next.getFluidState().isEmpty() || next.getBlock() instanceof FallingBlock || !next.isSolidRender(level, pos))) return true;
+        }
+        return false;
+    }
+    /** Whether something solid stands between that point and the whole of the victim. */
+    public static boolean sheltered(ServerLevel level, Vec3 from, LivingEntity victim) {
+        for (double part : new double[]{0.95, 0.5, 0.1})
+            if (level.clip(new ClipContext(from, victim.position().add(0, victim.getBbHeight() * part, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, victim)).getType() == HitResult.Type.MISS) return false;
+        return true;
     }
     public static void goldenSphere(ServerLevel level, Vec3 center, int radius) {
         for (int plane = 0; plane < 3; plane++) for (int i = 0; i < 72; i++) {

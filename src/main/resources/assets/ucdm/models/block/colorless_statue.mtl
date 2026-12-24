@@ -1,0 +1,51 @@
+newmtl topo
+Kd 1 1 1
+map_Kd minecraft:block/smooth_stone
+
+newmtl lado
+Kd 1 1 1
+map_Kd minecraft:block/smooth_stone_slab_side
+
+newmtl pepita
+Kd 1 1 1
+map_Kd ucdm:block/californium_block
+
+newmtl pedra
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+
+newmtl crista0
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 0
+
+newmtl crista1
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 1
+
+newmtl crista2
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 2
+
+newmtl crista3
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 3
+
+newmtl crista4
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 4
+
+newmtl crista5
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 5
+
+newmtl crista6
+Kd 1 1 1
+map_Kd ucdm:block/colorless_statue
+forge_TintIndex 6
+

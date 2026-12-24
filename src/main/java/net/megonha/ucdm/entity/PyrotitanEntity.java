@@ -219,6 +219,8 @@ public class PyrotitanEntity extends Monster {
         if (Config.PYROTITAN.passive("incandescent_touch")) victim.igniteForSeconds(seconds);
         if (level() instanceof ServerLevel server) server.sendParticles(DUST[flame()], victim.getX(), victim.getY(0.6), victim.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
     }
+    /** His Seismic Hammer, for the echo of light Monochromatic calls. */
+    void echoSlam() { entityData.set(CAST, SEISMIC); }
     @Override public void handleEntityEvent(byte event) {
         if (event == 4 || event == 71) { rightAttack = event == 4; attackAnimation.start(tickCount); meleeAnimationTicks = 12; } else super.handleEntityEvent(event);
     }

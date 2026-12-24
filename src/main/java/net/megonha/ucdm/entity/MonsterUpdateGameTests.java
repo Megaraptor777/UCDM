@@ -257,22 +257,17 @@ public class MonsterUpdateGameTests {
     }
 
     @GameTest(template = "large", timeoutTicks = 140, batch = "zasworder_emerge")
-    public static void zasworderRisesSlowlyOutOfADarkPortal(GameTestHelper helper) {
+    public static void zasworderUnfoldsWhereTheGolemStood(GameTestHelper helper) {
         floor(helper, 63);
         ZasworderEntity zasworder = helper.spawn(UCDM.ZASWORDER.get(), new BlockPos(32, 2, 32));
         zasworder.setNoAi(true);
         helper.runAtTickTime(2, () -> {
-            double ground = zasworder.getY();
+            net.minecraft.world.phys.Vec3 place = zasworder.position();
             zasworder.beginEmergence();
-            helper.assertTrue(zasworder.isEmerging() && zasworder.getY() < ground - zasworder.getBbHeight(), "It starts buried under the portal");
-            helper.assertTrue(helper.getLevel().getBlockState(zasworder.blockPosition().atY((int) ground - 1)).is(Blocks.BLACK_CONCRETE)
-                    || helper.getLevel().getBlockState(zasworder.blockPosition().atY((int) ground - 1)).is(Blocks.BLACK_WOOL), "A dark portal opens on the ground");
-            helper.assertTrue(!zasworder.hurt(zasworder.damageSources().magic(), 10), "Untouchable while rising");
-            helper.runAfterDelay(40, () -> helper.assertTrue(zasworder.isEmerging() && zasworder.getY() < ground && zasworder.getY() > ground - zasworder.getBbHeight() - 1,
-                    "Halfway through it is still rising"));
+            helper.assertTrue(zasworder.isEmerging() && !zasworder.hurt(zasworder.damageSources().magic(), 10), "Untouchable while coming out of the golem");
+            helper.runAfterDelay(40, () -> helper.assertTrue(zasworder.isEmerging() && zasworder.position().distanceTo(place) < 0.01, "He unfolds where the golem stood"));
             helper.runAfterDelay(90, () -> {
-                helper.assertTrue(!zasworder.isEmerging() && Math.abs(zasworder.getY() - ground) < 0.01, "It ends standing on the ground");
-                helper.assertTrue(helper.getLevel().getBlockState(zasworder.blockPosition().below()).is(Blocks.STONE), "The portal closes back into the ground");
+                helper.assertTrue(!zasworder.isEmerging() && zasworder.position().distanceTo(place) < 0.01, "It ends standing on the ground");
                 zasworder.discard(); helper.succeed();
             });
         });

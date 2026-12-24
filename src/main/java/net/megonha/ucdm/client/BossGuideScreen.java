@@ -376,7 +376,7 @@ public class BossGuideScreen extends Screen {
     /** Draws the boss as the inventory draws the player, fitted to the frame and turning around. */
     private void drawModel(GuiGraphics graphics, LivingEntity entity, int x, int y, int w, int h, float partial) {
         try {
-            float height = Math.max(0.5F, entity.getBbHeight()), width = Math.max(0.5F, entity.getBbWidth());
+            float height = Math.max(0.5F, SpecimenPortrait.height(entity)), width = Math.max(0.5F, SpecimenPortrait.width(entity));
             float scale = Math.min((h - 8) / (height * 1.1F), (w - 8) / (width * 1.6F));
             float angle = (minecraft.level.getGameTime() + partial) * 1.2F;
             entity.yBodyRot = 0; entity.yBodyRotO = 0; entity.setYRot(0); entity.yRotO = 0; entity.yHeadRot = 0; entity.yHeadRotO = 0; entity.setXRot(0);
