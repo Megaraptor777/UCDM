@@ -7,7 +7,7 @@ O que difere das imagens: a boca abre (o queixo é uma peça), as mãos têm o p
 import json, math, os
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); U = 15.0; NOMES = ("killer_kazuo", "berinkong")
-ALTURA = dict(killer_kazuo=5.4, berinkong=6.0)          # blocos, do chão ao topo da cabeça, apoiado nos punhos
+ALTURA = dict(killer_kazuo=4.54, berinkong=6.0)         # blocos, do chão ao topo da cabeça, apoiado nos punhos
 
 
 def rot(rx, ry, rz):

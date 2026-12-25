@@ -5,6 +5,7 @@ Leva a Mater Natura Gaia do Blockbench para o jogo, com as funções de Recursos
 
 Saem daqui também:
 - mater_natura_gaia_glow.png: os olhos em brasa, que brilham no escuro;
+- mater_natura_gaia_throat.png: a luz do Raio Solar no céu da boca e no queixo;
 - `ataque_garra_m` e `chao_ataque_garra_m`, a patada espelhada;
 - assets/ucdm/bbmodel/mater_natura_gaia_paths.json (lido por entity/GaiaPaths.java): em blocos à direita, acima e à frente dos pés, onde
   estão a boca, a base da cabeça e cada parte do corpo a cada tick de cada animação, para o servidor soltar o raio e as
@@ -102,5 +103,14 @@ def brilho():
     pele[m, :3] = np.clip(pele[m, :3] * 1.35 + (70, 34, 12), 0, 255); Image.fromarray(pele).save(os.path.join(AQUI, "mater_natura_gaia_glow.png")); print("texels que brilham:", int(m.sum()))
 
 
+def goela():
+    d = json.load(open(os.path.join(AQUI, "mater_natura_gaia.bbmodel"), encoding="utf-8")); U = {e["name"]: e["faces"] for e in d["elements"]}
+    pele = np.array(Image.open(os.path.join(AQUI, "mater_natura_gaia.png")).convert("RGBA")); T = np.zeros_like(pele); e = pele.shape[1] / d["resolution"]["width"]
+    for n, f in (("focinho", "down"), ("cranio", "down"), ("queixo", "up"), ("queixo_tras", "up")):
+        u = [round(v * e) for v in U[n][f]["uv"]]; s = slice(min(u[1], u[3]), max(u[1], u[3])), slice(min(u[0], u[2]), max(u[0], u[2]))
+        h, w = T[s].shape[:2]; y, x = np.mgrid[0:h, 0:w]; k = 1 - np.abs(x - (w - 1) / 2) / w; T[s] = np.stack([k * 255, k * 176, k * 48, 0 * k + 255], -1)
+    Image.fromarray(T).save(os.path.join(AQUI, "mater_natura_gaia_throat.png"))
+
+
 if __name__ == "__main__":
-    export(os.path.join(AQUI, "mater_natura_gaia.bbmodel"), "mater_natura_gaia", AQUI, edita, -1); brilho()
+    export(os.path.join(AQUI, "mater_natura_gaia.bbmodel"), "mater_natura_gaia", AQUI, edita, -1); brilho(); goela()

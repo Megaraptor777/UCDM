@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * Killer Kazuo: a hulking red ape that comes out of the jungle at night and hunts animals, villagers and players, as every
- * {@link ApeEntity} does; its stun also makes the head spin. More than four blocks wide, it opens its way through the jungle
+ * {@link ApeEntity} does; its stun also makes the head spin. Almost four blocks wide, it opens its way through the jungle
  * with its own body: leaves, bamboo and vines give way, never logs nor anything built (leaves placed by hand included).
  * Drops leather, bananas, raw beef and its tendons, of which the strongest gear against giants is made.
  */
@@ -54,8 +54,8 @@ public class KillerKazuoEntity extends ApeEntity {
                 .add(Attributes.ARMOR, 4).add(Attributes.KNOCKBACK_RESISTANCE, 0.5).add(Attributes.ATTACK_KNOCKBACK, 1.2);
     }
     @Override ModelPaths paths() { return PATHS; }
-    /** 5.4 blocks tall on its knuckles. */
-    @Override public float drawnScale() { return 2.775F; }
+    /** 4.5 blocks tall on its knuckles; bulkier than the Berinkong, its body from end to end is 5% smaller. */
+    @Override public float drawnScale() { return 2.333F; }
     /** The victim is slow for a while and, if a player, sees everything turn. */
     @Override void daze(LivingEntity victim) {
         if (victim instanceof Player) victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, DIZZY_TICKS, 0), this);

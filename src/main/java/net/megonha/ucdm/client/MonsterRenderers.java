@@ -3,7 +3,6 @@ package net.megonha.ucdm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.megonha.ucdm.entity.AbacaxitosEntity;
-import net.megonha.ucdm.entity.ChupacabraEntity;
 import net.megonha.ucdm.entity.GrimLurkerEntity;
 import net.megonha.ucdm.entity.HarkerEntity;
 import net.megonha.ucdm.entity.RepolhisoEntity;
@@ -34,12 +33,6 @@ public final class MonsterRenderers {
         public Abacaxitos(EntityRendererProvider.Context context) { super(context, new AbacaxitosModel(context.bakeLayer(AbacaxitosModel.LAYER_LOCATION)), 0.6F); }
         @Override protected void scale(AbacaxitosEntity entity, PoseStack pose, float partialTick) { if (entity.isBaby()) pose.scale(0.5F, 0.5F, 0.5F); }
         @Override public ResourceLocation getTextureLocation(AbacaxitosEntity entity) { return TEXTURE; }
-    }
-
-    public static class Chupacabra extends MobRenderer<ChupacabraEntity, ChupacabraModel> {
-        private static final ResourceLocation TEXTURE = texture("chupacabra");
-        public Chupacabra(EntityRendererProvider.Context context) { super(context, new ChupacabraModel(context.bakeLayer(ChupacabraModel.LAYER_LOCATION)), 0.6F); }
-        @Override public ResourceLocation getTextureLocation(ChupacabraEntity entity) { return TEXTURE; }
     }
 
     public static class Harker extends MobRenderer<HarkerEntity, HarkerModel> {

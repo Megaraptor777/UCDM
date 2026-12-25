@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.Config;
 import net.megonha.ucdm.network.SolarBeamPayload;
@@ -54,6 +55,8 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return net.megonha.ucdm.UCDM.GAIA_DEATH.get(); }
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.INT);
+    /** Whom the Solar Ray is for, or -1. */
+    private static final EntityDataAccessor<Integer> PREY = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.INT);
     /** Bite or claw (negative: the left paw), and whether it is coming down from the sky. */
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DESCENT = SynchedEntityData.defineId(MaterNaturaGaiaEntity.class, EntityDataSerializers.BOOLEAN);
@@ -220,7 +223,7 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(ATTACK, 0); builder.define(DESCENT, false); builder.define(GROUND, false); builder.define(TRANSIT, 0); builder.define(SHIELD, false);
+        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(PREY, -1); builder.define(ATTACK, 0); builder.define(DESCENT, false); builder.define(GROUND, false); builder.define(TRANSIT, 0); builder.define(SHIELD, false);
     }
     @Override protected void registerGoals() { }
 
@@ -234,6 +237,7 @@ public class MaterNaturaGaiaEntity extends Monster {
             // Manual server flight has zero vanilla velocity; use the synchronized facing instead of walking body control.
             yBodyRot = getYRot();
             if (moving) setYHeadRot(getYRot());
+            solarLight();
             return;
         }
         if (!isAlive()) { pursuitActivity.clear(); return; }
@@ -326,7 +330,7 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
     private void turnToward(LivingEntity target, float most) {
         Vec3 to = target.position().subtract(position());
-        if (to.horizontalDistanceSqr() < 0.01) return;
+        if (to.horizontalDistanceSqr() < (isCastingSolar() ? 1.5 : 0.01)) return;
         float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90, most);
         setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
         Vec3 look = target.getEyePosition().subtract(isSpitting() ? getHeadEmitterPosition(1) : getEyePosition());
@@ -455,6 +459,7 @@ public class MaterNaturaGaiaEntity extends Monster {
         castEffects(server, entityData.get(CAST));
         switch (entityData.get(CAST)) {
             case SOLAR -> {
+                entityData.set(PREY, target.getId());
                 if (castTicks == 20) EnergyBeams.startSound(this, 1F);
                 if (castTicks >= 20 && castTicks <= 100 && castTicks % 2 == 0) solarRay(server, target);
             }
@@ -508,10 +513,7 @@ public class MaterNaturaGaiaEntity extends Monster {
         Vec3 mouth = getHeadEmitterPosition(1), core = position().add(0, getBbHeight() * 0.45, 0);
         switch (ability) {
             case SOLAR -> {
-                if (castTicks < 20) { stream(server, SUN, mouth, 6 - castTicks * 0.25, 8, true, 0.5); stream(server, ParticleTypes.END_ROD, mouth, 5, 2, true, 0.35); }
-                if (castTicks == 2) playSound(SoundEvents.BEACON_POWER_SELECT, 4, 1.4F);
-                if (castTicks == 19) { server.sendParticles(ParticleTypes.FLASH, mouth.x, mouth.y, mouth.z, 1, 0, 0, 0, 0); sphere(server, mouth, 3, 0xFFE070, 10); }
-                if (castTicks > 20 && castTicks <= 100 && castTicks % 3 == 0) server.sendParticles(SUN, mouth.x, mouth.y, mouth.z, 4, 0.4, 0.4, 0.4, 0);
+                if (castTicks == 2) playSound(SoundEvents.BEACON_POWER_SELECT, 4, 1.4F);   // the light, in solarLight()
             }
             case ULTRA -> {
                 ring(server, LEAF_GREEN, 3.5, 1 + castTicks * 0.08, 10, castTicks * 0.3);
@@ -551,11 +553,29 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
     private void endCast() {
         if (entityData.get(CAST) == SOLAR && castTicks >= 20 && castTicks < 100) EnergyBeams.stopSound(this);
-        entityData.set(CAST, 0); globalCooldown = 30; choices = 0;
+        entityData.set(CAST, 0); entityData.set(PREY, -1); globalCooldown = 30; choices = 0;
     }
     void activateShield(int ticks) { shieldTicks = ticks; entityData.set(SHIELD, true); setGlowingTag(true); }
     public boolean isShielded() { return entityData.get(SHIELD); }
     public boolean isCastingSolar() { return entityData.get(CAST) == SOLAR; }
+    /** Where her mouth points on the client while she aims the Solar Ray, and where the mouth is. */
+    public final RayAim ray = new RayAim();
+    /** What her mouth points at on this frame: the eyes of whom the ray is for, or where they last were. */
+    @Nullable public Vec3 solarAim(float partial) {
+        return entityData.get(PREY) >= 0 && level().getEntity(entityData.get(PREY)) instanceof LivingEntity prey && prey.isAlive() ? prey.getEyePosition(partial) : ray.at(partial);
+    }
+    /** On the client: the sunlight drawn into her jaws while she gathers it, and what spills from them while the ray lasts, wherever they point. */
+    private void solarLight() {
+        float t = animationTicks(0); boolean casting = isAlive() && isCastingSolar();
+        ray.tick(casting && t >= 4 && t < 102, casting ? solarAim(1) : null);
+        if (!casting || t > 100) return;
+        Vec3 mouth = ray.lips == null ? getHeadEmitterPosition(1) : ray.lips;
+        if (t < 20) for (int i = 0; i < 10; i++) {
+            Vec3 way = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.6, random.nextGaussian()).normalize(), from = mouth.add(way.scale(i < 8 ? 6 - t * 0.25 : 5)), v = way.scale(i < 8 ? -0.5 : -0.35);
+            level().addParticle(i < 8 ? SUN : ParticleTypes.END_ROD, from.x, from.y, from.z, v.x, v.y, v.z);
+        }
+        else if (tickCount % 3 == 0) for (int i = 0; i < 4; i++) level().addParticle(SUN, mouth.x + random.nextGaussian() * 0.4, mouth.y + random.nextGaussian() * 0.4, mouth.z + random.nextGaussian() * 0.4, 0, 0, 0);
+    }
     /** Aiming its jaws at someone: the Solar Ray or the Floral Bombs. */
     public boolean isSpitting() { return entityData.get(ATTACK) == 0 && (isCastingSolar() || entityData.get(CAST) == FLORAL); }
     @Override public int getTeamColor() { return isShielded() ? 0xFFE05C : super.getTeamColor(); }
@@ -666,7 +686,7 @@ public class MaterNaturaGaiaEntity extends Monster {
 
     void faceTarget(LivingEntity target) {
         Vec3 horizontal = target.position().subtract(position()).multiply(1, 0, 1);
-        faceDirection(horizontal);
+        if (!isCastingSolar() || horizontal.lengthSqr() > 1.5) faceDirection(horizontal);   // someone right under her does not make her spin: her neck reaches them
         Vec3 look = target.getEyePosition().subtract(isSpitting() ? getHeadEmitterPosition(1) : getEyePosition());
         setXRot(Mth.clamp((float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())), -60, 60));
     }

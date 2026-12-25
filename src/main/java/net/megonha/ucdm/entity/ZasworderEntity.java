@@ -12,6 +12,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
+import net.megonha.ucdm.network.RustPortalPayload;
 import net.megonha.ucdm.network.DreadLookPayload;
 import net.megonha.ucdm.network.SlashVisualPayload;
 import net.minecraft.core.BlockPos;
@@ -86,6 +87,7 @@ public class ZasworderEntity extends Monster {
     private static final int ABILITIES = 14;
     /** Ticks each skill's animation lasts (the leap ends JUMP_RECOVERY ticks after it lands). */
     private static final int[] CAST_LENGTH = {0, 50, 40, 62, Integer.MAX_VALUE, 84, EMERGE_TICKS, 42, 34, 60, 48, 46, 18, 40};
+    static final float PORTAL_RADIUS = 3.3F;
     static final int PORTAL_SUNK = 20, PORTAL_RISE = 24, PORTAL_CUT = 34, SLASH_LOCK = 8, DREAD_ROAR = 20, DREAD_DASH = 40, DREAD_CUT = 46, JUMP_LAUNCH = 20, JUMP_FLIGHT = 40, JUMP_RECOVERY = 22,
             PRIMORDIAL_RELEASE = 60, PRIMORDIAL_SECOND = 76, HARVEST_STAB = 14, HARVEST_BURST = 25, GUARD_START = 4, RIPOSTE_CUT = 4, PHASE_ROAR = 24, MAGNET_START = 10, MAGNET_END = 52;
     static final int[] SLASHES = {20, 30}, RUSH_CUTS = {12, 17, 22, 27, 32, 37};
@@ -120,6 +122,7 @@ public class ZasworderEntity extends Monster {
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_20);
     private final int[] cooldowns = new int[ABILITIES];
     private final ArrayDeque<BlockPos> cutBlocks = new ArrayDeque<>(), rustDeposits = new ArrayDeque<>();
+    /** The ground the portals of before 0.70.1 painted over: only from worlds saved in the middle of one, to put it back. */
     private final Map<BlockPos, BlockState> portalBlocks = new HashMap<>();
     /** The rusted metal his slashes left, oldest first: what the Rust Harvest makes burst. */
     private final LinkedHashSet<BlockPos> scars = new LinkedHashSet<>();
@@ -414,19 +417,15 @@ public class ZasworderEntity extends Monster {
         noPhysics = true;
         setNoGravity(true);
         setDeltaMovement(Vec3.ZERO);
-        portalFloor(server, BlockPos.containing(portalStart).below());
-        portalFloor(server, BlockPos.containing(portalDestination).below());
+        openPortal(server, portalStart, PORTAL_SUNK + 10);
+        openPortal(server, portalDestination, PORTAL_CUT + 10);
         playSound(SoundEvents.ENDERMAN_TELEPORT, 2, 0.55F);
     }
-    private void portalFloor(ServerLevel server, BlockPos center) {
-        int radius = (int) Math.ceil(getBbWidth() / 2);
-        for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++) {
-            BlockPos pos = center.offset(x, 0, z);
-            BlockState original = server.getBlockState(pos);
-            if (original.is(Blocks.BEDROCK) || original.getDestroySpeed(server, pos) < 0 || server.getBlockEntity(pos) != null) continue;
-            portalBlocks.putIfAbsent(pos, original);
-            server.setBlockAndUpdate(pos, ((x + z) % 2 == 0 ? Blocks.BLACK_CONCRETE : Blocks.BLACK_WOOL).defaultBlockState());
-        }
+    /** One of the two pits, only drawn: the ground is never touched. It grinds open where he is and, for whoever listens, where he will come out. */
+    private void openPortal(ServerLevel server, Vec3 at, int ticks) {
+        PacketDistributor.sendToPlayersNear(server, null, at.x, at.y, at.z, 160, new RustPortalPayload(at, PORTAL_RADIUS, ticks));
+        server.playSound(null, at.x, at.y, at.z, SoundEvents.GRINDSTONE_USE, getSoundSource(), 3, 0.5F);
+        server.sendParticles(rustChips(), at.x, at.y + 0.2, at.z, 60, PORTAL_RADIUS * 0.5, 0.1, PORTAL_RADIUS * 0.5, 0.2);
     }
     private void tickPortal(ServerLevel server, @Nullable LivingEntity target) {
         if (castTicks == 1 && portalStart == null) {
@@ -441,7 +440,7 @@ public class ZasworderEntity extends Monster {
             double t = Mth.clamp((castTicks - PORTAL_RISE) / (double) (PORTAL_CUT - PORTAL_RISE), 0, 1);
             setPos(portalDestination.add(0, -depth * (1 - t) * (1 - t), 0));
             if (target != null) turnTo(target, castTicks < PORTAL_RISE ? 180 : 12);
-            server.sendParticles(ParticleTypes.REVERSE_PORTAL, portalDestination.x, portalDestination.y + 0.2, portalDestination.z, 12, getBbWidth() / 2, 0.1, getBbWidth() / 2, 0.1);
+            if (castTicks >= PORTAL_RISE) server.sendParticles(rustChips(), portalDestination.x, portalDestination.y + 0.2, portalDestination.z, 10, getBbWidth() / 2, 0.1, getBbWidth() / 2, 0.3);
         }
         if (castTicks < PORTAL_CUT) return;
         Vec3 out = portalDestination;

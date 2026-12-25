@@ -346,28 +346,37 @@ public final class ElectroniteEffects {
         sphere(vertices, end, pose, shell * 0.9, 10, 8, 4, 60);
     }
     /** King Lurker's Gamma Ray: a thick violet beam with a white-hot core, and a spiral of light wound around it. */
-    private static void gammaRay(VertexConsumer vertices, Vec3 start, Vec3 end, float age) {
+    private static void gammaRay(VertexConsumer vertices, Vec3 start, Vec3 end, float age) { mouthRay(vertices, start, end, age, 1, 1.7, GAMMA); }
+    /** The colours of a ray out of a mouth: the haze around it, its body, its core and the strands that wind round it. */
+    record RayColors(int haze, int body, int core, int... strands) { }
+    private static final RayColors GAMMA = new RayColors(0x8C32FF, 0xAF64FF, 0xF5E6FF, 0xD7AAFF);
+    /** From deep in a throat to what it strikes; {@code open} is how thick it is, {@code lips} how far from the throat the jaws let it go. */
+    static void mouthRay(VertexConsumer vertices, Vec3 start, Vec3 end, float age, double open, double lips, RayColors colors) {
         Vec3 axis = end.subtract(start); double length = axis.length();
+        if (length < 0.05 || open <= 0.01) return;
         Vec3 direction = axis.normalize(), side = SolarBeamGeometry.widthAxis(direction), up = direction.cross(side).normalize();
-        float flicker = 0.85F + 0.15F * (float) Math.sin(age * 3.7);
-        double lips = Math.min(1.7, length * 0.4);   // it widens on its way out between the jaws, so it never cuts through them
+        double flicker = (0.85 + 0.15 * Math.sin(age * 3.7)) * open;
+        lips = Math.min(lips, length * 0.4);   // it widens on its way out between the jaws, so it never cuts through them
         for (int i = 0; i < 6; i++) {
             Vec3 a = start.add(direction.scale(lips * i / 6)), b = start.add(direction.scale(lips * (i + 1) / 6)); double w = (i + 1) / 7.0;
-            tube(vertices, a, b, (0.12 + 0.43 * w * w) * flicker, 140, 50, 255, 55); tube(vertices, a, b, 0.12 + 0.16 * w, 175, 100, 255, 170);
+            tube(vertices, a, b, (0.12 + 0.43 * w * w) * flicker, colors.haze, 55); tube(vertices, a, b, (0.12 + 0.16 * w) * open, colors.body, 170);
         }
         Vec3 out = start.add(direction.scale(lips));
-        tube(vertices, out, end, 0.55 * flicker, 140, 50, 255, 55);
-        tube(vertices, out, end, 0.28, 175, 100, 255, 170);
-        tube(vertices, start, end, 0.1, 245, 230, 255, 255);
+        tube(vertices, out, end, 0.55 * flicker, colors.haze, 55);
+        tube(vertices, out, end, 0.28 * open, colors.body, 170);
+        tube(vertices, start, end, 0.1 * open, colors.core, 255);
         int segments = Math.max(8, (int) (length * 3));
-        Vec3 previous = start;
-        for (int i = 1; i <= segments; i++) {
-            double t = i / (double) segments, a = t * length * 2.2 - age * 0.9, wind = 0.42 * Math.min(1, Math.pow(t * length / lips, 2) * 0.9 + 0.1);
-            Vec3 point = start.add(axis.scale(t)).add(side.scale(Math.cos(a) * wind)).add(up.scale(Math.sin(a) * wind));
-            tube(vertices, previous, point, 0.05, 215, 170, 255, 200);
-            previous = point;
+        for (int strand = 0; strand < colors.strands.length; strand++) {
+            Vec3 previous = start;
+            for (int i = 1; i <= segments; i++) {
+                double t = i / (double) segments, a = t * length * 2.2 - age * 0.9 + strand * Math.PI * 2 / colors.strands.length, wind = 0.42 * open * Math.min(1, Math.pow(t * length / lips, 2) * 0.9 + 0.1);
+                Vec3 point = start.add(axis.scale(t)).add(side.scale(Math.cos(a) * wind)).add(up.scale(Math.sin(a) * wind));
+                tube(vertices, previous, point, 0.05 * open, colors.strands[strand], 200);
+                previous = point;
+            }
         }
     }
+    private static void tube(VertexConsumer vertices, Vec3 start, Vec3 end, double radius, int color, int alpha) { tube(vertices, start, end, radius, color >> 16 & 255, color >> 8 & 255, color & 255, alpha); }
 
     /** A jagged bolt re-drawn every tick: a coloured glow around a bright core, with a few forks. */
     private static void lightning(VertexConsumer vertices, Vec3 start, Vec3 end, long seed, double glow, int r, int g, int b, int cr, int cg, int cb, float fade, int forks) {

@@ -71,7 +71,7 @@ tasks.named('processResources').configure {
     from('Recursos/monochromatic') { include 'light_mirror.png'; into 'assets/ucdm/textures/entity' }
     // Mater Natura Gaia: the model's texture and its glowing eyes (Recursos/gaia/exportar_modelo.py)
     from('Recursos/gaia') {
-        include 'mater_natura_gaia.png', 'mater_natura_gaia_glow.png'
+        include 'mater_natura_gaia.png', 'mater_natura_gaia_glow.png', 'mater_natura_gaia_throat.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -103,7 +103,7 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/textures/models/armor'
     }
     from('Recursos') {
-        include 'rusted_metal_block.png', 'cold_magma.png'
+        include 'rusted_metal_block*.png', 'cold_magma.png'
         into 'assets/ucdm/textures/block'
     }
     from('Recursos/vortex') {
@@ -373,7 +373,7 @@ tasks.named('processResources').configure {
     }
     // Monster Update: creature skins and their items.
     from('Recursos') {
-        include 'repolhiso.png', 'abacaxitos.png', 'chupacabra.png', 'harker.png', 'grim_lurker.png'
+        include 'repolhiso.png', 'abacaxitos.png', 'harker.png', 'grim_lurker.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -518,6 +518,8 @@ tasks.named('processResources').configure {
     from('Recursos/dryoskel/itens') { include 'planted_seed.png'; into 'assets/ucdm/textures/mob_effect' }
     // Killer Kazuo and Berinkong: their fur (Recursos/macacos/construir_modelo.py) and what is made of their drops (gerar_itens.py)
     from('Recursos/macacos') { include 'killer_kazuo.png', 'killer_kazuo_glow.png', 'berinkong.png'; into 'assets/ucdm/textures/entity' }
+    // Chupacabra: its skin and the white of its eyes (Recursos/chupacabra/construir_modelo.py)
+    from('Recursos/chupacabra') { include 'chupacabra.png', 'chupacabra_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/macacos/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
 }
 

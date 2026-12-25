@@ -22,6 +22,11 @@ public final class MonsterUpdate {
                 && !(entity instanceof StegasEntity) && !(entity instanceof UlliemurusEntity);
     }
 
+    /** Machines, plants, stone, ice and bare bones: nothing in them for a Chupacabra to drink. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> BLOODLESS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "bloodless"));
+    public static boolean hasBlood(LivingEntity entity) { return !entity.getType().is(BLOODLESS); }
+
     public static final double PACK_RANGE = 24;
     /** The hostile Monster Update creatures, which hunt in packs. */
     public static boolean hunter(LivingEntity entity) {
@@ -47,7 +52,7 @@ public final class MonsterUpdate {
             member.setTarget(attacker);
     }
 
-    /** The Chupacabra's bite and the Chupacabra Dagger give back half of the damage they actually dealt as health. */
+    /** The Chupacabra's bite (on whoever has blood) and the Chupacabra Dagger give back half of the damage they actually dealt as health. */
     public static void lifesteal(LivingDamageEvent.Post event) {
         float dealt = event.getNewDamage();
         if (dealt <= 0) return;

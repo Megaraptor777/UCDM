@@ -7,8 +7,8 @@ Formato livre do Blockbench com UV por face. A textura é montada aqui mesmo: ca
 (1 pixel de textura por pixel de modelo) pintado com o padrão do seu material, todos regulares, sem ruído:
   carne        vermelho com fibras horizontais a cada 4 px e veias em tijolo a cada 8 px
   carne dos degraus  mais escura, com a borda de cima clara e faixas a cada 3 px
-  pele         a pelagem do chupacabra (as mesmas cores da textura dele), listras a cada 3 px
-  boca         vermelho vivo com a borda escura; dentes marfim; osso marfim com anéis a cada 4 px
+  osso         marfim com anéis a cada 4 px
+As oito cabeças são a do Chupacabra (Recursos/chupacabra), com a pele e os dentes dele.
 
 Animações: idle, walk, launch (dispara um chupacabra como morteiro), pull (os braços puxam um animal), hurt, death,
 form (surge da fusão). Convenção igual à do Sageki: rotação X positiva abaixa o que aponta para a frente, Z positiva
@@ -16,7 +16,7 @@ inclina para a esquerda do bicho, posição Y positiva sobe.
 
 Rode com:  python Recursos/sageki/amalgama.py   (depois rode exportar.py)
 """
-import base64, io, json, math, os, uuid
+import base64, io, json, math, os, sys, uuid
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,26 +47,9 @@ def flesh_step(x, y, w, h, face):
     if (x + offset) % 6 == 0: return (124, 18, 28)
     return (152, 26, 36)
 
-def skin(x, y, w, h, face):
-    if face == "up" and x == w // 2: return (64, 48, 48)   # the dark ridge down the back of the head
-    if y % 3 == 0: return (88, 31, 29)
-    return (104, 35, 35)
-
-def mouth(x, y, w, h, face):
-    if x == 0 or y == 0 or x == w - 1 or y == h - 1: return (112, 12, 22)
-    if x == w // 2: return (150, 18, 30)
-    return (200, 34, 46)
-
-def tooth(x, y, w, h, face):
-    return (210, 202, 184) if y == h - 1 and h > 1 else (240, 236, 220)
-
 def bone(x, y, w, h, face):
     if face in ("up", "down"): return (214, 206, 180)
     return (204, 194, 168) if y % 4 == 3 else (232, 224, 200)
-
-def eye(x, y, w, h, face): return (232, 44, 36)
-
-def nose(x, y, w, h, face): return (48, 26, 26)
 
 def arm(x, y, w, h, face):
     if face in ("east", "west"): return flesh(x, y, w, h, face)
@@ -78,7 +61,7 @@ def claw(x, y, w, h, face):
     if face in ("north", "south", "up", "down") and x == 0: return (226, 216, 192)   # the ivory tip
     return (56, 30, 30)
 
-MATERIALS = dict(flesh=flesh, step=flesh_step, skin=skin, mouth=mouth, tooth=tooth, bone=bone, eye=eye, nose=nose, arm=arm, claw=claw)
+MATERIALS = dict(flesh=flesh, step=flesh_step, bone=bone, arm=arm, claw=claw)
 FACES = ("north", "east", "south", "west", "up", "down")
 
 
@@ -97,7 +80,7 @@ class Model:
         self.nodes[name] = node
         return name
 
-    def cube(self, parent, name, a, b, material, rotation=(0, 0, 0), origin=None, faces=None):
+    def cube(self, parent, name, a, b, material, rotation=(0, 0, 0), origin=None, faces=None, pixels=None):
         e = {"name": name, "box_uv": False, "render_order": "default", "locked": False, "export": True, "scope": 0,
              "allow_mirror_modeling": True, "from": [round(v, 4) for v in a], "to": [round(v, 4) for v in b], "autouv": 0, "color": 1,
              "rotation": list(rotation), "origin": list(origin if origin is not None else ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)),
@@ -106,7 +89,8 @@ class Model:
         for face in FACES:
             w, h = {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}[face]
             mat = (faces or {}).get(face, material)
-            rect = {"face": face, "w": w, "h": h, "mat": mat, "uv": None}
+            if pixels: h, w = pixels[face].shape[:2]
+            rect = {"face": face, "w": w, "h": h, "mat": mat, "uv": None, "pixels": pixels and pixels[face]}
             e["faces"][face] = {"uv": rect, "texture": 0}
             self.faces.append(rect)
         self.elements.append(e)
@@ -121,10 +105,10 @@ class Model:
             w, h = max(1, math.ceil(r["w"] - 1e-6)), max(1, math.ceil(r["h"] - 1e-6))
             if x + w > SIZE: x, y, shelf = 0, y + shelf, 0
             if y + h > SIZE: raise SystemExit("o atlas encheu")
-            paint = MATERIALS[r["mat"]]
+            paint = MATERIALS.get(r["mat"])
             for py in range(h):
                 for px in range(w):
-                    image.putpixel((x + px, y + py), paint(px, py, w, h, r["face"]) + (255,))
+                    image.putpixel((x + px, y + py), tuple(int(v) for v in r["pixels"][py, px]) if r["pixels"] is not None else paint(px, py, w, h, r["face"]) + (255,))
             r["uv"] = [x, y, x + max(r["w"], 0.01), y + max(r["h"], 0.01)]
             x += w; shelf = max(shelf, h)
         for e in self.elements:
@@ -155,35 +139,31 @@ m.cube("body", "lump_back", (-6, 29, 4), (5, 33, 9.5), "flesh")
 m.cube("body", "lump_belly", (-4, 18, -11), (4, 22, -9), "flesh")
 
 
+sys.path.insert(1, os.path.join(HERE, "..", "chupacabra"))
+import numpy as np
+import modelo as chupa, pintura as pele   # a cabeça é a do próprio Chupacabra (Recursos/chupacabra), caixa por caixa, com a pele dele
+CHUPACABRA = chupa.Modelo()
+CABECA = [(c, t) for c, t in zip(CHUPACABRA.cubos, pele.pintar(CHUPACABRA)) if c["osso"].split("_")[0] in ("cabeca", "queixo", "orelha")]
+CRANIO = next(c for c, _ in CABECA if c["nome"] == "cranio")
+TAMANHO, ABERTA = 0.8, 20   # em relação ao modelo dele; quanto a boca dele já vem aberta
+
+
 def head(index, parent, origin, yaw, pitch, gape):
-    """A chupacabra head facing out of the flesh (it is built facing -Z and turned): skull, open jaw, teeth, eyes, ears."""
-    ox, oy, oz = origin
+    """A chupacabra head facing out of the flesh (it is built facing -Z and turned), its neck sunk in it."""
+    R = chupa.rot(*CRANIO["rot"]).T; middle = np.array(origin) + (0, 3.2, -3.6)
+    place = lambda p: middle + R @ (np.array(p) - CRANIO["c"]) * TAMANHO
     name = m.group(f"head_{index}", origin, (pitch, yaw, 0), parent)
-    m.cube(name, "skull", (ox - 3, oy, oz - 6), (ox + 3, oy + 4, oz + 1), "skin", faces={"down": "mouth"})
-    m.cube(name, "nose", (ox - 1, oy + 3, oz - 6.5), (ox + 1, oy + 4, oz - 6), "nose")
-    for side in (-1, 1):
-        m.cube(name, "ear", (ox + side * 3 - (1.5 if side > 0 else 0), oy + 4, oz - 1), (ox + side * 3 + (0 if side > 0 else 1.5), oy + 6, oz + 0.5), "skin")
-        x0 = ox + 2.3 if side > 0 else ox - 3.3
-        m.cube(name, "eye", (x0, oy + 2, oz - 4.5), (x0 + 1, oy + 3, oz - 3.5), "eye")
-    for cx in (-2.25, -0.75, 0.75, 2.25):   # upper fangs
-        m.cube(name, "fang", (ox + cx - 0.4, oy - 1.3, oz - 6), (ox + cx + 0.4, oy, oz - 5.2), "tooth")
-    for cx in (-2.6, 2.6):
-        for cz in (-4.2, -2.4):
-            m.cube(name, "fang", (ox + cx - 0.4, oy - 1.1, oz + cz - 0.4), (ox + cx + 0.4, oy, oz + cz + 0.4), "tooth")
-    jaw = m.group(f"jaw_{index}", (ox, oy, oz + 0.5), (-gape, 0, 0), name)
-    m.cube(jaw, "jaw", (ox - 2.6, oy - 2, oz - 5.8), (ox + 2.6, oy, oz + 0.5), "skin", faces={"up": "mouth"})
-    for cx in (-1.8, -0.6, 0.6, 1.8):
-        m.cube(jaw, "fang", (ox + cx - 0.35, oy, oz - 5.6), (ox + cx + 0.35, oy + 1.2, oz - 4.9), "tooth")
-    for cx in (-2.2, 2.2):
-        for cz in (-3.8, -2.2):
-            m.cube(jaw, "fang", (ox + cx - 0.35, oy, oz + cz - 0.35), (ox + cx + 0.35, oy + 1, oz + cz + 0.35), "tooth")
+    jaw = m.group(f"jaw_{index}", [round(float(v), 4) for v in place(CHUPACABRA.PIVO["queixo"])], (ABERTA - gape * .6, 0, 0), name)
+    for c, t in CABECA:
+        at, half = place(c["c"]), c["tam"] * TAMANHO / 2; turn = [round(v, 4) + 0.0 for v in chupa.euler(R @ chupa.rot(*c["rot"]))]
+        m.cube(jaw if c["osso"] == "queixo" else name, c["nome"], [float(v) for v in at - half], [float(v) for v in at + half], None, turn, [round(float(v), 4) for v in at], pixels=t)
 
 
 head(1, "body", (0, 33.5, -1), 0, 55, 38)      # on top, howling at the sky: the mortar mouth
 head(2, "body", (-5, 23, -7), 20, 5, 30)
 head(3, "body", (5, 25, -7), -20, 10, 40)
 head(4, "body", (-8, 24, 2), 90, 10, 30)
-head(5, "body", (8, 21, -2), -90, 0, 26)
+head(5, "body", (8.3, 21, -2.3), -90, 0, 26)
 head(6, "body", (0, 24, 7), 180, 15, 34)
 head(7, "base", (-6, 14, -8), 15, -5, 30)
 head(8, "base", (7, 7, -10), -25, -5, 32)
@@ -340,6 +320,10 @@ def animations():
 if __name__ == "__main__":
     texture = m.pack_and_paint()
     buffer = io.BytesIO(); texture.save(buffer, "PNG")
+    glow = Image.new("RGBA", texture.size, (0, 0, 0, 0))          # o branco dos olhos brilha, como no Chupacabra
+    for i, p in enumerate(texture.get_flattened_data()):
+        if p == (255, 255, 255, 255): glow.putpixel((i % SIZE, i // SIZE), p)
+    glow.save(os.path.join(HERE, "texturas", "amalgam_glow.png"))
     model = {
         "meta": {"format_version": "5.0", "model_format": "free", "box_uv": False},
         "name": "amalgam", "model_identifier": "amalgam", "visible_box": [4, 4, 0], "variable_placeholders": "",

@@ -60,6 +60,8 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.CameraShake::camera);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RustPortalRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RustPortalRenderer::render);
         NeoForge.EVENT_BUS.addListener(SolarBeamRenderer::tick);
         NeoForge.EVENT_BUS.addListener(SolarBeamRenderer::render);
         NeoForge.EVENT_BUS.addListener(BossBarStyles::render);
@@ -162,7 +164,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.SHADOW_PORTAL.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Portal::new);
         event.registerEntityRenderer(UCDM.REPOLHISO.get(), net.megonha.ucdm.client.MonsterRenderers.Repolhiso::new);
         event.registerEntityRenderer(UCDM.ABACAXITOS.get(), net.megonha.ucdm.client.MonsterRenderers.Abacaxitos::new);
-        event.registerEntityRenderer(UCDM.CHUPACABRA.get(), net.megonha.ucdm.client.MonsterRenderers.Chupacabra::new);
+        event.registerEntityRenderer(UCDM.CHUPACABRA.get(), net.megonha.ucdm.client.ChupacabraRenderer::new);
         event.registerEntityRenderer(UCDM.HARKER.get(), net.megonha.ucdm.client.MonsterRenderers.Harker::new);
         event.registerEntityRenderer(UCDM.GRIM_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.GrimLurker::new);
         event.registerEntityRenderer(UCDM.POISON_SPIT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -179,7 +181,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER.get(), net.megonha.ucdm.client.Monster3Renderers.Flighter::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE.get(), net.megonha.ucdm.client.Monster4Renderers.Applenite::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX.get(), net.megonha.ucdm.client.Monster4Renderers.Beterabix::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO.get(), context -> new net.megonha.ucdm.client.ApeRenderer<>(context, "killer_kazuo", 2.2F, true));
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO.get(), context -> new net.megonha.ucdm.client.ApeRenderer<>(context, "killer_kazuo", 1.85F, true));
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER.get(), net.megonha.ucdm.client.Monster4Renderers.GigaLurker::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON.get(), net.megonha.ucdm.client.Monster4Renderers.Speedon::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT.get(), net.megonha.ucdm.client.Monster5Renderers.Snakarrot::new);
@@ -269,7 +271,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.MAGMA_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::magma);
         event.registerLayerDefinition(net.megonha.ucdm.client.RepolhisoModel.LAYER_LOCATION, net.megonha.ucdm.client.RepolhisoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AbacaxitosModel.LAYER_LOCATION, net.megonha.ucdm.client.AbacaxitosModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.ChupacabraModel.LAYER_LOCATION, net.megonha.ucdm.client.ChupacabraModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.HarkerModel.LAYER_LOCATION, net.megonha.ucdm.client.HarkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GrimLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GrimLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BogarasModel.LAYER_LOCATION, net.megonha.ucdm.client.BogarasModel::createBodyLayer);

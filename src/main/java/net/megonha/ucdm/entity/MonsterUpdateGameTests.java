@@ -47,7 +47,7 @@ public class MonsterUpdateGameTests {
         floor(helper, 63);
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.REPOLHISO.get(), new BlockPos(10, 2, 10)), 4, -1, 0.4, 0), "Repolhiso: 4 health, 0.4 speed");
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.ABACAXITOS.get(), new BlockPos(20, 2, 10)), 10, 4, 0.3, 0), "Abacaxitos: 10 health, 4 damage, 0.3 speed");
-        helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.CHUPACABRA.get(), new BlockPos(30, 2, 10)), 30, 6, 0.4, 1), "Chupacabra: 30 health, 6 damage, 0.4 speed, step 1");
+        helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.CHUPACABRA.get(), new BlockPos(30, 2, 10)), 40, 7, 0.4, 1), "Chupacabra: 40 health, 7 damage, 0.4 speed, step 1");
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.HARKER.get(), new BlockPos(40, 2, 10)), 50, 9, 0.37, 1), "Harker: 50 health, 9 damage, 0.37 speed, step 1");
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.GRIM_LURKER.get(), new BlockPos(32, 2, 40)), 100, 14, 0.45, 1), "Grim Lurker: 100 health, 14 damage, 0.45 speed, step 1");
         for (var type : java.util.List.of(UCDM.REPOLHISO.get(), UCDM.ABACAXITOS.get(), UCDM.CHUPACABRA.get(), UCDM.HARKER.get(), UCDM.GRIM_LURKER.get()))
@@ -77,8 +77,8 @@ public class MonsterUpdateGameTests {
         Pig pig = pig(helper, new BlockPos(21, 2, 20));
         pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40); pig.setHealth(40);
         helper.assertTrue(chupacabra.doHurtTarget(pig), "The bite must land");
-        helper.assertTrue(Math.abs(pig.getHealth() - 34) < 0.01 && Math.abs(chupacabra.getHealth() - 13) < 0.01,
-                "A 6 damage bite heals the Chupacabra by 3 (pig " + pig.getHealth() + ", chupacabra " + chupacabra.getHealth() + ")");
+        helper.assertTrue(Math.abs(pig.getHealth() - 33) < 0.01 && Math.abs(chupacabra.getHealth() - 13.5) < 0.01,
+                "A 7 damage bite heals the Chupacabra by 3.5 (pig " + pig.getHealth() + ", chupacabra " + chupacabra.getHealth() + ")");
 
         var player = helper.makeMockServerPlayerInLevel();
         net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(player.connection.getConnection());

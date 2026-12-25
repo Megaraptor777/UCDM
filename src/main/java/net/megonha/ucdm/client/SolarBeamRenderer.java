@@ -29,6 +29,7 @@ public final class SolarBeamRenderer {
     private static final Map<Integer, ChromaticBeam> CHROMATIC = new HashMap<>();
     private static final Map<Integer, GoldBeam> GOLD = new HashMap<>();
     private static final Map<Integer, NightmareBeam> NIGHTMARE = new HashMap<>();
+    private static final ElectroniteEffects.RayColors SUNLIGHT = new ElectroniteEffects.RayColors(0xFFA814, 0xFFD43C, 0xFFFCE0, 0xFFF4A0, 0xFF8C28);
     private SolarBeamRenderer() { }
     public static void receive(SolarBeamPayload payload) {
         var level = Minecraft.getInstance().level;
@@ -90,7 +91,7 @@ public final class SolarBeamRenderer {
                 startWorld = transform(inverseWorldPose, startVertex).add(camera);
             } else {
                 if (minecraft.level.getEntity(beam.payload.entityId()) instanceof MaterNaturaGaiaEntity gaia)
-                    startWorld = gaia.getHeadEmitterPosition(partialTick);
+                    startWorld = gaia.ray.throat != null ? gaia.ray.throat : gaia.getHeadEmitterPosition(partialTick);
                 startVertex = transform(worldPose, startWorld.subtract(camera));
             }
 
@@ -102,9 +103,10 @@ public final class SolarBeamRenderer {
             if (startVertex.distanceToSqr(endVertex) < 0.000001) continue;
             float age = minecraft.level.getGameTime() - beam.started + partialTick;
             float fade = Math.max(0, Math.min(1, (6 - age) / 3));
-            // A tube has real thickness from every angle, including the first-person player it is aimed at.
-            tube(vertices, startVertex, endVertex, 0.35, 255, 210, 30, (int) (65 * fade));
-            tube(vertices, startVertex, endVertex, 0.11, 255, 250, 130, (int) (255 * fade));
+            // up her throat and out between her teeth, with real thickness from every angle, including the first-person player it is aimed at
+            float time = (minecraft.level.getGameTime() % 24000) + partialTick, beat = fade * (0.93F + 0.07F * Mth.sin(time * 1.9F));
+            ElectroniteEffects.mouthRay(vertices, startVertex, endVertex, time, fade, 2.1, SUNLIGHT);
+            ElectroniteEffects.sphere(vertices, endVertex, worldPose, 0.8 * beat, 255, 190, 40, 100); ElectroniteEffects.sphere(vertices, endVertex, worldPose, 0.4 * beat, 255, 250, 205, 190);
         }
         int rgb = Mth.hsvToRgb((minecraft.level.getGameTime() + partialTick) % 40 / 40F, 0.95F, 1);
         int red = rgb >> 16 & 255, green = rgb >> 8 & 255, blue = rgb & 255;

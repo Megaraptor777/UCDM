@@ -121,6 +121,17 @@ public class GaiaGameTests {
         });
     }
 
+    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "gaia_solar_near")
+    public static void solarRayReachesWhoeverStandsUnderHer(GameTestHelper helper) {
+        var boss = gaia(helper, new BlockPos(32, 2, 32));
+        var target = player(helper, new BlockPos(33, 2, 32));
+        helper.runAtTickTime(65, () -> {
+            boss.solarRay(helper.getLevel(), target); boss.solarRay(helper.getLevel(), target);
+            helper.assertTrue(target.getHealth() == 1960, "Two solar pulses must deal 40 damage to someone between her paws: health=" + target.getHealth());
+            target.discard(); helper.succeed();
+        });
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "gaia_floral")
     public static void floralBombPoisonsPlayerAndCreatesVegetationWithoutHarmingAnimals(GameTestHelper helper) {
         for (int x = 24; x <= 48; x++) for (int z = 24; z <= 48; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.OBSIDIAN);

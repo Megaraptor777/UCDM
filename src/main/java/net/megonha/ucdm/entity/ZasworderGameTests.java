@@ -309,16 +309,14 @@ public class ZasworderGameTests {
     }
 
     @GameTest(template = "large", timeoutTicks = 70, batch = "zasworder_portal")
-    public static void teleportUsesTemporaryPortalsAndRestoresTerrain(GameTestHelper helper) {
+    public static void teleportSinksThroughAPortalWithoutTouchingTheGround(GameTestHelper helper) {
         for (int x = 6; x <= 48; x++) for (int z = 20; z <= 44; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
         ZasworderEntity boss = boss(helper, new BlockPos(12, 2, 32));
         Pig target = pig(helper, new BlockPos(40, 2, 32)); boss.setTarget(target);
         boss.begin(ZasworderEntity.TELEPORT, 160);
         helper.runAtTickTime(10, () -> {
             helper.assertTrue(boss.noPhysics && boss.getY() < helper.absolutePos(new BlockPos(12, 2, 32)).getY(), "Boss must descend with no-clip");
-            helper.assertBlockPresent(Blocks.BLACK_CONCRETE, new BlockPos(12, 1, 32));
-            helper.assertBlockPresent(Blocks.BLACK_WOOL, new BlockPos(13, 1, 32));
-            helper.assertBlockPresent(Blocks.BLACK_CONCRETE, new BlockPos(14, 1, 32));
+            for (int x = 6; x <= 48; x++) for (int z = 20; z <= 44; z++) helper.assertBlockPresent(Blocks.STONE, new BlockPos(x, 1, z));
         });
         helper.runAtTickTime(45, () -> {
             helper.assertTrue(!boss.noPhysics && boss.distanceTo(target) <= 8, "Boss must emerge near its target with collision restored");

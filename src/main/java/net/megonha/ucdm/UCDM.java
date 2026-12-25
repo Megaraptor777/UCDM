@@ -593,7 +593,7 @@ public class UCDM {
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.AbacaxitosEntity::new, MobCategory.CREATURE).sized(1.0F, 2.25F).eyeHeight(1.6F)
                     .clientTrackingRange(16).build("ucdm:abacaxitos"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.ChupacabraEntity>> CHUPACABRA = ENTITIES.register("chupacabra",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.ChupacabraEntity::new, MobCategory.MONSTER).sized(0.95F, 1.35F).eyeHeight(1.05F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.ChupacabraEntity::new, MobCategory.MONSTER).sized(1.3F, 1.9F).eyeHeight(1.45F)
                     .clientTrackingRange(16).build("ucdm:chupacabra"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.HarkerEntity>> HARKER = ENTITIES.register("harker",
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.HarkerEntity::new, MobCategory.MONSTER).sized(1.3F, 1.6F).eyeHeight(1.25F)
@@ -904,6 +904,8 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.dread(payload)));
         registrar.playToClient(SlashVisualPayload.TYPE, SlashVisualPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SlashVisualRenderer.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.RustPortalPayload.TYPE, net.megonha.ucdm.network.RustPortalPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.RustPortalRenderer.receive(payload)));
         registrar.playToClient(SolarBeamPayload.TYPE, SolarBeamPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
         registrar.playToClient(ChromaticBeamPayload.TYPE, ChromaticBeamPayload.STREAM_CODEC,

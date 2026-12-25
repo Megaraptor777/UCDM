@@ -5,6 +5,7 @@ Leva o Lushfiend do Blockbench para o jogo, com as funções de Recursos/sageki/
 
 Saem daqui também:
 - lushfiend_gem.png, a gema do peito; lushfiend_plates.png, a luz que sobe pelas placas (as duas brilham no escuro);
+- lushfiend_throat.png, a luz do Coração de Esmeralda no céu da boca, na língua e no queixo;
 - lushfiend_burnt.png, a pele com o musgo queimado;
 - `attack_claw_m`, `attack_tail_m` e `attack_stomp_m`, os golpes espelhados;
 - assets/ucdm/bbmodel/lushfiend_paths.json (entity/ModelPaths.java): em blocos à direita, acima e à frente dos pés, onde estão a boca, a gema,
@@ -82,6 +83,10 @@ def peles():
     verde = (base[..., 3] > 0) & (c[..., 1] > 1.12 * c[..., 0]) & (c[..., 1] > 1.35 * c[..., 2]); q = base.copy(); cinza = np.array([(30, 25, 22), (42, 33, 27), (56, 43, 33), (74, 54, 38)]); n = np.clip(((l - 35) / 22).astype(int), 0, 3); q[..., :3][verde] = cinza[n][verde]
     for g in ("gema1", "gema2"):
         for f in U[g]: q[area(g, f)] = base[area(g, f)]
+    B = np.zeros_like(base)
+    for n, fs in (("ceu", ("down", "north")), ("lingua", ("up", "north")), ("queixo", ("up",)), ("cara", ("down",))):
+        for f in fs: s = area(n, f); h, w = l[s].shape; y, x = np.mgrid[0:h, 0:w]; k = 1 - np.abs(x - (w - 1) / 2) / w; B[s] = np.stack([k * 84, k * 255, k * 64, 0 * k + 255], -1)
+    salva("throat", B)
     salva("burnt", q); print("texels de musgo:", int(verde.sum()))
 
 

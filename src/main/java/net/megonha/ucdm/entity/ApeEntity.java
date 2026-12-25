@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -32,9 +31,6 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -162,7 +158,7 @@ public abstract class ApeEntity extends Monster {
         lastBlow = kind; begin(kind); getNavigation().stop(); face(target.position());
         playSound(SoundEvents.RAVAGER_ATTACK, 1.2F, 0.8F + random.nextFloat() * 0.2F);
     }
-    /** The fists come down: everyone in front of them is hit, but not other apes. */
+    /** The fists come down: everyone in front of them is hit, but not its own kind. */
     private void strike(ServerLevel server, int kind) {
         double reach = fists() + 1.1, wide = kind == SLAM ? 2.2 : 1.7;
         Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot), right = Vec3.directionFromRotation(0, yBodyRot + 90);
@@ -175,7 +171,7 @@ public abstract class ApeEntity extends Monster {
         playSound(SoundEvents.MACE_SMASH_GROUND, 1.2F, kind == SLAM ? 0.6F : 0.8F);
     }
     private List<LivingEntity> near(ServerLevel server, double range) {
-        return server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range, 1.5, range), e -> e != this && !(e instanceof ApeEntity) && e.isAlive() && !(e instanceof Player player && (player.isCreative() || player.isSpectator())));
+        return server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range, 1.5, range), e -> e != this && (e.getType() != getType() || e == getTarget()) && e.isAlive() && !(e instanceof Player player && (player.isCreative() || player.isSpectator())));
     }
     private boolean hit(LivingEntity victim, float force) {
         var damage = getAttribute(Attributes.ATTACK_DAMAGE); double base = damage.getBaseValue();
@@ -210,43 +206,10 @@ public abstract class ApeEntity extends Monster {
     /** The push that lands it on its prey with nothing in the way, trying higher and higher arcs; null if there is none. */
     Vec3 leapAt(LivingEntity target) {
         Vec3 to = target.position().subtract(position()); double flat = to.horizontalDistance();
-        if (flat < 1.5 || flat > LEAP_MAX + 4 || to.y > 5 || to.y < -10 || !hasLineOfSight(target) || !safeAt(target.position(), 3)) return null;
+        if (flat < 1.5 || flat > LEAP_MAX + 4 || to.y > 5 || to.y < -10 || !hasLineOfSight(target) || !JumpArc.safeAt(this, target.position(), 3)) return null;
         Vec3 way = to.multiply(1, 0, 1).scale(1 / flat);
-        for (double up = 0.62; up < 1.15; up += 0.13) { Vec3 jump = arc(way, flat, to.y, up, 1.7); if (jump != null) return jump; }
+        for (double up = 0.62; up < 1.15; up += 0.13) { Vec3 jump = JumpArc.find(this, way, flat, to.y, up, 1.7, this::tears); if (jump != null) return jump; }
         return null;
-    }
-    /** A jump of that upward speed that covers {@code flat} blocks and comes down {@code rise} above here, if its body fits all the way. */
-    private Vec3 arc(Vec3 way, double flat, double rise, double up, double fastest) {
-        double y = 0, vy = up; int ticks = 0;
-        while (ticks < 50) { y += vy; ticks++; vy = (vy - getGravity()) * 0.98; if (vy < 0 && y <= rise) break; }
-        double top = 0, v = up; for (double h = 0; v > 0; v = (v - getGravity()) * 0.98) top = h += v;
-        double speed = flat * 0.09 / (1 - Math.pow(0.91, ticks));
-        if (top < rise + 0.3 || speed > fastest) return null;
-        AABB box = getBoundingBox().deflate(0.15, 0, 0.15).move(0, 0.1, 0); double x = 0, vx = speed; y = 0; vy = up;
-        for (int i = 1; i <= ticks - 2; i++) {
-            x += vx; y += vy; vx *= 0.91; vy = (vy - getGravity()) * 0.98;
-            if (i % 2 == 0 && blocked(box.move(way.x * x, y, way.z * x))) return null;
-        }
-        return new Vec3(way.x * speed, up, way.z * speed);
-    }
-    private boolean blocked(AABB box) {
-        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
-            BlockState state = level().getBlockState(pos);
-            if (!state.isAir() && !tears(state) && state.getCollisionShape(level(), pos).toAabbs().stream().anyMatch(part -> part.move(pos).intersects(box))) return true;
-        }
-        return false;
-    }
-    /** Solid ground at most {@code drop} blocks under that spot, and neither lava, fire nor deep water on it. */
-    private boolean safeAt(Vec3 at, int drop) {
-        BlockPos pos = BlockPos.containing(at.x, at.y + 0.2, at.z);
-        for (int i = 0; i <= drop; i++, pos = pos.below()) {
-            var fluid = level().getFluidState(pos);
-            if (fluid.is(FluidTags.LAVA) || fluid.is(FluidTags.WATER) && level().getFluidState(pos.below()).is(FluidTags.WATER)) return false;
-            PathType type = WalkNodeEvaluator.getPathTypeStatic(this, pos);
-            if (type == PathType.DAMAGE_FIRE || type == PathType.DAMAGE_OTHER || type == PathType.LAVA) return false;
-            if (!level().getBlockState(pos.below()).getCollisionShape(level(), pos.below()).isEmpty()) return !level().getFluidState(pos.below()).is(FluidTags.LAVA);
-        }
-        return false;
     }
     boolean startLeap(LivingEntity target) {
         if (leapAt(target) == null) return false;
@@ -269,9 +232,9 @@ public abstract class ApeEntity extends Monster {
         Vec3 toward = target.position().subtract(position()).multiply(1, 0, 1).normalize(); int first = random.nextBoolean() ? 1 : -1;
         for (int side : new int[]{first, -first}) {   // 1: its right
             Vec3 way = new Vec3(-toward.z * side, 0, toward.x * side).add(toward.scale(0.35)).normalize(), end = position().add(way.scale(3.4)); double half = getBbWidth() * 0.4;
-            boolean safe = safeAt(end, 1);
-            for (int i = 0; i < 4 && safe; i++) safe = safeAt(end.add(i % 2 == 0 ? half : -half, 0, i < 2 ? half : -half), 1);
-            Vec3 jump = safe ? arc(way, 3.4, 0, 0.36, 1.2) : null;
+            boolean safe = JumpArc.safeAt(this, end, 1);
+            for (int i = 0; i < 4 && safe; i++) safe = JumpArc.safeAt(this, end.add(i % 2 == 0 ? half : -half, 0, i < 2 ? half : -half), 1);
+            Vec3 jump = safe ? JumpArc.find(this, way, 3.4, 0, 0.36, 1.2, this::tears) : null;
             if (jump == null) continue;
             face(target.position()); launch = jump; begin(side > 0 ? BOUND_RIGHT : BOUND_LEFT); boundCooldown = 30 + random.nextInt(30); return true;
         }

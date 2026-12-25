@@ -251,6 +251,13 @@ public class LushfiendGameTests {
         helper.runAtTickTime(125, () -> { helper.assertTrue(lost(victim) >= 45 * 6 && boss.cast() == 0, "The ray must burn for 45 again and again, lost " + lost(victim)); helper.succeed(); });
     }
 
+    @GameTest(template = "leap_arena", timeoutTicks = 130, batch = "lushfiend_emerald_near")
+    public static void theRayBurnsWhoeverStandsAtHisFeet(GameTestHelper helper) {
+        var victim = pig(helper, new BlockPos(28, 2, 32), 4000); var boss = facing(helper, 25, victim);
+        boss.begin(LushfiendEntity.EMERALD, 400);
+        helper.runAtTickTime(125, () -> { helper.assertTrue(lost(victim) >= 45 * 6 && boss.cast() == 0, "Three blocks away the ray must burn as much as from afar, lost " + lost(victim)); helper.succeed(); });
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "lushfiend_gem")
     public static void aBlowToTheEmeraldStunsHim(GameTestHelper helper) {
         var victim = pig(helper, new BlockPos(28, 2, 32), 4000); var boss = facing(helper, 14, victim);

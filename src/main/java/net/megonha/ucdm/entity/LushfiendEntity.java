@@ -74,7 +74,7 @@ public class LushfiendEntity extends Monster {
             ATTACK = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.INT), MANE = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> HUNTING = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.BOOLEAN), BURNT = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.BOOLEAN),
             BLOOMED = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.BOOLEAN), BARE = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.BOOLEAN), SILENT = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Vector3f> RAY_END = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> RAY_AIM = SynchedEntityData.defineId(LushfiendEntity.class, EntityDataSerializers.VECTOR3);
 
     // --- Skills ---
     public static final int HANDS = 1, VINES = 2, BURROW = 3, CALL = 4, ROCKS = 5, SWING = 6, CLAP = 7, SILENCE = 8, SPORES = 9, EMERALD = 10, PLATES = 11, CARPET = 12, ROOTS = 13, GARDEN = 14,
@@ -139,7 +139,7 @@ public class LushfiendEntity extends Monster {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(STAGE, 0); builder.define(ATTACK, 0); builder.define(MANE, 1);
-        builder.define(HUNTING, false); builder.define(BURNT, false); builder.define(BLOOMED, false); builder.define(BARE, false); builder.define(SILENT, false); builder.define(RAY_END, new Vector3f());
+        builder.define(HUNTING, false); builder.define(BURNT, false); builder.define(BLOOMED, false); builder.define(BARE, false); builder.define(SILENT, false); builder.define(RAY_AIM, new Vector3f());
     }
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
@@ -176,7 +176,14 @@ public class LushfiendEntity extends Monster {
     public boolean swimming() { return cast() == BURROW && stage() == SWIM; }
     public boolean gemExposed() { return cast() == EMERALD && castTicks() >= GEM_OPEN && castTicks() <= RAY_END_TICK; }
     public boolean firingRay() { return cast() == EMERALD && castTicks() >= RAY_START && castTicks() < RAY_END_TICK; }
-    public Vec3 rayEnd() { Vector3f v = entityData.get(RAY_END); return new Vec3(v.x, v.y, v.z); }
+    /** Where his mouth points on the client while he aims the ray, and where the mouth is. */
+    public final RayAim ray = new RayAim();
+    /** Where a ray from his mouth through what he aims at ends: at the first wall, or as far as it goes. */
+    public Vec3 rayEnd(Vec3 mouth, Vec3 aim) {
+        Vec3 far = mouth.add(aim.subtract(mouth).normalize().scale(RAY_RANGE));
+        var hit = level().clip(new ClipContext(mouth, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
+    }
     static float skill(String name) { return Config.LUSHFIEND.skill(name); }
 
     // --- Where the model is ---
@@ -410,7 +417,10 @@ public class LushfiendEntity extends Monster {
         if (ATTACK.equals(key) && attack() != 0) attackStarted = tickCount;
         if (CAST.equals(key) || STAGE.equals(key)) refreshDimensions();
     }
+    private static Vec3 heart(LivingEntity target) { return target.position().add(0, target.getBbHeight() * 0.5, 0); }
     private void clientTick() {
+        boolean aiming = cast() == EMERALD && castTicks() >= RAY_START - 12 && castTicks() < RAY_END_TICK; Vector3f aimed = entityData.get(RAY_AIM);
+        ray.tick(aiming, aiming ? new Vec3(aimed.x, aimed.y, aimed.z) : null);
         animateSteps();
         Vec3 flower = onWorld("flor");
         if (!swimming() && random.nextInt(bloomed() ? 2 : 7) == 0) level().addParticle(random.nextBoolean() ? ParticleTypes.SPORE_BLOSSOM_AIR : ParticleTypes.CHERRY_LEAVES, flower.x + random.nextGaussian(), flower.y + random.nextGaussian() * 0.6, flower.z + random.nextGaussian(), 0, 0, 0);
@@ -545,7 +555,7 @@ public class LushfiendEntity extends Monster {
         switch (ability) {
             case BURROW -> { playSound(SoundEvents.WARDEN_DIG, 3, 0.6F); travelStart = position(); }
             case SPORES -> playSound(SoundEvents.SNIFFER_SCENTING, 3, 0.4F);
-            case EMERALD -> { playSound(SoundEvents.BEACON_ACTIVATE, 3, 0.5F); entityData.set(RAY_END, position().add(0, 2, 0).toVector3f()); }
+            case EMERALD -> { playSound(SoundEvents.BEACON_ACTIVATE, 3, 0.5F); if (getTarget() != null) entityData.set(RAY_AIM, heart(getTarget()).toVector3f()); }
             case ROCKS, HANDS, CLAP, GARDEN -> playSound(SoundEvents.RAVAGER_ROAR, 2, 0.55F);
             default -> { }
         }
@@ -559,7 +569,9 @@ public class LushfiendEntity extends Monster {
         if (ability == STUNNED) { if (t >= LENGTH[STUNNED]) endCast(); return; }
         if (ability == BLOOM) { tickBloom(server, t); return; }
         if (target == null || !target.isAlive()) { endCast(); return; }
-        turnTo(target, ability == EMERALD ? t < RAY_START ? 10 : 2.4F : 12); setYHeadRot(yBodyRot); getLookControl().setLookAt(target, 30, 30);
+        if (ability != EMERALD || t < RAY_START || aim == null) turnTo(target, ability == EMERALD ? 10 : 12);
+        else if (Math.hypot(aim.x - getX(), aim.z - getZ()) > 1.2) turn(aim, 6, 0);   // his body goes with the ray, so his neck never has to look behind him
+        setYHeadRot(yBodyRot); getLookControl().setLookAt(target, 30, 30);
         switch (ability) {
             case HANDS -> { if (t == 15) summonHands(server, target); }
             case CLAP -> { if (t == ROCK_THROW - LushHandEntity.CLAP_HIT) clapHands(server, target); }
@@ -809,18 +821,18 @@ public class LushfiendEntity extends Monster {
     /** The plates light up from tail to nape, the ribs open, and the light of the gem leaves his mouth; stone spikes grow where it touches. */
     private void tickRay(ServerLevel server, LivingEntity target, int t) {
         if (t < RAY_START && t % 5 == 0) playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 3, 0.5F + t * 0.02F);
-        Vec3 heart = target.position().add(0, target.getBbHeight() * 0.5, 0), mouth = onWorld("boca");
+        Vec3 heart = heart(target), mouth = onWorld("boca");
         if (t < RAY_START - 6 || aim == null) aim = heart;
         else if (t >= RAY_START) { Vec3 to = heart.subtract(aim); aim = to.length() <= 0.42 ? heart : aim.add(to.normalize().scale(0.42)); }
         Vec3 way = aim.subtract(mouth).normalize(), far = mouth.add(way.scale(RAY_RANGE));
         var hit = server.clip(new ClipContext(mouth, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 end = hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
-        entityData.set(RAY_END, end.toVector3f());
+        entityData.set(RAY_AIM, aim.toVector3f());
         if (t == RAY_START) { EnergyBeams.startSound(this, 0.8F); playSound(UCDM.LUSHFIEND_AMBIENT.get(), 4, 0.9F); }
         if (t == RAY_END_TICK) EnergyBeams.stopSound(this);
         if (t < RAY_START || t >= RAY_END_TICK) return;
         if (t % 5 == 0) for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(mouth, end).inflate(1), e -> BossTargeting.validVictim(this, e)))
-            if (victim.getBoundingBox().inflate(0.7).clip(mouth, end).isPresent()) EnergyBeams.hit(this, victim, skill("emerald_ray"), 0);
+            if (victim.getBoundingBox().inflate(0.7).contains(mouth) || victim.getBoundingBox().inflate(0.7).clip(mouth, end).isPresent()) EnergyBeams.hit(this, victim, skill("emerald_ray"), 0);
         server.sendParticles(EMERALD_DUST, end.x, end.y, end.z, 6, 0.3, 0.3, 0.3, 0.1); server.sendParticles(ParticleTypes.HAPPY_VILLAGER, end.x, end.y, end.z, 2, 0.4, 0.4, 0.4, 0);
         if (t % 4 == 0 && hit.getType() != HitResult.Type.MISS) {
             Vec3 floor = ground(server, end.subtract(way.scale(0.3)));

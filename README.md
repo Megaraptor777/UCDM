@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.69.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.70.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.69.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.69.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.70.0**) e uma atualização
+Versão atual: **0.70.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.70.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.71.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -490,7 +490,7 @@ animação própria, e o dano sai no instante em que a lâmina passa.
 
 | Habilidade | Condição e chance | Recarga | Efeito |
 | --- | --- | --- | --- |
-| Teletransporte | Alvo a mais de 24 blocos, sem linha de visão ou com mais de 5 de altura de diferença; 65% | 8 s | Afunda num portal preto, surge a cerca de 6 blocos do alvo e já sai **cortando para cima**: 100 num corte em pé de 14 blocos, que joga a vítima para o alto. O chão é restaurado. |
+| Teletransporte | Alvo a mais de 24 blocos, sem linha de visão ou com mais de 5 de altura de diferença; 65% | 8 s | Um poço com borda de serra enferrujada se abre no chão; ele afunda, surge de outro a cerca de 6 blocos do alvo e já sai **cortando para cima**: 100 num corte em pé de 14 blocos, que joga a vítima para o alto. O chão não é alterado (0.70.1). |
 | Colheita de Ferrugem | 3 ou mais cicatrizes a até 10 blocos do alvo; 60% | 10 s | Crava as lâminas no chão: as cicatrizes de metal enferrujado a até 48 blocos brilham por 0,5 s e **explodem em lâminas**, 120 num raio de 2 (cada vítima uma vez). Quebrar as cicatrizes antes evita. |
 | Contra-Corte | Foi golpeado corpo a corpo há pouco, alvo a até 9 blocos; 40% | 12 s | Fica em guarda por 1,5 s. Quem bater corpo a corpo não causa dano e leva **200** de volta. Um **projétil** atravessa a guarda e o deixa **atordoado por 2 s**. |
 | Corte Primordial | Alvo a até 50 blocos; 12% | 30 s | Carrega por 3 s e solta um anel que se abre até 50 blocos em 1,25 s. Causa 400 **só onde passa, quando passa**, numa faixa entre 0,3 e 1 bloco acima dos pés dele: dá para **pular por cima** ou **se abaixar numa vala**. O terreno se abre junto com o anel, do centro para fora. |
@@ -531,7 +531,8 @@ A ferrugem da segunda fase é uma camada desenhada por cima da textura. Tudo é 
 tipo, e a jóia limpa **todos os blocos conectados em sequência**: metal enferrujado vira bloco de ferro e o cobre volta a
 brilhar (até 512 por clique). A jóia não se gasta. A receita que fazia blocos de ferro com ela saiu.
 
-O **Bloco de Metal Enferrujado** ganhou textura nova: duas chapas rebitadas com a ferrugem descendo em degraus regulares.
+O **Bloco de Metal Enferrujado** é uma chapa rebitada tomada pela ferrugem, com riscos e bordas gastas em que o aço ainda aparece,
+em três desgastes que se alternam nas paredes (refeita na 0.70.1).
 
 ### Visual dos cortes remotos — versão 0.0.3
 
@@ -2219,10 +2220,56 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Raios da Gaia e do Lushfiend, portal do Zasworder e metal enferrujado — versão 0.70.1
+
+- **Raio Solar (Gaia) e Coração de Esmeralda (Lushfiend):** agora funcionam como o Raio Gama do King Lurker. O feixe sobe do **fundo da
+  garganta**, passa entre os dentes e a goela se acende. O **pescoço inteiro se dobra**, osso por osso, e a cabeça termina a mira, então a
+  boca aponta para o alvo mesmo quando ele está **quase embaixo** do boss.
+- **Gaia:** o raio ganhou o corpo do Raio Gama, em dourado, com duas fitas de luz em espiral. As partículas da carga e o clarão acompanham a boca.
+- **Lushfiend:** o corpo dele gira junto com o raio, para o pescoço não precisar olhar para trás, e quem encosta na boca também se queima.
+  A velocidade com que o raio persegue o alvo não mudou.
+- **Portal do Zasworder:** o xadrez de lã e concreto preto saiu. Agora é um **poço** com paredes de ferrugem em brasa girando para o fundo e uma
+  **lâmina de serra enferrujada** em volta da boca, com faíscas e som de esmeril nas duas pontas. É só desenhado: **nenhum bloco do chão é trocado**.
+- **Bloco de Metal Enferrujado:** textura refeita, em três desgastes que se alternam.
+
+## Chupacabra refeito — versão 0.70.0
+
+Refeito do zero a partir da imagem de referência, no Blockbench: 142 cubos, 29 ossos e 14 animações próprias. Tem **1,9 bloco** de altura
+no dorso (uns 2,5 com os espinhos) e **3,7** de comprimento, com **40 de vida** e **7 de dano** (eram 30 e 6). Os olhos são pretos com o
+centro branco, e **só o branco brilha** no escuro.
+
+- **Mordida no tempo certo:** a boca fecha 0,35 s depois de o golpe começar, e só aí machuca. Nos últimos 0,15 s ele não vira mais: um
+  passo para o lado e ele morde o ar.
+- **Bote:** de 3 a 7 blocos, ele se agacha por meio segundo e salta, só com a presa à vista e o corpo cabendo no arco inteiro. Se
+  alcança, morde no ar e cai do lado; se erra, derrapa e fica **1 segundo exposto**.
+- **Espreita:** enquanto a presa não olha, chega abaixado, devagar e **sem fazer som**. Visto ou ferido, dispara na corrida. Volta a
+  se esconder depois de 10 s sem ninguém olhar.
+- **Só bebe de quem tem sangue:** golens, esqueletos, slimes, vegetais e máquinas não curam nada (tag de entidades `ucdm:bloodless`).
+- **Beber dá para ver:** o sangue corre da ferida até a boca. Depois de matar um **animal**, para **2 segundos** para beber: é a hora de
+  atacar.
+- **Foge do dia:** pego no sol, corre para debaixo de um teto, das árvores ou de uma caverna. De dia não caça ninguém a céu aberto; só
+  revida, ou ataca da sombra quem passar a menos de 6 blocos.
+- **Corte do Sageki:** os chupacabras que servem a ele não temem o sol nem param para beber. As **8 cabeças do Amálgama** agora são a do
+  Chupacabra novo, com o branco dos olhos brilhando.
+- **Faces que piscavam nos outros modelos:** peças vizinhas com a face no mesmo plano foram afastadas de 0,1 a 0,4 pixel no Aerocolossus, na Gaia, no
+  Kakareko, no Kazuo, no Berinkong, no Made In Sauron, no Monochromatic, no Penasyd, no Pyrotitan, no Royal Saurophaganax, no Scathrax e
+  no Zasworder. As texturas e as animações são as mesmas.
+- `Recursos/chupacabra/` guarda a referência e os scripts que geram modelo, pele e animações. `conflitos.py` acha faces no mesmo plano em
+  qualquer `.bbmodel` e `descolar.py` as afasta: ao remontar um desses modelos, rodar `descolar.py` antes de exportar.
+
 ## Killer Kazuo e Berinkong refeitos — versão 0.69.0
 
+### Correções — versão 0.69.1
+
+- **Kazuo menor:** o corpo dele, de ponta a ponta, agora é **5% menor que o do Berinkong**; antes era 13% maior, por ser mais largo e
+  comprido. Fica com 4,5 blocos de altura (eram 5,4) e caixa de colisão de 3,6 × 4,5. O alcance dos punhos diminui junto.
+- **Um fere o outro:** os golpes e a queda do salto ignoravam qualquer macaco. Agora o Kazuo fere o Berinkong e vice-versa, e quem
+  apanha revida. Os da mesma espécie continuam sem se ferir quando caçam juntos.
+
+### Modelos, golpes e saltos
+
 Os dois foram refeitos do zero a partir das imagens de referência, no Blockbench, com modelo, pele e animações próprios.
-O Kazuo tem **5,4 blocos** de altura (31 cubos) e o Berinkong **6** (38 cubos). Os dois **andam sobre os punhos** e se erguem
+O Kazuo tem **4,5 blocos** de altura (31 cubos; 5,4 na 0.69.0) e o Berinkong **6** (38 cubos). Os dois **andam sobre os punhos** e se erguem
 para rugir e bater. Os olhos vermelhos do Kazuo brilham no escuro; os do Berinkong são brancos de pupila preta e não brilham.
 
 | Ação | Kazuo | Berinkong |
@@ -6126,7 +6173,7 @@ antecipação, golpe e recuperação. Todas têm ovo gerador próprio e ficam na
 | --- | --- | --- | --- | --- | --- | --- |
 | Repolhiso | Pacífico | 4 | — | 0,4 | Planícies e florestas (grupos de 2 a 4) | Repolho |
 | Abacaxitos | Neutro | 10 | 4 | 0,3 | Planícies e savanas (2 a 3) | Abacaxi (1–2) |
-| Chupacabra | Hostil | 30 | 6 | 0,4 (sobe 1 bloco) | Cavernas em qualquer lugar; planícies e florestas à noite | Carne podre, ossos e Presa de Chupacabra |
+| Chupacabra (refeito na 0.70.0) | Hostil | 40 | 7 | 0,4 (sobe 1 bloco) | Cavernas em qualquer lugar; planícies e florestas à noite | Carne podre, ossos e Presa de Chupacabra |
 | Harker | Hostil (domesticável) | 50 | 9 | 0,37 (sobe 1 bloco) | Taigas e planícies à noite, em alcateias de 4 a 6 | Linha, couro e carne podre |
 | Grim Lurker | Hostil | 100 | 14 | 0,45 (sobe 1 bloco) | Planícies e pradarias à noite | Linha, couro e carne podre |
 
@@ -6136,7 +6183,7 @@ antecipação, golpe e recuperação. Todas têm ovo gerador próprio e ficam na
   abacaxis adultos num raio de 16 blocos** atacam o agressor juntos, de coroa arrepiada, com cabeçadas.
   Também se reproduz com qualquer semente.
 - **Chupacabra:** espreita agachado e dá **botes saltados**; ataca animais, aldeões e jogadores (não
-  os vegetais nem Harkers). **Rouba 50% do dano que causa** como vida, com um esguicho de sangue.
+  os vegetais nem Harkers). **Rouba 50% do dano que causa** como vida, só de quem tem sangue (detalhes na 0.70.0).
 - **Presa de Chupacabra → Adaga de Chupacabra** (receita: presa sobre graveto): **5 de dano**,
   **velocidade de ataque 2**, **100 de durabilidade**, conserta com presas e também **rouba 50% do
   dano** causado. Conta como espada (tag `minecraft:swords`).

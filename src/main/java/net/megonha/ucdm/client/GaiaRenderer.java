@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Mater Natura Gaia: a dragon of bark, moss and leaves at 1.4x, with the animations of its own model (Recursos/gaia), its
@@ -59,6 +60,8 @@ public class GaiaRenderer extends MobRenderer<MaterNaturaGaiaEntity, BbEntityMod
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * calm / 5, pitch = Mth.clamp(headPitch, -40, 40) * Mth.DEG_TO_RAD * calm / 6;
         for (int i = 1; i <= 4; i++) pose.rotate(model.bone("pescoco_" + i), pitch, yaw, 0);
         pose.rotate(model.bone("cabeca"), pitch * 2 + GaiaHeadGeometry.aim(entity, headPitch, partial) * Mth.DEG_TO_RAD, yaw, 0);
+        Vec3 aim = entity.solarAim(partial);
+        if (aim != null) GaiaSolarHeadLayer.MOUTH.point(entity, MaterNaturaGaiaEntity.SCALE, model, pose, entity.ray, aim, partial);
     }
 
     @Override protected void scale(MaterNaturaGaiaEntity entity, PoseStack pose, float partialTick) {

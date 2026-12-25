@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Lushfiend, with the animations of his own model (Recursos/lushfiend/exportar_modelo.py), the emerald in
@@ -41,7 +42,10 @@ public final class LushfiendRenderers {
     private LushfiendRenderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
     private static final ResourceLocation SKIN = texture("lushfiend"), BURNT = texture("lushfiend_burnt"), GROWTH = texture("lush_growth"), GROWTH_MODEL = ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/lush_growth.json");
-    private static final RenderType GEM = RenderType.eyes(texture("lushfiend_gem")), PLATES = RenderType.eyes(texture("lushfiend_plates"));
+    /** His mouth, and how far his neck and his head go to point it. */
+    private static final MouthAim MOUTH = new MouthAim(new String[]{"pescoco_1", "pescoco_2", "cabeca"}, new float[]{32, 36, 68}, new Vector3f(0, 71.5F, -26), new Vector3f(0, 67.5F, -32.4F));
+    private static final ElectroniteEffects.RayColors EMERALD = new ElectroniteEffects.RayColors(0x28D23C, 0x6EFF50, 0xF0FFE1, 0xFF96EB, 0x96FF6E);
+    private static final RenderType THROAT = RenderType.eyes(texture("lushfiend_throat")), GEM = RenderType.eyes(texture("lushfiend_gem")), PLATES = RenderType.eyes(texture("lushfiend_plates"));
     /** The plates in the order the light climbs them, from the tail to the nape. */
     private static final String[][] CLIMB = {{"serra6"}, {"serra5"}, {"serra4"}, {"serra3"}, {"serra2"}, {"serra1"}, {"placa7", "lado3_e", "lado3_d"}, {"placa6"}, {"placa5", "lado2_e", "lado2_d"}, {"placa4"}, {"placa3", "lado1_e", "lado1_d"}, {"placa2"}, {"placa1"}};
 
@@ -53,6 +57,8 @@ public final class LushfiendRenderers {
                     BbModel model = getParentModel().model();
                     int gem = shade(entity.isDeadOrDying() ? 1 - BossDeath.progress(entity, partial) : entity.cast() == LushfiendEntity.STUNNED ? 0.12F : Math.max(0.3F + 0.08F * Mth.sin(age * 0.09F), charge(entity, partial, 13) * (0.92F + 0.08F * Mth.sin(age * 0.9F))));
                     model.render(pose, buffers.getBuffer(GEM), getParentModel().pose(), model.bone("gema"), 0xF00000, OverlayTexture.NO_OVERLAY, gem);
+                    float t = entity.castTicks() + partial, throat = entity.cast() == LushfiendEntity.EMERALD ? Mth.clamp((t - LushfiendEntity.RAY_START + 12) / 12, 0, 1) * Mth.clamp((LushfiendEntity.RAY_END_TICK + 6 - t) / 6, 0, 1) : 0;
+                    if (throat > 0.02F) model.render(pose, buffers.getBuffer(THROAT), getParentModel().pose(), model.bone("cabeca"), 0xF00000, OverlayTexture.NO_OVERLAY, shade(throat * (0.85F + 0.15F * Mth.sin(age * 1.3F))));
                     float calm = entity.isDeadOrDying() ? 0 : entity.bloomed() ? 0.42F + 0.14F * Mth.sin(age * 0.12F) : 0;
                     for (int i = 0; i < CLIMB.length; i++) {
                         float glow = Math.max(calm * (0.8F + 0.2F * Mth.sin(age * 0.2F - i * 0.7F)), charge(entity, partial, i));
@@ -101,6 +107,8 @@ public final class LushfiendRenderers {
             }
             float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * calm / 3, pitch = Mth.clamp(headPitch, -40, 40) * Mth.DEG_TO_RAD * calm / 3;
             for (String bone : new String[]{"pescoco_1", "pescoco_2", "cabeca"}) pose.rotate(model.bone(bone), pitch, yaw, 0);
+            Vec3 aim = entity.ray.at(partial);
+            if (aim != null) MOUTH.point(entity, LushfiendEntity.SCALE, model, pose, entity.ray, aim, partial);
         }
         @Override protected void scale(LushfiendEntity entity, PoseStack pose, float partial) { pose.scale(LushfiendEntity.SCALE, LushfiendEntity.SCALE, LushfiendEntity.SCALE); }
         @Override protected float getFlipDegrees(LushfiendEntity entity) { return 0; }
@@ -110,25 +118,16 @@ public final class LushfiendRenderers {
             super.render(entity, yaw, partial, pose, buffers, light);
             if (entity.firingRay()) ray(entity, partial, pose, buffers);
         }
-        /** The ray: a white-hot thread inside green light, with two strands winding round it and a flare at each end. */
+        /** The ray: a white-hot thread inside green light that comes up his throat, with two strands winding round it and a flare where it strikes. */
         private static void ray(LushfiendEntity entity, float partial, PoseStack pose, MultiBufferSource buffers) {
+            Vec3 aim = entity.ray.at(partial), throat = entity.ray.throat == null ? entity.pointAt("boca", partial) : entity.ray.throat;
+            if (aim == null) return;
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE);
             Matrix4f matrix = pose.last().pose();
             float age = entity.tickCount + partial, t = entity.castTicks() + partial, open = Mth.clamp((t - LushfiendEntity.RAY_START) / 4, 0, 1) * Mth.clamp((LushfiendEntity.RAY_END_TICK - t) / 5, 0, 1), beat = open * (0.93F + 0.07F * Mth.sin(age * 1.9F));
-            Vec3 here = entity.getPosition(partial), start = entity.pointAt("boca", partial).subtract(here), end = entity.rayEnd().subtract(here), way = end.subtract(start).normalize();
-            Vec3 from = ElectroniteEffects.transform(matrix, start), to = ElectroniteEffects.transform(matrix, end);
-            ElectroniteEffects.tube(vertices, from, to, 0.56 * beat, 40, 210, 60, 55); ElectroniteEffects.tube(vertices, from, to, 0.34 * beat, 110, 255, 80, 95); ElectroniteEffects.tube(vertices, from, to, 0.16 * beat, 240, 255, 225, 255);
-            Vec3 side = way.cross(new Vec3(0, 1, 0)).normalize(), up = side.cross(way); double length = end.distanceTo(start); int steps = (int) Math.min(120, length * 3);
-            for (int strand = 0; strand < 2; strand++) {
-                Vec3 previous = null;
-                for (int i = 0; i <= steps; i++) {
-                    double d = length * i / steps, a = d * 1.3 - age * 0.7 + strand * Math.PI, r = 0.52 * beat;
-                    Vec3 point = ElectroniteEffects.transform(matrix, start.add(way.scale(d)).add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r)));
-                    if (previous != null) ElectroniteEffects.tube(vertices, previous, point, 0.05, strand == 0 ? 255 : 150, strand == 0 ? 150 : 255, strand == 0 ? 235 : 110, 200);
-                    previous = point;
-                }
-            }
-            ElectroniteEffects.sphere(vertices, from, matrix, 0.5 * beat, 170, 255, 140, 120); ElectroniteEffects.sphere(vertices, to, matrix, 0.85 * beat, 120, 255, 100, 110); ElectroniteEffects.sphere(vertices, to, matrix, 0.45 * beat, 240, 255, 230, 190);
+            Vec3 here = entity.getPosition(partial), from = ElectroniteEffects.transform(matrix, throat.subtract(here)), to = ElectroniteEffects.transform(matrix, entity.rayEnd(throat, aim).subtract(here));
+            ElectroniteEffects.mouthRay(vertices, from, to, age, open, 1.2, EMERALD);
+            ElectroniteEffects.sphere(vertices, to, matrix, 0.85 * beat, 120, 255, 100, 110); ElectroniteEffects.sphere(vertices, to, matrix, 0.45 * beat, 240, 255, 230, 190);
         }
         @Override public boolean shouldRender(LushfiendEntity entity, Frustum frustum, double x, double y, double z) {
             return entity.firingRay() || frustum.isVisible(entity.getBoundingBox().inflate(6, 4, 6)) || super.shouldRender(entity, frustum, x, y, z);

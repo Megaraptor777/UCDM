@@ -41,7 +41,8 @@ public class ApeGameTests {
     }
     /** One that does only what it is told, looking south (+z). */
     private static <T extends ApeEntity> T tame(GameTestHelper helper, EntityType<T> type, BlockPos pos) {
-        T ape = helper.spawnWithNoFreeWill(type, pos); ape.setYRot(0); ape.setYBodyRot(0); ape.setYHeadRot(0); return ape;
+        T ape = helper.spawnWithNoFreeWill(type, pos); ape.targetSelector.removeAllGoals(goal -> true);   // that leaves it choosing its own prey, and turning to it
+        ape.setYRot(0); ape.setYBodyRot(0); ape.setYHeadRot(0); return ape;
     }
     private static ServerPlayer player(GameTestHelper helper, String name, BlockPos at, float yaw, float pitch) {
         ServerPlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
@@ -63,6 +64,27 @@ public class ApeGameTests {
             helper.assertTrue(Paralysis.paralyzed(ahead) && ape.getAttributeValue(Attributes.ATTACK_DAMAGE) == 16, "Stunned, and its strength is back to normal");
             helper.succeed();
         });
+    }
+    /** Enemies to one another, of different kinds: each blow hurts the other ape, but never one of its own kind standing by. */
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "ape_rivals")
+    public static void theTwoKindsHurtEachOther(GameTestHelper helper) {
+        floor(helper);
+        rivals(helper, MonsterUpdate4.KILLER_KAZUO.get(), MonsterUpdate7.BERINKONG.get(), 16); rivals(helper, MonsterUpdate7.BERINKONG.get(), MonsterUpdate4.KILLER_KAZUO.get(), 46);
+        helper.runAfterDelay(ApeEntity.HIT[ApeEntity.SLAM] + 4, helper::succeed);
+    }
+    private static void rivals(GameTestHelper helper, EntityType<? extends ApeEntity> one, EntityType<? extends ApeEntity> other, int x) {
+        var ape = tame(helper, one, new BlockPos(x, 2, 30)); var rival = tame(helper, other, new BlockPos(x, 2, 34)); var kin = tame(helper, one, new BlockPos(x + 1, 2, 34));
+        ape.setTarget(rival); ape.startBlow(rival, ApeEntity.SLAM);
+        helper.runAfterDelay(ApeEntity.HIT[ApeEntity.SLAM] + 2, () -> helper.assertTrue(rival.getHealth() < rival.getMaxHealth() - 12 && kin.getHealth() == kin.getMaxHealth(),
+                ape.getType() + " hurts the other kind and not its own: " + rival.getHealth() + "/" + rival.getMaxHealth() + ", " + kin.getHealth()));
+    }
+    /** Left to themselves, one hits, the other hits back. */
+    @GameTest(template = "leap_arena", timeoutTicks = 300, batch = "ape_fight")
+    public static void theTwoKindsFight(GameTestHelper helper) {
+        floor(helper);
+        var kazuo = helper.spawn(MonsterUpdate4.KILLER_KAZUO.get(), new BlockPos(32, 2, 26)); var berinkong = helper.spawn(MonsterUpdate7.BERINKONG.get(), new BlockPos(32, 2, 34));
+        kazuo.setTarget(berinkong);
+        helper.succeedWhen(() -> helper.assertTrue(kazuo.getHealth() < 110 && berinkong.getHealth() < 120, "Both bleed: Kazuo " + kazuo.getHealth() + ", Berinkong " + berinkong.getHealth()));
     }
     @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "ape_dodge")
     public static void theBlowCanBeDodged(GameTestHelper helper) {

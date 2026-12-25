@@ -131,6 +131,8 @@ public final class SagekiRenderers {
     public static class Amalgam extends MobRenderer<AmalgamEntity, BbEntityModel<AmalgamEntity>> {
         public Amalgam(EntityRendererProvider.Context context) {
             super(context, new BbEntityModel<>(id("bbmodel/amalgam.json"), Amalgam::animate), 1.8F);
+            net.minecraft.client.renderer.RenderType eyes = net.minecraft.client.renderer.RenderType.eyes(id("textures/entity/amalgam_glow.png"));   // the white of its sixteen eyes
+            addLayer(new net.minecraft.client.renderer.entity.layers.EyesLayer<>(this) { @Override public net.minecraft.client.renderer.RenderType renderType() { return eyes; } });
         }
         static void animate(AmalgamEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
             float partial = age - entity.tickCount, seconds = age / 20F, since = (age - entity.stateStarted) / 20F;

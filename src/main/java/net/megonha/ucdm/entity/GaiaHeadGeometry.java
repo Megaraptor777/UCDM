@@ -3,10 +3,8 @@ package net.megonha.ucdm.entity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Where Gaia's jaws are, in the animation under way: her Solar Ray and her Floral Bombs come out of them. */
+/** Where Gaia's jaws are, in the animation under way: her Solar Ray and her Floral Bombs come out of them (what the ray looks like is up to client/GaiaSolarHeadLayer). */
 public final class GaiaHeadGeometry {
-    /** The jaws inside the head bone, in model pixels from its pivot (BOCA in Recursos/gaia/exportar_modelo.py). */
-    public static final Vec3 MOUTH_PIXELS = new Vec3(0, 3, -27);
     private GaiaHeadGeometry() { }
 
     /** How many degrees further down than in the animation she turns the head to face a target {@code pitch} degrees below her. */

@@ -32,7 +32,7 @@ public final class MonsterUpdate4 {
     public static final DeferredHolder<EntityType<?>, EntityType<BeterabixEntity>> BETERABIX = ENTITIES.register("beterabix",
             () -> EntityType.Builder.of(BeterabixEntity::new, MobCategory.CREATURE).sized(0.8F, 1.4F).eyeHeight(1.0F).clientTrackingRange(10).build("ucdm:beterabix"));
     public static final DeferredHolder<EntityType<?>, EntityType<KillerKazuoEntity>> KILLER_KAZUO = ENTITIES.register("killer_kazuo",
-            () -> EntityType.Builder.of(KillerKazuoEntity::new, MobCategory.MONSTER).sized(4.3F, 5.4F).eyeHeight(4.5F).clientTrackingRange(12).build("ucdm:killer_kazuo"));
+            () -> EntityType.Builder.of(KillerKazuoEntity::new, MobCategory.MONSTER).sized(3.6F, 4.5F).eyeHeight(3.8F).clientTrackingRange(12).build("ucdm:killer_kazuo"));
     public static final DeferredHolder<EntityType<?>, EntityType<GigaLurkerEntity>> GIGA_LURKER = ENTITIES.register("giga_lurker",
             () -> EntityType.Builder.of(GigaLurkerEntity::new, MobCategory.MONSTER).sized(7.5F, 8.5F).eyeHeight(7.2F).clientTrackingRange(16).build("ucdm:giga_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<SpeedonEntity>> SPEEDON = ENTITIES.register("speedon",
