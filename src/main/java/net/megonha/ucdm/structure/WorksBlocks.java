@@ -45,7 +45,7 @@ public final class WorksBlocks {
         for (DeferredBlock<?> block : java.util.List.of(GRAPE_VINE, STRAWBERRY_BLOCK, ELECTRIC_COIL)) ITEMS.registerSimpleBlockItem(block);
     }
     public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); }
-    /** Copper still under tension: it crackles, and shocks and throws back whoever touches it. The Bogaras feed on it. */
+    /** Copper still under tension: it crackles, and shocks and throws back whoever touches it, unless they wear Bogaras Flippers. The Bogaras feed on it. */
     public static class Coil extends Block {
         /** A little narrower than it looks, like a cactus, so that leaning on it is touching it. */
         private static final VoxelShape TOUCH = box(1, 0, 1, 15, 15, 15);
@@ -56,6 +56,10 @@ public final class WorksBlocks {
         @Override public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob mob) { return PathType.DAMAGE_OTHER; }
         @Override protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
             if (level.isClientSide || !(entity instanceof LivingEntity living) || living instanceof BogarasEntity) return;
+            if (net.megonha.ucdm.item.FlippersItem.worn(living)) {   // rubber-like: it only crackles
+                if (level.getGameTime() % 20 == 0 && level instanceof net.minecraft.server.level.ServerLevel server) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, living.getX(), living.getY() + 0.1, living.getZ(), 4, 0.3, 0.05, 0.3, 0.05);
+                return;
+            }
             if (!living.hurt(level.damageSources().lightningBolt(), SHOCK)) return;
             living.knockback(0.6, pos.getX() + 0.5 - living.getX(), pos.getZ() + 0.5 - living.getZ());
             living.hurtMarked = true;

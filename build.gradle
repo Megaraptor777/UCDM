@@ -391,7 +391,7 @@ tasks.named('processResources').configure {
     }
     // Monster Update II: creature skins (with glow layers) and their items.
     from('Recursos') {
-        include 'bogaras.png', 'bogaras_glow.png', 'koko_seko.png', 'jumpy_lurker.png', 'jumpy_lurker_glow.png', 'sukito.png'
+        include 'koko_seko.png', 'jumpy_lurker.png', 'jumpy_lurker_glow.png', 'sukito.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -520,6 +520,10 @@ tasks.named('processResources').configure {
     from('Recursos/macacos') { include 'killer_kazuo.png', 'killer_kazuo_glow.png', 'berinkong.png'; into 'assets/ucdm/textures/entity' }
     // Chupacabra: its skin and the white of its eyes (Recursos/chupacabra/construir_modelo.py)
     from('Recursos/chupacabra') { include 'chupacabra.png', 'chupacabra_glow.png'; into 'assets/ucdm/textures/entity' }
+    // Bogaras: its skin, its eyes and the spots each charge lights (Recursos/bogaras/construir_modelo.py), and what is made of its membrane (gerar_itens.py)
+    from('Recursos/bogaras') { include 'bogaras.png', 'bogaras_olho.png', 'bogaras_carga*.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/bogaras/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/bogaras/itens') { include 'bogaras_flippers.png'; into 'assets/ucdm/textures/models/armor'; rename { 'bogaras_flippers_layer_1.png' } }
     from('Recursos/macacos/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
 }
 

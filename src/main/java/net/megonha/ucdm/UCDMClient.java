@@ -35,6 +35,7 @@ public class UCDMClient {
         bus.addListener(this::layers);
         bus.addListener(this::golemLayer);
         bus.addListener(net.megonha.ucdm.client.KakarekoPlushRenderer::registerItem);
+        bus.addListener(net.megonha.ucdm.client.FlippersModel::registerItem);
         bus.addListener(net.megonha.ucdm.client.LiquidsClient::register);
         bus.addListener(net.megonha.ucdm.client.LiquidsClient::setup);
         bus.addListener(this::particles);
@@ -168,7 +169,7 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.HARKER.get(), net.megonha.ucdm.client.MonsterRenderers.Harker::new);
         event.registerEntityRenderer(UCDM.GRIM_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.GrimLurker::new);
         event.registerEntityRenderer(UCDM.POISON_SPIT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerEntityRenderer(UCDM.BOGARAS.get(), net.megonha.ucdm.client.MonsterRenderers.Bogaras::new);
+        event.registerEntityRenderer(UCDM.BOGARAS.get(), net.megonha.ucdm.client.BogarasRenderer::new);
         event.registerEntityRenderer(UCDM.KOKO_SEKO.get(), net.megonha.ucdm.client.MonsterRenderers.KokoSeko::new);
         event.registerEntityRenderer(UCDM.JUMPY_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.JumpyLurker::new);
         event.registerEntityRenderer(UCDM.PANCAKE_MONSTER.get(), net.megonha.ucdm.client.MonsterRenderers.Pancake::new);
@@ -238,6 +239,7 @@ public class UCDMClient {
     }
 
     private void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(net.megonha.ucdm.client.FlippersModel.LAYER, net.megonha.ucdm.client.FlippersModel::create);
         event.registerLayerDefinition(net.megonha.ucdm.client.KakarekoPlushRenderer.LAYER, net.megonha.ucdm.client.KakarekoPlushRenderer::createLayer);
         event.registerLayerDefinition(GoldSpearModel.LAYER_LOCATION, GoldSpearModel::createBodyLayer);
         event.registerLayerDefinition(VankyuModel.LAYER_LOCATION, VankyuModel::createBodyLayer);
@@ -273,7 +275,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.AbacaxitosModel.LAYER_LOCATION, net.megonha.ucdm.client.AbacaxitosModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.HarkerModel.LAYER_LOCATION, net.megonha.ucdm.client.HarkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GrimLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GrimLurkerModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.BogarasModel.LAYER_LOCATION, net.megonha.ucdm.client.BogarasModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.KokoSekoModel.LAYER_LOCATION, net.megonha.ucdm.client.KokoSekoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.JumpyLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.JumpyLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PancakeModel.LAYER_LOCATION, net.megonha.ucdm.client.PancakeModel::createBodyLayer);

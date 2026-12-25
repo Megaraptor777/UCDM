@@ -85,7 +85,7 @@ public class MonsterUpdate2GameTests {
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(21, 2, 20));
         pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200); pig.setHealth(200);
         bogaras.setTarget(pig);
-        helper.runAfterDelay(5, () -> {
+        helper.runAfterDelay(12, () -> {
             helper.assertTrue(bogaras.charges() == BogarasEntity.MAX_CHARGES - 1, "Touching its prey spends one charge, left " + bogaras.charges());
             helper.assertTrue(Paralysis.paralyzed(pig) && pig.hasEffect(MobEffects.POISON) && pig.getHealth() < 200, "The shock paralyses, poisons and hurts");
             helper.succeed();

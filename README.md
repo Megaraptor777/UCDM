@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.70.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.71.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.70.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.70.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.71.0**) e uma atualização
+Versão atual: **0.71.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.71.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.72.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,29 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Bogaras refeito — versão 0.71.0
+
+Refeito do zero a partir da imagem de referência, no Blockbench: 203 cubos, 37 ossos e 12 animações próprias. Continua com uns **4,4 blocos** de
+altura e **6,2** de comprimento, **120 de vida** e **16 de dano**. O olho brilha sempre; as manchas, só com carga.
+
+- **Mordida no tempo certo:** ele recolhe o pescoço e a boca fecha 0,4 s depois. Só aí machuca, e nos últimos 0,15 s ele não vira mais.
+- **O choque agora machuca:** os 6 de dano sumiam, engolidos pela mordida que vinha junto. Agora são **16 + 6**, mais o veneno.
+- **Cargas à vista:** cada uma das três acende **um terço das manchas** (cauda, lombo, peito e nuca). Tudo apagado: hora de atacar.
+- **Aviso:** 0,4 s antes da descarga, as manchas acendem **do rabo para a cabeça**. Na descarga ele treme e abre os leques do pescoço, do queixo e
+  dos braços. Quem se afasta a tempo não leva nada, e a carga se perde.
+- **Sem travar ninguém:** depois de uma paralisia (2 s), nenhum Bogaras paralisa a mesma vítima de novo por **4 s**. O dano e o veneno continuam.
+- **Parede protege:** o choque precisa de caminho livre, em terra e na água.
+- **Anel na água:** um anel elétrico mostra até onde a descarga vai, os mesmos **4 blocos** em volta do corpo que ela atinge.
+- **Raios e bobinas:** é imune a raios, e um raio enche as três cargas. A até 3 blocos de uma **Bobina Elétrica**, recarrega **5 vezes mais rápido**, com a
+  corrente saltando dela para ele.
+- **Nado e marcha novos:** nada ondulando do peito ao leque da cauda, com as patas recolhidas, e inclina o corpo ao subir e descer; na margem, puxa-se com
+  as patas da frente. Em terra, três patas ficam firmes no chão enquanto as outras três avançam.
+- **Membrana de Bogaras** (1–2 por Bogaras, mais com Pilhagem): 4 membranas em volta de um par de Botas de Couro fazem as **Nadadeiras de Bogaras**, botas em
+  forma de **pé de pato azul-claro**, com modelo 3D no pé, na mão e no inventário. Defesa de bota de ferro, **nado 60% mais rápido** e nenhum dano da
+  Bobina Elétrica. Consertam com membrana e aceitam encantamentos de bota.
+- `Recursos/bogaras/` guarda a referência e os scripts que geram modelo, pele, brilhos, animações e os dois itens. Os sons da mordida, do aviso, dos
+  passos e da bobina são do próprio Minecraft.
+
 ## Raios da Gaia e do Lushfiend, portal do Zasworder e metal enferrujado — versão 0.70.1
 
 - **Raio Solar (Gaia) e Coração de Esmeralda (Lushfiend):** agora funcionam como o Raio Gama do King Lurker. O feixe sobe do **fundo da
@@ -2843,7 +2866,7 @@ e a lava: correm, caem em cascata, empurram quem está dentro e são levados em 
   - **Molho de Pimenta** e **Vinho:** são fluidos (versão 0.51.0).
   - **Parreira:** trepadeira, frutas doces e corante roxo.
   - **Bloco de Morango:** nove morangos.
-  - **Bobina Elétrica:** solta faíscas, ilumina, dá um choque e empurra quem encosta, menos o Bogaras. Cobre, redstone e ferro.
+  - **Bobina Elétrica:** solta faíscas, ilumina, dá um choque e empurra quem encosta, menos o Bogaras e quem calça as Nadadeiras dele (0.71.0). Cobre, redstone e ferro.
 - **Geração:** as sete entraram no sorteio `surface_sites`. Para as construções não ficarem mais raras, a distância média
   entre elas caiu de 14 para 12 chunks.
 - O resort pode avançar sobre o mar por um dos lados, com a fundação indo até o fundo.
@@ -6032,7 +6055,7 @@ melhoradas a partir das originais. Todas os monstros hostis do mod agora **ataca
 
 | Criatura | Comportamento | Vida | Dano | Velocidade | Onde aparece | Drops |
 |---|---|---|---|---|---|---|
-| **Bogaras** | Hostil (animais, aldeões, jogadores) | 120 | 16 | 0,35 | Rios, praias e pântanos, perto da água, no escuro | Peixes variados, alga marinha, barbatanas elétricas |
+| **Bogaras** | Hostil (animais, aldeões, jogadores) | 120 | 16 | 0,35 | Rios, praias e pântanos, perto da água, no escuro | Peixes variados, alga marinha, escamas e membranas |
 | **Koko Seko** | Pacífico | 4 | — | 0,25 | Savanas, selvas, desertos, badlands e planícies | Fertilizante |
 | **Jumpy Lurker** | Hostil (animais, aldeões, jogadores) | 40 | 7 | 0,47 | Planícies e pradarias, à noite | Linha, couro, carne podre |
 | **Pancake** | Hostil (jogadores) | 50 | 9 | 0,3 | Planícies e savanas, no escuro | Panquecas, açúcar |
@@ -6042,13 +6065,11 @@ Os hostis sobem degraus de um bloco.
 
 ### Habilidades
 
-- **Bogaras** (o dobro do tamanho do modelo):
+- **Bogaras** (refeito na 0.71.0, veja a seção dela):
   - É anfíbio: anda em terra e **nada muito rápido**, ondulando o corpo com as patas recolhidas. Respira debaixo d'água.
-  - Guarda **três cargas elétricas**, que recarregam uma a cada 8 s. Basta encostar na presa, ou acertá-la, para soltar
-    uma: **6 de dano, paralisia por 2 s e veneno**, com raio azul até o alvo, faíscas e o corpo convulsionando. Dentro
-    d'água o choque atinge **tudo a até 4 blocos** que também esteja na água.
-  - As manchas bioelétricas do corpo brilham mais quanto mais cargas ele tem e piscam no choque.
-  - Imune a veneno e paralisia.
+  - Guarda **três cargas elétricas**, que recarregam uma a cada 8 s. Morder ou encostar na presa solta uma: **6 de dano, paralisia por 2 s e
+    veneno**. Dentro d'água o choque atinge **tudo a até 4 blocos** que também esteja na água.
+  - Imune a veneno, paralisia e raios.
 - **Koko Seko**: anda em saltinhos, foge do perigo, segue quem segura sementes e se reproduz com elas.
 - **Jumpy Lurker**: a versão menor (metade do tamanho) e saltitante do Grim Lurker.
   - Escala paredes, cospe veneno e envenena na mordida.
@@ -6070,6 +6091,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Item | Detalhes |
 |---|---|
 | Escama de Bogaras (antes Barbatana Elétrica) | Ingrediente de poções (abaixo) |
+| Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Suco de Laranja | Bebida (4 de fome); devolve o frasco de vidro |
 | Panqueca | Comida (6 de fome) |

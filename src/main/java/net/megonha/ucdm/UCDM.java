@@ -711,6 +711,7 @@ public class UCDM {
         POTIONS.register(bus);
         FEATURES.register(bus);
         PARTICLES.register(bus);
+        net.megonha.ucdm.item.FlippersItem.init();
         ARMOR_MATERIALS.register(bus);
         net.megonha.ucdm.tech.TechContent.register(bus);
         net.megonha.ucdm.material.Materials.register(bus);

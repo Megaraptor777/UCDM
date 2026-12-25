@@ -70,26 +70,6 @@ public final class MonsterRenderers {
         }
     }
 
-    /** Bogaras, drawn twice the model's size; its electric spots glow brighter the more charges it holds, and flicker. */
-    public static class Bogaras extends MobRenderer<net.megonha.ucdm.entity.BogarasEntity, BogarasModel> {
-        private static final ResourceLocation TEXTURE = texture("bogaras"), GLOW = texture("bogaras_glow");
-        public Bogaras(EntityRendererProvider.Context context) {
-            super(context, new BogarasModel(context.bakeLayer(BogarasModel.LAYER_LOCATION)), 1.4F);
-            addLayer(new RenderLayer<>(this) {
-                @Override public void render(PoseStack pose, MultiBufferSource buffer, int light, net.megonha.ucdm.entity.BogarasEntity entity, float swing, float amount,
-                                             float partialTick, float age, float yaw, float pitch) {
-                    float charge = entity.charges() / (float) net.megonha.ucdm.entity.BogarasEntity.MAX_CHARGES;
-                    float flicker = 0.85F + 0.15F * net.minecraft.util.Mth.sin(age * 0.9F) + (entity.shockAnimation.isStarted() ? 0.6F : 0);
-                    int level = (int) (255 * net.minecraft.util.Mth.clamp((0.25F + 0.75F * charge) * flicker, 0, 1));
-                    getParentModel().renderToBuffer(pose, buffer.getBuffer(net.minecraft.client.renderer.RenderType.eyes(GLOW)), 0xF00000,
-                            net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFF000000 | level << 16 | level << 8 | level);
-                }
-            });
-        }
-        @Override protected void scale(net.megonha.ucdm.entity.BogarasEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
-        @Override public ResourceLocation getTextureLocation(net.megonha.ucdm.entity.BogarasEntity entity) { return TEXTURE; }
-    }
-
     public static class KokoSeko extends MobRenderer<net.megonha.ucdm.entity.KokoSekoEntity, KokoSekoModel> {
         private static final ResourceLocation TEXTURE = texture("koko_seko");
         public KokoSeko(EntityRendererProvider.Context context) { super(context, new KokoSekoModel(context.bakeLayer(KokoSekoModel.LAYER_LOCATION)), 0.4F); }

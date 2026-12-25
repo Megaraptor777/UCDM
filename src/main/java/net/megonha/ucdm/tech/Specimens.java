@@ -71,7 +71,7 @@ public final class Specimens {
                     "stonestake", "bananosaurus", "morangoceratops"),
             creature("stonestake", net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate6.STONESTAKE_EGG, List.of(() -> Items.COBBLESTONE, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate6.HORN_SHARD),
                     "anker", "morangoceratops", "arkarnis"),
-            creature("bogaras", UCDM.BOGARAS, "hostile", 5, UCDM.BOGARAS_EGG, List.of(() -> Items.COD, () -> Items.KELP, UCDM.BOGARAS_SCALE),
+            creature("bogaras", UCDM.BOGARAS, "hostile", 5, UCDM.BOGARAS_EGG, List.of(() -> Items.COD, () -> Items.KELP, UCDM.BOGARAS_SCALE, net.megonha.ucdm.item.FlippersItem.MEMBRANE),
                     "electronite", "lushfiend", "sukito"),
             creature("arkarnis", net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG, List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE),
                     "arvoris", "grim_lurker", "scathrax"),
