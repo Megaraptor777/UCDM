@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "ucdm:block/dormant_bloom"
+      },
+      {
+        "model": "ucdm:block/dormant_bloom",
+        "y": 90
+      },
+      {
+        "model": "ucdm:block/dormant_bloom",
+        "y": 180
+      },
+      {
+        "model": "ucdm:block/dormant_bloom",
+        "y": 270
+      }
+    ]
+  }
+}

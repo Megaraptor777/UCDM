@@ -65,6 +65,8 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ElectroniteEffects::render);
         NeoForge.EVENT_BUS.addListener(BossBarStyles::logout);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.AerocolossusEffects::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.AerocolossusEffects::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::fog);
@@ -107,6 +109,9 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.LUSH_HAND.get(), net.megonha.ucdm.client.LushfiendRenderers.Hand::new);
         event.registerEntityRenderer(UCDM.LUSH_VINE.get(), net.megonha.ucdm.client.LushfiendRenderers.Vine::new);
         event.registerEntityRenderer(UCDM.LUSH_ROCK.get(), net.megonha.ucdm.client.LushfiendRenderers.Rock::new);
+        event.registerEntityRenderer(UCDM.LUSH_GROWTH.get(), net.megonha.ucdm.client.LushfiendRenderers.Growth::new);
+        event.registerEntityRenderer(UCDM.LUSH_WAVE.get(), net.megonha.ucdm.client.LushfiendRenderers.Wave::new);
+        event.registerEntityRenderer(UCDM.LUSH_SPORES.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(UCDM.SCATHRAX.get(), net.megonha.ucdm.client.ScathraxRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.BLOOD_POOL.get(), net.megonha.ucdm.client.ScathraxRenderers.Pool::new);
         event.registerEntityRenderer(UCDM.BLOOD_SPIKE.get(), net.megonha.ucdm.client.ScathraxRenderers.Spike::new);
@@ -138,6 +143,8 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.PYROTITAN.get(), net.megonha.ucdm.client.PyrotitanRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.PYROTITAN_PROJECTILE.get(), net.megonha.ucdm.client.PyrotitanRenderers.Projectile::new);
         event.registerEntityRenderer(UCDM.AEROCOLOSSUS.get(), net.megonha.ucdm.client.AerocolossusRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.GOLDEN_FEATHER.get(), net.megonha.ucdm.client.AerocolossusRenderers.Feather::new);
+        event.registerEntityRenderer(UCDM.KITE.get(), net.megonha.ucdm.client.AerocolossusRenderers.Kite::new);
         event.registerEntityRenderer(UCDM.AEROCOLOSSUS_TORNADO.get(), net.megonha.ucdm.client.AerocolossusRenderers.Tornado::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.ROCKET_TYRANT.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Boss::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.DOPPELGANGER.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Doppelganger::new);
@@ -222,9 +229,6 @@ public class UCDMClient {
         event.registerLayerDefinition(GoldSpearModel.LAYER_LOCATION, GoldSpearModel::createBodyLayer);
         event.registerLayerDefinition(VankyuModel.LAYER_LOCATION, VankyuModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MothokModel.LAYER_LOCATION, net.megonha.ucdm.client.MothokModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.LushfiendModel.LAYER_LOCATION, net.megonha.ucdm.client.LushfiendModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.LushfiendRenderers.HandModel.LAYER_LOCATION, net.megonha.ucdm.client.LushfiendRenderers.HandModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.LushfiendRenderers.RockModel.LAYER_LOCATION, net.megonha.ucdm.client.LushfiendRenderers.RockModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ElectroniteModel.LAYER_LOCATION, net.megonha.ucdm.client.ElectroniteModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.FloralBombModel.LAYER, net.megonha.ucdm.client.FloralBombModel::createLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ScathraxModel.LAYER_LOCATION, net.megonha.ucdm.client.ScathraxModel::createBodyLayer);
@@ -253,7 +257,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.XalthurionModel.LAYER_LOCATION, net.megonha.ucdm.client.XalthurionModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemRenderers.SpikeModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemRenderers.SpikeModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.AerocolossusModel.LAYER_LOCATION, net.megonha.ucdm.client.AerocolossusModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.FIREBALL_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::fireball);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.MAGMA_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::magma);
         event.registerLayerDefinition(net.megonha.ucdm.client.RepolhisoModel.LAYER_LOCATION, net.megonha.ucdm.client.RepolhisoModel::createBodyLayer);

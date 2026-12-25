@@ -146,9 +146,9 @@ tasks.named('processResources').configure {
         include '*.png'
         into 'assets/ucdm/textures/item'
     }
-    // Aerocolossus: his skin, eye and wing glow masks, his egg (gerar_modelo.py) and the Steel Feather (gerar_extras.py)
+    // Aerocolossus: his skin and the glow masks of his eye and gold (exportar_modelo.py), his egg, the Steel Feather (gerar_extras.py) and the kite (gerar_pipa.py)
     from('Recursos/aerocolossus') {
-        include '*.png'
+        include 'aerocolossus.png', 'aerocolossus_*.png', 'golden_feather.png', 'storm_kite.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/aerocolossus/itens') {
@@ -278,7 +278,7 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/textures/particle'
     }
     from('Recursos') {
-        include 'mothok_spike.png', 'mothok_thorn.png', 'lush_hand.png', 'lush_rock.png'
+        include 'mothok_spike.png', 'mothok_thorn.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -314,11 +314,13 @@ tasks.named('processResources').configure {
         include 'electronite_*.ogg'
         into 'assets/ucdm/sounds'
     }
-    from('Recursos') {
-        include 'Lushfiend.png'
+    // Lushfiend: his skins and glow masks (exportar_modelo.py), what grows out of the ground and the Dormant Bloom (gerar_brotos.py)
+    from('Recursos/lushfiend') {
+        include 'lushfiend.png', 'lushfiend_*.png', 'lush_growth.png'
         into 'assets/ucdm/textures/entity'
-        rename { 'lushfiend.png' }
     }
+    from('Recursos/lushfiend/itens') { include 'dormant_bloom.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/lushfiend/itens') { include 'dormant_bloom_*.png'; into 'assets/ucdm/textures/block' }
     from('Recursos') {
         include 'lushfiend_ambient*.ogg', 'lushfiend_hurt*.ogg', 'lushfiend_whip*.ogg'
         into 'assets/ucdm/sounds'

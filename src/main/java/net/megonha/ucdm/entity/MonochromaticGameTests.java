@@ -337,4 +337,70 @@ public class MonochromaticGameTests {
         helper.runAtTickTime(85, () -> { helper.assertTrue(mono.isShielded(), "Under the sky it must last"); for (int x = 31; x <= 33; x++) for (int z = 31; z <= 33; z++) helper.setBlock(new BlockPos(x, 14, z), Blocks.STONE); });
         helper.runAtTickTime(100, () -> { helper.assertTrue(!mono.isShielded(), "In the shade it must break"); target.discard(); helper.succeed(); });
     }
+
+    /** Someone he hunts that nothing hurts and that stays where it is put. */
+    private static net.minecraft.world.entity.monster.Zombie bait(GameTestHelper helper, BlockPos pos) {
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, pos); zombie.setNoAi(true); zombie.setNoGravity(true); zombie.setInvulnerable(true); return zombie;
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "monochromatic_dash_bores")
+    public static void theLightSpeedChargeBoresThroughWallsButNotBedrock(GameTestHelper helper) {
+        var mono = mono(helper, new BlockPos(10, 2, 32)); var zombie = bait(helper, new BlockPos(50, 2, 32));
+        for (int x = 24; x <= 27; x++) for (int z = 26; z <= 38; z++) for (int y = 2; y <= 12; y++) helper.setBlock(new BlockPos(x, y, z), y == 4 ? Blocks.OBSIDIAN : Blocks.STONE);
+        for (int z = 26; z <= 38; z++) for (int y = 2; y <= 10; y++) helper.setBlock(new BlockPos(44, y, z), Blocks.BEDROCK);
+        var floor = helper.getBlockState(new BlockPos(20, 1, 32)); double start = mono.getX();
+        mono.setTarget(zombie); mono.begin(MonochromaticEntity.LIGHT_SPEED, 160);
+        helper.runAtTickTime(24, () -> {
+            helper.assertTrue(mono.getX() > start + 26, "He must come out on the other side of the wall: " + (mono.getX() - start));
+            helper.assertTrue(mono.getX() < start + 34, "Bedrock must stop him: " + (mono.getX() - start));
+            for (int x = 24; x <= 27; x++) for (int z = 31; z <= 33; z++) for (int y = 3; y <= 8; y++) helper.assertBlockNotPresent(y == 4 ? Blocks.OBSIDIAN : Blocks.STONE, new BlockPos(x, y, z));
+            helper.assertBlockPresent(Blocks.STONE, new BlockPos(25, 11, 27)); helper.assertBlockPresent(Blocks.BEDROCK, new BlockPos(44, 4, 32));
+            helper.assertTrue(helper.getBlockState(new BlockPos(20, 1, 32)) == floor, "The floor he skims must stay"); helper.succeed();
+        });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 130, batch = "monochromatic_slither")
+    public static void heSlithersOverTheGroundAndItsStepsToPreyWithinReach(GameTestHelper helper) {
+        var mono = mono(helper, new BlockPos(16, 2, 32)); var zombie = bait(helper, new BlockPos(42, 4, 32));
+        for (int x = 26; x <= 48; x++) for (int z = 26; z <= 38; z++) for (int y = 0; y < (x < 32 ? 2 : 4); y++) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        // a tree in his way, once he has seen his prey
+        helper.runAtTickTime(4, () -> { for (int y = 2; y <= 9; y++) helper.setBlock(new BlockPos(29, y, 32), Blocks.OAK_LOG); });
+        mono.setNoAi(false); mono.quiet(100000); mono.setTarget(zombie); double start = mono.getX(), ground = mono.getY(); double[] last = {mono.getX()};
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 5 || mono.distanceTo(zombie) < 9) return;
+            helper.assertTrue(mono.isGrounded(), "To prey this near he must go on his belly: at " + mono.position().subtract(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO)))); helper.assertTrue(mono.getY() < ground + 2.2, "He must not leave the ground: " + (mono.getY() - ground));
+            helper.assertTrue(mono.getX() >= last[0] - 0.01, "He must never go back"); last[0] = mono.getX();
+        });
+        helper.runAtTickTime(100, () -> { helper.assertTrue(mono.distanceTo(zombie) < 9.5 && mono.getX() > start + 15, "He must get there: " + mono.distanceTo(zombie)); helper.assertTrue(mono.getY() > ground + 1.9, "He must climb the steps, not dig under them: " + (mono.getY() - ground)); helper.succeed(); });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "monochromatic_flight")
+    public static void heFliesOverWallsAndUpToHighPreyWithoutGettingStuck(GameTestHelper helper) {
+        var mono = mono(helper, new BlockPos(14, 2, 32)); var zombie = bait(helper, new BlockPos(44, 2, 32));
+        helper.runAtTickTime(4, () -> { for (int z = 20; z <= 44; z++) for (int y = 0; y <= 9; y++) helper.setBlock(new BlockPos(30, y, z), Blocks.BEDROCK); });   // once he has seen it
+        mono.setNoAi(false); mono.quiet(100000); mono.setTarget(zombie); int[] still = {0}; Vec3[] last = {mono.position()};
+        helper.onEachTick(() -> {
+            if (mono.busy()) still[0] = 0;   // a blow already begun when his prey moved is seen through to its end
+            else if (mono.distanceTo(zombie) > 9.5 && helper.getTick() > 5) still[0] = mono.position().distanceTo(last[0]) < 0.05 ? still[0] + 1 : 0;
+            helper.assertTrue(still[0] < 20, "He must never hang still while his prey is out of reach: at " + mono.position().subtract(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO))) + ", on the ground: " + mono.isGrounded()); last[0] = mono.position();
+        });
+        helper.runAtTickTime(130, () -> {
+            helper.assertTrue(mono.distanceTo(zombie) < 9.5, "He must get over the wall: " + mono.distanceTo(zombie) + " at " + mono.position().subtract(Vec3.atLowerCornerOf(helper.absolutePos(BlockPos.ZERO))));
+            zombie.setPos(zombie.position().add(-8, 15, 0));
+        });
+        helper.runAtTickTime(190, () -> { helper.assertTrue(!mono.isGrounded() && mono.distanceTo(zombie) < 10, "He must fly up to it: " + mono.distanceTo(zombie)); helper.succeed(); });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "monochromatic_tail")
+    public static void hisTailStaysWhereItLayWhenHeTurnsAndStrikes(GameTestHelper helper) {
+        var mono = mono(helper, new BlockPos(32, 2, 32)); mono.setYRot(0); mono.setYBodyRot(0);
+        Vec3[] tail = new Vec3[1], last = new Vec3[1];
+        helper.runAtTickTime(20, () -> { tail[0] = last[0] = mono.getParts()[9].position(); mono.blow(MonochromaticEntity.BITE); });
+        helper.onEachTick(() -> {
+            if (tail[0] == null) return;
+            if (helper.getTick() <= 38) mono.setYRot((helper.getTick() - 20) * 10);   // half a turn in under a second
+            Vec3 now = mono.getParts()[9].position(); helper.assertTrue(now.distanceTo(last[0]) < 1.5, "The tail must not jump: " + now.distanceTo(last[0])); last[0] = now;
+        });
+        helper.runAtTickTime(50, () -> { helper.assertTrue(last[0].distanceTo(tail[0]) < 8, "It must lie about where it lay: " + last[0].distanceTo(tail[0])); helper.succeed(); });
+    }
 }

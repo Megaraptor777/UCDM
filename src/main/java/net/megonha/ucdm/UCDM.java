@@ -294,7 +294,7 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> MOTHOK_EGG = ITEMS.register("mothok_spawn_egg",
             () -> new DeferredSpawnEggItem(MOTHOK, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LushfiendEntity>> LUSHFIEND = ENTITIES.register("lushfiend",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.LushfiendEntity::new, MobCategory.MONSTER).sized(1.8F, 3.6F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.LushfiendEntity::new, MobCategory.MONSTER).sized(2.8F, 6.4F)
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:lushfiend"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LushHandEntity>> LUSH_HAND = ENTITIES.register("lush_hand",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.LushHandEntity>of(net.megonha.ucdm.entity.LushHandEntity::new, MobCategory.MISC).sized(2.0F, 5.0F)
@@ -305,6 +305,20 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LushRockEntity>> LUSH_ROCK = ENTITIES.register("lush_rock",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.LushRockEntity>of(net.megonha.ucdm.entity.LushRockEntity::new, MobCategory.MISC).sized(2.0F, 2.0F)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:lush_rock"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LushGrowthEntity>> LUSH_GROWTH = ENTITIES.register("lush_growth",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.LushGrowthEntity>of(net.megonha.ucdm.entity.LushGrowthEntity::new, MobCategory.MISC).sized(1.3F, 2.3F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:lush_growth"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LushSporesEntity>> LUSH_SPORES = ENTITIES.register("lush_spores",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.LushSporesEntity>of(net.megonha.ucdm.entity.LushSporesEntity::new, MobCategory.MISC).sized(1.0F, 1.0F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:lush_spores"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LushWaveEntity>> LUSH_WAVE = ENTITIES.register("lush_wave",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.LushWaveEntity>of(net.megonha.ucdm.entity.LushWaveEntity::new, MobCategory.MISC).sized(1.0F, 1.0F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:lush_wave"));
+    /** The Dormant Bloom: Lushfiend's mane, asleep on the floor of a lush cave (worldgen/placed_feature/dormant_bloom). */
+    public static final DeferredBlock<net.megonha.ucdm.block.DormantBloomBlock> DORMANT_BLOOM = BLOCKS.register("dormant_bloom", () -> new net.megonha.ucdm.block.DormantBloomBlock(
+            BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_PINK).strength(-1, 3600000).noCollission().noOcclusion().noLootTable().lightLevel(state -> 6)
+                    .sound(net.minecraft.world.level.block.SoundType.PINK_PETALS).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredItem<BlockItem> DORMANT_BLOOM_ITEM = ITEMS.registerSimpleBlockItem(DORMANT_BLOOM);
     public static final DeferredItem<DeferredSpawnEggItem> LUSHFIEND_EGG = ITEMS.register("lushfiend_spawn_egg",
             () -> new DeferredSpawnEggItem(LUSHFIEND, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<Item> LUSHFIEND_FLOWER = ITEMS.register("lushfiend_flower", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
@@ -415,14 +429,23 @@ public class UCDM {
             PYROTITAN_SUMMON = electroniteSound("pyrotitan_summon");
     // ---- Aerocolossus, the Elemental Guardian of the Air ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.AerocolossusEntity>> AEROCOLOSSUS = ENTITIES.register("aerocolossus",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.AerocolossusEntity::new, MobCategory.MONSTER).sized(6.0F, 6.5F).eyeHeight(6.0F).fireImmune()
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.AerocolossusEntity::new, MobCategory.MONSTER).sized(4.5F, 5.6F).eyeHeight(5.3F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:aerocolossus"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.AerocolossusTornadoEntity>> AEROCOLOSSUS_TORNADO = ENTITIES.register("aerocolossus_tornado",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.AerocolossusTornadoEntity>of(net.megonha.ucdm.entity.AerocolossusTornadoEntity::new, MobCategory.MISC).sized(2.0F, 4.0F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:aerocolossus_tornado"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.GoldenFeatherEntity>> GOLDEN_FEATHER = ENTITIES.register("golden_feather",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.GoldenFeatherEntity>of(net.megonha.ucdm.entity.GoldenFeatherEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().noSummon()
+                    .clientTrackingRange(10).updateInterval(1).build("ucdm:golden_feather"));
+    /** The Storm Kite in the air, and the item that flies it: how Aerocolossus is called. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.KiteEntity>> KITE = ENTITIES.register("storm_kite",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.KiteEntity>of(net.megonha.ucdm.entity.KiteEntity::new, MobCategory.MISC).sized(1.2F, 1.2F).fireImmune().noSummon()
+                    .clientTrackingRange(10).updateInterval(1).build("ucdm:storm_kite"));
+    public static final DeferredItem<Item> STORM_KITE = ITEMS.register("storm_kite",
+            () -> new net.megonha.ucdm.item.StormKiteItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<DeferredSpawnEggItem> AEROCOLOSSUS_EGG = ITEMS.register("aerocolossus_spawn_egg",
             () -> new DeferredSpawnEggItem(AEROCOLOSSUS, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
-    /** Aerocolossus's trophy: one of the steel feather-blades of its wings, still keen (no use yet). */
+    /** Aerocolossus's trophy: the feather at the end of its tail, keen as steel (no use yet). */
     public static final DeferredItem<Item> STEEL_FEATHER = ITEMS.register("steel_feather",
             () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC), net.minecraft.ChatFormatting.LIGHT_PURPLE));
     /** Vanilla sounds (the Ender Dragon, the Phantom, the Warden, the trident, the breeze), pitched and layered in sounds.json. */
@@ -718,8 +741,6 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(VankyuAura::afterMobTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.MothokEntity::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.LushfiendCall::tick);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.LushfiendCall::playerTick);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.LushfiendCall::axolotlKilled);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.MothokEntity::onKill);
         // Mater Natura Gaia comes only through the Altar do Bosque (ritual/GroveAltar).
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::tick);
@@ -734,7 +755,6 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteCall::playerTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PyrotitanCall::iceTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PyrotitanCall::tick);
-        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.AerocolossusCall::playerTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::blockMelee);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteEntity::onIncomingDamage);
@@ -775,6 +795,8 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.XalthurionRules::servantDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, net.megonha.ucdm.entity.UniversalRules::percentDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.UniversalRules::damageCap);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.UniversalRules::finiteDamage);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.UniversalRules::endTheBroken);
         bus.addListener(net.megonha.ucdm.entity.MonsterUpdate::spawnPlacements);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.MonsterUpdate::pack);
         NeoForge.EVENT_BUS.addListener(this::brewing);
@@ -791,7 +813,7 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("20");
+        var registrar = event.registrar("21");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,
@@ -812,6 +834,8 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.NecromancyRender.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.PyrotitanEffectPayload.TYPE, net.megonha.ucdm.network.PyrotitanEffectPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.PyrotitanEffects.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.AerocolossusEffectPayload.TYPE, net.megonha.ucdm.network.AerocolossusEffectPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.AerocolossusEffects.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.PyrotitanShakePayload.TYPE, net.megonha.ucdm.network.PyrotitanShakePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.CameraShake.receive(payload)));
         registrar.playToServer(net.megonha.ucdm.network.ComputerActionPayload.TYPE, net.megonha.ucdm.network.ComputerActionPayload.STREAM_CODEC,

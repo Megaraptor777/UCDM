@@ -115,6 +115,7 @@ public final class BbModel {
     public int bone(String name) { return index.getOrDefault(name, -1); }
     public Animation animation(String name) { return animations.get(name); }
     public float length(String name) { Animation a = animations.get(name); return a == null ? 0 : a.length; }
+    public int size() { return bones.length; }
     public Pose newPose() { return new Pose(bones.length); }
 
     /** Animated offsets of every bone, summed from any number of animations; rotations in radians, positions in pixels. */
@@ -133,9 +134,12 @@ public final class BbModel {
      * Adds {@code animation} at {@code seconds} (looped, held or, past its end, dropped, by its loop mode) with
      * {@code weight}. Returns false when there was nothing to apply (unknown, or a once-only animation already over).
      */
-    public boolean apply(Pose pose, String name, float seconds, float weight) {
+    public boolean apply(Pose pose, String name, float seconds, float weight) { return weight > 0 && apply(pose, name, seconds, weight, null); }
+    /** The same with a weight of its own for each bone. */
+    public boolean apply(Pose pose, String name, float seconds, float[] weights) { return apply(pose, name, seconds, 0, weights); }
+    private boolean apply(Pose pose, String name, float seconds, float weight, float[] weights) {
         Animation animation = animations.get(name);
-        if (animation == null || weight <= 0) return false;
+        if (animation == null) return false;
         float t = seconds;
         if (animation.loop == LOOP) t = animation.length > 0 ? t % animation.length : 0;
         else if (animation.loop == HOLD) t = Math.min(t, animation.length);
@@ -144,6 +148,7 @@ public final class BbModel {
         for (int b = 0; b < animation.bones.length; b++) {
             Channel[] channels = animation.bones[b];
             if (channels == null) continue;
+            if (weights != null) { weight = weights[b]; if (weight <= 0) continue; }
             if (channels[ROTATION] != null) {
                 sample(channels[ROTATION], t, value);
                 pose.rotate(b, value.x * Mth.DEG_TO_RAD * weight, value.y * Mth.DEG_TO_RAD * weight, value.z * Mth.DEG_TO_RAD * weight);
@@ -155,6 +160,49 @@ public final class BbModel {
             }
         }
         return true;
+    }
+    /** How that bone is turned as posed, in the model's space: through all its parents. */
+    public Quaternionf turned(Pose pose, int bone) {
+        Quaternionf out = new Quaternionf();
+        for (int b = bone; b >= 0; b = bones[b].parent) out.premul(own(pose, b));
+        return out;
+    }
+    /** The same against its parent. */
+    public Quaternionf own(Pose pose, int b) {
+        Bone bone = bones[b];
+        return new Quaternionf().rotationZYX(bone.rz + pose.rot[b * 3 + 2], bone.ry + pose.rot[b * 3 + 1], bone.rx + pose.rot[b * 3]);
+    }
+    /**
+     * Turns each bone of a chain (from the first to the last, each the parent of the next) by its own turn of the model's space, on
+     * top of how the animations left it. Each one ends exactly where it is told, whatever the ones before it did: nothing adds up along
+     * the chain, so it never twists.
+     */
+    public void bend(Pose pose, int[] chain, Quaternionf[] turns) {
+        Quaternionf was = turned(pose, bones[chain[0]].parent);
+        Quaternionf[] ends = new Quaternionf[chain.length];
+        for (int k = 0; k < chain.length; k++) { was.mul(own(pose, chain[k])); ends[k] = new Quaternionf(turns[k]).mul(was); }
+        orient(pose, chain, ends);
+    }
+    /** The same, told how each bone ends up turned in the model's space instead of how much it turns. */
+    public void orient(Pose pose, int[] chain, Quaternionf[] ends) {
+        Quaternionf is = turned(pose, bones[chain[0]].parent);
+        Vector3f angles = new Vector3f();
+        for (int k = 0; k < chain.length; k++) {
+            int b = chain[k];
+            is.conjugate().mul(ends[k]).normalize().getEulerAnglesZYX(angles);
+            pose.rot[b * 3] = angles.x - bones[b].rx; pose.rot[b * 3 + 1] = angles.y - bones[b].ry; pose.rot[b * 3 + 2] = angles.z - bones[b].rz;
+            is.set(ends[k]);
+        }
+    }
+    /** Where the pivot of that bone is as posed, in the model's space (pixels, y down). */
+    public Vector3f place(Pose pose, int bone) {
+        Vector3f out = new Vector3f();
+        for (int b = bone; b >= 0; b = bones[b].parent) { if (b != bone) own(pose, b).transform(out); out.add(offset(pose, b, new Vector3f())); }
+        return out;
+    }
+    /** Where the pivot of that bone is against its parent's. */
+    public Vector3f offset(Pose pose, int b, Vector3f out) {
+        return out.set(bones[b].px + pose.pos[b * 3], bones[b].py + pose.pos[b * 3 + 1], bones[b].pz + pose.pos[b * 3 + 2]);
     }
     private static void sample(Channel channel, float t, Vector3f out) {
         float[] times = channel.times, v = channel.values;

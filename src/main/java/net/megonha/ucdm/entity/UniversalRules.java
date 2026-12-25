@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
  * Rules shared by every boss, ranked in a hierarchy (weakest to strongest): Pentagon Demons, Primordial Demons,
@@ -92,6 +93,23 @@ public final class UniversalRules {
         if (attacker == null) return;
         float bonus = bonus(attacker, event.getEntity());
         if (bonus > 0) event.setAmount(event.getAmount() + bonus);
+    }
+
+    /** More than any health there is, and far from where the sums of armour overflow. */
+    private static final float GREATEST = 1e30F;
+    private static boolean ours(LivingEntity entity) { return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals(net.megonha.ucdm.UCDM.MODID); }
+    /**
+     * Runs last (LOWEST): no creature of the mod takes an infinite blow. Armour takes infinity from infinity, which is not a number, and
+     * leaves its health so: neither alive nor dying, it would stand there for ever and not even /kill could end it.
+     */
+    public static void finiteDamage(LivingIncomingDamageEvent event) {
+        if (!ours(event.getEntity())) return;
+        if (Float.isNaN(event.getAmount())) event.setAmount(0); else if (event.getAmount() > GREATEST) event.setAmount(GREATEST);
+    }
+    /** Those already left so, in worlds from before that, die as they should have. */
+    public static void endTheBroken(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide || !Float.isNaN(entity.getHealth()) || !ours(entity)) return;
+        entity.setHealth(0); entity.die(entity.damageSources().genericKill());
     }
 
     /** Runs last (LOWEST), on the damage left after armour and every other reduction. */

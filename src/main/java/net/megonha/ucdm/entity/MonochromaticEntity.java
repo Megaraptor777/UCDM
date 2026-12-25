@@ -52,8 +52,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
 /**
- * Monochromatic, a serpent of light some fifty-five blocks long at 3x: he rears coiled like a cobra when he stops and flies stretched
- * out, his body passing where his chest passed ({@link SerpentTrail}). His blows and skills happen at the moment of the model's own
+ * Monochromatic, a serpent of light some fifty-five blocks long at 3x: he slithers over the ground with his chest reared, and flies
+ * stretched out to prey that is far or high; whatever he does, his body lies where his chest passed ({@link SerpentTrail}). His blows and skills happen at the moment of the model's own
  * animations (Recursos/monochromatic/animacoes.py): the hitboxes follow the body and the beams leave from his hands ({@link ModelPaths}).
  */
 public class MonochromaticEntity extends Monster {
@@ -66,19 +66,25 @@ public class MonochromaticEntity extends Monster {
     private static final EntityDataAccessor<Boolean> SHIELD = SynchedEntityData.defineId(MonochromaticEntity.class, EntityDataSerializers.BOOLEAN);
     /** The crown: resting, lit in the final phase, or broken. */
     private static final EntityDataAccessor<Integer> CROWN_STATE = SynchedEntityData.defineId(MonochromaticEntity.class, EntityDataSerializers.INT);
+    /** Whether his belly is on the ground, where he slithers, or he is in the air. */
+    private static final EntityDataAccessor<Boolean> GROUND = SynchedEntityData.defineId(MonochromaticEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int CROWN_RESTING = 0, CROWN_LIT = 1, CROWN_BROKEN = 2;
     static final int CHROMATIC = 1, SOLAR_BURST = 2, LIGHT_SPEED = 3, TELEPORT = 4, THERMAL_SHIELD = 5, STAR_METEOR = 6, GLARE = 7,
             BITE = 8, CROWN = 9, WHIP = 10, EMERGENCE = 11, PRISM = 12, GRACE = 13, WORLD = 14, NOON = 15, DAZED = 16;
     /** Each one's animation and how many ticks it lasts; the blows land at BITE_HIT, CROWN_HIT and WHIP_HIT. */
     private static final String[] ANIMATIONS = {null, "raio", "sol", "luz", "salto", "escudo", "meteoro", "olhar", "bote", "coroada", "rabada", "despertar", "prisma", "graca", "mundo", "meiodia", "tonto"};
-    private static final int[] DURATIONS = {0, 110, 50, 90, 20, 35, 90, 35, 20, 22, 28, 90, 130, 60, 50, 80, 100};
-    static final int BITE_HIT = 9, CROWN_HIT = 10, WHIP_HIT = 15;
+    private static final int[] DURATIONS = {0, 110, 54, 90, 22, 38, 96, 36, 22, 24, 40, 90, 132, 66, 52, 84, 102};
+    /** What each one asks of his body behind the chest: nothing, it goes on as it was; a gesture along his path; or to leave the path. */
+    private static final int[] TAIL = {0, 1, 1, 1, 2, 1, 1, 0, 0, 0, 2, 2, 1, 1, 1, 1, 1};
+    static final int BITE_HIT = 9, CROWN_HIT = 10, WHIP_HIT = 21;
+    /** Blocks a tick. He flies to prey farther than FLY_BEYOND, or higher or lower than TOO_HIGH, and lands again once it is within LAND_WITHIN. */
+    static final double CRAWL = 0.42, FLIGHT = 0.75, FLY_BEYOND = 30, LAND_WITHIN = 22, TOO_HIGH = 7;
     private static final double WHIP_RADIUS = 13;
     /** The Solar Explosion's reach, in blocks: small enough for the server to clear it without stopping. */
     public static final int BURST_RADIUS = 12;
     /** His rays go where his prey was this many ticks ago: whoever keeps moving is never under them. */
     public static final int RAY_LAG = 15;
-    /** Light Speed: three charges, each one shown for DASH_SHOWN ticks before he flies it in DASH_FLIGHT. */
+    /** Light Speed: three charges, each one shown for DASH_SHOWN ticks before he flies it in DASH_FLIGHT, through whatever is in the way. */
     static final int DASHES = 3, DASH = 26, DASH_SHOWN = 12, DASH_FLIGHT = 8;
     /** The Stellar Meteor is marked on the ground at METEOR_MARK and thrown at METEOR_THROW; it lands METEOR_WARNING after the mark. */
     static final int METEOR_MARK = 45, METEOR_THROW = 80, METEOR_WARNING = 60;
@@ -102,7 +108,8 @@ public class MonochromaticEntity extends Monster {
     private final SerpentTrail trail = new SerpentTrail(CHEST + SEGMENT * (BODY + 1));
     /** What the model shows: the last animation, for how many ticks, and how much of it; how much he flies, and the flight wave's turns. */
     private int shown, shownTicks;
-    private float acting, actingO, pace, paceO, stride, strideO;
+    private float acting, actingO, tail, tailO, loose, looseO, pace, paceO, air, airO, stride, strideO, crawled, crawledO, climb, climbO, bank, bankO, lift, liftO;
+    private boolean overFloor;
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_20);
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final ArrayDeque<BlockPos> destruction = new ArrayDeque<>();
@@ -114,7 +121,15 @@ public class MonochromaticEntity extends Monster {
     /** Where his prey's eyes were on the last RAY_LAG ticks, oldest first. */
     private final ArrayDeque<Vec3> trailOfPrey = new ArrayDeque<>();
     private int preyId = -1;
-    private Vec3 dashTo, dashStep, teleportSpot, meteorSpot;
+    /** How he flies: his speed now, the way round what is before him, which side he took and until when he keeps to it; and how he slithers. */
+    private Vec3 drift = Vec3.ZERO, course;
+    private int steerAt, side = 1, landAfter, held, offGround, outOfReach;
+    private boolean soaring;
+    private double crawl, falling;
+    private Vec3 teleportSpot, meteorSpot;
+    /** The charge he is on: where it starts, where it bends to run level (past his prey), where it ends, and how far along it he is. */
+    private Vec3 dashFrom, dashBend, dashTo;
+    private double dashed;
     private final HashSet<Integer> rammed = new HashSet<>();
     private final LightMirrorEntity[] mirrors = new LightMirrorEntity[MIRRORS];
     int worldTicks;
@@ -145,15 +160,16 @@ public class MonochromaticEntity extends Monster {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 13000).add(Attributes.ATTACK_DAMAGE, 1100)
                 .add(Attributes.ARMOR, 80).add(Attributes.MOVEMENT_SPEED, 0.5).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.FOLLOW_RANGE, BossTargeting.TRACKING_RANGE);
+                .add(Attributes.FOLLOW_RANGE, BossTargeting.TRACKING_RANGE).add(Attributes.STEP_HEIGHT, 2.6);
     }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(SHIELD, false); builder.define(CROWN_STATE, CROWN_RESTING); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(SHIELD, false); builder.define(CROWN_STATE, CROWN_RESTING); builder.define(GROUND, false); }
     @Override protected void registerGoals() { }
     public boolean isCastingBeam() { return entityData.get(CAST) == CHROMATIC; }
     public boolean isShielded() { return entityData.get(SHIELD); }
     public boolean isConjuringPrism() { return entityData.get(CAST) == PRISM; }
     public boolean isDazed() { return entityData.get(CAST) == DAZED; }
     public boolean isEmerging() { return entityData.get(CAST) == EMERGENCE; }
+    public boolean isGrounded() { return entityData.get(GROUND); }
     public int crown() { return entityData.get(CROWN_STATE); }
     /** Dust of the rainbow: {@code hue} from 0 to 1. */
     static DustParticleOptions dust(float hue, float size) {
@@ -164,60 +180,83 @@ public class MonochromaticEntity extends Monster {
     public Vec3 armEmitter(boolean right, float partialTick) {
         boolean casting = isCastingBeam();
         Vec3 at = PATHS.at("raio", right ? "mao_d" : "mao_e", casting ? shownTicks + partialTick : 60);
-        return getPosition(partialTick).add(BodyPart.offset(Mth.rotLerp(partialTick, yBodyRotO, yBodyRot), at.x, at.y, at.z));
+        return stand(partialTick).add(BodyPart.offset(Mth.rotLerp(partialTick, yBodyRotO, yBodyRot), at.x, at.y, at.z));
     }
 
     // --- What the model shows ---
     /** The animation of his last blow or skill, or null if there was none yet; it fades by {@link #acting}. */
     public String shownAnimation() { return ANIMATIONS[shown]; }
     public float shownSeconds(float partial) { return Math.min(shownTicks + partial, DURATIONS[shown]) / 20F; }
-    /** 0 to 1: how much of that animation shows. */
+    /** 0 to 1: how much of that animation shows, on his chest, neck and arms, and on the body behind them. */
     public float acting(float partial) { return smooth(Mth.lerp(partial, actingO, acting)); }
-    /** 0 to 1: coiled in place, or stretched out in flight. */
+    public float tailActing(float partial) { return smooth(Mth.lerp(partial, tailO, tail)); }
+    /** 0 to 1: reared in place, or on the move. */
     public float pace(float partial) { return smooth(Mth.lerp(partial, paceO, pace)); }
-    /** Turns of the flight's wave, by the distance covered. */
+    /** 0 to 1: on the ground, or in the air. */
+    public float airborne(float partial) { return smooth(Mth.lerp(partial, airO, air)); }
+    /** Turns of the wave of his flight and of his slither, by the distance covered: on the ground his body never slides. */
     public float stride(float partial) { return Mth.lerp(partial, strideO, stride); }
-    /** How much his body follows the path he has flown: all of it in flight, and in the thick of a light-speed charge. */
-    public float trailing(float partial) {
-        float act = acting(partial), charge = 0;
-        if (shown == LIGHT_SPEED && shownTicks + partial < DASHES * DASH) {   // stretched out along each of the three charges
-            float at = (shownTicks + partial) % DASH;
-            charge = Mth.clamp((at - DASH_SHOWN) / 3, 0, 1) * Mth.clamp((DASH - at) / 5, 0, 1);
-        }
-        return pace(partial) * (1 - act) + act * charge;
-    }
+    public float crawled(float partial) { return Mth.lerp(partial, crawledO, crawled); }
+    /** How steeply his chest points up as he flies, and how much it leans into a turn; radians. */
+    public float climb(float partial) { return Mth.lerp(partial, climbO, climb) * (1 - acting(partial)); }
+    public float bank(float partial) { return Mth.lerp(partial, bankO, bank) * (1 - acting(partial)); }
+    /** 0 to 1: how much of his body lies along the path he has made. */
+    public float trailing(float partial) { return 1 - smooth(Mth.lerp(partial, looseO, loose)); }
+    /** Where he is seen to stand: he glides over the steps of the ground instead of jumping them. */
+    public float lift(float partial) { return Mth.lerp(partial, liftO, lift); }
+    private Vec3 stand(float partial) { return getPosition(partial).add(0, lift(partial), 0); }
+    public SerpentTrail.Path path(float partial) { return trail.path(stand(partial), BodyPart.offset(Mth.rotLerp(partial, yBodyRotO, yBodyRot), 0, 0, -1)); }
     private static float smooth(float x) { return x * x * (3 - 2 * x); }
-    /** The joints behind his chest along his path, from the first, and the point where the tail would end. */
-    public Vec3[] joints(float partial) { return trail.behind(getPosition(partial), BodyPart.offset(Mth.rotLerp(partial, yBodyRotO, yBodyRot), 0, 0, -1), CHEST, SEGMENT, BODY + 1); }
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (CAST.equals(key) && entityData.get(CAST) != 0) { shown = Math.min(entityData.get(CAST), ANIMATIONS.length - 1); shownTicks = 0; if (shown == EMERGENCE) acting = actingO = 1; }   // he starts as small as the statuehe dive
+        if (CAST.equals(key) && entityData.get(CAST) != 0) { shown = Math.min(entityData.get(CAST), ANIMATIONS.length - 1); shownTicks = 0; if (shown == EMERGENCE) acting = actingO = tail = tailO = loose = looseO = 1; }   // he starts as small as the statue
     }
     private void tickModel() {
-        trail.record(position());
-        actingO = acting; paceO = pace; strideO = stride;
-        boolean casting = entityData.get(CAST) != 0;
+        actingO = acting; tailO = tail; looseO = loose; paceO = pace; airO = air; strideO = stride; crawledO = crawled; climbO = climb; bankO = bank; liftO = lift;
+        boolean casting = entityData.get(CAST) != 0, grounded = isGrounded();
         if (shown != 0) shownTicks++;
-        acting = Mth.approach(acting, casting ? 1 : 0, 0.2F);
-        double moved = position().distanceTo(new Vec3(xo, yo, zo));
-        pace = Mth.approach(pace, moved > 0.12 && moved < 24 && (!casting || shown == LIGHT_SPEED) ? 1 : 0, 0.08F);
-        stride += (float) Math.min(moved, 1.2) / PATHS.stride("fly");
+        acting = Mth.approach(acting, casting ? 1 : 0, casting ? 0.2F : 0.11F);
+        tail = Mth.approach(tail, casting && TAIL[shown] > 0 ? 1 : 0, casting ? 0.12F : 0.07F);
+        loose = Mth.approach(loose, casting && TAIL[shown] == 2 ? 1 : 0, casting ? 0.1F : 0.05F);
+        Vec3 went = position().subtract(xo, yo, zo); double moved = went.length(), flat = went.horizontalDistance();
+        if (tickCount % 5 == 1 || moved > 0.01) overFloor = !level().noCollision(this, getBoundingBox().move(0, -0.35, 0));
+        air = Mth.approach(air, grounded || overFloor && moved < 0.05 ? 0 : 1, 0.06F);
+        if (moved > 20 || shown == TELEPORT && moved > 2.5) { trail.clear(); moved = flat = 0; }   // he comes out somewhere else
+        pace = Mth.approach(pace, moved > (grounded ? 0.06 : 0.12) && !(casting && shown != LIGHT_SPEED) ? 1 : 0, 0.06F);
+        stride += (float) Math.min(moved, 1.2) / PATHS.stride("fly"); crawled += (float) Math.min(flat, 1.2) / PATHS.stride("rasteja");
+        float steep = grounded || moved < 0.1 ? 0 : (float) Mth.clamp(Math.atan2(went.y, Math.max(flat, 0.05)), -1.1, 1.1) * (float) Math.min(1, moved / 0.4);
+        climb += (steep - climb) * 0.14F;
+        float turned = Mth.wrapDegrees(yBodyRot - yBodyRotO);
+        bank += (Mth.clamp(turned * (grounded ? 0.02F : 0.07F), -0.5F, 0.5F) * pace - bank) * 0.12F;
+        // over a step or a drop of the ground he glides
+        lift = grounded && Math.abs(went.y) < 4 ? (float) Mth.clamp(lift - went.y, -3, 3) * 0.8F : lift * 0.8F;
+        trail.record(position().add(0, lift, 0), BodyPart.offset(yBodyRot, 0, 0, -1));
         placeParts();
     }
+    /** Each hitbox where the model has that piece of him: the ones behind the chest along his path, as the renderer bends it. */
     private void placeParts() {
-        float act = acting(1), fly = pace(1) * (1 - act), rest = 1 - act - fly, follow = trailing(1);
-        Vec3[] joints = follow > 0 ? joints(1) : null;
+        float act = acting(1), behind = tailActing(1), fly = pace(1), up = airborne(1), follow = trailing(1), climbing = climb(1);
+        SerpentTrail.Path path = path(1); Vec3 stands = stand(1);
         for (int i = 0; i < parts.length; i++) {
             Piece piece = PIECES[i];
+            float shows = piece.segment > 4 ? behind : act, rest = 1 - shows;
             Vec3 at = Vec3.ZERO;
-            if (act > 0) at = at.add(PATHS.at(ANIMATIONS[shown], piece.point, Math.min(shownTicks, DURATIONS[shown])).scale(act));
-            if (fly > 0) at = at.add(PATHS.at("fly", piece.point, stride * 40).scale(fly));
-            if (rest > 0) at = at.add(PATHS.at("idle", piece.point, tickCount).scale(rest));
-            Vec3 world = position().add(BodyPart.offset(yBodyRot, at.x, at.y, at.z));
-            if (joints != null && piece.segment > 0) {
-                Vec3 on = joints[piece.segment - 1].lerp(joints[piece.segment], 0.5).add(0, CHEST_HEIGHT - piece.height / 2, 0);
-                world = world.lerp(on, follow);
+            if (shows > 0) at = at.add(PATHS.at(ANIMATIONS[shown], piece.point, Math.min(shownTicks, DURATIONS[shown])).scale(shows));
+            if (rest > 0) {
+                Vec3 still = PATHS.at("idle", piece.point, tickCount).lerp(PATHS.at("paira", piece.point, tickCount), up);
+                Vec3 moving = PATHS.at("rasteja", piece.point, crawled * 40).lerp(PATHS.at("fly", piece.point, stride * 40), up);
+                at = at.add(still.lerp(moving, fly).scale(rest));
+            }
+            if (piece.segment == 0 && climbing != 0) {   // the neck and head tilt with the chest
+                double y = at.y - CHEST_HEIGHT, sin = Math.sin(climbing), cos = Math.cos(climbing);
+                at = new Vec3(at.x, CHEST_HEIGHT + y * cos + at.z * sin, at.z * cos - y * sin);
+            }
+            Vec3 world = stands.add(BodyPart.offset(yBodyRot, at.x, at.y, at.z));
+            if (follow > 0 && piece.segment > 0) {
+                Vec3 on = path.at(-at.z), way = path.heading(-at.z).multiply(1, 0, 1);
+                way = way.lengthSqr() < 1e-3 ? BodyPart.offset(yBodyRot, 0, 0, 1) : way.normalize();
+                world = world.lerp(on.add(-way.z * at.x, at.y, way.x * at.x), follow);
             }
             parts[i].put(piece.point.equals("coroa") ? world.subtract(0, 0.7, 0) : world);
         }
@@ -248,9 +287,14 @@ public class MonochromaticEntity extends Monster {
         BossTargeting.validateCurrent(this); if (tickCount % 20 == 0) BossTargeting.acquire(this, server);
         LivingEntity target = getTarget(); pursuit.update(this, target); followPrey(target); tickEchoes(server, target);
         if (target != null && !isNoAi()) recoverObstacle(server, target);
-        if (entityData.get(CAST) != 0) { tickCast(server, target); return; }
-        if (target == null || isNoAi() || !BossTargeting.validVictim(this, target)) return;
-        faceTarget(target); flyToward(server, target, 0.5);
+        if (entityData.get(CAST) != 0) { if (!isNoAi()) coast(server); tickCast(server, target); return; }
+        if (isNoAi()) return;
+        boolean hunting = target != null && BossTargeting.validVictim(this, target);
+        if (isGrounded()) {
+            if (hunting) faceTarget(target, 7);
+            if (mustFly(server, hunting ? target : null)) takeOff(); else crawl(server, hunting && !withinReach(target) ? CRAWL : 0);
+        } else if (!comeDown(server, hunting ? target : null)) { if (hunting) flyToward(server, target, FLIGHT); else glide(server, Vec3.ZERO); }
+        if (!hunting) return;
         if (globalCooldown == 0 && (struck || tickCount % 10 == 0)) chooseAbility(target);
         struck = false;
         if (entityData.get(CAST) == 0 && meleeCooldown == 0 && withinReach(target)) strike(server, target);
@@ -295,7 +339,7 @@ public class MonochromaticEntity extends Monster {
 
     // --- Emergence ---
     /** He leaves his statue: as small as it is and in its very pose, he grows out of the broken stone. Nothing hurts him meanwhile. */
-    public void emerge() { start(EMERGENCE); }
+    public void emerge() { entityData.set(GROUND, floorBelow((ServerLevel) level(), 1) >= 0); start(EMERGENCE); }
     private void tickEmergence(ServerLevel server) {
         Vec3 head = PATHS.at("despertar", "cabeca", castTicks), at = position().add(BodyPart.offset(yBodyRot, head.x, head.y, head.z));
         if (castTicks > 14 && castTicks < 56) {   // the seven colours turn around him as he grows
@@ -349,6 +393,9 @@ public class MonochromaticEntity extends Monster {
         else if (distance <= 128 && ready(CHROMATIC) && random.nextFloat() < 0.5) begin(CHROMATIC, 180);
     }
     private boolean ready(int ability) { return cooldowns[ability] == 0; }
+    /** For so long he casts nothing. */
+    void quiet(int ticks) { globalCooldown = ticks; }
+    boolean busy() { return entityData.get(CAST) != 0; }
     void begin(int ability, int cooldown) { start(ability); cooldowns[ability] = cooldown; }
     private void tickCast(ServerLevel server, LivingEntity target) {
         castTicks++;
@@ -425,9 +472,14 @@ public class MonochromaticEntity extends Monster {
     @Override public int getTeamColor() { return isShielded() ? 0xFF3018 : 0xFFFFEE; }
 
     /** Turns his chest to it, no faster than so long a body can, and his head up or down to it. */
-    private void faceTarget(LivingEntity target) {
+    private void faceTarget(LivingEntity target) { faceTarget(target, 12); }
+    private void faceTarget(LivingEntity target, float most) {
+        faceDirection(target.position().subtract(position()), most); lookAt(target);
+    }
+    /** His head is on his prey before his body is. */
+    private void lookAt(LivingEntity target) {
         Vec3 to = target.position().subtract(position());
-        faceDirection(to, 14);
+        if (to.horizontalDistanceSqr() > 0.01) setYHeadRot(getYRot() + Mth.clamp(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90 - getYRot()), -55, 55));
         setXRot(Mth.clamp((float) Math.toDegrees(Math.atan2(getEyeY() - target.getEyeY(), Math.max(4, to.horizontalDistance()))), -35, 35));
     }
     private void faceDirection(Vec3 direction, float most) {
@@ -435,24 +487,165 @@ public class MonochromaticEntity extends Monster {
         float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90, most);
         setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
     }
+
+    // --- On his belly ---
+    /** Slithers ahead at up to {@code speed}, felling the trees in his way, and falls: his weight is his to carry on the ground, as in the air he has none. */
+    private void crawl(ServerLevel server, double speed) {
+        LivingEntity target = getTarget();
+        if (speed > 0 && target != null) {   // he goes where he faces: turning round, he slows down
+            Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+            double facing = to.lengthSqr() < 0.01 ? 1 : BodyPart.offset(yBodyRot, 0, 0, 1).dot(to.normalize());
+            speed *= Mth.clamp((facing + 0.2) / 0.7, 0.25, 1);
+        }
+        crawl += Mth.clamp(speed - crawl, -0.05, 0.03);
+        falling = onGround() || offGround == 0 ? 0.5 : Math.min(1.8, falling + 0.1);
+        Vec3 before = position(), step = BodyPart.offset(yBodyRot, 0, 0, crawl);
+        if (crawl > 0.05) plough(server, step);
+        move(MoverType.SELF, new Vec3(step.x, -falling, step.z)); setDeltaMovement(Vec3.ZERO); hurtMarked = true; fallDistance = 0;
+        if (verticalCollisionBelow) { if (offGround > 8) land(server); offGround = 0; } else offGround++;
+        double went = position().subtract(before).horizontalDistance();
+        held = crawl > 0.12 && went < crawl * 0.35 ? held + 1 : Math.max(0, held - 2);
+        if (crawl > 0.2 && tickCount % 5 == 0) {   // the ground gives under him
+            var ground = server.getBlockState(BlockPos.containing(getX(), getY() - 0.3, getZ()));
+            if (!ground.isAir()) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), 6, 1.4, 0.05, 1.4, 0.05);
+            if (tickCount % 10 == 0) playSound(SoundEvents.SAND_STEP, 1.6F, 0.5F + random.nextFloat() * 0.1F);
+        }
+    }
+    /** Leaves and trunks do not stop so big a creature, on the ground or in the air: only what is right before him falls. */
+    private void plough(ServerLevel server, Vec3 step) {
+        AABB way = getBoundingBox().expandTowards(step.normalize().scale(1.2)).inflate(0.2, 0, 0.2); int felled = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(way.minX, way.minY + 0.05, way.minZ), BlockPos.containing(way.maxX, way.maxY, way.maxZ))) {
+            if (!server.hasChunkAt(pos) || !tree(server.getBlockState(pos))) continue;
+            if (LightAreaEffects.erase(server, this, pos.immutable(), felled % 6 == 0) && ++felled >= 48) return;
+        }
+    }
+    private static boolean tree(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(Blocks.VINE);
+    }
+    /** Whether slithering will not do: his prey is far off, up high or down below, a wall will not let him by, or there is no ground to lie on. */
+    private boolean mustFly(ServerLevel server, LivingEntity target) {
+        if (offGround > 6) return true;
+        if (isInWater() && getFluidHeight(net.minecraft.tags.FluidTags.WATER) > 2.5 || isInLava()) return true;
+        if (target == null) { outOfReach = held = 0; return false; }
+        outOfReach = Math.abs(target.getY() - getY()) > TOO_HIGH ? outOfReach + 1 : 0;
+        return held >= 10 || outOfReach >= 10 || target.position().subtract(position()).horizontalDistance() > FLY_BEYOND;
+    }
+    private void takeOff() {
+        entityData.set(GROUND, false); soaring = true; landAfter = tickCount + (held >= 10 ? 60 : 30);
+        drift = BodyPart.offset(yBodyRot, 0, 0, crawl).add(0, offGround > 6 ? 0 : 0.3, 0); course = null; crawl = falling = 0; held = outOfReach = offGround = 0;
+        playSound(SoundEvents.PHANTOM_FLAP, 3, 0.5F);
+    }
+    private void settle(ServerLevel server) {
+        entityData.set(GROUND, true); crawl = drift.horizontalDistance(); falling = 0; drift = Vec3.ZERO; course = null; held = outOfReach = offGround = 0;
+        if (soaring) land(server); soaring = false;
+    }
+    private void land(ServerLevel server) {
+        var ground = server.getBlockState(BlockPos.containing(getX(), getY() - 0.3, getZ()));
+        if (!ground.isAir()) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.2, getZ(), 60, 2, 0.1, 2, 0.2);
+        playSound(SoundEvents.RAVAGER_STEP, 2.5F, 0.5F);
+    }
+    /** How far below him there is dry ground to lie on, or -1 when there is none within {@code depth}. */
+    private double floorBelow(ServerLevel server, double depth) {
+        BlockPos feet = blockPosition();
+        for (int i = 0; i <= depth; i++) {
+            BlockPos pos = feet.below(i + 1);
+            if (pos.getY() < server.getMinBuildHeight() || !server.hasChunkAt(pos) || !server.getFluidState(pos).isEmpty()) return -1;
+            var shape = server.getBlockState(pos).getCollisionShape(server, pos);
+            if (!shape.isEmpty() && !tree(server.getBlockState(pos))) return Math.max(0, getY() - pos.getY() - shape.max(net.minecraft.core.Direction.Axis.Y));
+        }
+        return -1;
+    }
+
+    // --- In the air ---
+    /** With nothing up there to fly for, he glides down to the ground. Returns false when he must go on flying. */
+    private boolean comeDown(ServerLevel server, LivingEntity target) {
+        double floor = floorBelow(server, 40);
+        if (floor < 0) return false;
+        if (floor < 2.5 && !soaring) { settle(server); return true; }   // he was already lying on it, or about to
+        soaring = true;
+        if (tickCount < landAfter) return false;
+        Vec3 ahead = Vec3.ZERO;
+        if (target != null) {
+            double ground = getY() - floor; Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+            if (to.length() > LAND_WITHIN || Math.abs(target.getY() - ground) > TOO_HIGH - 1.5) return false;
+            if (!wayOnFoot(server, to, ground)) { landAfter = tickCount + 10; return false; }
+            if (to.length() > 6) ahead = to.normalize().scale(0.4);
+            faceTarget(target, 7);
+        }
+        Vec3 before = position();
+        glide(server, ahead.add(0, -Math.min(0.6, 0.16 + floor * 0.08), 0));
+        if (verticalCollisionBelow || floorBelow(server, 1) >= 0 && floorBelow(server, 1) < 0.3) settle(server);
+        else if (position().distanceToSqr(before) < 0.0004) landAfter = tickCount + 40;   // something will not let him land here
+        return true;
+    }
+    /** Whether, down there, he could slither on to his prey: nothing stands between them that he could not climb. */
+    private boolean wayOnFoot(ServerLevel server, Vec3 to, double ground) {
+        double far = to.length() - 3; Vec3 way = to.normalize(); AABB body = getBoundingBox().move(0, ground + maxUpStep() + 0.1 - getY(), 0).deflate(0.05);
+        for (double along = 0; along <= far; along += 2) if (blocked(server, body.move(way.scale(along)), false)) return false;
+        return true;
+    }
+    /** While he strikes or casts he does not stop dead: he glides out what speed he had, and lies on the ground if he was on it. */
+    private void coast(ServerLevel server) {
+        int act = entityData.get(CAST);
+        if (act == LIGHT_SPEED && castTicks < DASHES * DASH) return;
+        if (isGrounded()) crawl(server, 0); else if (act != TELEPORT) glide(server, Vec3.ZERO);
+    }
+    /** Changes his speed toward that one, little by little, and moves; what he runs into turns him along it. */
+    private void glide(ServerLevel server, Vec3 wanted) {
+        Vec3 change = wanted.subtract(drift); double most = wanted.lengthSqr() < drift.lengthSqr() ? 0.09 : 0.05;
+        drift = change.length() <= most ? wanted : drift.add(change.normalize().scale(most));
+        if (drift.lengthSqr() < 1e-5) { drift = Vec3.ZERO; return; }
+        double top = server.getMaxBuildHeight() - getBbHeight() - 1;
+        Vec3 step = drift.y < 0 && getY() + drift.y < server.getMinBuildHeight() || drift.y > 0 && getY() + drift.y > top ? drift.multiply(1, 0, 1) : drift;
+        plough(server, step); Vec3 before = position();
+        move(MoverType.SELF, step); setDeltaMovement(Vec3.ZERO); hurtMarked = true; fallDistance = 0;
+        Vec3 went = position().subtract(before);
+        if (went.distanceToSqr(step) > 1e-4) { drift = went; steerAt = 0; }
+    }
+    /** Flies to it, round what stands between them, slowing down as he arrives. */
     void flyToward(ServerLevel server, LivingEntity target, double speed) {
         recoverObstacle(server, target);
-        if (withinReach(target)) return;
-        Vec3 lead = speed > 1 ? target.getDeltaMovement().multiply(1, 0, 1).scale(8) : Vec3.ZERO;
-        Vec3 difference = target.position().add(lead).add(0, 1.2, 0).subtract(position());
-        if (difference.lengthSqr() < 0.01) return;
-        if (flightStep(server, difference.normalize().scale(Math.min(speed, difference.length())))) return;
-        Vec3 flat = difference.multiply(1, 0, 1);
-        if (flat.lengthSqr() > 1 && flightStep(server, flat.normalize().scale(Math.min(speed, flat.length())))) return;
-        if (getY() < target.getY() + 24 && flightStep(server, new Vec3(0, Math.min(speed, 1.5), 0))) return;
-        Vec3 side = new Vec3(-difference.z, 0, difference.x).normalize().scale(Math.min(speed, 1.5));
-        if (!flightStep(server, side)) flightStep(server, side.scale(-1));
+        Vec3 to = target.position().add(0, 1.2, 0).subtract(position()); double far = to.length();
+        if (withinReach(target) || far < 0.1) { glide(server, Vec3.ZERO); faceTarget(target, 9); return; }
+        soaring = true;
+        glide(server, steer(server, to.normalize(), far).scale(Math.min(speed, 0.14 + far * 0.05)));
+        if (far > 9 && drift.horizontalDistance() > 0.2) { faceDirection(drift, 9); lookAt(target); } else faceTarget(target, 9);
     }
-    private boolean flightStep(ServerLevel server, Vec3 motion) {
-        if (getY() + motion.y < server.getMinBuildHeight() || getY() + motion.y + getBbHeight() >= server.getMaxBuildHeight()
-                || !server.noCollision(this, getBoundingBox().expandTowards(motion).deflate(0.00001))) return false;
-        Vec3 start = position(); move(MoverType.SELF, motion); setDeltaMovement(Vec3.ZERO); hurtMarked = true;
-        faceDirection(position().subtract(start), motion.lengthSqr() > 4 ? 60 : 14); return position().distanceToSqr(start) > 0.000001;
+    /** Turns away from straight ahead that he tries, in degrees (to the side, up), the smallest first. */
+    private static final int[][] WAYS = {{0, 25}, {35, 0}, {25, 30}, {0, 55}, {65, 10}, {50, 45}, {0, 85}, {95, 10}, {35, -35}, {130, 20}};
+    /** The way to fly: straight if it is clear, or else the nearest one that is, on the side he had already taken. */
+    private Vec3 steer(ServerLevel server, Vec3 straight, double far) {
+        if (course != null && tickCount < steerAt) return course;
+        steerAt = tickCount + 5; double look = Math.min(10, Math.max(1.5, far - 3));
+        if (open(server, straight, look)) return course = straight;
+        double yaw = Math.atan2(straight.z, straight.x), pitch = Math.asin(Mth.clamp(straight.y, -1, 1));
+        for (int[] way : WAYS) for (int turn = 0; turn < (way[0] == 0 ? 1 : 2); turn++) {
+            int hand = turn == 0 ? side : -side;
+            double a = yaw + Math.toRadians(way[0] * hand), b = Mth.clamp(pitch + Math.toRadians(way[1]), -1.5, 1.5);
+            Vec3 other = new Vec3(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b));
+            if (open(server, other, Math.max(look, 5))) { side = hand; steerAt = tickCount + 8; return course = other; }
+        }
+        return course = straight;   // shut in: recoverObstacle makes the way
+    }
+    /** Whether nothing but trees is that way for so many blocks. */
+    private boolean open(ServerLevel server, Vec3 way, double far) {
+        AABB body = getBoundingBox().deflate(0.05);
+        for (double along = 1.5; ; along += 1.5) {
+            if (blocked(server, body.move(way.scale(Math.min(along, far))), false)) return false;
+            if (along >= far) return true;
+        }
+    }
+    /** Whether something stops him there: anything solid but trees or, if he {@code bores} through the rest, only what nothing breaks. */
+    private boolean blocked(ServerLevel server, AABB box, boolean bores) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+            if (!server.hasChunkAt(pos)) return true;
+            var state = server.getBlockState(pos);
+            if (state.isAir() || !bores && tree(state)) continue;
+            if (bores && !state.is(Blocks.BEDROCK) && state.getDestroySpeed(server, pos) >= 0) continue;
+            var shape = state.getCollisionShape(server, pos);
+            if (!shape.isEmpty() && (bores || shape.bounds().move(pos).intersects(box))) return true;
+        }
+        return false;
     }
     private void recoverObstacle(ServerLevel server, LivingEntity target) {
         if (server.getGameTime() == obstacleCheck) return; obstacleCheck = server.getGameTime();
@@ -461,16 +654,16 @@ public class MonochromaticEntity extends Monster {
         if (Double.isNaN(progressDistance) || delta.length() <= progressDistance - 1) { blockedTicks = 0; progressDistance = delta.length(); }
         Vec3 motion = delta.normalize().scale(0.6);
         if (server.noCollision(this, getBoundingBox().expandTowards(motion).deflate(0.00001))) return;
-        if (++blockedTicks < 60 || server.getGameTime() < nextBreak) return;
+        if (++blockedTicks < 40 || server.getGameTime() < nextBreak) return;
         nextBreak = server.getGameTime() + 10;
         AABB box = getBoundingBox().expandTowards(delta.normalize().scale(1.25)); int broken = 0;
         int floor = (int) Math.ceil(Math.min(getY(), target.getY()) - 0.00001);
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
-            if (broken >= 8) break;
+            if (broken >= 40) break;
             if (pos.getY() < floor || !server.hasChunkAt(pos)) continue;
             var state = server.getBlockState(pos);
             if (!state.isAir() && !state.is(Blocks.BEDROCK) && state.getDestroySpeed(server, pos) >= 0
-                    && server.getBlockEntity(pos) == null && !state.getCollisionShape(server, pos).isEmpty() && server.destroyBlock(pos, false, this)) broken++;
+                    && server.getBlockEntity(pos) == null && !state.getCollisionShape(server, pos).isEmpty() && LightAreaEffects.erase(server, this, pos.immutable(), broken % 5 == 0)) broken++;
         }
     }
     private void lightTrail(ServerLevel server) {
@@ -534,6 +727,7 @@ public class MonochromaticEntity extends Monster {
         if (point == null) return false;
         LightAreaEffects.whiteHole(server, getBoundingBox().getCenter(), 1); teleportTo(point.x, point.y, point.z);
         setDeltaMovement(Vec3.ZERO); hurtMarked = true; faceDirection(target.position().subtract(position()), 180);
+        entityData.set(GROUND, false); soaring = true; drift = Vec3.ZERO; course = null; crawl = 0; landAfter = tickCount;
         LightAreaEffects.whiteHole(server, getBoundingBox().getCenter(), 0.5); playSound(SoundEvents.ENDERMAN_TELEPORT, 3, 0.7F); return true;
     }
     private boolean fits(ServerLevel server, Vec3 point) {
@@ -572,33 +766,57 @@ public class MonochromaticEntity extends Monster {
         if (dashTo == null) return;
         if (at <= DASH_SHOWN) { faceDirection(dashTo.subtract(position()), 24); return; }
         if (at > DASH_SHOWN + DASH_FLIGHT) { faceTarget(target); return; }
-        if (at == DASH_SHOWN + 1) { rammed.clear(); playSound(SoundEvents.TRIDENT_RIPTIDE_3.value(), 4, 0.7F + charge * 0.15F); dashStep = dashTo.subtract(position()).scale(1.0 / DASH_FLIGHT); }
-        AABB swept = getBoundingBox();
-        flightStep(server, dashStep); lightTrail(server);
+        if (at == DASH_SHOWN + 1) {
+            rammed.clear(); dashed = 0; entityData.set(GROUND, false); soaring = true; drift = Vec3.ZERO; course = null; crawl = 0; landAfter = tickCount;
+            playSound(SoundEvents.TRIDENT_RIPTIDE_3.value(), 4, 0.7F + charge * 0.15F);
+        }
+        double whole = dashFrom.distanceTo(dashBend) + dashBend.distanceTo(dashTo);
+        dashed = Math.min(whole, dashed + whole / DASH_FLIGHT);
+        AABB swept = getBoundingBox(); Vec3 step = alongDash(dashed).subtract(position());
+        if (bore(server, step) > 0) playSound(SoundEvents.GENERIC_EXPLODE.value(), 2, 1.2F);
+        move(MoverType.SELF, step); setDeltaMovement(Vec3.ZERO); hurtMarked = true; fallDistance = 0; faceDirection(step, 60); lightTrail(server);
         swept = swept.minmax(getBoundingBox()).inflate(1.5, 1, 1.5);
-        Vec3 path = dashStep.multiply(1, 0, 1).normalize();
+        Vec3 path = step.multiply(1, 0, 1).normalize();
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, swept, victim -> victim == target || BossTargeting.validVictim(this, victim))) {
             Vec3 to = victim.position().subtract(position()); double aside = Math.abs(to.x * path.z - to.z * path.x);
             if (aside <= getBbWidth() / 2 + 1 && !rammed.contains(victim.getId()) && canAffect(victim)) { rammed.add(victim.getId()); doHurtTarget(victim); }
         }
     }
-    /** Straight through his prey and beyond it, as far as the way is clear, shown as a line of light before he goes. */
-    private void planDash(ServerLevel server, LivingEntity target) {
-        dashTo = null; Vec3 best = position();
-        for (int raise = 0; raise <= 12 && best.distanceToSqr(position()) < 36; raise += 4) {
-            Vec3 way = target.position().add(0, 0.3 + raise, 0).subtract(position()); double length = Mth.clamp(way.length() + 10, 12, 96); Vec3 step = way.normalize(), reached = position();
-            if (step.lengthSqr() < 0.5) step = BodyPart.offset(getYRot(), 0, 0, 1);
-            for (int i = 1; i <= length; i++) {
-                Vec3 next = position().add(step.scale(i));
-                if (next.y < server.getMinBuildHeight() || next.y + getBbHeight() >= server.getMaxBuildHeight() || !server.hasChunkAt(BlockPos.containing(next))
-                        || !server.noCollision(this, getBoundingBox().move(next.subtract(position())).deflate(0.001))) break;
-                reached = next;
-            }
-            if (reached.distanceToSqr(position()) > best.distanceToSqr(position())) best = reached;
+    private Vec3 alongDash(double far) {
+        double first = dashFrom.distanceTo(dashBend);
+        return far <= first ? first < 1e-6 ? dashFrom : dashFrom.lerp(dashBend, far / first) : dashBend.lerp(dashTo, Math.min(1, (far - first) / Math.max(1e-6, dashBend.distanceTo(dashTo))));
+    }
+    /** At the speed of light nothing holds him: every block on that step is gone, except what nothing breaks. The floor he skims stays. */
+    private int bore(ServerLevel server, Vec3 step) {
+        AABB body = getBoundingBox(); body = new AABB(body.minX - 0.6, body.minY + 0.01, body.minZ - 0.6, body.maxX + 0.6, body.maxY + 0.6, body.maxZ + 0.6);
+        var way = new java.util.LinkedHashSet<BlockPos>(); int pieces = Math.max(1, (int) Math.ceil(step.length())), broken = 0;
+        for (int i = 0; i <= pieces; i++) {
+            AABB box = body.move(step.scale(i / (double) pieces));
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ)))
+                if (server.hasChunkAt(pos) && !server.getBlockState(pos).isAir() && !(server.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) way.add(pos.immutable());
         }
-        if (best.distanceToSqr(position()) < 4) return;
-        dashTo = best;
-        mark(server, LightMarkPayload.DASH, position().add(0, 2, 0), dashTo.add(0, 2, 0), getBbWidth() / 2, DASH_SHOWN + 2);
+        for (BlockPos pos : way) if (LightAreaEffects.erase(server, this, pos, broken % 20 == 0)) broken++;
+        return broken;
+    }
+    /** Straight through his prey and ten blocks beyond it, whatever is in the way, shown as a line of light before he goes. If he comes from above he levels out at his prey's feet instead of digging on. */
+    private void planDash(ServerLevel server, LivingEntity target) {
+        dashFrom = dashBend = position(); dashTo = null;
+        Vec3 way = target.position().add(0, 0.3, 0).subtract(dashFrom), flat = way.multiply(1, 0, 1); double prey = Math.min(86, way.length());
+        way = way.lengthSqr() < 0.25 ? BodyPart.offset(getYRot(), 0, 0, 1) : way.normalize();
+        Vec3 beyond = way.y > 0 || flat.lengthSqr() < 0.25 ? way : flat.normalize(), reached = dashFrom; AABB body = getBoundingBox();
+        double length = Math.max(12, prey + 10); boolean bent = false;
+        for (double along = 1; along <= length; along++) {
+            Vec3 next = along <= prey ? dashFrom.add(way.scale(along)) : dashFrom.add(way.scale(prey)).add(beyond.scale(along - prey));
+            if (next.y < server.getMinBuildHeight() || next.y + getBbHeight() >= server.getMaxBuildHeight() || !server.getWorldBorder().isWithinBounds(BlockPos.containing(next))
+                    || blocked(server, body.move(next.subtract(dashFrom)).deflate(0.05), true)) break;
+            if (along > prey && !bent) { dashBend = reached; bent = true; }
+            reached = next;
+        }
+        if (reached.distanceToSqr(dashFrom) < 4) return;
+        dashTo = reached; if (!bent) dashBend = reached;
+        Vec3 middle = new Vec3(0, 2, 0);
+        mark(server, LightMarkPayload.DASH, dashFrom.add(middle), dashBend.add(middle), getBbWidth() / 2, DASH_SHOWN + 2);
+        if (dashBend.distanceToSqr(dashTo) > 1) mark(server, LightMarkPayload.DASH, dashBend.add(middle), dashTo.add(middle), getBbWidth() / 2, DASH_SHOWN + 2);
         playSound(SoundEvents.BEACON_POWER_SELECT, 3, 1.8F);
     }
 
@@ -881,14 +1099,14 @@ public class MonochromaticEntity extends Monster {
         super.addAdditionalSaveData(tag); tag.putIntArray("AbilityCooldowns", cooldowns); tag.putInt("GlobalCooldown", globalCooldown);
         tag.putInt("ShieldTicks", shieldTicks); tag.putInt("GlareTicks", glareTicks); tag.putInt("SunlightTicks", sunlightTicks);
         tag.putInt("Ability", entityData.get(CAST)); tag.putInt("CastTicks", castTicks);
-        tag.putBoolean("Graced", graced); tag.putInt("Crown", crown()); tag.putFloat("CrownHealth", crownHealth);
+        tag.putBoolean("Graced", graced); tag.putInt("Crown", crown()); tag.putBoolean("Ground", isGrounded()); tag.putFloat("CrownHealth", crownHealth);
         tag.putLongArray("Destruction", destruction.stream().mapToLong(BlockPos::asLong).toArray());
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag); int[] saved = tag.getIntArray("AbilityCooldowns"); System.arraycopy(saved, 0, cooldowns, 0, Math.min(saved.length, cooldowns.length));
         globalCooldown = tag.getInt("GlobalCooldown"); shieldTicks = tag.getInt("ShieldTicks"); glareTicks = tag.getInt("GlareTicks"); sunlightTicks = tag.getInt("SunlightTicks");
         int ability = tag.getInt("Ability"); if (ability >= 0 && ability < ANIMATIONS.length) entityData.set(CAST, ability); castTicks = tag.getInt("CastTicks");
-        graced = tag.getBoolean("Graced"); entityData.set(CROWN_STATE, tag.getInt("Crown")); if (tag.contains("CrownHealth")) crownHealth = tag.getFloat("CrownHealth");
+        graced = tag.getBoolean("Graced"); entityData.set(CROWN_STATE, tag.getInt("Crown")); entityData.set(GROUND, tag.getBoolean("Ground")); if (tag.contains("CrownHealth")) crownHealth = tag.getFloat("CrownHealth");
         entityData.set(SHIELD, shieldTicks > 0); setGlowingTag(shieldTicks > 0 || glareTicks > 0); setNoGravity(true);
         destruction.clear(); for (long position : tag.getLongArray("Destruction")) destruction.add(BlockPos.of(position));
     }

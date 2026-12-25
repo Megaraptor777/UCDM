@@ -39,7 +39,9 @@ public final class Config {
             new Object[]{"territorial_spikes", 150, "thorn_barrage", 50, "blood_valley", 20, "ferocious_leap", 300},
             "adaptation", "life_steal", "berserk", "carrion_scent");
     public static final BossSettings LUSHFIEND = boss("lushfiend", 2200, 240, 24, 4,
-            new Object[]{"lush_hands", 250, "hand_crush", 20, "wild_vine", 120, "vine_squeeze", 8, "rock_throw", 300},
+            new Object[]{"lush_hands", 250, "hand_crush", 20, "wild_vine", 120, "vine_squeeze", 8, "rock_throw", 300, "rock_shrapnel", 90, "palm", 350, "silence_hand", 200,
+                    "spores", 20, "emerald_ray", 45, "stone_spikes", 180, "plates", 220, "vine_fence", 45, "living_carpet", 260, "root_drain", 35, "root_heal_percent", 200,
+                    "garden_bite", 110, "burrow_uppercut", 320, "fin", 90, "swing_slam", 260},
             "solar_absorption", "moss_proliferation");
     public static final BossSettings ELECTRONITE = boss("electronite", 7800, 650, 75, 15,
             new Object[]{"brutal_discharge", 65, "turret", 9, "hammer", 500, "saw", 40, "scythe", 200, "harpoon", 13, "laser", 19,
@@ -70,8 +72,9 @@ public final class Config {
                     "horn_charge", 650, "ash_gale", 150, "volcanic_column", 350, "magma_chains", 40, "chain_slam", 900},
             "heat_absorption", "thermal_aura", "incandescent_touch", "pyrokinesis");
     public static final BossSettings AEROCOLOSSUS = boss("aerocolossus", 5000, 430, 50, 20,
-            new Object[]{"steel_wings", 300, "eye_beam", 125, "cyclones", 200, "drill", 40, "soul_tornado", 500, "soul_heal_percent", 40});
-    public static final ModConfigSpec.DoubleValue AEROCOLOSSUS_FLIGHT_SECONDS;
+            new Object[]{"steel_wings", 300, "eye_beam", 125, "cyclones", 200, "drill", 40, "drill_burst", 380, "soul_tornado", 500, "soul_heal_percent", 40,
+                    "snatch", 300, "hurricane", 70, "wind_blades", 220, "feathers", 90, "downburst", 350, "vacuum", 400});
+    public static final ModConfigSpec.DoubleValue AEROCOLOSSUS_KITE_HEIGHT;
     public static final BossSettings SAGEKI = boss("sageki_kyiozaki", 4200, 400, 20, 20,
             new Object[]{"tentacle_whip", 300, "tentacle_grab", 12, "tentacle_push", 65, "blood_spear", 200, "invisible_slash", 500,
                     "bone_spikes", 500, "domain_spikes", 300, "amalgam_mortar", 60, "pool_absorption", 60, "hematophagy_percent", 10,
@@ -80,7 +83,6 @@ public final class Config {
     /** Rocket Tyrant stands outside the hierarchy (no universal rules); his numbers are configured like any boss's. */
     public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
-    public static final ModConfigSpec.DoubleValue LUSHFIEND_AXOLOTL_KILLS;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Which revision of Made In Sauron's numbers the file has: 0 in one written before 0.58.0 (and in a new one, until it is read). */
@@ -98,10 +100,6 @@ public final class Config {
         BUILDER.pop();
         SAURON_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao deste chefe. Nao altere.").defineInRange("revision", 0, 0, 1000);
         BUILDER.pop();
-        BUILDER.push("lushfiend").push("summoning");
-        LUSHFIEND_AXOLOTL_KILLS = BUILDER.comment("Axolotes que um jogador precisa matar para Lushfiend surgir quando ele estiver numa caverna verdejante.")
-                .defineInRange("axolotl_kills", 10.0, 1.0, 1000.0);
-        BUILDER.pop(2);
         BUILDER.push("electronite").push("summoning");
         ELECTRONITE_CHANNELING_THROWS = BUILDER.comment("Arremessos de tridente com Canalizacao durante chuva/tempestade para Electronite surgir no horizonte.")
                 .defineInRange("channeling_throws", 10.0, 1.0, 1000.0);
@@ -110,8 +108,8 @@ public final class Config {
                 .defineInRange("overload_chance", 0.12, 0.0, 1.0);
         BUILDER.pop();
         BUILDER.push("aerocolossus").push("summoning");
-        AEROCOLOSSUS_FLIGHT_SECONDS = BUILDER.comment("Segundos (somados) que um jogador precisa planar de elitro acima da altura 200 durante uma tempestade para Aerocolossus surgir.")
-                .defineInRange("storm_flight_seconds", 30.0, 1.0, 3600.0);
+        AEROCOLOSSUS_KITE_HEIGHT = BUILDER.comment("Altura (Y) a partir da qual a Pipa da Tempestade, empinada durante uma tempestade de raios, chama Aerocolossus.")
+                .defineInRange("kite_height", 110.0, -64.0, 319.0);
         BUILDER.pop(2);
         BUILDER.comment("Regras universais dos chefes. Hierarquia: Demonios do Pentagono -> Demonios Primordiais -> Ancioes -> Anomalias",
                 "-> Guardioes Elementares -> Sentinelas Defensores. Um chefe nao aplica o dano percentual a um chefe de nivel acima",

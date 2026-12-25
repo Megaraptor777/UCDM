@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TMT",
+    "MEM",
+    "SMS"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "M": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "ucdm:storm_kite",
+    "count": 1
+  }
+}

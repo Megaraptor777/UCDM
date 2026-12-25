@@ -136,6 +136,7 @@ public class MonsterUpdate4GameTests {
         floor(helper);
         var pig = pig(helper, new BlockPos(32, 2, 32), 1000);
         FlighterEntity flighter = helper.spawn(MonsterUpdate3.FLIGHTER.get(), new BlockPos(32, 12, 26));
+        flighter.setStamina(FlighterEntity.STAMINA);   // one born tired would land instead of diving
         int[] after = {-1};
         helper.onEachTick(() -> {
             if (after[0] < 0) {

@@ -1,8 +1,8 @@
 package net.megonha.ucdm.entity;
 
-import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -15,20 +15,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Lushfiend's two links to the world: the Call of Monstrous Nature (creatures under its control hunt its target) and
- * its summoning, which follows the slaughter of ten axolotls by a player standing in a lush cave.
+ * its summoning, by whoever cuts the Dormant Bloom, the giant flower of the lush caves ({@link net.megonha.ucdm.block.DormantBloomBlock}).
  */
 public final class LushfiendCall {
-    static final String TARGET = "UcdmLushCallTarget", UNTIL = "UcdmLushCallUntil", KILLS = "UcdmAxolotlKills";
+    static final String TARGET = "UcdmLushCallTarget", UNTIL = "UcdmLushCallUntil";
     private LushfiendCall() { }
 
     static void command(Mob mob, LushfiendEntity caller, LivingEntity target, int ticks) {
@@ -37,6 +33,13 @@ public final class LushfiendCall {
         mob.setTarget(target);
     }
     public static boolean controlled(Mob mob) { return mob.getPersistentData().getLong(UNTIL) > mob.level().getGameTime(); }
+
+    /** The flower on its head is gone: the creature is its own again. */
+    static void free(Mob mob) {
+        mob.getPersistentData().remove(TARGET); mob.getPersistentData().remove(UNTIL);
+        mob.setTarget(null); mob.getNavigation().stop();
+        if (mob.level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.HEART, mob.getX(), mob.getEyeY() + 0.6, mob.getZ(), 4, 0.3, 0.2, 0.3, 0);
+    }
 
     /** Controlled creatures chase the target and strike it, even passive animals (with at least 4 damage). */
     public static void tick(EntityTickEvent.Post event) {
@@ -60,36 +63,24 @@ public final class LushfiendCall {
     }
 
     // --- Summoning ---
-    /** Every axolotl a player kills is remembered. */
-    public static void axolotlKilled(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Axolotl) || !(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        var data = player.getPersistentData(); data.putInt(KILLS, data.getInt(KILLS) + 1);
-        trySummon(player);
-    }
-    public static void playerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0) trySummon(player);
-    }
-    /** After ten axolotl kills, the next time the player is in a lush cave, Lushfiend claws its way out of the ground. */
-    static void trySummon(ServerPlayer player) {
-        int needed = (int) Config.number(Config.LUSHFIEND_AXOLOTL_KILLS);
-        if (player.getPersistentData().getInt(KILLS) < needed || player.isCreative() || player.isSpectator()) return;
-        ServerLevel level = player.serverLevel();
-        if (!level.getBiome(player.blockPosition()).is(Biomes.LUSH_CAVES)) return;
-        if (!level.getEntitiesOfClass(LushfiendEntity.class, player.getBoundingBox().inflate(128)).isEmpty()) return;
-        if (!BossProgression.mayCall(player, UCDM.LUSHFIEND.get())) return;
-        var boss = UCDM.LUSHFIEND.get().create(level); if (boss == null) return;
-        Vec3 spot = null;
-        for (int attempt = 0; attempt < 12 && spot == null; attempt++) {
-            double angle = player.getRandom().nextDouble() * Math.PI * 2, distance = 7 + player.getRandom().nextDouble() * 5;
-            spot = BossMovement.nearbyLanding(level, boss, player.position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
+    /**
+     * The Dormant Bloom was his mane: cut it and he rises right there, the flower back around his neck. Returns whether he did
+     * (not with another Lushfiend within 128 blocks, nor for a player who has yet to beat what comes before him).
+     */
+    public static boolean awaken(ServerPlayer player, ServerLevel level, BlockPos flower) {
+        if (!level.getEntitiesOfClass(LushfiendEntity.class, new net.minecraft.world.phys.AABB(flower).inflate(128)).isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.ucdm.lushfiend.already").withStyle(ChatFormatting.DARK_GREEN), true); return false;
         }
-        if (spot == null) return;   // no room yet; try again on a later tick
-        player.getPersistentData().putInt(KILLS, 0);
-        float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - spot.z, player.getX() - spot.x)) - 90;
-        boss.moveTo(spot.x, spot.y, spot.z, yaw, 0);
+        if (!BossProgression.mayCall(player, UCDM.LUSHFIEND.get())) return false;
+        var boss = UCDM.LUSHFIEND.get().create(level); if (boss == null) return false;
+        Vec3 spot = Vec3.atBottomCenterOf(flower);
+        level.removeBlock(flower, false);
+        boss.moveTo(spot.x, spot.y, spot.z, 0, 0);
         level.addFreshEntity(boss);
         boss.beginEmergence(player);
+        level.sendParticles(ParticleTypes.CHERRY_LEAVES, spot.x, spot.y + 0.5, spot.z, 80, 1.5, 0.5, 1.5, 0.1);
         announce(player, level, spot);
+        return true;
     }
     private static void announce(ServerPlayer player, ServerLevel level, Vec3 spot) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 30));

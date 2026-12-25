@@ -49,10 +49,10 @@ public class LightEchoEntity extends Entity {
         for (int i = 0; i < 8 && !(ticks(server, mark, kind, angle) && ticks(server, mark, kind, angle + Math.PI)); i++) angle += Math.PI / 4;   // never where the world stands still
         echo.owner = owner; echo.mark = mark; echo.entityData.set(KIND, kind);
         Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-        echo.moveTo(mark.x + out.x * STANDOFF[kind], mark.y + (kind == AEROCOLOSSUS ? 1.5 : 0), mark.z + out.z * STANDOFF[kind], (float) Math.toDegrees(Math.atan2(-out.z, -out.x)) - 90, 0);
+        echo.moveTo(mark.x + out.x * STANDOFF[kind], mark.y + (kind == AEROCOLOSSUS ? -1.5 : 0), mark.z + out.z * STANDOFF[kind], (float) Math.toDegrees(Math.atan2(-out.z, -out.x)) - 90, 0);
         server.addFreshEntity(echo);
         Vec3 through = mark.subtract(out.scale(STANDOFF[kind]));
-        send(server, mark, kind == AEROCOLOSSUS ? new LightMarkPayload(LightMarkPayload.DASH, echo.position().add(0, 1, 0), through.add(0, 1, 0), RADIUS[kind], STRIKE)
+        send(server, mark, kind == AEROCOLOSSUS ? new LightMarkPayload(LightMarkPayload.DASH, echo.position().add(0, 2.5, 0), through.add(0, 1, 0), RADIUS[kind], STRIKE)
                 : new LightMarkPayload(LightMarkPayload.ECHO, mark, mark, RADIUS[kind], STRIKE));
         server.sendParticles(ParticleTypes.END_ROD, echo.getX(), echo.getY() + 5, echo.getZ(), 60, 2.5, 4, 2.5, 0.05);
         server.playSound(null, echo.getX(), echo.getY(), echo.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3, 1.5F);

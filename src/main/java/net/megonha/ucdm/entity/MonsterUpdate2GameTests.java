@@ -265,4 +265,17 @@ public class MonsterUpdate2GameTests {
         player.discard();
         helper.succeed();
     }
+
+    @GameTest(template = "large", timeoutTicks = 20, batch = "bogaras_territory")
+    public static void bogarasDoNotCrowdARiver(GameTestHelper helper) {
+        BlockPos here = helper.absolutePos(new BlockPos(20, 2, 20)); var level = helper.getLevel();
+        level.getEntitiesOfClass(BogarasEntity.class, new net.minecraft.world.phys.AABB(here).inflate(BogarasEntity.TERRITORY)).forEach(net.minecraft.world.entity.Entity::discard);
+        helper.assertTrue(!BogarasEntity.crowded(level, here), "An empty river has room");
+        BogarasEntity one = helper.spawnWithNoFreeWill(UCDM.BOGARAS.get(), new BlockPos(6, 2, 6));
+        helper.assertTrue(!BogarasEntity.crowded(level, here), "One neighbour still leaves room");
+        BogarasEntity two = helper.spawnWithNoFreeWill(UCDM.BOGARAS.get(), new BlockPos(40, 2, 40));
+        helper.assertTrue(BogarasEntity.crowded(level, here), "Two within 64 blocks are enough");
+        helper.assertTrue(BogarasEntity.canSpawn(UCDM.BOGARAS.get(), level, net.minecraft.world.entity.MobSpawnType.SPAWNER, here, level.random), "Spawners do not mind");
+        one.discard(); helper.assertTrue(!BogarasEntity.crowded(level, here), "And there is room again once one is gone"); two.discard(); helper.succeed();
+    }
 }

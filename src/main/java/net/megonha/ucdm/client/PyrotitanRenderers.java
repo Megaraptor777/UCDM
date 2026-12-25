@@ -40,6 +40,7 @@ public final class PyrotitanRenderers {
     static final ResourceLocation[] VEINS = {texture("pyrotitan_veins1"), texture("pyrotitan_veins2"), texture("pyrotitan_veins3")};
     /** The glow of each fire's eyes and veins. */
     static final int[] GLOW = {0xFFB040, 0x6CC4FF, 0x7CFF8A, 0xC060FF};
+    private static final WingSheets WINGS = new WingSheets("pyrotitan");
     static int scaled(int rgb, float k) {
         int r = (int) ((rgb >> 16 & 255) * k), g = (int) ((rgb >> 8 & 255) * k), b = (int) ((rgb & 255) * k);
         return 0xFF000000 | Mth.clamp(r, 0, 255) << 16 | Mth.clamp(g, 0, 255) << 8 | Mth.clamp(b, 0, 255);
@@ -54,7 +55,7 @@ public final class PyrotitanRenderers {
             addLayer(new RenderLayer<>(this) {   // the skin of his wings
                 @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, PyrotitanEntity entity, float swing, float amount,
                                              float partial, float age, float yaw, float pitch) {
-                    if (!entity.isInvisible()) PyrotitanWings.render(getParentModel().model(), getParentModel().pose(), pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SKINS[entity.flame()])),
+                    if (!entity.isInvisible()) WINGS.render(getParentModel().model(), getParentModel().pose(), pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SKINS[entity.flame()])),
                             light, LivingEntityRenderer.getOverlayCoords(entity, 0), 0xFFFFFFFF);
                 }
             });

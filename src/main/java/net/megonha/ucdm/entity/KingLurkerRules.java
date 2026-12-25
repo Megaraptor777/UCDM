@@ -188,8 +188,7 @@ public final class KingLurkerRules {
     private static Vec3 around(KingLurkerEntity king, ServerLevel server, Mob mob, int index, int count) {
         double angle = index * Math.PI * 2 / count + king.getRandom().nextDouble() * 0.4, radius = king.getBbWidth() / 2 + 2 + king.getRandom().nextDouble() * 3;
         Vec3 around = king.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-        Vec3 spot = BossMovement.nearbyLanding(server, mob, around);
-        return spot != null ? spot : around;
+        return BossMovement.beside(server, mob, around);
     }
     /** Three times the health and base damage, 60% faster, golden with King Lurker's control. */
     static void adopt(Mob mob, KingLurkerEntity king, LivingEntity target) {

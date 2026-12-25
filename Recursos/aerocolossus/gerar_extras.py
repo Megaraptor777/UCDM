@@ -1,10 +1,10 @@
 """Aerocolossus: a barra de chefe, o rabisco do Bestiário Torto e o troféu (a Pena de Aço).
 
 - ../bossbar_aerocolossus.png (atlas 256x64 lido por client/BossBarStyles): a moldura de pérola com filetes de ouro, uma
-  asa de penas de aço em cada ponta e, no meio, um medalhão com o olho roxo; o preenchimento (256x8 em v=32, que se
+  asa de pérola com pontas de ouro em cada ponta e, no meio, um medalhão com o olho roxo; o preenchimento (256x8 em v=32, que se
   repete e rola) é vento violeta-claro correndo em faixas diagonais; o espaço vazio (182x8 em v=42) é céu de tempestade;
-- ../boss_guide.png, célula 19 (coluna 3, linha 4): um dragão de asas abertas com um olho só, e um bonequinho de élitro;
-- itens/steel_feather.png: uma pena-lâmina de aço, com haste de ouro e o fio brilhante.
+- ../boss_guide.png, célula 19 (coluna 3, linha 4): um dragão de asas abertas com um olho só, e um bonequinho empinando pipa;
+- itens/steel_feather.png: a pena da ponta da cauda: aço por dentro, ouro por fora.
 Só padrões regulares, nunca ruído. Rode com:  python Recursos/aerocolossus/gerar_extras.py
 """
 import os
@@ -32,13 +32,13 @@ for x in range(10, 200):
 for y in range(13, 21):
     for x in (11, 12, 13, 196, 197, 198):
         put(x, y, OUTLINE if x in (11, 198) else PEARL)
-# the wings at both ends: steel feather-blades fanning out, longest in the middle
+# the wings at both ends: fingers of pearl fanning out, tipped with gold, longest in the middle
 def wing(cx, side):
     for k, length in enumerate((5, 8, 10, 8, 5)):
         y0 = 8 + k * 4
         for i in range(length):
             x = cx + side * i
-            put(x, y0, OUTLINE); put(x, y0 + 1, STEEL_L if i < length - 1 else EDGE); put(x, y0 + 2, STEEL if i % 3 else STEEL_D); put(x, y0 + 3, OUTLINE)
+            put(x, y0, OUTLINE); put(x, y0 + 1, PEARL_L if i < length - 2 else GOLD_L); put(x, y0 + 2, PEARL_D if i < length - 2 else GOLD); put(x, y0 + 3, OUTLINE)
         put(cx + side * length, y0 + 1, OUTLINE); put(cx + side * length, y0 + 2, OUTLINE)
     for y in range(8, 28): put(cx, y, GOLD if y % 3 else GOLD_L)    # the golden quill they hang from
 wing(9, -1); wing(200, 1)
@@ -90,23 +90,31 @@ L([(48, 6), (46, 1), (50, 1), (48, 6)], G, 1)                                   
 for x in (20, 30, 66, 76): L([(x, 15), (x + 2, 20)], K, 1)                                                                           # the feather lines
 L([(12, 52), (12, 58)], K, 1); d.ellipse([ox + 10, oy + 48, ox + 14, oy + 52], outline=K)                                            # the stick man...
 L([(9, 54), (15, 54)], K, 1); L([(12, 58), (10, 62)], K, 1); L([(12, 58), (14, 62)], K, 1)
-L([(6, 50), (12, 54), (18, 50)], S, 1)                                                                                                # ...on his elytra
-for x in (26, 34, 70, 80): L([(x, 40), (x + 3, 44), (x, 48)], (120, 120, 150, 255), 1)                                               # the wind
+L([(12, 54), (18, 48), (24, 46)], K, 1)                                                                                               # ...flying a kite
+d.polygon([(ox + 24, oy + 46), (ox + 27, oy + 38), (ox + 33, oy + 40), (ox + 31, oy + 47)], fill=P, outline=K)
+for x in (70, 80): L([(x, 40), (x + 3, 44), (x, 48)], (120, 120, 150, 255), 1)                                               # the wind
 atlas.save(os.path.join(HERE, "..", "boss_guide.png"))
 
 # ---------------------------------------------------------------- the Steel Feather
 item = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); q = item.load()
-# a feather-blade from the bottom-left to the top-right: the quill of gold, the vane of steel, the honed edge bright
-for t in range(14):
-    x, y = 1 + t, 14 - t
-    if t < 3: q[x, y] = GOLD_D + (255,) if t == 0 else GOLD + (255,); continue
-    q[x, y] = GOLD_L + (255,) if t % 3 else GOLD + (255,)            # the shaft
-    width = min(3, (t - 2) // 2 + 1) if t < 12 else 13 - t + 1
-    for k in range(1, width + 1):                                      # the vane, broader below the shaft
-        if 0 <= x - k < 16 and y < 16: q[x - k, y] = (STEEL if (t + k) % 3 else STEEL_D) + (255,)
-        if k == width and 0 <= x - k - 1 < 16: q[x - k - 1, y] = STEEL_DD + (255,)
-        if k <= 1 and y - k >= 0: q[x, y - k] = (EDGE if k == 1 else STEEL_L) + (255,)   # the honed upper edge
-q[15, 0] = EDGE + (255,); q[14, 0] = STEEL_L + (255,)
+# the feather at the end of his tail, from the bottom-left to the top-right: the vane of steel, its rim and its shaft of gold
+HALF = {3: 1, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 4, 10: 3, 11: 3, 12: 2, 13: 1}   # how broad it is on each side, along the shaft
+for y in range(16):
+    for x in range(16):
+        along, across = (x + 15 - y) / 2, x - (15 - y)      # along the shaft, and off it
+        half = HALF.get(int(along), 0); off = abs(across)
+        if off > half * 1.4: continue
+        rim = off + 1.4 > HALF.get(int(along + .5), 0) * 1.4 or off + 1.4 > HALF.get(int(along - .5), 0) * 1.4
+        c = (GOLD_D if across > 0 else GOLD) if rim else (STEEL_L if across < 0 else STEEL) if int(along * 2 + off) % 4 else STEEL_D
+        q[x, y] = c + (255,)
+for t in range(16): q[t, 15 - t] = (GOLD_D if t < 1 else GOLD if t < 3 else GOLD_L) + (255,)
 os.makedirs(os.path.join(HERE, "itens"), exist_ok=True)
 item.save(os.path.join(HERE, "itens", "steel_feather.png"))
+# ---------------------------------------------------------------- the egg: its scales are gold now, not steel
+p = os.path.join(HERE, "itens", "aerocolossus_spawn_egg.png"); egg = Image.open(p).convert("RGBA"); q = egg.load()
+for y in range(16):
+    for x in range(16):
+        r, g, b, a = q[x, y]
+        if a and b > r and max(r, g, b) < 200 and b - g < 30: q[x, y] = GOLD + (255,)
+egg.save(p)
 print("ok")

@@ -338,7 +338,7 @@ public final class PyrotitanEffects {
     }
 
     /** Draws in world coordinates into the buffer of the frame. */
-    private record Pen(VertexConsumer vertices, Matrix4f pose, Vec3 camera) {
+    record Pen(VertexConsumer vertices, Matrix4f pose, Vec3 camera) {
         Vec3 to(Vec3 world) { return ElectroniteEffects.transform(pose, world.subtract(camera)); }
         void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int red, int green, int blue, int alpha) { if (alpha > 0) ElectroniteEffects.quad(vertices, to(a), to(b), to(c), to(d), red, green, blue, alpha); }
         /** A strip lying flat on the ground. */

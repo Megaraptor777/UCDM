@@ -741,6 +741,7 @@ public class MaterNaturaGaiaEntity extends Monster {
     }
 
     @Override public boolean hurt(DamageSource source, float amount) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);   // /kill: no shield stops it, and twice the greatest damage there is would be infinite
         if (isShielded() || Config.GAIA.passive("immunities") && (source.is(DamageTypes.FALL) || source.is(DamageTypes.CACTUS)
                 || source.getEntity() instanceof MaterNaturaGaiaEntity || source.getDirectEntity() instanceof FloralBombEntity)) return false;
         if (Config.GAIA.passive("immunities") && source.is(DamageTypeTags.IS_FIRE) && ownFireContact()) { clearFire(); return false; }

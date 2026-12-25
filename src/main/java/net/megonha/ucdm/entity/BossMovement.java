@@ -24,6 +24,12 @@ public final class BossMovement {
         return safe(level, boss, surface) ? surface : null;
     }
 
+    /** Where a creature that is called rises: near that point or, with no room at hand, right on it; never up on the surface, away from the fight. */
+    public static Vec3 beside(ServerLevel level, Entity called, Vec3 around) {
+        Vec3 spot = nearbyLanding(level, called, around);
+        return spot == null || Math.abs(spot.y - around.y) > 17 ? around : spot;
+    }
+
     public static boolean safe(ServerLevel level, Entity boss, Vec3 feet) {
         double halfWidth = boss.getBbWidth() / 2.0;
         AABB body = new AABB(feet.x - halfWidth, feet.y, feet.z - halfWidth,

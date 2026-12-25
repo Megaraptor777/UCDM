@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.62.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.65.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.62.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.62.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.63.0**) e uma atualização
+Versão atual: **0.65.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.65.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.66.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -774,12 +774,12 @@ Refeito do zero na **0.56.0**, a partir da imagem de referência (`Recursos/mono
 de cerca de 57 blocos, com placas brancas e creme, a crista de todas as cores ao longo das costas, a coroa dourada de paredes
 grossas (com pedras e pontas em degraus), duas mãos de garras negras, língua bifurcada e olhos totalmente amarelos, sem pupila.
 São 224 caixas em 47 ossos (a coroa tem o seu, para poder quebrar), montadas no Blockbench pelo MCP. **O modelo é reto**: quem o entorta são as animações. Parado, ele
-se ergue enrolado como uma naja, na pose da imagem; em voo se estica, e cada junta passa por onde o peito passou.
+se ergue enrolado como uma naja, na pose da imagem; no chão rasteja de peito erguido e em voo se estica. Em qualquer uma delas, cada junta do corpo passa por onde o peito passou.
 
 | Arquivo em `Recursos/monochromatic` | O que faz |
 | --- | --- |
 | `medidas.json`, `modelo.py`, `camera.py`, `pintura.py` | Medidas ajustadas à imagem, ossos e caixas, a câmera calibrada por ela e a pintura de todas as faces, inclusive as que a imagem não mostra |
-| `animacoes.py` | As 19 animações, com o corpo dobrado gomo a gomo |
+| `animacoes.py` | As 21 animações, com o corpo dobrado gomo a gomo |
 | `construir_modelo.py` | Monta tudo num projeto novo do Blockbench (MCP, porta 3000) e salva `monochromatic.bbmodel` |
 | `exportar_modelo.py` | Leva o modelo ao jogo, com o brilho dos olhos e das pedras e a posição das mãos e das caixas de acerto em cada tique |
 
@@ -826,7 +826,7 @@ Também dá para usar o ovo da aba criativa e os comandos:
 | Escala visual | 3× |
 | Caixa de colisão | 4 × 7 blocos no peito, mais 11 caixas de acerto da cabeça à ponta da cauda e uma na coroa, enquanto ela está acesa |
 
-Monochromatic voa sem gravidade, com o corpo voltado para o deslocamento, e
+Monochromatic **rasteja no chão e voa quando precisa** (0.63.0), com o corpo voltado para o deslocamento, e
 seleciona naturalmente **jogadores e monstros hostis**, incluindo outros chefes.
 Animais não são alvos naturais, mas podem ser atingidos pelas áreas das habilidades.
 Tem barra de vida, não despawna por distância ou no Pacífico e concede 4.000 de
@@ -834,7 +834,7 @@ experiência. Seu som de golpe é `minecraft:entity.wither.hurt`, com pitch 0,5.
 
 É imune a fogo, explosões, poções, queda, cactos, às próprias habilidades e ao
 dano causado por criaturas comuns. Abre passagens locais quando bloqueado por pelo menos
-3 segundos, com limite de 8 blocos por 0,5 segundo, preservando bedrock, blocos
+2 segundos, com limite de 40 blocos por vez, preservando bedrock, blocos
 indestrutíveis e o solo abaixo do plano entre os pés dele e do alvo.
 
 ### Passivas
@@ -862,9 +862,9 @@ Cada golpe causa o dano corpo a corpo no instante em que a animação acerta, e 
 | --- | --- | --- |
 | Bote | 0,45 s | A cabeça dispara para a frente e morde o alvo. |
 | Coroada | 0,5 s | Desce a coroa no chão à frente: quem estiver a até 3,5 blocos do impacto é atingido. |
-| Rabada | 0,75 s | A cauda varre em volta: atinge e arremessa todos a até 13 blocos. Preferida quando há mais de um inimigo perto ou o alvo está atrás dele. |
+| Rabada | 1,05 s | A cauda varre em volta: atinge e arremessa todos a até 13 blocos. Preferida quando há mais de um inimigo perto ou o alvo está atrás dele. |
 
-Ele não gira mais no lugar de uma vez: vira até 14° por tique, e a cabeça acompanha a altura do alvo. Cada habilidade tem
+Ele não gira mais no lugar de uma vez: vira aos poucos (7° por tique no chão, 9 a 12° no ar), e a cabeça acompanha a altura do alvo. Cada habilidade tem
 animação própria, com o efeito no momento certo dela: enrola-se numa bola que estoura na Explosão Solar, estica-se em cada
 investida da Velocidade da Luz, ergue o meteoro com as duas mãos.
 
@@ -879,7 +879,7 @@ elegível; recargas começam no início do ataque. Tabela da versão **0.57.0**.
 | Coroa do Meio-Dia | Uma vez, com 25% da vida | — | Veja abaixo. |
 | Graça do Líder | Uma vez, com 50% da vida | — | Veja abaixo. |
 | Teletransporte Atemporal | Alvo a mais de 40 blocos ou inacessível; 35% | 9 s | Sucção em um buraco branco, azul e dourado por 0,5 s, reaparecendo perto do alvo. Ele só começa depois de achar um lugar livre (procura em volta do alvo, cada vez mais longe e mais alto), então a animação não termina mais no mesmo lugar. |
-| Velocidade da Luz | Alvo a mais de 20 blocos ou usando elytra; 70% | 8 s | **Três investidas separadas.** Em cada uma, uma linha de luz mostra o caminho por 0,6 s e só então ele o percorre, em 0,4 s, atravessando o alvo e parando uns 10 blocos depois. Fere uma vez por investida quem estiver no caminho. |
+| Velocidade da Luz | Alvo a mais de 20 blocos ou usando elytra; 70% | 8 s | **Três investidas separadas.** Em cada uma, uma linha de luz mostra o caminho por 0,6 s e só então ele o percorre, em 0,4 s, atravessando o alvo e parando uns 10 blocos depois. **Quebra tudo o que está no caminho** (0.63.0), menos bedrock e blocos indestrutíveis; o chão por onde passa rente fica. Fere uma vez por investida quem estiver no caminho. |
 | Mundo Monocromático | Abaixo de 80% da vida, jogador a até 60 blocos; 20% | 80 s | Veja abaixo. |
 | Prisma Vivo | Alvo a até 48 blocos; 25% | 30 s | Veja abaixo. |
 | Escudo Térmico | Céu aberto durante o dia por pelo menos 3 s; 20% | 20 s | Após 1 s, recebe contorno vermelho e imunidade total por 5 s, **devolvendo 25% do dano** a quem o golpeia. Meio segundo debaixo de um teto **quebra o escudo**. |
@@ -1558,6 +1558,8 @@ de gelo. Só aparece em chunks novos.
 
 ## Lushfiend — Ancião da Exuberância (versão 0.0.36)
 
+> Modelo, invocação e habilidades mudaram na 0.65.0: veja [Lushfiend refeito](#lushfiend-refeito--versão-0650). O texto abaixo descreve a versão original.
+
 Modelo e textura vêm de `Recursos/Lushfiend.bbmodel` (textura extraída para
 `Recursos/Lushfiend.png`). As animações **parado**, **caminhada** e **ataque** foram
 convertidas das que estavam no arquivo; feitas à mão:
@@ -2221,6 +2223,170 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Lushfiend refeito — versão 0.65.0
+
+Modelo, textura, animações e luta novos, feitos a partir da imagem de referência. Os antigos não são mais usados. Ele tem **8 blocos de
+altura** e quebra o que estiver no caminho, para não ficar preso nas cavernas.
+
+### Invocação: a Flor Adormecida
+
+1. Procure nas **cavernas exuberantes** uma flor rosa gigante no chão, que brilha um pouco e tem batimentos.
+   É rara: cerca de uma a cada 30 chunks de caverna exuberante.
+2. Ela não quebra com nada. Corte-a com uma **tesoura** (qualquer um dos botões do mouse).
+3. A flor era a juba dele. O chão treme, e ele se levanta ali mesmo, com a flor no pescoço.
+
+Matar axolotes **não o chama mais**, e a opção `axolotl_kills` saiu da configuração. A flor só nasce em **chunks novos**; no criativo ela
+está na aba de chefes.
+
+### Golpes e corpo
+
+- **Golpes no compasso da animação:** mordida, duas garras seguidas, pisão que treme o chão e chicotada da cauda.
+- **A juba reage à luz:** abre no sol, quando ele se cura 4 vezes mais rápido, e fecha no escuro.
+- **Fogo** queima o musgo do corpo e corta **toda a cura por 8 s**.
+- **Ponto fraco:** a esmeralda do peito aparece enquanto ele prepara e dispara o raio. Um golpe nela dói 1,5 vez, cancela o ataque e o
+  deixa tonto.
+- **Segunda fase, abaixo de 50% da vida:** a juba floresce por inteiro, as placas brilham em verde, as recargas caem para 75% e uma
+  habilidade puxa a outra.
+
+### Habilidades novas
+
+| Habilidade | O que faz | Como escapar |
+| --- | --- | --- |
+| **Silêncio!** | Por 8 s, quem corre, pula, quebra um bloco ou ataca recebe uma mão de pedra por baixo: 200 | Andar agachado e esperar |
+| **Esporos da Juba** | Uma nuvem rosa, que dá lentidão e depois sono, e uma verde, que envenena | Sair da nuvem |
+| **Coração de Esmeralda** | As placas acendem da cauda à nuca e a boca dispara um raio verde: 45 por pulso. Espinhos de pedra nascem por onde ele passa: 180 | Acertar a esmeralda, ou correr de lado |
+| **Chuva de Placas** | As placas das costas caem em volta de você (220 cada) e cipós as ligam numa cerca que machuca | Cortar um trecho da cerca |
+| **Tapete Vivo** | Uma onda de musgo e pedra corre pelo chão: 260 | Pular |
+| **Raízes Sugadoras** | Prendem você e passam a sua vida para ele: 35 por vez, e ele cura o dobro | Cortar a raiz, que também o interrompe |
+| **Jardim Carnívoro** | De 3 a 5 flores que mordem: 110 | Fogo as mata na hora |
+
+### Habilidades melhoradas
+
+- **Mãos Exuberantes** ganham a **Palma**: duas mãos gigantes se fecham com você no meio (350).
+- **Cipó Selvagem:** o cipó que segura pode ser cortado.
+- **Toca Perigosa:** ele nada debaixo da terra só com as placas para fora e sai num gancho (320).
+- **Lançamento de Rocha:** arranca um pedaço de verdade do terreno, bem maior, que se parte em estilhaços (300, e 90 cada estilhaço).
+- **Balanço no Cipó:** prende o cipó no teto, ou na borda do lugar alto se não houver teto, e termina num pisão com onda de choque (260).
+- **Chamado da Natureza:** as criaturas controladas ficam com uma flor rosa na cabeça. Cortá-la ou bater nela as liberta.
+
+Todos os danos ficam em `ucdm-bosses.toml`, seção `lushfiend`.
+
+**Arquivos**, em `Recursos/lushfiend/` (os antigos estão em `antigo/`):
+
+| Arquivo | O que faz |
+| --- | --- |
+| `referencia.png` | A imagem de referência. |
+| `modelo.py`, `pintura.py`, `animacoes.py` | Os cubos e ossos, a textura e as 33 animações. |
+| `construir_modelo.py` | Monta tudo no Blockbench (MCP na porta 3000) e grava o `.bbmodel`. |
+| `exportar_modelo.py` | Leva o modelo ao jogo, com os golpes espelhados, os brilhos, o corpo queimado e as posições dos ossos. |
+| `gerar_brotos.py` | As mãos, flores carnívoras, placas, cercas, espinhos, raízes e a Flor Adormecida. |
+| `gerar_extras.py` | A flor que ele deixa, o emblema da barra de chefe e o rabisco do Bestiário. |
+| `ver.py`, `folha.py`, `confere.py`, `camera.py` | Desenham e conferem o modelo e as animações fora do jogo. |
+
+São do Minecraft (Mojang): os sons, com outro tom, as partículas e as texturas dos blocos na rocha e no Tapete Vivo.
+
+## Rasantes sem linhas de aviso — versão 0.64.1
+
+- As **Asas de Aço** do Aerocolossus não desenham mais as linhas de aviso antes de cada rasante. O aviso agora é o próprio movimento: ele se
+  alinha com a presa, com um som, antes de avançar.
+
+## Aerocolossus refeito — versão 0.64.0
+
+Modelo, textura, animações, voo e luta novos, feitos a partir da imagem de referência. Os antigos não são mais usados.
+
+### Invocação: Empinar Pipa
+
+1. Faça a **Pipa da Tempestade**: um olho do Ender no centro, quatro membranas de phantom em cruz, gravetos nos dois cantos de cima e
+   linha nos dois de baixo. A receita aparece no JEI.
+2. Durante uma **tempestade de raios**, suba a **altura 110 ou mais** do Overworld, a céu aberto, e empine a pipa.
+3. Segure a linha. Depois de alguns segundos um raio desce por ela, e um **olho roxo gigante** se abre nas nuvens e olha para você.
+4. O olho se fecha, e alguma coisa morde a pipa. A pipa é perdida; recolhê-la antes disso cancela tudo.
+
+Voar de élitro na tempestade **não o chama mais**. A altura fica em `aerocolossus.summoning.kite_height`.
+
+### Voo e golpes
+
+- **Voa como ave de rapina:** circula acima da presa, mergulha, golpeia ao passar, afasta-se e volta. Ainda pousa para andar e lutar no chão.
+- **Golpes no compasso da animação** (430 cada; o das asas causa metade):
+  - no chão: mordida, garras, varrida da cauda, corte vertical com a pena da cauda e golpe das asas;
+  - no ar: as duas garras, mordida, chicotada da cauda e golpe das asas;
+  - o golpe das asas arremessa todos à frente e devolve flechas.
+- **O olho é o ponto fraco:** uma flecha no olho enquanto o Raio carrega cancela o ataque e o atordoa por 2 s.
+- **Segunda fase, abaixo de 50% da vida:** a tempestade se fecha, o ouro e o olho ardem e as recargas caem para 60%.
+
+### Habilidades novas
+
+| Habilidade | O que faz | Como escapar |
+| --- | --- | --- |
+| **Rapina** | Mergulha, agarra a presa com os pés, sobe uns 35 blocos e a arremessa: 300, mais a queda | Causar 3% da vida dele enquanto ele sobe, ou jogar uma pérola do Ender |
+| **Olho do Furacão** | Uma parede de vento por 12 s. Só o centro é calmo, e ele anda. 70 a cada meio segundo para quem fica para trás | Andar junto com o centro |
+| **Lâminas de Vento** | Quatro batidas de asa, quatro lâminas de ar que cortam blocos. 220 cada | Pular as deitadas, dar um passo para o lado das que vêm em pé |
+| **Chuva de Penas** | A cauda dispara penas douradas que ficam cravadas e depois voltam para ele. 90 cada, na ida e na volta | Não ficar entre as penas e ele |
+| **Corrente Descendente** | O ar acima de um círculo marcado desaba. 350, e derruba quem voa de élitro | Sair do círculo |
+| **Vácuo** | Suga o ar de uma esfera por quase 3 s, puxa todos, tira o fôlego e devolve tudo de uma vez. Até 400 | Uma parede entre vocês (vidro não serve) |
+
+### Habilidades melhoradas
+
+- **Asas de Aço:** as bordas das asas viram lâminas de luz **só durante o golpe**.
+- **Dança dos Ciclones:** ciclones que se encostam viram um maior. Os que passam por lava ou fogo **pegam fogo**.
+- **Mergulho da Broca:** entra no chão, some, o chão racha e ele **irrompe debaixo da presa** (380).
+- **Nem Mais um Passo:** uma parede protege do grito, que **estilhaça vidros**.
+- **Tornado de Almas:** cada 5% de vida que ele perde enfraquece o tornado. As criaturas mortas giram dentro dele como almas.
+
+### Modelo
+
+- O tamanho é o mesmo: **21 blocos de envergadura**. As asas são de membrana, desenhadas à parte para dobrar sem se soltar dos dedos.
+- **Caixas de acerto:** o corpo tem 4,5 × 5,6 blocos (era 6 × 6,5) e, no ar, não conta mais o espaço vazio debaixo dele. Cabeça, peito e
+  cauda têm caixas próprias, que acompanham a animação.
+- A **Pena de Aço** agora é a pena da ponta da cauda: ouro por fora, aço por dentro.
+
+### Correção nas invocações
+
+- Os monstros chamados por **Dryoskel, King Lurker, Rocket Tyrant e Xal'thurion** nascem sempre perto deles. Antes, sem espaço por perto,
+  um monstro grande (um Ghast, por exemplo) podia nascer na superfície, longe da luta.
+
+**Arquivos**, em `Recursos/aerocolossus/` (os antigos estão em `antigo/`):
+
+| Arquivo | O que faz |
+| --- | --- |
+| `referencia.png` | A imagem de referência. |
+| `modelo.py`, `pintura.py`, `animacoes.py` | Os cubos e ossos, a textura e as 50 animações. |
+| `construir_modelo.py` | Monta tudo no Blockbench (MCP na porta 3000) e grava o `.bbmodel`. |
+| `exportar_modelo.py` | Leva o modelo ao jogo e gera o brilho, o ouro, as folhas das asas e as posições dos ossos. |
+| `gerar_pipa.py`, `gerar_extras.py` | A pipa e as penas douradas; a barra de chefe, o rabisco do Bestiário e a Pena de Aço. |
+| `ver.py`, `folha.py`, `confere.py`, `camera.py` | Desenham e conferem o modelo e as animações fora do jogo. |
+
+Os sons e as partículas são do Minecraft (Mojang), com outro tom.
+
+## Bogaras demais nos rios — versão 0.63.2
+
+- **Causa:** desde a 0.51.0, para funcionar nos geradores submersos, o Bogaras podia nascer dentro da água, e não só na margem. O rio inteiro
+  virou lugar para ele, quase sem outro monstro para disputar.
+- **Agora:** ele nasce 6 vezes menos, e nunca com 2 ou mais Bogaras a até 64 blocos. Os geradores e os ovos continuam iguais.
+- Os que já estão no mundo somem sozinhos quando você se afasta, como qualquer monstro.
+
+## A Gaia imortal — versão 0.63.1
+
+- **O que acontecia:** em chamas, a Gaia recebe o dobro do dano. Com o `/kill`, que já é o maior dano possível, o dobro virava infinito, e a
+  conta da armadura deixava a vida dela em `NaN` (não é um número): nem viva, nem morrendo. Ela ficava parada para sempre, e nada mais a feria.
+- **Correção:** o `/kill` não é mais dobrado, e nenhuma criatura do mod recebe dano infinito. Antes, um golpe infinito de outro mod travava
+  qualquer chefe do mesmo jeito.
+- **Mundos antigos:** quem já estava preso assim morre sozinho assim que o chunk carrega, com a animação e os itens de sempre.
+- O Escudo Natural da Gaia não barra mais o `/kill`.
+
+## Monochromatic: movimento, cauda e animações — versão 0.63.0
+
+- **A cauda não entorta mais:** o corpo atrás do peito fica sempre sobre o caminho que ele percorreu, também quando para, vira ou usa uma
+  habilidade. Antes, a cauda inteira girava com ele como uma vara, e cada junta somava a torção das anteriores. As caixas de acerto
+  seguem o mesmo caminho.
+- **Anda:** rasteja no chão, de peito erguido, até alvos a menos de 30 blocos. Sobe degraus de até 2 blocos e derruba as árvores à frente.
+- **Voa quando precisa:** alvo a mais de 30 blocos, mais de 7 blocos acima ou abaixo, parede no caminho, água, lava ou falta de chão. Acelera
+  e freia aos poucos, contorna o que está à frente em vez de parar nele e pousa quando o alvo volta a ficar perto (22 blocos).
+- **Velocidade da Luz quebra blocos:** as três investidas atravessam qualquer parede. Só bedrock, blocos indestrutíveis e o limite do
+  mundo as param. Vindo de cima, ele se nivela aos pés do alvo em vez de cavar.
+- **Animações:** todas refeitas, com duas novas, a de rastejar e a de pairar. A cabeça se vira para o alvo antes do corpo, o peito se inclina ao
+  subir, descer e fazer curvas, e só a Rabada, o teletransporte e o despertar tiram o corpo do caminho.
 
 ## Royal Saurophaganax refeito — versão 0.62.0
 
@@ -3216,6 +3382,8 @@ As partículas (respingos, bolhas, lama, fumaça) também são vanilla, e as bol
 
 ## Aerocolossus em terra e voo mais realista — versão 0.29.0
 
+> O voo, as animações e o Mergulho da Broca mudaram na 0.64.0: veja [Aerocolossus refeito](#aerocolossus-refeito--versão-0640).
+
 - **Pouso e luta no chão:** depois de pelo menos 8 s no ar, se a presa está no chão e a menos de 36 blocos, o
   Aerocolossus pode descer planando, com o bico para baixo e erguendo o peito no fim. Ele pousa a uns 7 blocos da
   presa com um baque, um anel de poeira e nuvens.
@@ -3251,6 +3419,8 @@ As partículas (respingos, bolhas, lama, fumaça) também são vanilla, e as bol
 - O som do pouso (`hostile.big_fall`) e o dos passos (`ravager.step`) são do Minecraft.
 
 ## Aerocolossus — Guardião Elementar do Ar (versão 0.28.0)
+
+> Modelo, invocação e habilidades mudaram na 0.64.0: veja [Aerocolossus refeito](#aerocolossus-refeito--versão-0640). O texto abaixo descreve a versão original.
 
 Um dragão celeste de escamas **branco-peroladas**, marcas **douradas**, um único **olho roxo** na testa e asas de
 **penas-lâmina de aço**. É um **Guardião Elementar** (categoria de Gaia, Electronite, Pyrotitan e Monochromatic). Caça

@@ -6,8 +6,10 @@ Parado o modelo é reto. Aqui o corpo é guiado como o de uma serpente: cada gom
 frente aponta para cima; `vira`: graus para a esquerda dele; `rola`), e as juntas saem da diferença entre um gomo e o vizinho. As ondas
 correm da cabeça para a cauda. NAJA é a pose da imagem de referência: pescoço erguido em S, corpo enrolado no chão e cauda no ar.
 
-`fly` é tocada pela distância percorrida (PASSADA, em unidades do modelo por volta), não pelo relógio: a onda anda para trás no corpo à
-mesma velocidade em que ele anda para a frente. Os tempos dos golpes e habilidades são os do MonochromaticEntity (20 ticks = 1 s).
+`fly` e `rasteja` são tocadas pela distância percorrida (PASSADA, em unidades do modelo por volta), não pelo relógio: a onda anda para trás
+no corpo à mesma velocidade em que ele anda para a frente. No jogo o corpo de trás do peito fica sobre o caminho que ele fez, em qualquer
+animação, e estas são somadas a esse caminho; por isso a cauda nunca dá a volta nele: ela se junta em sanfona ou se enrola pela ponta. Só
+a `rabada` a tira do caminho. Os gestos são quadros (`chave`) ligados por uma curva contínua, e cada gomo os recebe um pouco depois do vizinho. Os tempos dos golpes e habilidades são os do MonochromaticEntity (20 ticks = 1 s).
 """
 import math
 import numpy as np
@@ -94,193 +96,236 @@ def fundo(p): m = p.mundos(); return min(float((v @ m[o][0][1]).min() + m[o][1][
 
 
 # ===================================================== gestos comuns =====================================================
-def bracos_calmos(p, t, dur, w=1.0):
-    """Os antebraços na horizontal, à frente do peito erguido, como na imagem; as mãos respiram."""
-    for k, d in (("_e", 0), ("_d", .5)):
-        a = 2 * math.pi * (t / dur * 2 + d); p.braco(k, w * (-50 + 4 * math.sin(a)), w * (9 + 2 * math.cos(a)), w * (-2 + 5 * math.sin(a + 1)), w * (-20 + 6 * math.sin(a + 2))); p.dedos(k, w * (12 + 6 * math.sin(a + 2.6)), w * 3 * math.sin(a))
-    return p
-def bracos_colados(p, w=1.0, bate=0.0):
-    """Em voo: dobrados para trás, rente à barriga."""
-    for k in ("_e", "_d"): p.braco(k, w * (-52 + bate), w * -5, w * -22, w * -24).dedos(k, w * 14, w * -9)
-    return p
+CALMO = (-50, 9, -2, -20, 0)           # os antebraços na horizontal, à frente do peito erguido, como na imagem
+COLADO = (-52, -5, -22, -24, 0)        # em voo: dobrados para trás, rente à barriga
+PONTA = np.clip((S - 1) / 23, 0, 1)    # 0 no peito, 1 na ponta da cauda
+PESC = np.clip(-S, 0, 5) / 5           # 0 no peito, 1 na cabeça
+
+
+def pulso(t, t0, amp, vel=42.0, larg=2.6):
+    """Um tranco que corre do peito à ponta da cauda: cada gomo sai do lugar e volta, e o que vem atrás não é arrastado para o lado."""
+    x = (S - 1 - vel * (t - t0)) / larg; return amp * -x * np.exp(.5 - x * x / 2) * np.clip((S - 1) / 3, 0, 1) * (t > t0 - .1)
+def sanfona(w, amp=76, comp=8.0, fase=.12, de=2):
+    """A cauda se junta em zigue-zague, sem sair de trás dele: `w` de 0 (NAJA) a 1. Devolve o `vira` dos gomos de trás."""
+    z = amp * np.clip((S - de) / 3, 0, 1) * (1 - .25 * PONTA) * seno(fase + S / comp); return (NAJA.vira + (z - NAJA.vira) * w)[8:]
+def enrola(w, lado=1, ate=3, passo=11.0, miolo=12.0):
+    """A cauda se enrola pela ponta, como uma samambaia, até o gomo `ate`: o que ainda não enrolou fica parado. Devolve sobe e vira de trás."""
+    L = np.array([10 * (24 - s) for s in S]); r = np.sqrt(miolo ** 2 + passo * np.clip(L, 0, None) / math.pi); dobra = np.degrees(2 * np.arcsin(np.clip(5 / r, 0, .9)))
+    frente_ = 24 - w * (24 - ate + 4); v = NAJA.vira.copy(); so = NAJA.sobe.copy(); q = np.array([suave((s - frente_) / 4) if s > ate else 0 for s in S])
+    dv = np.diff(NAJA.vira, prepend=0) * (1 - q) * (1 - .8 * w) + lado * -dobra * q; dv[:9] = np.diff(NAJA.vira, prepend=0)[:9] * (1 - w); v = np.cumsum(dv)
+    so[8:] = so[8:] * (1 - np.maximum(q, .7 * w))[8:]; return so[8:], v[8:]
+
+
+NF = 8          # os gomos da frente que cada quadro diz: a cabeça, o pescoço (do 1, junto dela, ao 4), o peito e dois de trás
+def chave(t, sobe=None, vira=(), rola=(), braco=CALMO, direito=None, dedos=(12, 0), boca=0, y=0, z=0, cauda=None, sobe_c=None, lingua=0):
+    """Um quadro de um gesto. `sobe`: direções da frente (as que faltam são as de NAJA); `vira` e `rola`: somados a elas; braços em ângulos inteiros;
+    `cauda` e `sobe_c`: vira e sobe dos gomos 3 a 24 (sem elas, os de NAJA)."""
+    c = NAJA.copia()
+    if sobe is not None: c.sobe[:len(sobe)] = sobe
+    c.vira[:len(vira)] += vira; c.rola[:len(rola)] += rola
+    if cauda is not None: c.vira[NF:] = cauda
+    if sobe_c is not None: c.sobe[NF:] = sobe_c
+    return t, np.concatenate([c.sobe, c.vira, c.rola, braco, direito or braco, dedos, (boca, y, z, lingua)]).astype(float)
+def curva(ks, T):
+    """Valor de cada componente no seu próprio tempo `T[i]`: passa por todos os quadros sem parar neles e sem passar do ponto (Hermite monótona)."""
+    ts = np.array([k[0] for k in ks]); V = np.array([k[1] for k in ks]); d = np.diff(V, axis=0) / np.diff(ts)[:, None]; m = np.zeros_like(V)
+    if len(ks) > 2:
+        a, b = d[:-1], d[1:]; igual = a * b > 0; h0, h1 = np.diff(ts)[:-1, None], np.diff(ts)[1:, None]
+        with np.errstate(divide="ignore", invalid="ignore"): m[1:-1] = np.where(igual, 3 * (h0 + h1) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b), 0)
+    T = np.clip(T, ts[0], ts[-1]); i = np.clip(np.searchsorted(ts, T, "right") - 1, 0, len(ts) - 2); j = np.arange(V.shape[1]); h = ts[i + 1] - ts[i]; u = (T - ts[i]) / h
+    return V[i, j] * (1 + 2 * u) * (1 - u) ** 2 + m[i, j] * h * u * (1 - u) ** 2 + V[i + 1, j] * u * u * (3 - 2 * u) + m[i + 1, j] * h * u * u * (u - 1)
+PADRAO = chave(0)[1]
+
+
+def vivo(t):
+    """O que nunca para: o pescoço balança, uma onda lenta corre pelo corpo e a ponta da cauda chicoteia devagar. Sobe e vira, para somar."""
+    f = t / 6; return (PESC * 5 * seno(f - S / 11) + np.where(S == -5, 3 * seno(f + .3), 0) + PONTA ** 1.6 * 12 * seno(f * 2 - S / 12),
+                       PESC * 7 * seno(f + .1 - S / 16) + np.clip(S / 6, 0, 1) * (2 + 12 * PONTA) * seno(f - S / 13))
+def ato(t, ks, mais=None, atraso=.017, atraso_c=.011, vida=1.0, treme_=0.0):
+    """Um gesto: o peito começa cada movimento, a cabeça e as mãos o seguem e a cauda recebe por último, gomo a gomo. `mais(t)`: sobe, vira e rola a somar."""
+    l = np.where(S < 0, -S * atraso, np.clip(S, 0, None) * atraso_c); T = t - np.concatenate([l, l, l, np.full(10, atraso * 1.5), np.full(2, atraso * 3), (atraso * 4, 0, 0, atraso * 5)])
+    v = curva(ks, T); n = len(S); a, b = vivo(t); x, y, r = mais(t) if mais else (0, 0, 0)
+    p = Pose(Serpente(v[:n] + vida * a + x + treme_ * (S < 1), v[n:2 * n] + vida * b + y, v[2 * n:3 * n] + r)); q = v[3 * n:]
+    for j, (k, d) in enumerate((("_e", 0), ("_d", 1.7))):
+        o = 2 * math.pi * t / 3 + d; p.braco(k, *(q[5 * j:5 * j + 5] + np.array((3 * math.sin(o), 1.6 * math.cos(o), 4 * math.sin(o + 1), 5 * math.sin(o + 2), 0)) * vida + np.array((treme_, 0, 0, 0, 0)))).dedos(k, q[10] + 5 * math.sin(o + 2.6) * vida, q[11] + 2.5 * math.sin(o) * vida)
+    return p.boca(q[12]).lingua(0, 0, q[15]).soma("raiz", 0, 0, 0, 0, q[13], q[14])
 def lingua_viva(p, t, quando):
     for a in quando:
         g = morro(t, a, a + .5)
         if g > 0: p.lingua(g * 14 * math.sin((t - a) * 50), g * 9 * math.sin((t - a) * 37), g * 1.6); p.boca(g * 5)
     return p
-def respira(c, t, dur, w=1.0):
-    """NAJA viva: o pescoço balança, uma onda lenta corre pelo corpo e a cauda chicoteia devagar."""
-    f = t / dur; pesc = np.clip(-S, 0, 5) / 5; atras = np.clip((S - 1) / 23, 0, 1)
-    return c.com(w * (pesc * 5 * seno(f - S / 11) + np.where(S == -5, 3 * seno(f + .3), 0) + atras ** 1.6 * 13 * seno(f * 2 - S / 12)), w * (pesc * 7 * seno(f + .1 - S / 16) + np.clip(S / 6, 0, 1) * (3 + 13 * atras) * seno(f - S / 13)))
-def base(t, dur): return Pose(respira(NAJA, t, dur))
 
 
 # ======================================================== animações =======================================================
-def idle(t, dur): return lingua_viva(bracos_calmos(base(t, dur), t, dur), t, (1.2, 3.6))
+def idle(t, dur):
+    """Parado: respira, olha para um lado e para o outro sem pressa, prova o ar com a língua e abre e fecha as garras."""
+    olha = linha(t, (.4, 0), (1.5, 1), (2.6, 1), (3.9, -1), (5.0, -1), (6.0, 0)); sobe_ = linha(t, (1.6, 0), (2.4, 1), (3.4, 0))
+    return lingua_viva(ato(t, [chave(0), chave(dur)], lambda t: (PESC * 5 * sobe_, olha * np.interp(S, (-5, -1, 0), (13, 3, 0)), olha * np.interp(S, (-5, -2, 0), (5, 1, 0)))), t, (1.9, 4.4))
+
+
+def rasteja(t, dur):
+    """Rastejando: o peito erguido e inclinado para a frente, a cabeça firme no alvo, e o corpo no chão em ondas que não escorregam."""
+    f = t / dur; w = np.clip((S - 1) / 4, 0, 1) * (1 + .12 * PONTA); c = Serpente(np.interp(S, (-5, -4, -3, -2, -1, 0, 1, 2, 3, 24), (-8, 16, 48, 78, 84, 62, 34, 12, 0, 0)))
+    c = c.com(PESC * 2.5 * seno(2 * f + .1 - S / 14) + PONTA ** 3 * -20, 46 * w * seno(f - S / 10) + np.interp(S, (-5, -4, -2, 0, 1), (0, -4, -8, 7, 12)) * math.sin(2 * math.pi * (f - .06)), np.interp(S, (-5, -3, 0, 2), (0, 2, 5, 0)) * math.sin(2 * math.pi * (f + .1))); p = Pose(c)
+    for k, d in (("_e", 0), ("_d", .5)):
+        a = 2 * math.pi * (f + d); p.braco(k, -42 + 20 * math.sin(a), 10 + 5 * math.cos(a), -6 + 16 * math.sin(a + 1.1), -16 + 14 * math.sin(a + 2.1)).dedos(k, 10 - 14 * math.sin(a + 1.2), 5)
+    return lingua_viva(p, t, (.8,))
 
 
 def fly(t, dur):
-    """Reto, com a onda da serpente: a cabeça quase parada, o corpo cada vez mais largo."""
-    f = t / dur; c = RETA.com(onda(f + .2, 5, 11) + np.where(S == -5, -4, 0), onda(f, 42)); c.vira[0] *= .2; c.rola += onda(f + .25, 8)
-    return lingua_viva(bracos_colados(Pose(c), 1, 6 * math.sin(4 * math.pi * f)), t, (1.0,))
+    """Em voo: estendido, com a onda da serpente correndo da cabeça à cauda, cada vez mais larga, e um leve sobe e desce; a cabeça quase não balança."""
+    f = t / dur; c = Serpente(np.interp(S, (-5, -4, -3, -2, -1, 0, 1, 3), (-6, 4, 12, 14, 8, 2, 0, 0))).com(onda(f + .2, 9, 12) * (S > -5), onda(f, 34, 12, .1), onda(f + .25, 7, 12, 0)); c.vira[0] *= .15; c.vira[1] *= .5; p = Pose(c); b = math.sin(4 * math.pi * f)
+    for k in ("_e", "_d"): p.braco(k, COLADO[0] + 7 * b, COLADO[1] + 2 * b, COLADO[2] - 4 * b, COLADO[3]).dedos(k, 14 - 3 * b, -9)
+    return lingua_viva(p, t, (1.0,))
+
+
+def paira(t, dur):
+    """Parado no ar: o peito erguido como no chão, mas o corpo solto, ondulando como fita dentro d'água."""
+    f = t / dur; c = Serpente(np.interp(S, (-5, -4, -3, -2, -1, 0, 1, 2, 3, 5, 14, 24), (-16, 26, 68, 104, 112, 82, 48, 26, 14, 6, 0, -14)), NAJA.vira * .45)
+    c = c.com(PESC * 5 * seno(f - S / 11) + np.clip((S - 1) / 8, 0, 1) * 15 * seno(f * 2 - S / 12), PESC * 6 * seno(f + .1 - S / 16) + np.clip((S - 1) / 9, 0, 1) * 21 * seno(f - S / 13), np.clip(S / 9, 0, 1) * 8 * seno(f + .2 - S / 13)); p = Pose(c)
+    for k, d in (("_e", 0), ("_d", 1.5)): a = 2 * math.pi * f + d; p.braco(k, -44 + 7 * math.sin(a), 15 + 5 * math.cos(a), -2 + 8 * math.sin(a + 1), -18 + 8 * math.sin(a + 2)).dedos(k, 8 + 8 * math.sin(a + 2.6), 6)
+    p.soma("raiz", 0, 0, 0, 0, 2 + 2 * math.sin(4 * math.pi * f)); return lingua_viva(p, t, (1.2,))
 
 
 def luz(t, dur):
-    """Velocidade da luz em três investidas: em cada uma ele recua em S (0,6 s, enquanto o caminho aparece), fura o ar esticado como um saca-rolhas (0,4 s) e freia."""
-    k = min(2, int(t / INVESTIDA)); u = t - k * INVESTIDA; arma = linha(u, (0, 0), (.42, 1)) * (1 - solta(u, .56, .64)); vai = solta(u, .56, .66) * (1 - linha(u, (1.0, 0), (1.3, 1)))
-    f = t * 1.6; a = np.clip((S + 5) / 9, .1, 1) * 17; mola = NAJA.com(np.clip(-S, 0, 5) * 4, np.clip(S / 5, 0, 1) * 18 * (1 if k % 2 else -1) * seno(S / 7)); helice = RETA.com(a * seno(f - S / 9), a * seno(f + .25 - S / 9), 0); helice.sobe[0] = helice.vira[0] = 0
-    p = Pose(respira(NAJA, t, dur, 1).ate(mola, arma).ate(helice, vai)); bracos_colados(p, max(vai, .6 * arma)); bracos_calmos(p, t, dur, 1 - max(vai, .6 * arma)); return p.boca(18 * arma).soma("raiz", 0, 0, 0, 0, 0, 14 * arma - 6 * vai)
+    """Velocidade da luz em três investidas: em cada uma ele se recolhe como mola (0,6 s, enquanto o caminho aparece), fura o ar esticado como um saca-rolhas (0,4 s) e freia."""
+    k = min(2, int(t / INVESTIDA)); u = t - k * INVESTIDA; fim = k == 2
+    reta = dict(sobe=(0, 0, 2, 2, 0, 0, 0, 0), braco=COLADO, dedos=(26, -8), z=-6, cauda=np.zeros(22), sobe_c=np.zeros(22)); mola = dict(sobe=(8, 44, 92, 134, 134, 86, 46, 14), braco=(-74, 14, 34, -26, 0), dedos=(24, 0), boca=16, z=15, y=-2, cauda=sanfona(1, 70))
+    volta = dict(sobe=(-10, 20, 56, 90, 98, 76, 44, 16)) if not fim else {}
+    ks = [chave(0, **({} if k == 0 else dict(sobe=(-10, 20, 56, 90, 98, 76, 44, 16)))), chave(.44, **mola), chave(.56, **mola), chave(.66, **reta), chave(.98, **reta), chave(INVESTIDA if not fim else 1.7, **volta)]
+    vai = solta(u, .57, .68) * (1 - linha(u, (.96, 0), (1.24, 1))); f = t * 1.6; a = np.clip((S + 4) / 9, 0, 1) * 15 * vai
+    return ato(u, ks, lambda _: (a * seno(f - S / 9), a * seno(f + .25 - S / 9), np.clip(S + 5, 0, 8) * 5 * vai * math.sin(2 * math.pi * f / 2)), atraso=.008, atraso_c=.002, vida=1 - vai)
 
 
 def bote(t, dur):
-    """Morde: recolhe o pescoço em S de boca aberta, dispara a cabeça para a frente e fecha a boca no alvo (0,45 s)."""
-    g, b, v = linha(t, (0, 0), (.28, 1)), solta(t, .30, .45), linha(t, (.55, 0), (dur, 1)); w = b * (1 - v); r = g * (1 - b)
-    recuo = NAJA.copia(); recuo.sobe[:6] = (4, 46, 92, 132, 130, 88); golpe = NAJA.copia(); golpe.sobe[:7] = (-78, -58, -18, 22, 60, 84, 48); golpe.sobe[7:9] = (12, 0)
-    c = respira(NAJA, t, dur, 1).ate(recuo, r).ate(golpe, w).com(0, np.clip((S - 6) / 18, 0, 1) * 22 * (w - r) * seno(.5 - S / 15)); p = Pose(c); p.boca(46 * linha(t, (.08, 0), (.32, 1)) * (1 - solta(t, .40, .47))).lingua(0, 0, -3.4 * morro(t, .1, .8))
-    bracos_calmos(p, t, dur)
-    for k in ("_e", "_d"): p.braco(k, -30 * r + 26 * w, 10 * r + 8 * w, 10 * w).dedos(k, -12 * w, 8 * w)
-    return p.soma("raiz", 0, 0, 0, 0, -3 * w, 12 * r + 4 * w)
+    """Morde: recolhe o pescoço em S abrindo a boca, dispara a cabeça e fecha a boca no alvo (0,45 s); a cabeça ainda puxa para trás antes de se soltar."""
+    ks = [chave(0), chave(.24, (6, 50, 98, 138, 134, 86, 50, 18), (4, 3, 2), braco=(-84, 24, 14, -30, 0), dedos=(-6, 10), boca=40, z=13, y=-1, lingua=1.5), chave(.30, (4, 50, 98, 138, 134, 86, 50, 18), braco=(-84, 24, 14, -30, 0), dedos=(-14, 12), boca=48, z=14, y=-1, lingua=2.5),
+          chave(.385, (-54, -50, -20, 22, 62, 86, 48, 16), braco=(-16, 18, 12, 0, 0), dedos=(-16, 14), boca=44, z=-6, y=-3, lingua=2.5), chave(.44, (-66, -58, -22, 20, 60, 84, 48, 16), braco=(-14, 16, 10, -4, 0), dedos=(18, 6), boca=0, z=-7, y=-3), chave(.62, (-50, -36, 4, 52, 88, 88, 50, 18), (10, 6, 2), (12, 6), braco=(-34, 14, 6, -14, 0), dedos=(24, 0), boca=2, z=-1), chave(1.0)]
+    return ato(t, ks, atraso=.008)
 
 
 def coroada(t, dur):
-    """Cabeçada: ergue a cabeça para um lado e desce a coroa em arco (0,5 s)."""
-    g, b, v = linha(t, (0, 0), (.34, 1)), solta(t, .36, .52), linha(t, (.62, 0), (dur, 1)); r, w = g * (1 - b), b * (1 - v)
-    alto = NAJA.copia(); alto.sobe[:7] = (42, 78, 98, 108, 104, 92, 56); alto.vira[:6] += (26, 24, 18, 12, 6, 0); alto.rola[:4] = (-18, -12, -6, 0)
-    baixo = NAJA.copia(); baixo.sobe[:7] = (-74, -52, -18, 22, 56, 74, 48); baixo.vira[:6] += (-14, -14, -10, -6, -2, 0); baixo.rola[:3] = (10, 6, 0)
-    c = respira(NAJA, t, dur, 1).ate(alto, r).ate(baixo, w).com(np.clip((S - 14) / 10, 0, 1) * 24 * (r - w)); p = Pose(c); bracos_calmos(p, t, dur)
-    for k in ("_e", "_d"): p.braco(k, 34 * r - 14 * w, 14 * r, 16 * r)
-    return p.boca(12 * r).soma("raiz", 0, 0, 0, 0, 4 * r, 7 * r + 6 * w)
+    """Cabeçada: ergue-se torcido para um lado, com a coroa no alto, e a desce em arco (0,5 s); o tranco faz a cabeça quicar e corre pelo corpo."""
+    ks = [chave(0), chave(.30, (40, 76, 98, 110, 106, 92, 56, 18), (24, 22, 17, 11, 5, 0), (-18, -12, -6, 0), braco=(-22, 24, 16, -18, 0), dedos=(2, 8), boca=8, y=4, z=8), chave(.37, (44, 80, 100, 110, 106, 92, 56, 18), (27, 24, 18, 12, 6, 0), (-20, -13, -7, 0), braco=(-18, 26, 18, -18, 0), dedos=(-4, 10), boca=12, y=4, z=8),
+          chave(.475, (-72, -54, -20, 22, 58, 76, 48, 16), (-12, -13, -10, -6, -2, 0), (10, 6), braco=(-70, 16, -6, -26, 0), dedos=(20, 0), z=-5, y=-1), chave(.60, (-46, -34, -6, 34, 68, 80, 50, 18), (-14, -14, -10, -6, -2, 0), (8, 5), braco=(-60, 16, -2, -10, 0), z=-2), chave(.70, (-54, -40, -8, 34, 70, 82, 50, 18), (-10, -10, -8, -5, -2, 0), (4, 2), braco=(-56, 12, 0, -20, 0), z=-1), chave(1.12)]
+    return ato(t, ks, atraso=.008)
 
 
 def rabada(t, dur):
-    """Chicotada: a cauda recolhe para a direita e varre a frente dele de um lado ao outro (0,65 s)."""
-    g, b, v = linha(t, (0, 0), (.42, 1)), solta(t, .44, .82), linha(t, (.9, 0), (dur, 1)); q = np.clip((S - 2) / 10, 0, 1); atraso = lambda a, d: np.array([solta(t, a + d * max(0, s - 4) / 20, a + d * max(0, s - 4) / 20 + .34) for s in S])
-    leva = NAJA.copia(); leva.sobe[6:] = np.interp(S[6:], (1, 4, 10, 24), (44, 4, -6, -16)); leva.vira[6:] = np.interp(S[6:], (1, 4, 9, 14, 24), (-6, 16, 62, 96, 116))
-    varre = NAJA.copia(); varre.sobe[6:] = np.interp(S[6:], (1, 4, 10, 17, 24), (44, 4, -2, -5, -3)); varre.vira[6:] = np.interp(S[6:], (1, 4, 8, 13, 18, 24), (-14, -62, -122, -196, -258, -300))
-    w = atraso(.44, .16); c = respira(NAJA, t, dur, 1).ate(leva, g * np.clip((S + 2) / 4, 0, 1)).ate(varre, w * np.clip((S + 2) / 4, 0, 1) * (t > .4)); c = c.ate(NAJA, v); c.vira[:6] += np.array((18, 14, 10, 6, 3, 0)) * (g * (1 - b) - b * (1 - v)); p = Pose(c); bracos_calmos(p, t, dur)
-    for k, s in (("_e", 1), ("_d", -1)): p.braco(k, 10 * morro(t, .3, 1.1), 16 * morro(t, .2, 1.1))
-    return p.boca(10 * morro(t, .4, 1.1)).soma("raiz", 0, 0, 0, 0, 3 * morro(t, .3, 1.0), 0)
+    """Chicotada: olha por cima do ombro enquanto a cauda se dobra de um lado (0,6 s), varre a frente dele com a ponta por último (1,1 s) e volta sem pressa."""
+    v = lambda *a: np.interp(S[NF:], (3, 6, 10, 14, 19, 24), a); so = lambda a, b, c: np.interp(S[NF:], (3, 10, 24), (a, b, c)); chao = so(8, 0, -3)
+    ks = [chave(0), chave(.30, (-16, 30, 74, 112, 120, 92, 54, 24), (16, 12, 8, 4, 2, 0, 2, 8), cauda=v(24, 66, 104, 84, 30, 6), sobe_c=chao, braco=(-60, 14, 4, -20, 0), z=2), chave(.58, (-14, 34, 76, 110, 116, 94, 58, 30), (32, 24, 16, 9, 3, 0, 6, 20), (-6, -4, -2), cauda=v(44, 92, 122, 110, 70, 20), sobe_c=chao, braco=(-66, 20, 8, -24, 0), z=4, y=2, boca=6),
+          chave(.96, (-14, 26, 64, 98, 104, 88, 56, 30), (-14, -12, -9, -5, -2, 0, -10, -36), (6, 4, 2), cauda=v(-56, -96, -120, -132, -128, -112), sobe_c=so(10, -1, -4), braco=(-30, 34, 12, -10, 0), dedos=(-6, 12), boca=20, y=3), chave(1.18, (-16, 26, 66, 100, 108, 90, 56, 26), (-22, -17, -12, -7, -3, 0, -12, -40), cauda=v(-62, -110, -156, -196, -232, -262), sobe_c=so(8, -1, -4), braco=(-38, 26, 8, -14, 0), boca=12, y=2),
+          chave(1.52, (-18, 28, 70, 108, 116, 90, 53, 20), (-10, -8, -6, -3, -1, 0, -8, -26), cauda=v(-30, -52, -62, -80, -104, -130), sobe_c=so(4, 0, -14)), chave(1.92)]
+    return ato(t, ks, atraso=.014, atraso_c=.003)
 
 
 def raio(t, dur):
-    """Raio cromático: junta as mãos no peito, empurra as duas para a frente (1 s) e segura o raio até 5 s, com o corpo tremendo do coice."""
-    j, e, v = linha(t, (0, 0), (.7, 1)), solta(t, .78, 1.0), linha(t, (5.02, 0), (dur, 1)); w = e * (1 - v); c = NAJA.copia(); c.sobe[:8] = (-6, 20, 60, 102, 118, 96, 56, 18); apoio = NAJA.copia(); apoio.sobe[:8] = (-8, 14, 44, 82, 98, 80, 46, 12)
-    c = respira(NAJA, t, dur, 1).ate(c, j * (1 - e)).ate(apoio, w); treme_ = w * .8 * treme(t, 5); c = c.com(np.clip((S - 10) / 14, 0, 1) * w * 14 * seno(t * 1.4 - S / 9) + treme_ * (S < 1), np.clip(S / 12, 0, 1) * w * 9 * seno(t * 1.1 - S / 10)); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(j * (1 - v), w))
-    for k, d in (("_e", 0), ("_d", 2)):
-        q = j * (1 - e); p.braco(k, -98 * q - 16 * w + treme_, 4 * q + 5 * w, 20 * q - 58 * w, -12 * q + 6 * w, 14 * q).dedos(k, 26 * q - 22 * w + treme(t, 6, d) * 2 * w, 14 * w)
-    return p.boca(20 * w + 3 * treme_).soma("raiz", 0, 0, 0, 0, 0, 5 * w + treme_ * .5)
+    """Raio cromático: junta as mãos no peito, recua, empurra as duas para a frente (1 s) e segura o raio até 5 s: o coice corre pelo corpo em ondas."""
+    junta = dict(sobe=(-8, 20, 64, 108, 122, 98, 56, 18), braco=(-98, 4, 20, -12, 14), dedos=(30, 0), z=6); solta_ = dict(sobe=(-8, 12, 42, 80, 96, 80, 46, 14), braco=(-14, 5, -58, 6, 0), dedos=(-12, 14), boca=20, z=-3)
+    segura = dict(sobe=(-6, 18, 50, 86, 100, 84, 50, 16), braco=(-20, 6, -54, 4, 0), dedos=(-10, 14), boca=18, z=6); w = solta(t, .84, 1.0) * (1 - linha(t, (5.0, 0), (5.2, 1)))
+    return ato(t, [chave(0), chave(.55, **junta), chave(.80, **{**junta, "z": 10, "sobe": (-4, 26, 72, 114, 126, 100, 58, 18)}), chave(.98, **solta_), chave(1.3, **segura), chave(3.2, **{**segura, "z": 8}), chave(5.0, **segura), chave(5.12, **{**segura, "boca": 6, "z": 10}), chave(5.45)],
+               lambda t: (np.clip((S - 6) / 14, 0, 1) * w * 11 * seno(t * 1.4 - S / 9), np.clip((S - 1) / 10, 0, 1) * w * 13 * seno(t * 1.1 - S / 9), 0), atraso=.01, atraso_c=.004, treme_=.7 * w * treme(t, 5))
 
 
 def sol(t, dur):
-    """Explosão solar: enrola-se inteiro numa bola que encolhe e treme, e se abre de uma vez aos 2 s."""
-    e, ab, v = linha(t, (0, 0), (1.2, 1)), solta(t, 1.92, 2.08), linha(t, (2.14, 0), (dur, 1)); r = e * (1 - ab); w = ab * (1 - v)
-    bola = Serpente(np.interp(S, (-5, -1, 0, 24), (-14, -4, 0, -6)), np.interp(S, (-5, 0, 24), (-205, 0, 640))); aberto = NAJA.copia(); aberto.sobe[:8] = (34, 60, 82, 98, 102, 92, 40, 0); aberto.sobe[8:] = np.interp(S[8:], (3, 24), (-6, -34)); aberto.vira[6:] = 26 * seno(S[6:] / 9)
-    f = np.array([suave(e * 1.35 - .35 * abs(s) / 24) for s in S]); b2 = np.array([solta(t, 1.92 + .06 * abs(s) / 24, 2.1 + .1 * abs(s) / 24) for s in S]); vi = np.array([suave((t - 2.14) / (dur - 2.14))] * len(S))
-    c = respira(NAJA, t, dur, 1).ate(bola, f).ate(aberto, b2).ate(respira(NAJA, t, dur, 1), vi); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(r, w))
-    for k in ("_e", "_d"): p.braco(k, -40 * r + 14 * w, -4 * r + 62 * w, 50 * r + 6 * w, -20 * r).dedos(k, 26 * r - 24 * w, 16 * w)
-    q = 1.4 * r * linha(t, (1.1, 0), (1.9, 1)); p.boca(34 * w); p.escala["raiz"] = 1 - .1 * linha(t, (.9, 0), (1.88, 1)) * (1 - ab) + .06 * morro(t, 1.94, 2.24); return p.soma("raiz", 0, -70 * linha(t, (0, 0), (1.92, 1)) * (1 - ab), 0, q * treme(t, 7), 13 * r + 5 * w, q * treme(t, 6, 2))
+    """Explosão solar: a cauda se enrola pela ponta até o peito, ele se debruça sobre a rosca, encolhe e treme (1,9 s), e se abre de uma vez (2 s)."""
+    ks = [chave(0)]; bola = dict(braco=(-58, -4, 50, -22, 0))
+    for a, q in ((.4, .3), (.8, .68), (1.2, 1.0)):
+        so, vi = enrola(q); f = suave(q); ks.append(chave(a, tuple(NAJA.sobe[:8] + f * (np.array((-62, -22, 26, 74, 104, 78, 34, 6)) - NAJA.sobe[:8])), tuple(f * np.array((-96, -78, -58, -38, -18, 0, 8, 10))), cauda=vi, sobe_c=so, braco=tuple(np.array(CALMO) + f * (np.array(bola["braco"]) - CALMO)), dedos=(12 + 18 * f, 0), y=-2 * f))
+    ks.append((1.88, ks[-1][1] + 0)); aberto = chave(2.06, (42, 66, 86, 100, 104, 94, 46, 10), braco=(14, 62, 8, 10, 0), dedos=(-24, 18), boca=36, y=7, cauda=np.interp(S[NF:], (3, 24), (0, 0)), sobe_c=np.interp(S[NF:], (3, 8, 24), (-2, -10, -34))); 
+    for a, q, f in ((1.95, .7, .4), (2.0, .35, .75)):      # desenrola pela base: o rolo corre para longe dele, e a ponta sai por último
+        so, vi = enrola(q); k = ks[-1][1] * (1 - f) + aberto[1] * f if a < 1.96 else ks[-2][1] * (1 - f) + aberto[1] * f; k = k.copy(); k[NF:30] = so; k[30 + NF:60] = vi; ks.append((a, k))
+    ks += [aberto, (2.16, aberto[1]), chave(2.6)]
+    r = linha(t, (.5, 0), (1.2, 1)) * (1 - solta(t, 1.92, 2.04)); q = 1.3 * r * linha(t, (1.1, 0), (1.9, 1)); p = ato(t, ks, atraso=.004, atraso_c=.002, vida=1 - r)
+    p.escala["raiz"] = 1 - .1 * linha(t, (.9, 0), (1.88, 1)) * (1 - solta(t, 1.92, 2.0)) + .05 * morro(t, 1.95, 2.3); return p.soma("raiz", 0, 0, 0, q * treme(t, 7), 0, q * treme(t, 6, 2))
 
 
 def salto(t, dur):
-    """Teleporte: vira um redemoinho que some no buraco branco aos 0,5 s, e sai dele se desenrolando."""
-    q = linha(t, (0, 0), (.46, 1)) if t < .5 else 1 - solta(t, .54, .96); g = 420 * (q if t < .5 else -q); funil = Serpente(np.interp(S, (-5, 24), (-20, -14)), np.interp(S, (-5, 0, 24), (-70, 0, 560)))
-    p = Pose(respira(NAJA, t, dur, 1).ate(funil, q)); bracos_calmos(p, t, dur, 1 - q); bracos_colados(p, q); p.escala["raiz"] = max(.03, 1 - .97 * q ** 2.4); return p.soma("raiz", 0, g, 0, 0, 12 * q, 0)
+    """Teleporte: a cauda se enrola pela ponta enquanto ele encolhe rodando e some no buraco branco aos 0,5 s; do outro lado, sai rodando e se desenrola."""
+    q = linha(t, (0, 0), (.46, 1)) if t < .5 else 1 - solta(t, .54, 1.02); so, vi = enrola(min(1, q * 1.25)); f = suave(q); k = chave(0, tuple(NAJA.sobe[:8] + f * (np.array((-30, 0, 40, 80, 100, 80, 40, 8)) - NAJA.sobe[:8])), tuple(f * np.array((-60, -46, -32, -20, -8, 0, 6, 8))), cauda=vi, sobe_c=so, braco=tuple(np.array(CALMO) + f * (np.array(COLADO) - CALMO)))
+    p = ato(0, [k, (1, k[1])], atraso=0, atraso_c=0, vida=0); p.escala["raiz"] = max(.03, 1 - .97 * q ** 1.7); g = 400 * q ** 3; return p.soma("raiz", 0, g if t < .5 else -g, 0, 0, 12 * q, 0)
 
 
 def escudo(t, dur):
-    """Escudo térmico: o corpo dá uma volta e meia em torno de si, como uma muralha, e ele se ergue de braços cruzados quando o escudo acende (1 s)."""
-    e, a, v = linha(t, (0, 0), (.85, 1)), solta(t, .9, 1.06), linha(t, (1.3, 0), (dur, 1)); f = np.array([suave(e * 1.3 - .3 * max(0, s) / 24) for s in S]); w = a * (1 - v)
-    anel = NAJA.copia(); anel.sobe[6:] = np.interp(S[6:], (1, 2, 3, 24), (52, 14, 0, -7)); anel.vira[6:] = np.interp(S[6:], (1, 3, 5, 24), (0, 30, 82, 545)); c = respira(NAJA, t, dur, 1).ate(anel, f * (1 - v)); c.sobe[:6] += np.array((14, 14, 8, -4, -10, 0)) * (w - .8 * morro(t, .5, 1.0)); p = Pose(c); bracos_calmos(p, t, dur, 1 - e * (1 - v))
-    for k in ("_e", "_d"): q = e * (1 - v); p.braco(k, -78 * q + 30 * w, -3 * q + 34 * w, 46 * q - 26 * w, -10 * q, 26 * q * (1 - a)).dedos(k, 10 * q - 24 * w, 12 * w)
-    return p.boca(18 * w).soma("raiz", 0, 0, 0, 0, 4 * w)
+    """Escudo térmico: recolhe a cauda em sanfona e se encolhe de braços cruzados; quando o escudo acende (1 s), ergue-se de um salto e o tranco corre até a ponta."""
+    fecha = dict(sobe=(-34, 8, 56, 104, 126, 96, 54, 18), braco=(-80, -3, 46, -12, 26), dedos=(24, 0), cauda=sanfona(1), z=5, y=-1); abre = dict(sobe=(6, 50, 82, 102, 106, 94, 58, 20), braco=(-40, 40, 20, -8, 0), dedos=(-14, 14), boca=18, cauda=sanfona(.8), y=6)
+    return ato(t, [chave(0), chave(.5, **{**fecha, "cauda": sanfona(.7)}), chave(.86, **fecha), chave(1.02, **abre), chave(1.24, **{**abre, "boca": 8, "y": 4}), chave(1.75)], lambda t: (0, pulso(t, .98, 16), 0), atraso=.01, atraso_c=.003)
 
 
 def meteoro(t, dur):
-    """Meteoro estelar: ergue-se inteiro para o céu numa espiral, de braços abertos, e aos 4 s derruba tudo para a frente."""
-    s_, b, v = linha(t, (0, 0), (1.4, 1)), solta(t, 3.82, 4.02), linha(t, (4.12, 0), (dur, 1)); r, w = s_ * (1 - b), b * (1 - v)
-    torre = NAJA.copia(); torre.sobe[:] = np.interp(S, (-5, -4, -1, 3, 6, 8, 11, 24), (62, 72, 86, 82, 52, 20, 0, -6)); torre.vira[6:] = np.interp(S[6:], (1, 8, 11, 24), (0, 24, 60, 330)); joga = NAJA.copia(); joga.sobe[:8] = (-40, -20, 14, 56, 84, 80, 48, 14)
-    c = respira(NAJA, t, dur, 1).ate(torre, r).ate(joga, w).com(r * 4 * seno(t * .8 - S / 10), r * np.clip((5 - S) / 8, 0, 1) * 12 * seno(t * .5 - S / 12)); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(r, w))
-    for k, d in (("_e", 0), ("_d", 1.4)): p.braco(k, 62 * r - 10 * w + r * 4 * math.sin(t * 3 + d), 30 * r + 8 * w, 26 * r + 6 * w, 16 * r - 22 * w).dedos(k, (-18 + 8 * math.sin(t * 4 + d)) * r + 16 * w, 14 * r)
-    return p.boca(24 * r * linha(t, (.9, 0), (1.5, 1)) + 30 * w).soma("raiz", 0, 0, 0, 0, 6 * r, 6 * r - 9 * w)
+    """Meteoro estelar: ergue meio corpo para o céu, de braços abertos, balançando como quem chama, e aos 4 s derruba tudo para a frente."""
+    alto = lambda a: np.interp(S[NF:], (3, 6, 8, 11, 24), (80, 54, 22, 0, a)); torre = dict(sobe=(60, 72, 80, 86, 88, 88, 86, 84), sobe_c=alto(-26), braco=(60, 32, 26, 16, 0), dedos=(-14, 14), y=6, z=6); joga = dict(sobe=(-44, -24, 12, 54, 84, 82, 50, 16), braco=(-12, 10, 6, -22, 0), dedos=(16, 14), boca=30, z=-9)
+    r = linha(t, (.6, 0), (1.5, 1)) * (1 - linha(t, (3.5, 0), (3.85, 1)))
+    return ato(t, [chave(0), chave(.35, (-26, 20, 70, 114, 128, 96, 54, 18), braco=(-76, 6, 20, -24, 0), dedos=(24, 0), z=6, y=-2), chave(1.35, **torre), chave(2.4, **{**torre, "boca": 22}), chave(3.45, **{**torre, "boca": 26}), chave(3.72, **{**torre, "sobe": (76, 88, 96, 98, 96, 92, 88, 84), "braco": (78, 26, 30, 28, 0), "z": 12}), chave(4.0, **joga), chave(4.16, **joga), chave(4.72)],
+               lambda t: (r * 4 * seno(t * .8 - S / 10), r * (np.clip((5 - S) / 8, 0, 1) * 10 * seno(t * .5 - S / 14) + PONTA * 12 * seno(t * .6 - S / 11)), 0), atraso=.012, atraso_c=.006)
 
 
 def olhar(t, dur):
-    """Clarão: baixa a cabeça, encolhe o pescoço e, ao 1 s, ergue-se de repente encarando o alvo, com a coroa e os olhos acesos."""
-    g, b, v = linha(t, (0, 0), (.8, 1)), solta(t, .88, 1.02), linha(t, (1.36, 0), (dur, 1)); r, w = g * (1 - b), b * (1 - v)
-    baixo = NAJA.copia(); baixo.sobe[:7] = (-50, -8, 38, 84, 118, 92, 52); alto = NAJA.copia(); alto.sobe[:7] = (-8, 56, 88, 104, 108, 94, 58); c = respira(NAJA, t, dur, 1).ate(baixo, r).ate(alto, w).com(0, np.clip((S - 6) / 18, 0, 1) * 18 * w * seno(t * 2 - S / 9)); c.sobe[0] += w * .9 * treme(t, 6); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(r, w))
-    for k in ("_e", "_d"): p.braco(k, -88 * r - 20 * w, 2 * r + 42 * w, 60 * r - 8 * w, -24 * r).dedos(k, 24 * r - 22 * w, 14 * w)
-    return p.boca(28 * w).soma("raiz", 0, 0, 0, 0, -2 * r + 5 * w)
+    """Clarão: baixa a cabeça e cobre os olhos e, ao 1 s, ergue-se de repente encarando o alvo, com a coroa e os olhos acesos."""
+    baixo = dict(sobe=(-52, -8, 38, 86, 118, 94, 53, 18), braco=(-88, 2, 60, -24, 0), dedos=(28, 0), y=-2, z=4); alto = dict(sobe=(-6, 56, 88, 104, 108, 94, 56, 18), braco=(-20, 44, -8, 0, 0), dedos=(-16, 16), boca=28, y=5); w = solta(t, .9, 1.02) * (1 - linha(t, (1.4, 0), (1.7, 1)))
+    return ato(t, [chave(0), chave(.66, **baixo), chave(.86, **{**baixo, "sobe": (-58, -14, 34, 84, 118, 94, 53, 18)}), chave(1.0, **alto), chave(1.36, **{**alto, "boca": 18}), chave(1.7)], atraso=.006, treme_=w * .7 * treme(t, 6))
 
 
 def prisma(t, dur):
-    """Prisma vivo: abre os braços e gira o corpo chamando os três espelhos (1,5 s), junta a luz no peito e a empurra (2 s) até os 6 s."""
-    c_, j, e, v = linha(t, (0, 0), (.7, 1)), linha(t, (1.3, 0), (1.72, 1)), solta(t, 1.8, 2.0), linha(t, (6.02, 0), (dur, 1)); g = c_ * (1 - j); w = e * (1 - v)
-    chama = NAJA.copia(); chama.sobe[:8] = (22, 52, 78, 98, 104, 90, 50, 12); chama.vira[6:] = np.interp(S[6:], (1, 4, 12, 24), (0, 40, 190, 420)); junta = NAJA.copia(); junta.sobe[:8] = (-14, 22, 66, 108, 122, 94, 54, 18); apoio = NAJA.copia(); apoio.sobe[:8] = (-8, 12, 42, 80, 98, 82, 46, 12)
-    treme_ = w * .6 * treme(t, 5); c = respira(NAJA, t, dur, 1).ate(chama, g).ate(junta, j * (1 - e)).ate(apoio, w).com(np.clip((S - 8) / 16, 0, 1) * w * 16 * seno(t * 1.2 - S / 9) + treme_ * (S < 1), np.clip(S / 12, 0, 1) * w * 12 * seno(t * .9 - S / 10)); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(g, j * (1 - v), w))
-    for k, d in (("_e", 0), ("_d", 1.7)):
-        q = j * (1 - e); p.braco(k, 8 * g - 98 * q - 18 * w + treme_, 58 * g + 4 * q - 2 * w + 5 * g * math.sin(t * 6 + d), 26 * g + 20 * q - 60 * w, 14 * g - 12 * q + 8 * w, 14 * q + 9 * w).dedos(k, (-20 + 10 * math.sin(t * 7 + d)) * g + 28 * q - 20 * w, 16 * g + 12 * w)
-    return p.boca(16 * g + 18 * w + 3 * treme_).soma("raiz", 0, 0, 0, 0, 5 * g, 5 * w + treme_ * .4)
+    """Prisma vivo: rege os três espelhos com os braços abertos, um gesto para cada um (1,5 s), junta a luz no peito e a empurra (2 s) até os 6 s."""
+    chama = lambda v, r: dict(sobe=(16, 48, 78, 100, 106, 90, 52, 16), vira=(v, v * .8, v * .55, v * .3, v * .1, 0), rola=(r, r * .6, r * .3), boca=10, y=4)
+    junta = dict(sobe=(-12, 22, 68, 110, 122, 96, 54, 18), braco=(-98, 4, 20, -12, 14), dedos=(30, 0), z=7); solta_ = dict(sobe=(-8, 12, 40, 78, 96, 80, 46, 14), braco=(-18, -2, -60, 8, 9), dedos=(-10, 12), boca=20, z=-3); segura = {**solta_, "sobe": (-6, 18, 48, 84, 98, 84, 50, 16), "z": 5}
+    w = solta(t, 1.84, 2.0) * (1 - linha(t, (6.0, 0), (6.2, 1))); g = linha(t, (.3, 0), (.7, 1)) * (1 - linha(t, (1.4, 0), (1.7, 1))); ce, cd = (16, 60, 28, 16, 0), (-34, 34, 10, -4, 0)
+    return ato(t, [chave(0), chave(.56, **chama(-20, 8), braco=cd, direito=ce, dedos=(-10, 14)), chave(.92, **chama(20, -8), braco=ce, direito=cd, dedos=(-10, 14)), chave(1.28, **chama(0, 0), braco=(26, 58, 30, 20, 0), dedos=(-14, 16)), chave(1.66, **junta), chave(1.8, **{**junta, "z": 10}), chave(1.98, **solta_), chave(2.3, **segura), chave(4.2, **{**segura, "z": 8}), chave(6.0, **segura), chave(6.45)],
+               lambda t: (np.clip((S - 6) / 14, 0, 1) * w * 12 * seno(t * 1.2 - S / 9), np.clip((S - 1) / 10, 0, 1) * (w * 13 * seno(t * .9 - S / 9) + g * 20 * seno(t * 1.3 - S / 8)), 0), atraso=.012, atraso_c=.005, treme_=.6 * w * treme(t, 5))
 
 
 def graca(t, dur):
-    """Graça do Líder: curva a cabeça em reverência (0,7 s), ergue-se inteiro com as mãos ao céu quando os ecos nascem (1,5 s) e segura o gesto."""
-    r, b, v = linha(t, (0, 0), (.7, 1)), linha(t, (.8, 0), (1.5, 1)), linha(t, (2.3, 0), (dur, 1)); g, w = r * (1 - b), b * (1 - v)
-    curva = NAJA.copia(); curva.sobe[:7] = (-58, -20, 28, 78, 112, 92, 52); ergue = NAJA.copia(); ergue.sobe[:9] = (30, 64, 84, 92, 94, 90, 72, 34, 6); ergue.vira[6:] = np.interp(S[6:], (1, 6, 14, 24), (0, 34, 150, 300))
-    c = respira(NAJA, t, dur, 1).ate(curva, g).ate(ergue, w).com(w * np.clip((S - 8) / 16, 0, 1) * 10 * seno(t * .9 - S / 10), w * np.clip((3 - S) / 8, 0, 1) * 8 * seno(t * .7 - S / 12)); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(g, w))
-    for k, d in (("_e", 0), ("_d", 1.2)): p.braco(k, -70 * g + 70 * w + 3 * w * math.sin(t * 4 + d), 6 * g + 40 * w, 52 * g + 20 * w, -18 * g + 24 * w, 20 * g).dedos(k, 20 * g - 22 * w, 18 * w)
-    return p.boca(14 * w).soma("raiz", 0, 0, 0, 0, 6 * w - 2 * g)
+    """Graça do Líder: curva-se em reverência com a mão ao peito (0,7 s), ergue-se inteiro com as mãos ao céu quando os ecos nascem (1,5 s), e a cauda se ergue atrás dele como um leque."""
+    arco = lambda f: NAJA.sobe[NF:] + f * (np.interp(S[NF:], (3, 8, 14, 24), (6, -6, -44, -96)) - NAJA.sobe[NF:]); curva_ = dict(sobe=(-60, -24, 24, 76, 110, 92, 52, 18), braco=(-74, 5, 52, -18, 20), dedos=(24, 0), y=-2, z=2); ergue = dict(sobe=(28, 62, 84, 93, 95, 91, 70, 36), sobe_c=arco(1), braco=(68, 40, 20, 24, 0), dedos=(-16, 18), y=6)
+    return ato(t, [chave(0), chave(.62, **curva_), chave(.84, **{**curva_, "sobe": (-64, -30, 20, 74, 110, 92, 52, 18), "sobe_c": arco(-.2)}), chave(1.5, **{**ergue, "boca": 14}), chave(2.3, **{**ergue, "sobe": (34, 66, 86, 94, 95, 91, 70, 36)}), chave(3.0)], lambda t: (0, linha(t, (1, 0), (1.6, 1)) * (1 - linha(t, (2.3, 0), (3, 1))) * PONTA * 16 * seno(t * .7 - S / 12), 0), atraso=.016, atraso_c=.008)
 
 
 def mundo(t, dur):
-    """Mundo monocromático: encolhe-se sugando as cores para o peito (1,1 s) e as solta de braços abertos, com um grito que corre pelo corpo (1,25 s)."""
-    g, b, v = linha(t, (0, 0), (1.0, 1)), solta(t, 1.12, 1.27), linha(t, (1.75, 0), (dur, 1)); r, w = g * (1 - b), b * (1 - v)
-    suga = NAJA.copia(); suga.sobe[:8] = (-40, 10, 66, 118, 138, 98, 54, 16); suga.vira[6:] = np.interp(S[6:], (1, 5, 14, 24), (-10, 60, 210, 380)); grita = NAJA.copia(); grita.sobe[:8] = (40, 58, 76, 92, 98, 92, 46, 8); grita.sobe[8:] = np.interp(S[8:], (3, 24), (0, -44))
-    solto = np.array([solta(t, 1.12 + .004 * max(0, s), 1.34 + .014 * max(0, s)) for s in S]); c = respira(NAJA, t, dur, 1).ate(suga, g * (1 - solto)).ate(grita, solto * (1 - v)).com(w * 3 * treme(t, 7) * (S < 1), w * np.clip(S / 10, 0, 1) * 16 * seno(t * 2.4 - S / 7)); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(r, w))
-    for k in ("_e", "_d"): p.braco(k, -92 * r + 6 * w, -6 * r + 66 * w, 62 * r + 4 * w, -26 * r, 24 * r).dedos(k, (24 + 4 * treme(t, 6)) * r - 26 * w, 20 * w)
-    return p.boca(42 * w).soma("raiz", 0, 0, 0, .8 * r * treme(t, 6), 7 * w - 2 * r, .8 * r * treme(t, 5, 2))
+    """Mundo monocromático: encolhe-se sugando as cores para o peito, a cauda em sanfona (1,1 s), e as solta de braços abertos, num grito que corre pelo corpo (1,25 s)."""
+    suga = dict(sobe=(-44, 8, 66, 120, 138, 100, 55, 18), braco=(-92, -6, 62, -26, 24), dedos=(30, 0), cauda=sanfona(1, 78), z=6, y=-3); grita = dict(sobe=(42, 60, 78, 93, 98, 92, 50, 12), braco=(6, 66, 4, 0, 0), dedos=(-20, 20), boca=44, y=8, cauda=NAJA.vira[NF:] * .35, sobe_c=np.interp(S[NF:], (3, 8, 24), (-2, -14, -46)))
+    r, w = linha(t, (.3, 0), (1.0, 1)) * (1 - solta(t, 1.12, 1.2)), solta(t, 1.14, 1.28) * (1 - linha(t, (1.7, 0), (2.2, 1))); p = ato(t, [chave(0), chave(.55, **{**suga, "cauda": sanfona(.7, 78)}), chave(1.08, **suga), chave(1.24, **grita), chave(1.72, **{**grita, "boca": 36}), chave(2.4)], lambda t: (w * PONTA * 8 * seno(t * 2.4 - S / 7), pulso(t, 1.16, 16) + w * PONTA * 12 * seno(t * 2.1 - S / 7), 0), atraso=.006, atraso_c=.004, treme_=2.2 * w * treme(t, 7))
+    return p.soma("raiz", 0, 0, 0, .7 * r * treme(t, 6), 0, .7 * r * treme(t, 5, 2))
 
 
 def meiodia(t, dur):
-    """Coroa do Meio-Dia: ergue-se em espiral empurrando o sol para o alto com as duas mãos e, aos 3 s, a coroa acende e ele se abre inteiro."""
-    s_, b, v = linha(t, (0, 0), (2.7, 1)), solta(t, 2.95, 3.12), linha(t, (3.4, 0), (dur, 1)); r, w = s_ * (1 - b), b * (1 - v)
-    torre = NAJA.copia(); torre.sobe[:] = np.interp(S, (-5, -4, -1, 3, 7, 9, 12, 24), (50, 70, 86, 88, 58, 20, 0, -6)); torre.vira[6:] = np.interp(S[6:], (1, 9, 12, 24), (0, 40, 84, 380)); abre = NAJA.copia(); abre.sobe[:] = np.interp(S, (-5, -4, -1, 3, 7, 9, 12, 24), (20, 66, 92, 90, 58, 20, 0, -20)); abre.vira[6:] = torre.vira[6:]
-    q = r * linha(t, (1.4, 0), (2.9, 1)); c = respira(NAJA, t, dur, 1).ate(torre, r).ate(abre, w).com(r * 4 * seno(t * .8 - S / 10) + q * 1.6 * treme(t, 6) * (S < 4), r * np.clip((6 - S) / 9, 0, 1) * 9 * seno(t * .6 - S / 12)); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(r, w))
-    for k, d in (("_e", 0), ("_d", 1.4)): p.braco(k, 96 * r + 20 * w + q * 3 * treme(t, 7, d), 8 * r + 68 * w, 20 * r + 8 * w, 34 * r).dedos(k, -24 * r - 24 * w, 14 * r + 22 * w)
-    return p.boca(10 * r + 34 * w).soma("raiz", 0, 0, 0, 0, 7 * max(r, w))
+    """Coroa do Meio-Dia: ergue-se devagar empurrando o sol para o alto com as duas mãos, a cauda subindo atrás como um arco e, aos 3 s, a coroa acende e ele se abre inteiro."""
+    arco = lambda b: np.interp(S[NF:], (3, 7, 9, 12, 16, 24), (84, 50, 18, 0, -30, b)); torre = dict(sobe=(48, 66, 78, 86, 90, 90, 89, 88), sobe_c=arco(-110), braco=(94, 9, 20, 34, 0), dedos=(-16, 12), boca=10, y=7); abre = dict(sobe=(16, 60, 88, 96, 94, 92, 90, 88), sobe_c=arco(-84), braco=(20, 66, 8, 0, 0), dedos=(-20, 20), boca=36, y=8); q = linha(t, (1.4, 0), (2.9, 1)) * (1 - solta(t, 2.94, 3.04)); r = linha(t, (.6, 0), (2, 1)) * (1 - linha(t, (3.3, 0), (3.9, 1)))
+    return ato(t, [chave(0), chave(.5, (-34, 14, 66, 112, 126, 96, 54, 18), braco=(-78, 8, 30, -6, 0), dedos=(-6, 8), y=-3, z=4), chave(1.6, **{**torre, "sobe": (30, 60, 80, 92, 94, 88, 76, 56), "sobe_c": NAJA.sobe[NF:] * .4 + .6 * arco(-70), "braco": (40, 12, 24, 30, 0)}), chave(2.7, **torre), chave(2.92, **{**torre, "sobe": (56, 72, 82, 88, 90, 90, 89, 88), "braco": (104, 6, 12, 38, 0)}), chave(3.08, **abre), chave(3.4, **abre), chave(4.0)],
+               lambda t: (r * 3 * seno(t * .8 - S / 10), r * (np.clip((6 - S) / 9, 0, 1) * 8 * seno(t * .6 - S / 14) + PONTA * 11 * seno(t * .5 - S / 12)), 0), atraso=.012, atraso_c=.006, treme_=1.2 * q * treme(t, 6))
 
 
 def tonto(t, dur):
     """Atordoado: a cabeça é jogada para trás, cai e balança em círculos rente ao chão, de braços moles, até ele se sacudir e voltar (4,3 s)."""
-    j, q, v = morro(t, 0, .7), linha(t, (.3, 0), (1.0, 1)), linha(t, (4.2, 0), (dur, 1)); w = q * (1 - v); tras = NAJA.copia(); tras.sobe[:7] = (70, 92, 108, 118, 112, 94, 54); mole = NAJA.copia(); mole.sobe[:7] = (-34, -52, -36, 4, 50, 78, 46); f = t * .55
-    c = respira(NAJA, t, dur, 1).ate(tras, j).ate(mole, w).com(w * np.clip(-S, 0, 5) / 5 * 13 * seno(f - S / 20), w * (np.clip(-S, 0, 5) / 5 * 26 * seno(f + .25 - S / 20) + np.clip((S - 4) / 20, 0, 1) * 9 * seno(t * .35 - S / 12))); c.rola[:6] += w * np.array((16, 12, 8, 5, 2, 0)) * math.sin(2 * math.pi * (f + .1)); c.vira[:3] += np.array((14, 9, 4)) * morro(t, 4.15, 4.9) * math.sin((t - 4.15) * 26); p = Pose(c); bracos_calmos(p, t, dur, 1 - max(j, w))
-    for k, d in (("_e", 0), ("_d", 1.1)): p.braco(k, 24 * j - 14 * w + w * 7 * math.sin(t * 2.6 + d), 40 * j + 6 * w, 18 * j - 34 * w, 20 * j - 40 * w).dedos(k, -18 * j + 20 * w, 8 * j)
-    return p.boca(26 * j + 13 * w).lingua(-8 * w, 16 * w * math.sin(t * 3), 1.2 * w).soma("raiz", 0, 0, 0, 0, 3 * j)
+    mole = dict(sobe=(-34, -52, -36, 4, 50, 78, 47, 16), braco=(-16, 8, -34, -40, 0), dedos=(22, 0), boca=13, lingua=1.2); w = linha(t, (.6, 0), (1.2, 1)) * (1 - linha(t, (4.1, 0), (4.5, 1))); f = t * .55; sac = morro(t, 4.1, 4.9) * math.sin((t - 4.1) * 26); roda = w * np.interp(S, (-5, 0, 1), (1, .2, 0))
+    ks = [chave(0), chave(.16, (74, 94, 110, 118, 112, 94, 54, 18), braco=(20, 42, 18, 18, 0), dedos=(-10, 10), boca=28, z=6, y=3), chave(.42, (60, 86, 108, 118, 112, 94, 54, 18), braco=(8, 34, 8, 4, 0), boca=20, z=6, y=2), chave(1.05, **mole), chave(1.35, **{**mole, "sobe": (-26, -44, -28, 12, 56, 80, 48, 16)}), chave(4.05, **mole), chave(4.45, (-10, 40, 80, 112, 118, 92, 52, 18)), chave(5.0)]
+    return ato(t, ks, lambda t: (roda * 13 * seno(f - S / 20), roda * 24 * seno(f + .25 - S / 20) + np.interp(S, (-5, -2, -1), (14, 5, 0)) * sac, roda * 15 * math.sin(2 * math.pi * (f + .1))), atraso=.014, atraso_c=.004).lingua(-8 * w, 15 * w * math.sin(t * 3))
 
 
 def despertar(t, dur):
-    """Sai da estátua: do tamanho dela e na mesma pose, estremece (0,8 s), cresce girando em espiral até o tamanho de verdade (2,7 s), grita e se assenta."""
-    g, h, v = linha(t, (.7, 0), (2.7, 1)), linha(t, (.6, 0), (1.1, 1)) * (1 - linha(t, (2.1, 0), (2.9, 1))), linha(t, (3.5, 0), (dur, 1)); w = linha(t, (2.6, 0), (3.0, 1)) * (1 - v); viva = linha(t, (.6, 0), (1.4, 1)); b = morro(t, 0, .9)
-    grita = NAJA.copia(); grita.sobe[:8] = (44, 66, 84, 98, 100, 92, 50, 14); sobe_ = NAJA.copia(); sobe_.sobe[:9] = (58, 74, 84, 90, 92, 88, 70, 40, 12); f = t * 1.3
-    c = NAJA.ate(respira(NAJA, t, dur, 1), viva).ate(sobe_, .8 * h).com(h * np.clip((S + 5) / 12, .1, 1) * 9 * seno(f - S / 9), h * np.clip((S + 5) / 10, .2, 1) * 20 * seno(f + .25 - S / 9)).ate(grita, w); c.sobe[0] += w * 1.4 * treme(t, 7); p = Pose(c); bracos_calmos(p, t * viva, dur, 1 - max(.9 * h, w)); bracos_colados(p, .9 * h)
-    for k in ("_e", "_d"): p.braco(k, 10 * w, 56 * w, 12 * w).dedos(k, -24 * w, 18 * w)
-    p.escala["raiz"] = MINIATURA + (1 - MINIATURA) * g ** 1.6; return p.boca(38 * w).soma("raiz", 0, 720 * (1 - linha(t, (.7, 0), (2.8, 1))) if t > .7 else 0, 0, .1 * b * treme(t, 9), 1.67 * (1 - g) + 6 * h + 5 * w, .1 * b * treme(t, 8, 2))
+    """Sai da estátua: do tamanho dela e na mesma pose, estremece (0,8 s), sobe girando e cresce até o tamanho de verdade (2,7 s), grita e se assenta."""
+    g, viva = linha(t, (.7, 0), (2.7, 1)), linha(t, (.6, 0), (1.4, 1)); h = linha(t, (.6, 0), (1.1, 1)) * (1 - linha(t, (1.9, 0), (2.7, 1))); b = morro(t, 0, .9); f = t * 1.1; so, vi = enrola(.55)
+    sobe_ = dict(sobe=(58, 74, 84, 90, 92, 88, 68, 38), braco=COLADO, y=6); grita = dict(sobe=(44, 66, 84, 98, 100, 92, 52, 18), braco=(8, 58, 12, 0, 0), dedos=(-18, 18), boca=40, y=5)
+    p = ato(t, [chave(0), chave(.7), chave(1.2, **sobe_, cauda=vi, sobe_c=so), chave(2.0, **sobe_, cauda=vi, sobe_c=so), chave(2.55, (-20, 24, 70, 112, 122, 94, 54, 18), braco=(-80, 2, 40, -20, 0), dedos=(24, 0), z=5), chave(2.95, **grita), chave(3.4, **{**grita, "boca": 30}), chave(4.2)], lambda t: (0, h * PONTA * 12 * seno(f - S / 9), 0), atraso=.012, atraso_c=.005, vida=viva, treme_=1.2 * treme(t, 7) * linha(t, (2.8, 0), (3.0, 1)) * (1 - linha(t, (3.4, 0), (3.8, 1))))
+    p.escala["raiz"] = MINIATURA + (1 - MINIATURA) * g ** 1.9; return p.soma("raiz", 0, 720 * (1 - solta(t, .7, 2.5)) if t > .7 else 0, 0, .1 * b * treme(t, 9), 1.67 * (1 - g), .1 * b * treme(t, 8, 2))
 
 
 def morte(t, dur):
     """Apaga: arqueia-se num espasmo, o pescoço cede, o corpo inteiro amolece da cabeça à cauda e assenta no chão."""
     e = linha(t, (0, 0), (.5, 1)) * (1 - linha(t, (1.6, 0), (2.4, 1))); arco = NAJA.copia(); arco.sobe[:8] = (58, 82, 104, 118, 116, 96, 56, 18); arco.sobe[8:] += np.interp(S[8:], (3, 24), (0, -40))
-    chao = Serpente(np.zeros(len(S)), np.interp(S, (-5, -2, 0, 3, 8, 13, 18, 24), (34, 22, 0, -24, 34, 46, -40, 30))); f = np.array([suave((t - 1.8 - .045 * (s + 5)) / 1.5) for s in S]); treme_ = 1 - linha(t, (1.8, 0), (3.6, 1))
-    c = respira(NAJA, t, dur, 1).ate(arco, e).ate(chao, f).com(treme_ * e * 5 * seno(t * 3.1 - S / 5), treme_ * e * 8 * seno(t * 2.3 - S / 6)); q = float(f[3]); c.rola += np.interp(S, (-5, 0, 24), (-26, -10, 0)) * f; p = Pose(c); bracos_calmos(p, t, 4, 1 - max(e, q))
-    for k, l in (("_e", 1), ("_d", .7)): p.braco(k, 20 * e - 24 * q, 26 * e + 40 * q * l, 20 * e + 10 * q, 20 * e - 4 * q).dedos(k, -20 * e + 14 * q, 10 * e)
+    chao = Serpente(np.zeros(len(S)), np.interp(S, (-5, -2, 0, 3, 8, 13, 18, 24), (34, 22, 0, -24, 34, 46, -40, 30))); f = np.array([suave((t - 1.8 - .045 * (s + 5)) / 1.5) for s in S]); treme_ = 1 - linha(t, (1.8, 0), (3.6, 1)); a, b = vivo(t)
+    c = NAJA.com(a * treme_, b * treme_).ate(arco, e).ate(chao, f).com(treme_ * e * 5 * seno(t * 3.1 - S / 5), treme_ * e * 8 * seno(t * 2.3 - S / 6)); q = float(f[3]); c.rola += np.interp(S, (-5, 0, 24), (-26, -10, 0)) * f; p = Pose(c); w = 1 - max(e, q)
+    for k, l in (("_e", 1), ("_d", .7)): p.braco(k, *(w * v for v in CALMO)).braco(k, 20 * e - 24 * q, 26 * e + 40 * q * l, 20 * e + 10 * q, 20 * e - 4 * q).dedos(k, 12 * w - 20 * e + 14 * q, 10 * e)
     return p.boca(36 * e + 14 * q).lingua(-10 * q, 14 * q)
 
 
 # (nome, duração, modo, função); os que não encostam no chão sozinhos dizem a que altura fica o ponto mais baixo
-LISTA = (("idle", 6.0, "loop", idle), ("fly", 2.0, "loop", fly), ("luz", 4.5, "once", luz), ("bote", 1.0, "once", bote), ("coroada", 1.1, "once", coroada), ("rabada", 1.4, "once", rabada), ("raio", 5.5, "once", raio), ("sol", 2.5, "once", sol),
-         ("salto", 1.0, "once", salto), ("escudo", 1.75, "once", escudo), ("meteoro", 4.5, "once", meteoro), ("olhar", 1.75, "once", olhar), ("despertar", 4.5, "once", despertar), ("prisma", 6.5, "once", prisma), ("graca", 3.0, "once", graca), ("mundo", 2.5, "once", mundo),
-         ("meiodia", 4.0, "once", meiodia), ("tonto", 5.0, "once", tonto), ("morte", 5.0, "hold", morte))
+LISTA = (("idle", 6.0, "loop", idle), ("rasteja", 2.0, "loop", rasteja), ("fly", 2.0, "loop", fly), ("paira", 4.0, "loop", paira), ("luz", 4.5, "once", luz), ("bote", 1.1, "once", bote), ("coroada", 1.2, "once", coroada), ("rabada", 2.0, "once", rabada), ("raio", 5.5, "once", raio),
+         ("sol", 2.7, "once", sol), ("salto", 1.1, "once", salto), ("escudo", 1.9, "once", escudo), ("meteoro", 4.8, "once", meteoro), ("olhar", 1.8, "once", olhar), ("despertar", 4.5, "once", despertar), ("prisma", 6.6, "once", prisma), ("graca", 3.3, "once", graca), ("mundo", 2.6, "once", mundo),
+         ("meiodia", 4.2, "once", meiodia), ("tonto", 5.1, "once", tonto), ("morte", 5.0, "hold", morte))
 F = {n: (f, d) for n, d, _, f in LISTA}
-PASSADA = dict(fly=14 * 10 * .86)      # uma volta da onda: 14 gomos, um pouco menos por serem curvos
+PASSADA = dict(fly=12 * 10 * .91, rasteja=10 * 10 * .81)      # uma volta da onda em comprimento de chão: os gomos dela, menos o que se perde nas curvas
 FOLGA = 1.0                            # quanto o ponto mais baixo fica do chão
 
 

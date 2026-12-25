@@ -128,8 +128,7 @@ public final class RocketNecromancy {
             if (!(kinds.get(i).create(server) instanceof Mob mob) || !raisable(mob)) continue;
             double angle = i * Math.PI * 2 / kinds.size() + rocket.getRandom().nextDouble() * 0.4, radius = 2.5 + rocket.getRandom().nextDouble() * 2.5;
             Vec3 around = rocket.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-            Vec3 spot = BossMovement.nearbyLanding(server, mob, around);
-            if (spot == null) spot = around;
+            Vec3 spot = BossMovement.beside(server, mob, around);
             mob.moveTo(spot.x, spot.y, spot.z, rocket.getRandom().nextFloat() * 360, 0);
             mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
             bind(mob, rocket, target);

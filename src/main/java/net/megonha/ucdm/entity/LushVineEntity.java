@@ -30,6 +30,8 @@ public class LushVineEntity extends Entity {
     public static final int GRAB_HOLD = 60, PULL_TICKS = 14, REACH = 16, POISON_TICKS = 100;
     private UUID owner;
     private float damage = 120, squeeze = 8;
+    /** Blows it takes to cut the vine that holds someone. */
+    private int blows = 3, lastBlow = -100;
 
     public LushVineEntity(EntityType<? extends LushVineEntity> type, Level level) { super(type, level); noPhysics = true; setNoGravity(true); }
     void setup(LushfiendEntity caster, Entity target, int mode, float damage, float squeeze, int latchTick) {
@@ -73,6 +75,28 @@ public class LushVineEntity extends Entity {
             }
             default -> { }
         }
+    }
+    // --- Cutting it ---
+    private boolean holding() { return (mode() == GRAB || mode() == PULL) && tickCount >= latchTick() && entityData.get(TARGET) != -1; }
+    @Override public boolean isPickable() { return holding(); }
+    @Override public boolean isAttackable() { return holding(); }
+    @Override public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) { return net.minecraft.world.entity.EntityDimensions.scalable(1, mode() == GRAB ? 2.6F : 1); }
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) { super.onSyncedDataUpdated(key); if (MODE.equals(key)) refreshDimensions(); }
+    /** Struck three times (or shorn once) it gives way and lets go of whoever it held. */
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!(level() instanceof ServerLevel server) || !holding() || source.getEntity() instanceof LushfiendEntity || !(source.getEntity() instanceof LivingEntity) || tickCount - lastBlow < 4) return false;
+        lastBlow = tickCount; cut(server, --blows <= 0); return true;
+    }
+    @Override public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        if (!holding() || !stack.is(net.minecraft.world.item.Items.SHEARS)) return net.minecraft.world.InteractionResult.PASS;
+        if (level() instanceof ServerLevel server) { stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand)); cut(server, true); }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+    }
+    private void cut(ServerLevel server, boolean through) {
+        server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.CAVE_VINES.defaultBlockState()), getX(), getY() + 1.2, getZ(), through ? 40 : 12, 0.3, 0.8, 0.3, 0.1);
+        playSound(net.minecraft.sounds.SoundEvents.CAVE_VINES_BREAK, 2, through ? 0.6F : 0.9F);
+        if (through) discard();
     }
     private void strike(LivingEntity target, LivingEntity caster, float amount) {
         target.invulnerableTime = 0;

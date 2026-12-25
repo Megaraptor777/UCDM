@@ -1,5 +1,9 @@
 package net.megonha.ucdm.entity;
 
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -22,87 +26,95 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Rock Throw: a huge boulder of mossy slate. Torn out of the ground beside Lushfiend, it rises to hover above its
- * raised arms (both sides compute that from the owner, so it follows smoothly), then flies in a ballistic arc and
- * shatters on impact, wrecking the blocks and everyone around the landing spot.
- */
+/** The piece of terrain Lushfiend tears out, holds on his palms and hurls: where it lands it digs a crater and bursts into shrapnel, made of the same blocks. */
 public class LushRockEntity extends Entity {
     private static final EntityDataAccessor<Boolean> HELD = SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> HOLDER = SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> SLOT = SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.INT);
-    public static final int LIFT_TICKS = 15;
-    static final double GRAVITY = 0.06, HOLD_HEIGHT = 4.6, SLOT_SPACING = 2.3, IMPACT_RADIUS = 3, BREAK_RADIUS = 2.2;
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.FLOAT);
+    @SuppressWarnings("unchecked")
+    private static final EntityDataAccessor<BlockState>[] STATES = new EntityDataAccessor[]{SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.BLOCK_STATE),
+            SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.BLOCK_STATE), SynchedEntityData.defineId(LushRockEntity.class, EntityDataSerializers.BLOCK_STATE)};
+    static final double GRAVITY = 0.06, IMPACT_RADIUS = 4.2, BREAK_RADIUS = 3.2;
+    static final int SHARDS = 9;
     private UUID owner;
-    private float damage = 300;
+    private float damage = 300, shrapnel = 90;
+    private int flown;
 
     public LushRockEntity(EntityType<? extends LushRockEntity> type, Level level) { super(type, level); noPhysics = true; setNoGravity(true); }
-    void hold(LushfiendEntity caster, int slot, float damage) {
-        owner = caster.getUUID(); this.damage = damage; entityData.set(HOLDER, caster.getId()); entityData.set(SLOT, slot);
-        Vec3 start = liftStart(caster); setPos(start.x, start.y, start.z);
+    /** Made of the blocks torn out: the three most common give its look. */
+    void hold(LushfiendEntity caster, List<BlockState> taken, float damage, float shrapnel) {
+        owner = caster.getUUID(); this.damage = damage; this.shrapnel = shrapnel; entityData.set(HOLDER, caster.getId());
+        Map<BlockState, Integer> counts = new HashMap<>();
+        for (BlockState state : taken) counts.merge(state.getBlock().defaultBlockState(), 1, Integer::sum);
+        List<BlockState> common = counts.entrySet().stream().sorted(Map.Entry.<BlockState, Integer>comparingByValue(Comparator.reverseOrder())).map(Map.Entry::getKey).toList();
+        for (int i = 0; i < STATES.length && !common.isEmpty(); i++) entityData.set(STATES[i], common.get(Math.min(i, common.size() - 1)));
+        setPos(caster.rockHold(0, size()));
     }
+    public BlockState state(int index) { return entityData.get(STATES[index % STATES.length]); }
+    /** Its radius, in blocks. */
+    public float size() { return entityData.get(SIZE); }
+    public boolean isShard() { return size() < 1; }
     public boolean isHeld() { return entityData.get(HELD); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(HELD, true); builder.define(HOLDER, -1); builder.define(SLOT, 1); }
-
-    private Vec3 side(Entity holder) { return Vec3.directionFromRotation(0, holder.getYRot() - 90).scale((entityData.get(SLOT) - 1) * SLOT_SPACING); }
-    private Vec3 liftStart(Entity holder) { return holder.position().add(side(holder).scale(1.4)).add(Vec3.directionFromRotation(0, holder.getYRot()).scale(1.5)); }
-    private Vec3 holdPoint(Entity holder) { return holder.position().add(side(holder)).add(0, HOLD_HEIGHT, 0); }
-
-    /** Ballistic launch so that, under its own gravity, the rock comes down on the aimed spot. */
+    public LushfiendEntity holder() { return level().getEntity(entityData.get(HOLDER)) instanceof LushfiendEntity holder ? holder : null; }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(HELD, true); builder.define(HOLDER, -1); builder.define(SIZE, 1.9F);
+        builder.define(STATES[0], Blocks.MOSS_BLOCK.defaultBlockState()); builder.define(STATES[1], Blocks.DEEPSLATE.defaultBlockState()); builder.define(STATES[2], Blocks.STONE.defaultBlockState());
+    }
+    /** Ballistic launch so that, under its own gravity, it comes down on the aimed spot. */
     void launch(Vec3 aim) {
         entityData.set(HELD, false);
         Vec3 delta = aim.subtract(position());
-        double ticks = Math.max(14, Math.min(40, delta.horizontalDistance() / 1.1));
-        setDeltaMovement(delta.x / ticks, (delta.y + 0.5 * GRAVITY * ticks * ticks) / ticks, delta.z / ticks);
-        hurtMarked = true;
+        double ticks = Math.max(14, Math.min(36, delta.horizontalDistance() / 1.25));
+        setDeltaMovement(delta.x / ticks, (delta.y + 0.5 * GRAVITY * ticks * ticks) / ticks, delta.z / ticks); hurtMarked = true;
     }
+    void drop() { entityData.set(HELD, false); setDeltaMovement(Vec3.ZERO); }
 
     @Override public void tick() {
         super.tick();
         if (isHeld()) {
-            Entity holder = level().getEntity(entityData.get(HOLDER));
-            if (holder != null) {
-                float lift = Math.min(1, tickCount / (float) LIFT_TICKS);
-                Vec3 point = liftStart(holder).lerp(holdPoint(holder), lift * (2 - lift));   // fast tear-out, easing into the hold
-                setPos(point.x, point.y, point.z);
-            }
-            if (level() instanceof ServerLevel server && (holder == null || !holder.isAlive()) && tickCount > 100) discard();
+            LushfiendEntity holder = holder();
+            if (holder != null) setPos(holder.rockHold(0, size()));
+            if (!level().isClientSide && (holder == null || !holder.isAlive() || holder.cast() != LushfiendEntity.ROCKS)) drop();
             return;
         }
         if (!(level() instanceof ServerLevel server)) return;
+        flown++;
         setDeltaMovement(getDeltaMovement().add(0, -GRAVITY, 0));
         Vec3 start = position(), end = start.add(getDeltaMovement());
-        var blockHit = server.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        var blockHit = server.clip(new ClipContext(start, end.add(getDeltaMovement().normalize().scale(size() * 0.5)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Entity caster = owner == null ? null : server.getEntity(owner);
-        boolean hitEntity = !server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.3), e -> canHit(caster, e)).isEmpty();
-        if (blockHit.getType() != HitResult.Type.MISS) end = blockHit.getLocation();
-        setPos(end.x, end.y, end.z);
-        if (blockHit.getType() != HitResult.Type.MISS || hitEntity || tickCount > 200) { impact(server, caster); discard(); }
+        boolean blocked = blockHit.getType() != HitResult.Type.MISS && (flown > 2 || !isShard()), touched = (flown > 3 || !isShard()) && !server.getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(size()), e -> canHit(caster, e)).isEmpty();
+        setPos(blocked ? blockHit.getLocation() : end);
+        if (blocked || touched || flown > 200) { if (isShard()) scatter(server, caster); else impact(server, caster); discard(); }
     }
-    private boolean canHit(Entity caster, LivingEntity entity) {
-        return entity.isAlive() && !(entity instanceof LushfiendEntity) && (!(caster instanceof Mob boss) || BossTargeting.validVictim(boss, entity));
+    private boolean canHit(Entity caster, LivingEntity entity) { return entity.isAlive() && !(entity instanceof LushfiendEntity) && (!(caster instanceof Mob boss) || BossTargeting.validVictim(boss, entity)); }
+    private void strike(ServerLevel server, Entity caster, double radius, float amount) {
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(position(), position()).inflate(radius), e -> canHit(caster, e))) { victim.invulnerableTime = 0; victim.hurt(damageSources().thrown(this, caster), amount); }
     }
-    /** Shatters: 300 damage to everyone within 3 blocks and a crater of broken blocks (never bedrock or containers). */
+    private void chips(ServerLevel server, int count, double spread) { for (int i = 0; i < 3; i++) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state(i)), getX(), getY(), getZ(), count, spread, spread * 0.7, spread, 0.2); }
+    private void scatter(ServerLevel server, Entity caster) { strike(server, caster, 1.3, shrapnel); chips(server, 6, 0.3); playSound(SoundEvents.DEEPSLATE_BREAK, 1.5F, 1.1F); }
+    /** It shatters: a crater (never bedrock or containers) and shrapnel flying every way. */
     void impact(ServerLevel server, Entity caster) {
-        Vec3 center = position().add(0, 1, 0);
-        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(IMPACT_RADIUS), e -> canHit(caster, e))) {
-            victim.invulnerableTime = 0; victim.hurt(damageSources().thrown(this, caster), damage);
-        }
-        BlockPos core = BlockPos.containing(center); int range = (int) Math.ceil(BREAK_RADIUS);
-        for (int x = -range; x <= range; x++) for (int y = -range; y <= range; y++) for (int z = -range; z <= range; z++) {
-            if (x * x + y * y + z * z > BREAK_RADIUS * BREAK_RADIUS) continue;
-            BlockPos pos = core.offset(x, y, z);
-            if (!server.hasChunkAt(pos)) continue;
+        strike(server, caster, IMPACT_RADIUS, damage);
+        BlockPos core = blockPosition(); int range = (int) Math.ceil(BREAK_RADIUS), broken = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(core.offset(-range, -range, -range), core.offset(range, range, range))) {
+            if (pos.distSqr(core) > BREAK_RADIUS * BREAK_RADIUS || !server.hasChunkAt(pos)) continue;
             BlockState state = server.getBlockState(pos);
-            if (state.isAir() || state.is(Blocks.BEDROCK) || state.getDestroySpeed(server, pos) < 0 || server.getBlockEntity(pos) != null) continue;
-            server.destroyBlock(pos, false, this);
+            if (!ElectroniteEntity.breakable(server, pos, state) || server.getBlockEntity(pos) != null) continue;
+            if (broken++ % 12 == 0) server.destroyBlock(pos, true, this); else server.removeBlock(pos, false);
         }
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSSY_COBBLESTONE.defaultBlockState()), center.x, center.y, center.z, 60, 1.5, 1, 1.5, 0.2);
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), center.x, center.y, center.z, 40, 1.5, 1, 1.5, 0.2);
-        server.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 3, 1, 0.5, 1, 0);
+        for (int i = 0; i < SHARDS; i++) {
+            var shard = (LushRockEntity) getType().create(server); if (shard == null) continue;
+            double a = i * Math.PI * 2 / SHARDS + random.nextDouble() * 0.4, speed = 0.35 + random.nextDouble() * 0.3;
+            shard.owner = owner; shard.shrapnel = shrapnel; shard.entityData.set(HELD, false); shard.entityData.set(SIZE, 0.45F);
+            for (int s = 0; s < 3; s++) shard.entityData.set(STATES[s], state(i + s));
+            shard.setPos(position().add(Math.cos(a), 0.8, Math.sin(a))); shard.setDeltaMovement(Math.cos(a) * speed, 0.5 + random.nextDouble() * 0.25, Math.sin(a) * speed); server.addFreshEntity(shard);
+        }
+        chips(server, 45, 1.6); server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 4, 1.4, 0.7, 1.4, 0);
         playSound(SoundEvents.GENERIC_EXPLODE.value(), 3, 0.7F); playSound(SoundEvents.DEEPSLATE_BREAK, 3, 0.5F);
     }
-    @Override protected void addAdditionalSaveData(CompoundTag tag) { if (owner != null) tag.putUUID("Owner", owner); tag.putFloat("Damage", damage); }
-    @Override protected void readAdditionalSaveData(CompoundTag tag) { if (tag.hasUUID("Owner")) owner = tag.getUUID("Owner"); damage = tag.getFloat("Damage"); }
-    @Override public boolean shouldBeSaved() { return !isHeld(); }
+    @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 128 * 128; }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) { }
+    @Override protected void readAdditionalSaveData(CompoundTag tag) { }
+    @Override public boolean shouldBeSaved() { return false; }
 }

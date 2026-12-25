@@ -1015,7 +1015,7 @@ public class PyrotitanEntity extends Monster {
         entityData.set(GRABBING, true); noPhysics = true; setNoGravity(true); getNavigation().stop(); setDeltaMovement(Vec3.ZERO);
         playSound(UCDM.PYROTITAN_ROAR.get(), 6, 1.1F);
     }
-    private static void hold(LivingEntity victim, Vec3 at) {
+    static void hold(LivingEntity victim, Vec3 at) {
         if (victim instanceof ServerPlayer player) player.teleportTo(at.x, at.y, at.z); else { victim.setPos(at); victim.setDeltaMovement(Vec3.ZERO); }
         victim.hasImpulse = true;   // sent every tick, as he is: otherwise it is seen trailing behind his fist
         victim.fallDistance = 0;

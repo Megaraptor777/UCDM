@@ -57,7 +57,7 @@ public final class BossDeath {
         for (ParticleOptions particle : particles(style, server, boss))
             server.sendParticles(particle, core.x, core.y, core.z, amount, w * 0.45, h * 0.35, w * 0.45, 0.04);
         if (t == 2) boss.playSound(SoundEvents.WARDEN_HEARTBEAT, 3, 0.5F);
-        if (t == TICKS - 1) finish(boss, style, server, core);
+        if (t >= TICKS - 1) finish(boss, style, server, core);
     }
     private static ParticleOptions[] particles(Style style, ServerLevel server, LivingEntity boss) {
         return switch (style) {

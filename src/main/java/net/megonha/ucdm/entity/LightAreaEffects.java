@@ -29,14 +29,18 @@ public final class LightAreaEffects {
     public static void breakBatch(ServerLevel level, Entity source, Queue<BlockPos> queue, int limit) {
         for (int i = 0; i < limit && !queue.isEmpty(); i++) {
             BlockPos pos = queue.remove();
-            if (!level.hasChunkAt(pos)) continue;
-            var state = level.getBlockState(pos);
-            if (state.isAir() || state.is(Blocks.BEDROCK) || state.getDestroySpeed(level, pos) < 0) continue;
-            // the crash of breaking blocks is shown for a few only, and neighbours are told only where something could flow or fall:
-            // doing both for every block of a crater is what froze the game
-            if (i % 24 == 0) level.destroyBlock(pos, false, source);
-            else level.setBlock(pos, Blocks.AIR.defaultBlockState(), restless(level, pos) ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (level.hasChunkAt(pos)) erase(level, source, pos, i % 24 == 0);
         }
+    }
+    /**
+     * Breaks one block, unless nothing can. The crash of breaking blocks is shown for a few only ({@code shown}), and neighbours are
+     * told only where something could flow or fall: doing both for every block of a crater is what froze the game.
+     */
+    static boolean erase(ServerLevel level, Entity source, BlockPos pos, boolean shown) {
+        var state = level.getBlockState(pos);
+        if (state.isAir() || state.is(Blocks.BEDROCK) || state.getDestroySpeed(level, pos) < 0) return false;
+        if (shown) return level.destroyBlock(pos, false, source);
+        return level.setBlock(pos, Blocks.AIR.defaultBlockState(), restless(level, pos) ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
     private static boolean restless(ServerLevel level, BlockPos pos) {
         for (Direction side : Direction.values()) {

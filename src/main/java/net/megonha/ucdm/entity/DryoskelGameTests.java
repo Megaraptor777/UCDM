@@ -103,9 +103,16 @@ public class DryoskelGameTests {
         var boss = dryoskel(helper, new BlockPos(32, 2, 32), false);
         var pig = pig(helper, new BlockPos(32, 2, 50), 1000);
         boss.setTarget(pig);   // minions only ever take their master's current prey
+        for (int round = 0; round < 60; round++) {   // however crowded it is, all of them rise beside it, none up on what covers the place
+            int called = DryoskelRules.summon(boss, helper.getLevel(), pig);
+            var risen = helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(boss.blockPosition()).inflate(100), m -> DryoskelRules.serves(m, boss));
+            helper.assertTrue(risen.size() == called && risen.stream().allMatch(m -> m.distanceTo(boss) < 20), "Every one must rise near it: "
+                    + risen.stream().filter(m -> m.distanceTo(boss) >= 20).map(m -> m.getType() + " " + m.distanceTo(boss)).toList());
+            risen.forEach(net.minecraft.world.entity.Entity::discard);
+        }
         int count = DryoskelRules.summon(boss, helper.getLevel(), pig);
         var minions = helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(boss.blockPosition()).inflate(20), m -> DryoskelRules.serves(m, boss));
-        helper.assertTrue(count >= 7 && count <= 12 && minions.size() == count, "Seven to twelve monsters answer, got " + count);
+        helper.assertTrue(count >= 7 && count <= 12 && minions.size() == count, "Seven to twelve monsters answer, got " + count + ", found " + minions.size());
         var kinds = new HashSet<EntityType<?>>(); minions.forEach(m -> kinds.add(m.getType()));
         helper.assertTrue(kinds.size() == minions.size(), "All of different kinds");
         Mob first = minions.get(0), second = minions.get(1);

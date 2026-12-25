@@ -29,7 +29,10 @@ import net.minecraft.world.phys.Vec3;
 public class LushHandEntity extends Entity {
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(LushHandEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(LushHandEntity.class, EntityDataSerializers.INT);
-    public static final int PUNCH = 0, SMASH = 1, GRAB = 2, BREAK = 3;
+    public static final int PUNCH = 0, SMASH = 1, GRAB = 2, BREAK = 3, CLAP = 4, SPROUT = 5;
+    /** The Palm: ticks from rising to the clap, and how far from the target each hand comes out. The hand that breaks the silence strikes much sooner. */
+    public static final int CLAP_HIT = 20, SPROUT_HIT = 8;
+    public static final double CLAP_APART = 4.4, CLAP_WIDTH = 1.7;
     public static final int RISE = 10, STRIKE = 16, GRAB_HOLD = 60, SINK = 10;
     /** Scale 2: the hand stands ~5 blocks tall; the fist closes about 3.6 blocks up, a block in front of the wrist. */
     static final double PALM_HEIGHT = 3.6, PALM_FORWARD = 1.0, REACH = 5.5, SMASH_RADIUS = 2.6;
@@ -41,7 +44,7 @@ public class LushHandEntity extends Entity {
         owner = caster.getUUID(); entityData.set(ACTION, action); entityData.set(TARGET, target.getId()); this.damage = damage; this.crush = crush;
     }
     public int action() { return entityData.get(ACTION); }
-    public int lifetime() { return action() == GRAB ? STRIKE + GRAB_HOLD + SINK : STRIKE + 8 + SINK; }
+    public int lifetime() { return switch (action()) { case GRAB -> STRIKE + GRAB_HOLD + SINK; case CLAP -> CLAP_HIT + 14 + SINK; default -> STRIKE + 8 + SINK; }; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(ACTION, PUNCH); builder.define(TARGET, -1); }
     Vec3 forward() { return Vec3.directionFromRotation(0, getYRot()); }
     Vec3 palm() { return position().add(forward().scale(PALM_FORWARD)).add(0, PALM_HEIGHT, 0); }
@@ -58,6 +61,8 @@ public class LushHandEntity extends Entity {
             case PUNCH -> { if (tickCount == STRIKE) punch(server, caster, target); }
             case SMASH -> { if (tickCount == STRIKE + 4) smash(server, caster); }
             case BREAK -> { if (tickCount == STRIKE) breakWall(server); }
+            case CLAP -> { if (tickCount == CLAP_HIT) clap(server, caster); }
+            case SPROUT -> { if (tickCount == SPROUT_HIT) sprout(server, caster); }
             case GRAB -> holdAndCrush(server, caster, target);
         }
     }
@@ -80,6 +85,28 @@ public class LushHandEntity extends Entity {
             }
         }
         playSound(SoundEvents.IRON_GOLEM_ATTACK, 3, 0.5F);
+    }
+    /** Both hands meet halfway: whoever stands between them takes the clap, from this one's side. */
+    private void clap(ServerLevel server, Entity caster) {
+        Vec3 forward = forward(), side = new Vec3(-forward.z, 0, forward.x);
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(CLAP_APART + 2), e -> canHit(caster, e))) {
+            Vec3 off = victim.position().subtract(position());
+            double along = off.dot(forward);
+            if (along < 0.5 || along > CLAP_APART + 0.01 || Math.abs(off.dot(side)) > CLAP_WIDTH + victim.getBbWidth() / 2 || off.y > 4.6 || off.y < -2) continue;
+            victim.invulnerableTime = 0;
+            if (victim.hurt(damageSources().mobAttack(caster instanceof LivingEntity living ? living : null), damage)) { victim.setDeltaMovement(0, 0.6, 0); victim.hurtMarked = true; Paralysis.apply(victim, 20, true); }
+        }
+        Vec3 middle = position().add(forward.scale(CLAP_APART)).add(0, 1.8, 0);
+        server.sendParticles(ParticleTypes.GUST, middle.x, middle.y, middle.z, 1, 0, 0, 0, 0); server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), middle.x, middle.y, middle.z, 30, 0.6, 0.8, 0.6, 0.2);
+        playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.6F); playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.5F, 0.9F);
+    }
+    /** The fist that comes for whoever broke the silence, straight up from under their feet. */
+    private void sprout(ServerLevel server, Entity caster) {
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(position(), position()).inflate(1.6, 3, 1.6), e -> canHit(caster, e))) {
+            victim.invulnerableTime = 0;
+            if (victim.hurt(damageSources().mobAttack(caster instanceof LivingEntity living ? living : null), damage)) { victim.setDeltaMovement(victim.getDeltaMovement().x, 1.05, victim.getDeltaMovement().z); victim.hurtMarked = true; }
+        }
+        emergeEffects(server); playSound(SoundEvents.IRON_GOLEM_ATTACK, 3, 0.4F);
     }
     /** Falls flat on the ground in front of it, hitting everything within a few blocks of where it lands. */
     private void smash(ServerLevel server, Entity caster) {

@@ -71,8 +71,7 @@ public final class XalthurionRules {
         List<Supplier<? extends EntityType<? extends Mob>>> choices = new ArrayList<>(PENTAGON);
         Mob demon = choices.get(master.getRandom().nextInt(choices.size())).get().create(server);
         if (demon == null) return null;
-        Vec3 landing = BossMovement.nearbyLanding(server, demon, spot);
-        if (landing == null) landing = spot;
+        Vec3 landing = BossMovement.beside(server, demon, spot);
         demon.moveTo(landing.x, landing.y, landing.z, master.getYRot(), 0);
         demon.finalizeSpawn(server, server.getCurrentDifficultyAt(demon.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
         demon.getPersistentData().putUUID(DryoskelRules.MASTER, master.getUUID());

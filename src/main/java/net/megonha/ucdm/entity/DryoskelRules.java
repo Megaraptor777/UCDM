@@ -113,8 +113,7 @@ public final class DryoskelRules {
             if (!(type.create(server) instanceof Mob mob) || BossCategory.of(mob) != null || !controllable(mob)) continue;
             double angle = spawned * Math.PI * 2 / count + owner.getRandom().nextDouble() * 0.4, radius = 4 + owner.getRandom().nextDouble() * 3;
             Vec3 around = owner.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-            Vec3 spot = BossMovement.nearbyLanding(server, mob, around);
-            if (spot == null) spot = around;
+            Vec3 spot = BossMovement.beside(server, mob, around);
             mob.moveTo(spot.x, spot.y, spot.z, owner.getRandom().nextFloat() * 360, 0);
             mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
             enslave(mob, owner, target);

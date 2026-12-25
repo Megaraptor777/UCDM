@@ -214,9 +214,15 @@ public class BogarasEntity extends Monster {
     public static boolean canSpawn(EntityType<BogarasEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (MobSpawnType.isSpawner(reason)) return true;
+        if (random.nextInt(RARITY) != 0) return false;   // a whole river is room for it, and hardly any other monster wants it
         boolean water = false;
         for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) if (level.getFluidState(near).is(FluidTags.WATER)) { water = true; break; }
-        return water && level.getBiome(pos).is(BIOMES) && Monster.isDarkEnoughToSpawn(level, pos, random);
+        return water && level.getBiome(pos).is(BIOMES) && Monster.isDarkEnoughToSpawn(level, pos, random) && !crowded(level, pos);
+    }
+    /** One in this many tries succeeds, no more than {@link #NEIGHBOURS} of them live within {@link #TERRITORY} blocks of each other. */
+    static final int RARITY = 6, NEIGHBOURS = 2, TERRITORY = 64;
+    static boolean crowded(ServerLevelAccessor level, BlockPos pos) {
+        return level.getEntitiesOfClass(BogarasEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(TERRITORY), BogarasEntity::isAlive).size() >= NEIGHBOURS;
     }
 
     @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putInt("Charges", charges()); }
