@@ -56,7 +56,7 @@ public final class Config {
                     "drone_gun", 2, "drone_beam", 4, "drone_self_destruct", 45, "reflect_fraction", 0.5},
             "beam_absorption", "reflector_shield");
     public static final BossSettings KING_LURKER = boss("king_lurker", 2400, 260, 16, 10,
-            new Object[]{"gamma_ray", 22, "monstrous_explosion", 300},
+            new Object[]{"gamma_ray", 22, "monstrous_explosion", 300, "force_field", 300, "royal_decree", 320, "royal_sting", 180, "acid_pool", 35, "barrier_health", 250},
             "supernatural_sense", "advanced_supremacy");
     public static final BossSettings XALTHURION = boss("xalthurion", 2600, 280, 20, 10,
             new Object[]{"death_ray", 25, "demonic_explosion", 360, "dissect", 180},

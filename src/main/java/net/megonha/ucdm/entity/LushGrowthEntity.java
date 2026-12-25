@@ -64,6 +64,8 @@ public class LushGrowthEntity extends Entity {
     private final Map<UUID, Integer> scratched = new HashMap<>();
     /** Client: when it last bit, and when it was last struck. */
     public int biteStarted = -100, struckAt = -100;
+    /** Client: where the flower on a head is, from the feet of whoever wears it, once its model has been measured. */
+    @Nullable public Vec3 worn;
 
     public LushGrowthEntity(EntityType<? extends LushGrowthEntity> type, Level level) { super(type, level); noPhysics = true; setNoGravity(true); }
     void setup(LushfiendEntity caster, int kind) { owner = caster.getUUID(); entityData.set(KIND, kind); blows = BLOWS[kind]; refreshDimensions(); }
@@ -91,7 +93,7 @@ public class LushGrowthEntity extends Entity {
 
     @Override public void tick() {
         super.tick();
-        if (kind() == BUD && seat() != null) { LivingEntity seat = seat(); setPos(seat.getX(), seat.getY() + seat.getBbHeight() - 0.05, seat.getZ()); setYRot(seat.yBodyRot); }
+        if (kind() == BUD && seat() != null) { LivingEntity seat = seat(); setPos(level().isClientSide && worn != null ? seat.position().add(worn) : seat.position().add(0, seat.getBbHeight(), 0)); setYRot(seat.yBodyRot); }
         if (!(level() instanceof ServerLevel server)) return;
         int sinking = entityData.get(SINKING);
         if (sinking > 0) { if (tickCount >= sinking + SINK) discard(); return; }

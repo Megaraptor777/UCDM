@@ -163,6 +163,7 @@ public final class WallBreaking {
             if (c.cooldown > 0) c.cooldown--;
         }
         if ((mob.tickCount + mob.getId()) % INTERVAL != 0 || !mob.isAlive() || mob.isNoAi()) return;
+        if (mob instanceof MegahornEntity soldier && soldier.onGuard()) return;   // King Lurker's guards keep to their posts
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive() || !heavyweight(mob)) return;
         boolean sight = mob.hasLineOfSight(target), blocked = mob.horizontalCollision && !wallAhead(mob, 1).isEmpty();

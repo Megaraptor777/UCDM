@@ -467,13 +467,15 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/sounds'
     }
     // King Lurker, the Elder of the lurkers, and his Megahorn soldiers.
-    from('Recursos') {
-        include 'king_lurker.png', 'king_lurker_glow.png', 'megahorn.png', 'megahorn_glow.png'
+    // The king: his skin and what glows on it (Recursos/king_lurker/exportar_modelo.py), what his skills leave and the two crowns (gerar_obras.py).
+    from('Recursos/king_lurker') {
+        include 'king_lurker.png', 'king_lurker_*.png', 'king_works.png', 'king_wall.png', 'king_acid.png'
         into 'assets/ucdm/textures/entity'
     }
+    from('Recursos/king_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos') {
-        include 'king_lurker_crown.png'
-        into 'assets/ucdm/textures/item'
+        include 'megahorn.png', 'megahorn_glow.png'
+        into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
         include 'king_lurker_control.png'

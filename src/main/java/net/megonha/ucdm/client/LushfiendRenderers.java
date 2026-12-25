@@ -222,9 +222,18 @@ public final class LushfiendRenderers {
                     stand(stack, turn, 1); stack.scale(wide, 1.3F * tall * out, wide); model(stack); draw(model, pose, "raiz", stack, buffers, light);
                 }
                 default -> {
-                    var seat = growth.seat(); float size = seat == null ? 1 : Mth.clamp(seat.getBbWidth() * 1.1F, 0.7F, 2.4F);
-                    pose.rotate(model.bone("broto"), Mth.sin(t * 0.15F) * 0.08F, 0, Mth.cos(t * 0.13F) * 0.08F + wobble);
-                    stand(stack, turn, size * out); model(stack); draw(model, pose, "broto", stack, buffers, light);
+                    var seat = growth.seat();
+                    if (seat != null && !seat.isInvisible()) {
+                        // its petals open above everything the creature has under them, on a stem as long as that takes
+                        HeadSeat.Seat at = HeadSeat.of(seat, partial, 1.25, 0.35, 2.2);
+                        float size = (float) at.size() * out, foot = (float) at.base() - 0.03F * size, bloom = (float) at.clear() + (0.09F + 0.02F * Mth.sin(t * 0.11F)) * size - 0.19F * size;   // the petals droop to 3 of the model's pixels over its origin
+                        growth.worn = new Vec3(at.x(), at.clear(), at.z());
+                        Vec3 to = seat.getPosition(partial).add(at.x(), 0, at.z()).subtract(growth.getPosition(partial));
+                        stack.translate(to.x, to.y, to.z);
+                        stack.pushPose(); stack.translate(0, foot, 0); stand(stack, turn, 1); stack.scale(size, Math.max(0.01F, (bloom + 0.28F * size - foot) * 2), size); model(stack); draw(model, pose, "broto_caule", stack, buffers, light); stack.popPose();
+                        pose.rotate(model.bone("broto"), Mth.sin(t * 0.15F) * 0.05F, 0, Mth.cos(t * 0.13F) * 0.05F + Mth.clamp(wobble, -0.05F, 0.05F));
+                        stack.translate(0, bloom, 0); stand(stack, turn, size); model(stack); draw(model, pose, "broto", stack, buffers, light);
+                    }
                 }
             }
             stack.popPose();

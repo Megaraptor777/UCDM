@@ -131,6 +131,8 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.DRYOSKEL.get(), net.megonha.ucdm.client.DryoskelRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.DRYOSKEL_VINE.get(), net.megonha.ucdm.client.DryoskelRenderers.Vine::new);
         event.registerEntityRenderer(UCDM.KING_LURKER.get(), net.megonha.ucdm.client.KingLurkerRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.KING_WORK.get(), net.megonha.ucdm.client.KingLurkerRenderers.Work::new);
+        event.registerEntityRenderer(UCDM.KING_BARRIER.get(), net.megonha.ucdm.client.KingLurkerRenderers.Barrier::new);
         event.registerEntityRenderer(UCDM.MEGAHORN.get(), net.megonha.ucdm.client.KingLurkerRenderers.Megahorn::new);
         event.registerEntityRenderer(UCDM.MEGAHORN_MISSILE.get(), net.megonha.ucdm.client.KingLurkerRenderers.Missile::new);
         event.registerEntityRenderer(UCDM.XALTHURION.get(), net.megonha.ucdm.client.XalthurionRenderer::new);
@@ -252,7 +254,6 @@ public class UCDMClient {
         event.registerLayerDefinition(CryogenicBladeModel.LAYER_LOCATION, CryogenicBladeModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.FrozenShurikenModel.LAYER_LOCATION, net.megonha.ucdm.client.FrozenShurikenModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.DryoskelModel.LAYER_LOCATION, net.megonha.ucdm.client.DryoskelModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.KingLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.KingLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MegahornModel.LAYER_LOCATION, net.megonha.ucdm.client.MegahornModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.XalthurionModel.LAYER_LOCATION, net.megonha.ucdm.client.XalthurionModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemModel::createBodyLayer);

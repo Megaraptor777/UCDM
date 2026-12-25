@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.65.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.66.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.65.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.65.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.66.0**) e uma atualização
+Versão atual: **0.66.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.66.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.67.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2223,6 +2223,59 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## King Lurker refeito — versão 0.66.0
+
+Modelo, textura, animações e luta novos, feitos a partir da imagem de referência. Os antigos não são mais usados. Ele tem **9 blocos de
+altura** até a ponta da galhada e cerca de **15 de comprimento**, do focinho ao ferrão: são as proporções da imagem.
+
+### Invocação: O Usurpador
+
+1. Faça a **Coroa do Usurpador**, uma cópia de cobre da coroa dele: pepitas de ouro nas pontas de cima, vidraça azul-clara no meio, uma
+   teia embaixo dela e quatro lingotes de cobre dos lados.
+2. Use-a na cabeça **à noite**. Os monstros comuns tomam você pelo rei: não atacam, param e abaixam a cabeça. Chefes não caem nessa.
+3. Dois avisos depois (cerca de **1 minuto** de uso), o rei verdadeiro surge num clarão perto de você e toma a coroa. Ele precisa de um
+   lugar aberto; se não couber, a coroa avisa e espera.
+
+Tirar a coroa faz o tempo voltar. O ovo gerador e os comandos continuam funcionando.
+
+### Golpes e corpo
+
+- **Golpes no compasso da animação:** mordida, duas garras seguidas, galhada que arremessa, pisoteio e varrida do abdome para quem está
+  atrás. Cabeça, pescoço, peito e abdome têm cada um a sua caixa de colisão.
+- **Esquiva com fôlego:** ele desvia de projéteis e de 6 em cada 10 golpes, mas depois de **4 esquivas seguidas** fica ofegante por
+  **3 s** e não desvia de nada, nem de flechas.
+
+### Habilidades
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| Campo de Força | Invulnerável por 5 s | 300 de dano o estilhaçam e o atordoam |
+| Raio Gama | Feixes violeta que saem da **boca**, em até 3 alvos | Quebre a linha de visão |
+| Meus Filhos | O abdome bota 7 ovos dourados; cada um solta de 1 a 3 monstros | Dois golpes quebram um ovo antes de chocar |
+| Salto Temporal | Faíscas roxas e laranja se juntam onde ele vai cair | Saia de perto das faíscas |
+| Explosão Monstruosa | A vela acende de baixo para cima; cheia, ele explode | A vela mostra quanto tempo falta |
+| Soldados | 2 a 6 Megahorns chegam voando em cunha e montam guarda em volta dele | Só saem do posto se alguém se aproxima dele ou os fere |
+| Decreto Real | "Ajoelhe-se", "Não olhe para o rei" ou "Não pare" | Agache, vire o rosto ou continue andando |
+| Ferrão Real | O abdome se curva sobre as costas e atira ácido, que deixa poças | Ande de lado e saia das poças |
+| Mapa Astral | Fios de luz o ligam aos filhos, que dividem com ele o dano | Mate os filhos ligados |
+| Barreira Primordial | Quatro paredes laranja cercam a luta e se fecham | Quebre uma delas (250 de dano) |
+| O Herdeiro | Coroa um filho, que cresce e fica mais forte; o rei se cura em dobro | Mate o filho coroado |
+
+Os danos novos ficam em `king_lurker` na configuração: `force_field`, `royal_decree`, `royal_sting`, `acid_pool` e `barrier_health`.
+
+A **Coroa do King Lurker** foi redesenhada igual à da imagem. Os sons novos são sons do Minecraft com outro tom.
+
+### Flor do Lushfiend
+
+A flor do Chamado da Natureza não atravessa mais a criatura. O jogo mede a cabeça como ela está desenhada naquele instante, com
+capacete, chifres ou lã, e abre as pétalas acima dela, num caule do tamanho necessário. A coroa do herdeiro usa a mesma medida.
+
+### Arquivos
+
+`Recursos/king_lurker`: `modelo.py`, `pintura.py` e `animacoes.py` descrevem o rei; `construir_modelo.py` o monta no Blockbench;
+`exportar_modelo.py` gera o que o jogo lê; `gerar_obras.py` faz os ovos, o ácido, a muralha e as coroas; `gerar_extras.py`, o
+ovo gerador, a barra e o rabisco do Bestiário. O modelo antigo está em `antigo/`.
 
 ## Quedas, narinas e criaturas do Lushfiend — versão 0.65.1
 
@@ -4484,8 +4537,8 @@ Os três sobem degraus de um bloco.
   também ficou um pouco mais largo (faixas de 3 blocos) e mais opaco, para ser visto de longe. Os efeitos do
   Electronite (arcos, ondas e campo de força), que tinham a mesma falha latente, receberam a mesma correção.
 
-Três chefes que só vinham pelo ovo agora têm uma invocação própria no modo sobrevivência. **King Lurker** e
-**Lord Golem** continuam só pelo ovo e pelos comandos, por enquanto.
+Três chefes que só vinham pelo ovo agora têm uma invocação própria no modo sobrevivência. **Lord Golem**
+continua só pelo ovo e pelos comandos, por enquanto; o **King Lurker** ganhou a dele na versão 0.66.0.
 
 - **Dryoskel — a selva caçada:** mate **20 monstros numa selva** (qualquer bioma de selva, a qualquer hora;
   chefes não contam; até a 0.17.1 precisavam estar envenenados e ser de noite). Na vigésima morte, Dryoskel rasga a terra a 6–11 blocos de você, com terra, raízes,
@@ -5209,6 +5262,8 @@ braços e uma pose para cada habilidade.
   Destrinchar; e Salto Temporal.
 
 ## King Lurker — Ancião dos Monstros (versão 0.8.0)
+
+> Refeito na versão 0.66.0: veja "King Lurker refeito". O que está abaixo é histórico.
 
 ### Ajustes — versão 0.8.2
 

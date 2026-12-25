@@ -85,7 +85,7 @@ public class MegahornEntity extends Monster {
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> !isFlying() && cast() == 0 && dodgeKind() == 0) {
+        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> !isFlying() && cast() == 0 && dodgeKind() == 0 && !guarding) {
             @Override protected boolean canPerformAttack(LivingEntity target) { return isTimeToAttack() && withinReach(target); }
         });
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -138,6 +138,11 @@ public class MegahornEntity extends Monster {
         tickCloud(server);
         LivingEntity target = getTarget();
         if (target != null && (!target.isAlive() || !foe(target))) { setTarget(null); target = null; }
+        if (tickGuard(server, target)) {   // from its post it only throws its fists
+            if (cast() != 0) tickCast(server, target);
+            else if (!incoming && target != null && !isNoAi() && missileCooldown == 0 && tickCount % 10 == 0 && distanceTo(target) <= 32 && hasLineOfSight(target) && random.nextFloat() < 0.4F) begin(random.nextBoolean() ? MISSILE_RIGHT : MISSILE_LEFT);
+            return;
+        }
         tickMode(target);
         if (cast() != 0) { tickCast(server, target); return; }
         if (isFlying()) fly(target);
@@ -166,6 +171,52 @@ public class MegahornEntity extends Monster {
         super.aiStep();
         if (level().isClientSide && cast() != 0) castTicks++;
         if (level().isClientSide && cast() == 0) castTicks = 0;
+    }
+
+    // --- Guarding the king ---
+    /** How far from him their posts are, and how close to him a foe has to come for them to leave their posts. */
+    static final double POST = 9.5, ALARM = 17;
+    private java.util.UUID king;
+    private int post, posts, incomingTicks;
+    private boolean incoming, guarding;
+    /** Flies in with the others and stands guard around him, {@code post} of {@code posts}. */
+    void guard(KingLurkerEntity king, int post, int posts) { this.king = king.getUUID(); this.post = post; this.posts = posts; incoming = guarding = true; setFlying(true); setDeltaMovement(Vec3.ZERO); }
+    boolean arriving() { return incoming; }
+    /** Whether it is keeping to its post (or flying to it), so nothing but a foe near the king may draw it away. */
+    boolean onGuard() { return guarding; }
+    /** Returns whether it keeps to its post this tick; it fights as usual once a foe is near the king or has struck it. */
+    private boolean tickGuard(ServerLevel server, LivingEntity target) {
+        guarding = false;
+        if (king == null || isNoAi()) return false;
+        if (!(server.getEntity(king) instanceof KingLurkerEntity lord) || !lord.isAlive()) { king = null; incoming = false; noPhysics = false; return false; }
+        double angle = Math.PI * 2 * post / posts;
+        Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle)), at = lord.position().add(out.scale(POST));
+        if (incoming) {
+            guarding = true; noPhysics = true;
+            Vec3 way = at.add(0, 0.4, 0).subtract(position()); double far = way.length(), flat = way.horizontalDistance();
+            if (flat > 9) way = way.add(0, 5.5, 0);   // it keeps its height until it is over him, and only then comes down
+            if (tickCount % 20 == 0) playSound(UCDM.MEGAHORN_BUZZ.get(), 2, 0.95F);
+            setDeltaMovement(getDeltaMovement().scale(0.6).add(way.normalize().scale(Math.min(0.75, 0.12 + far * 0.1) * 0.4)));
+            face(way, 25);
+            if (far < 1.2 || ++incomingTicks > 100) { incoming = false; noPhysics = false; setPos(BossMovement.beside(server, this, position())); setFlying(false); playSound(SoundEvents.IRON_GOLEM_STEP, 2, 0.6F); }
+            return true;
+        }
+        if (target != null && (target.distanceToSqr(lord) < ALARM * ALARM || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 100) || distanceToSqr(lord) > 48 * 48) return false;
+        guarding = true;
+        if (isFlying() && onGround()) setFlying(false);
+        Vec3 way = at.subtract(position());
+        if (way.horizontalDistance() > 2) {
+            if (isFlying()) { setDeltaMovement(getDeltaMovement().scale(0.7).add(way.normalize().scale(FLIGHT_SPEED * 0.3))); face(way, 20); }
+            else { if (tickCount % 10 == 0 && !getNavigation().moveTo(at.x, at.y, at.z, 1) || Math.abs(way.y) > 4) setFlying(true); }
+        } else {
+            getNavigation().stop(); face(target != null ? target.position().subtract(position()) : out, 12);
+            if (isFlying()) setFlying(false);
+        }
+        return true;
+    }
+    private void face(Vec3 way, float step) {
+        float yaw = (float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90;
+        setYRot(Mth.approachDegrees(getYRot(), yaw, step)); setYBodyRot(getYRot()); setYHeadRot(getYRot());
     }
 
     // --- Walking and flying ---

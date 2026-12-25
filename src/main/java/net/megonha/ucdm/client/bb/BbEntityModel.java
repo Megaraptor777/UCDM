@@ -17,6 +17,7 @@ public class BbEntityModel<T extends Entity> extends EntityModel<T> {
     private final Animator<T> animator;
     private BbModel model;
     private BbModel.Pose pose;
+    private String hidden;
 
     public BbEntityModel(ResourceLocation id, Animator<T> animator) { this.id = id; this.animator = animator; }
 
@@ -25,11 +26,14 @@ public class BbEntityModel<T extends Entity> extends EntityModel<T> {
         return model;
     }
     public BbModel.Pose pose() { model(); return pose; }
+    /** Leaves out that bone and what hangs from it until told otherwise (null). */
+    public void hide(String bone) { hidden = bone; }
 
     @Override public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         BbModel model = model();
         pose.reset();
         animator.animate(entity, model, pose, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        if (hidden != null) pose.scale(model.bone(hidden), 0, 0, 0);
     }
     @Override public void renderToBuffer(PoseStack stack, VertexConsumer vertices, int light, int overlay, int color) {
         model().render(stack, vertices, pose, light, overlay, color);

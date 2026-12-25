@@ -1,0 +1,16 @@
+{
+  "parent": "neoforge:item/default",
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "ucdm:item/usurper_crown"
+    }
+  },
+  "perspectives": {
+    "head": {
+      "parent": "ucdm:item/usurper_crown_worn"
+    }
+  }
+}

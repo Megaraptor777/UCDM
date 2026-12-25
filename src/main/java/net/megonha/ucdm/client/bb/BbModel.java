@@ -230,11 +230,19 @@ public final class BbModel {
         renderBone(bone, stack, vertices, pose, light, overlay, color);
         stack.popPose();
     }
+    /** Draws only that bone, without what hangs from it. */
+    public void renderOnly(PoseStack stack, VertexConsumer vertices, Pose pose, int bone, int light, int overlay, int color) {
+        stack.pushPose();
+        transformTo(stack, pose, bones[bone].parent);
+        renderBone(bone, stack, vertices, pose, light, overlay, color, false);
+        stack.popPose();
+    }
     /** Draws the whole model in the current (ModelPart-style) model space. */
     public void render(PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) {
         for (int root : roots) renderBone(root, stack, vertices, pose, light, overlay, color);
     }
-    private void renderBone(int i, PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) {
+    private void renderBone(int i, PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) { renderBone(i, stack, vertices, pose, light, overlay, color, true); }
+    private void renderBone(int i, PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color, boolean deep) {
         Bone bone = bones[i];
         stack.pushPose();
         transform(i, stack, pose);
@@ -250,7 +258,7 @@ public final class BbModel {
                             .setOverlay(overlay).setLight(light).setNormal(last, q[k + 20], q[k + 21], q[k + 22]);
                 }
             }
-            for (int child : bone.children) renderBone(child, stack, vertices, pose, light, overlay, color);
+            if (deep) for (int child : bone.children) renderBone(child, stack, vertices, pose, light, overlay, color);
         }
         stack.popPose();
     }

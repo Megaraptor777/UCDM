@@ -174,8 +174,12 @@ public final class DryoskelRules {
         if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel server)) return;
         LivingEntity next = event.getNewAboutToBeSetTarget();
         if (isMinion(mob)) {
-            if (next == null) return;
             Entity master = server.getEntity(master(mob));
+            if (next == null) {   // out of its own sight, but its master still hunts it: it does not forget it
+                LivingEntity prey = mob.getTarget();
+                if (prey != null && prey.isAlive() && isMaster(master) && master instanceof Mob boss && boss.isAlive() && boss.getTarget() == prey) event.setCanceled(true);
+                return;
+            }
             if (!isMaster(master) || !(master instanceof Mob boss) || !boss.isAlive() || next != boss.getTarget() || serves(next, boss)) event.setCanceled(true);
             return;
         }

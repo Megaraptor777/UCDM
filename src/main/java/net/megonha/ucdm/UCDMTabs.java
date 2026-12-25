@@ -52,7 +52,7 @@ public final class UCDMTabs {
             boss("zasworder", "rusted_sword", "rust", "rust_gem"),
             boss("mothok", "mothok_heart"),
             boss("lushfiend", "dormant_bloom", "lushfiend_flower"),
-            boss("king_lurker", "king_lurker_crown"),
+            boss("king_lurker", "usurper_crown", "king_lurker_crown"),
             boss("xalthurion", "forbidden_book", "xalthurion_horn"),
             boss("lord_golem", "ideal_core"),
             boss("saurophaganax", "scorching_heart"),

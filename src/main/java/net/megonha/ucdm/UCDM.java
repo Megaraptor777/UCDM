@@ -362,8 +362,13 @@ public class UCDM {
     public static final DeferredItem<Item> DRYOSKEL_TOTEM = ITEMS.register("dryoskel_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
     // ---- King Lurker, the Elder of the lurkers, and his Megahorn soldiers ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.KingLurkerEntity>> KING_LURKER = ENTITIES.register("king_lurker",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.KingLurkerEntity::new, MobCategory.MONSTER).sized(6.5F, 7.2F).eyeHeight(5.8F).fireImmune()
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.KingLurkerEntity::new, MobCategory.MONSTER).sized(4.4F, 6.6F).eyeHeight(5.8F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:king_lurker"));
+    /** His eggs, acid and his heir's crown; and the walls of his Primordial Barrier. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.KingWorkEntity>> KING_WORK = ENTITIES.register("king_work",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.KingWorkEntity>of(net.megonha.ucdm.entity.KingWorkEntity::new, MobCategory.MISC).sized(0.95F, 1.15F).fireImmune().noSummon().clientTrackingRange(10).updateInterval(10).build("ucdm:king_work"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.KingBarrierEntity>> KING_BARRIER = ENTITIES.register("king_barrier",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.KingBarrierEntity>of(net.megonha.ucdm.entity.KingBarrierEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().noSummon().clientTrackingRange(10).updateInterval(20).build("ucdm:king_barrier"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.MegahornEntity>> MEGAHORN = ENTITIES.register("megahorn",
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.MegahornEntity::new, MobCategory.MONSTER).sized(1.2F, 3.5F).eyeHeight(2.95F)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:megahorn"));
@@ -376,6 +381,8 @@ public class UCDM {
             () -> new DeferredSpawnEggItem(MEGAHORN, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<Item> KING_LURKER_CROWN = ITEMS.register("king_lurker_crown",
             () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant(), net.minecraft.ChatFormatting.GOLD));
+    /** A copper copy of his crown: worn at night, monsters bow to it, and he comes to take it back. */
+    public static final DeferredItem<Item> USURPER_CROWN = ITEMS.register("usurper_crown", () -> new net.megonha.ucdm.item.UsurperCrownItem(new Item.Properties().stacksTo(1)));
     // ---- Lord Golem, the Ideal Elder ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.LordGolemEntity>> LORD_GOLEM = ENTITIES.register("lord_golem",
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.LordGolemEntity::new, MobCategory.MONSTER).sized(6.75F, 12.75F).eyeHeight(11.4F).fireImmune()
@@ -785,6 +792,7 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.KingLurkerRules::targetChange);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.KingLurkerRules::afterMobTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.KingLurkerRules::minionTick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.KingLurkerRules::usurperTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.KingLurkerRules::fieldBlock);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.KingLurkerRules::minionHurt);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.KingLurkerRules::projectileImpact);

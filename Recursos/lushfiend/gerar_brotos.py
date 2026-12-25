@@ -105,7 +105,7 @@ for k in range(6):
     a = 60 * k + 12; n = f"raiz{k + 1}"; s, c = np.sin(np.radians(a)), np.cos(np.radians(a)); q = (float(-s * 10), 0.0, float(-c * 10)); osso(n, "raiz", *q)
     for i, (dr, y, h, g, inc) in enumerate(((0, 4.6, 12, 3.4, -10), (-2.4, 14.4, 11, 2.7, -30), (-6.6, 21.4, 8.6, 2, -62))): peca(n, f"r{k + 1}_{i + 1}", (float(-s * (10 + dr)), y, float(-c * (10 + dr))), (g, h, g), "raiz", (-inc, a, 0), 3 if i == 0 else 0)
 # ------------------------------------------------------------ a flor na cabeça de quem ele controla
-osso("broto", None, 0, 0, 0); peca("broto", "b_caule", (0, 2, 0), (1.2, 4.4, 1.2), "caule"); peca("broto", "b_miolo", (0, 4.7, 0), (3.2, 1.6, 3.2), "miolo")
+osso("broto_caule", None, 0, 0, 0); peca("broto_caule", "b_caule", (0, 4, 0), (1.2, 8, 1.2), "caule"); osso("broto", None, 0, 0, 0); peca("broto", "b_miolo", (0, 4.7, 0), (3.2, 1.6, 3.2), "miolo")
 for k in range(8): a = 45 * k; s, c = np.sin(np.radians(a)), np.cos(np.radians(a)); peca("broto", f"b_petala{k + 1}", (float(-s * 4.4), 5 + .08 * (k * 3 % 8), float(-c * 4.4)), (4.6, 7.4, .02), "petala", (-76, a, 0))
 
 

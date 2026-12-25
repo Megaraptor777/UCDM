@@ -66,6 +66,12 @@ public final class ElectroniteEffects {
     }
     /** Where that anchor is this frame, in the renderer's space, or null if its model was not drawn. */
     static Vec3 anchorAt(int entityId, int anchor) { return ANCHORS.get(((long) entityId << 8) | anchor); }
+    /** Where the beam of that anchor ends this frame, in the world, or null if there is none. */
+    static Vec3 beamEnd(int entityId, int anchor, float partial) {
+        for (Arc arc : ARCS) if (arc.payload.casterId() == entityId && arc.payload.anchor() == anchor)
+            return arc.payload.targetId() >= 0 && arc.level.getEntity(arc.payload.targetId()) instanceof LivingEntity target && target.isAlive() ? target.getPosition(partial).add(0, target.getBbHeight() * 0.6, 0) : arc.payload.end();
+        return null;
+    }
     public static void anchor(int entityId, int anchor, Vec3 vertexPosition) { ANCHORS.put(((long) entityId << 8) | anchor, vertexPosition); }
 
     public static void tick(ClientTickEvent.Post event) {
@@ -161,8 +167,15 @@ public final class ElectroniteEffects {
         float open = Math.min(1, age / 5F), left = life - age;
         float flicker = left < 20 ? (0.55F + 0.45F * (float) Math.abs(Math.sin(age * 1.7))) : 1;
         double radius = Math.max(entity.getBbWidth(), entity.getBbHeight()) * 0.62 + 0.4;
+        Vec3 middle = entity.getPosition(partial).add(0, entity.getBbHeight() * 0.5, 0).subtract(camera);
+        if (entity instanceof net.megonha.ucdm.entity.KingLurkerEntity king) {   // the king is much longer than wide: so is his field
+            Vec3 size = net.megonha.ucdm.entity.KingLurkerEntity.FIELD_SIZE; radius = size.z;
+            middle = king.getPosition(partial).add(0, net.megonha.ucdm.entity.KingLurkerEntity.FIELD_HEIGHT, 0).subtract(camera);
+            pose = new Matrix4f(pose).translate((float) middle.x, (float) middle.y, (float) middle.z).rotateY(-net.minecraft.util.Mth.rotLerp(partial, king.yBodyRotO, king.yBodyRot) * net.minecraft.util.Mth.DEG_TO_RAD).scale((float) (size.x / size.z), (float) (size.y / size.z), 1);
+            middle = Vec3.ZERO;
+        }
         radius *= 0.7 + 0.3 * open + 0.015 * Math.sin(age * 0.6);
-        Vec3 center = transform(pose, entity.getPosition(partial).add(0, entity.getBbHeight() * 0.5, 0).subtract(camera));
+        Vec3 center = transform(pose, middle);
         int alpha = (int) (70 * flicker * open);
         sphere(vertices, center, pose, radius, r, g, b, alpha);
         sphere(vertices, center, pose, radius * 0.96, (r + 255) / 2, (g + 255) / 2, (b + 255) / 2, alpha / 3);
@@ -328,14 +341,20 @@ public final class ElectroniteEffects {
         Vec3 axis = end.subtract(start); double length = axis.length();
         Vec3 direction = axis.normalize(), side = SolarBeamGeometry.widthAxis(direction), up = direction.cross(side).normalize();
         float flicker = 0.85F + 0.15F * (float) Math.sin(age * 3.7);
-        tube(vertices, start, end, 0.55 * flicker, 140, 50, 255, 55);
-        tube(vertices, start, end, 0.28, 175, 100, 255, 170);
+        double lips = Math.min(1.7, length * 0.4);   // it widens on its way out between the jaws, so it never cuts through them
+        for (int i = 0; i < 6; i++) {
+            Vec3 a = start.add(direction.scale(lips * i / 6)), b = start.add(direction.scale(lips * (i + 1) / 6)); double w = (i + 1) / 7.0;
+            tube(vertices, a, b, (0.12 + 0.43 * w * w) * flicker, 140, 50, 255, 55); tube(vertices, a, b, 0.12 + 0.16 * w, 175, 100, 255, 170);
+        }
+        Vec3 out = start.add(direction.scale(lips));
+        tube(vertices, out, end, 0.55 * flicker, 140, 50, 255, 55);
+        tube(vertices, out, end, 0.28, 175, 100, 255, 170);
         tube(vertices, start, end, 0.1, 245, 230, 255, 255);
         int segments = Math.max(8, (int) (length * 3));
         Vec3 previous = start;
         for (int i = 1; i <= segments; i++) {
-            double t = i / (double) segments, a = t * length * 2.2 - age * 0.9;
-            Vec3 point = start.add(axis.scale(t)).add(side.scale(Math.cos(a) * 0.42)).add(up.scale(Math.sin(a) * 0.42));
+            double t = i / (double) segments, a = t * length * 2.2 - age * 0.9, wind = 0.42 * Math.min(1, Math.pow(t * length / lips, 2) * 0.9 + 0.1);
+            Vec3 point = start.add(axis.scale(t)).add(side.scale(Math.cos(a) * wind)).add(up.scale(Math.sin(a) * wind));
             tube(vertices, previous, point, 0.05, 215, 170, 255, 200);
             previous = point;
         }
