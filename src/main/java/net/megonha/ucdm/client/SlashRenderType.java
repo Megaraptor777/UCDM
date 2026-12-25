@@ -14,6 +14,15 @@ final class SlashRenderType extends RenderType {
                     .setOutputState(PARTICLES_TARGET)
                     .createCompositeState(false));
 
+    /** A body without its colours: only where its texture has something, in the colour of its vertices. */
+    static RenderType silhouette(net.minecraft.resources.ResourceLocation texture) {
+        return create("ucdm_silhouette", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+                .setShaderState(new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader))
+                .setTextureState(new TextureStateShard(texture, false, false))
+                .setCullState(NO_CULL)
+                .createCompositeState(false));
+    }
+
     private SlashRenderType() {
         super("ucdm_slash", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, false, () -> { }, () -> { });
     }

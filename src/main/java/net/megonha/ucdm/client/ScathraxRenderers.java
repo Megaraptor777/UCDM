@@ -3,21 +3,24 @@ package net.megonha.ucdm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.megonha.ucdm.client.bb.BbEntityModel;
+import net.megonha.ucdm.client.bb.BbModel;
 import net.megonha.ucdm.entity.BloodPoolEntity;
 import net.megonha.ucdm.entity.BloodSpearEntity;
 import net.megonha.ucdm.entity.BloodSpikeEntity;
 import net.megonha.ucdm.entity.BloodTentacleEntity;
+import net.megonha.ucdm.entity.BossDeath;
 import net.megonha.ucdm.entity.ScathraxEntity;
 import net.megonha.ucdm.network.ElectroniteArcPayload;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -27,38 +30,79 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Scathrax at 1.5x with its glowing eyes, crystals and cape eyes, and the black-blood shapes it conjures, all drawn as
- * translucent geometry: pools spreading over floors, walls and ceilings, spikes erupting from them, spears with a
- * dripping trail, and writhing tentacles.
+ * Scathrax, with the animations of his own model (Recursos/scathrax/exportar_modelo.py), his glowing eyes, the heart that burns
+ * between his open ribs and the blood all over him that burns in his frenzy; and the black-blood shapes he conjures, all drawn
+ * as translucent geometry: pools spreading over floors, walls and ceilings, spikes erupting from them, spears with a dripping
+ * trail, and writhing tentacles.
  */
 public final class ScathraxRenderers {
     private ScathraxRenderers() { }
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/scathrax.png");
-    private static final RenderType GLOW = RenderType.eyes(ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/scathrax_glow.png"));
+    private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
+    private static final ResourceLocation TEXTURE = texture("scathrax");
+    private static final RenderType GLOW = RenderType.eyes(texture("scathrax_glow")), HEART = RenderType.eyes(texture("scathrax_heart")), FURY = RenderType.eyes(texture("scathrax_fury"));
+    private static int shade(float level) { int v = (int) (255 * Mth.clamp(level, 0, 1)); return 0xFF000000 | v << 16 | v << 8 | v; }
 
-    public static class Boss extends MobRenderer<ScathraxEntity, ScathraxModel> {
+    public static class Boss extends MobRenderer<ScathraxEntity, BbEntityModel<ScathraxEntity>> {
         public Boss(EntityRendererProvider.Context context) {
-            super(context, new ScathraxModel(context.bakeLayer(ScathraxModel.LAYER_LOCATION)), 1.3F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return GLOW; } });
-            addLayer(new AnchorLayer(this));
+            super(context, new BbEntityModel<>(ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/scathrax.json"), Boss::animate), 1.2F);
+            addLayer(new RenderLayer<>(this) {
+                @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, ScathraxEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
+                    BbModel model = getParentModel().model(); BbModel.Pose posed = getParentModel().pose();
+                    float life = entity.isDeadOrDying() ? 1 - BossDeath.progress(entity, partial) : 0.85F + 0.15F * Mth.sin(age * 0.2F), fury = entity.fury(partial) * life;
+                    model.render(pose, buffers.getBuffer(GLOW), posed, model.bone("cabeca"), 0xF00000, OverlayTexture.NO_OVERLAY, shade(life));
+                    float bare = bare(entity, partial) * life;
+                    if (bare > 0.02F) model.render(pose, buffers.getBuffer(HEART), posed, model.bone("coracao"), 0xF00000, OverlayTexture.NO_OVERLAY, shade(bare * (0.7F + 0.3F * Math.max(0, Mth.sin(age * 0.52F)))));
+                    if (fury > 0.02F) model.render(pose, buffers.getBuffer(FURY), posed, 0xF00000, OverlayTexture.NO_OVERLAY, shade(fury * (0.55F + 0.3F * Math.max(0, Mth.sin(age * 0.5F)))));
+                    for (boolean right : new boolean[]{true, false}) {   // where the palms are on this frame, so the jets leave exactly from them
+                        pose.pushPose(); model.transformTo(pose, posed, model.bone(right ? "mao_d" : "mao_e"), right ? 21 : -21, 37.6F, -3.6F); record(pose, entity.getId(), right ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND); pose.popPose();
+                    }
+                    pose.pushPose(); model.transformTo(pose, posed, model.bone("coracao")); record(pose, entity.getId(), ElectroniteArcPayload.CHEST); pose.popPose();
+                }
+            });
         }
-        @Override protected void scale(ScathraxEntity entity, PoseStack pose, float partialTick) { pose.scale(1.5F, 1.5F, 1.5F); }
-        @Override public ResourceLocation getTextureLocation(ScathraxEntity entity) { return TEXTURE; }
-    }
-    /** Records where the palms and the chest crystal are this frame, so the blood jets leave exactly from the hands. */
-    static class AnchorLayer extends RenderLayer<ScathraxEntity, ScathraxModel> {
-        AnchorLayer(RenderLayerParent<ScathraxEntity, ScathraxModel> parent) { super(parent); }
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, ScathraxEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
-            for (boolean right : new boolean[]{true, false}) {
-                pose.pushPose(); getParentModel().translateToPalm(pose, right);
-                record(pose, entity.getId(), right ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND); pose.popPose();
-            }
-            pose.pushPose(); getParentModel().translateToChest(pose); record(pose, entity.getId(), ElectroniteArcPayload.CHEST); pose.popPose();
+        /** How bright the heart is: as his ribs open and close over it. */
+        private static float bare(ScathraxEntity entity, float partial) {
+            if (!entity.heartBare()) return 0;
+            return Mth.clamp((entity.castTicks() + partial - 6) / 8, 0, 1);
         }
         private static void record(PoseStack pose, int id, int anchor) {
-            Vector3f point = new Vector3f(); pose.last().pose().transformPosition(point);
+            Vector3f point = pose.last().pose().transformPosition(new Vector3f());
             ElectroniteEffects.anchor(id, anchor, new Vec3(point.x, point.y, point.z));
         }
+        static void animate(ScathraxEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
+            float partial = age - entity.tickCount;
+            if (entity.isDeadOrDying()) { model.apply(pose, "death", BossDeath.progress(entity, partial) * model.length("death"), 1); return; }
+            String acting = entity.acting();
+            if (acting != null) model.apply(pose, acting, (entity.actingTicks() + partial) / 20F, 1);
+            float calm = 1 - entity.acting(partial), air = entity.falling(partial) * calm, move = entity.pace(partial);
+            float landing = (age - entity.landStarted) / 20F + 0.1F, landed = landing < model.length("land") ? calm * (1 - air) * (1 - move * Mth.clamp((landing - 0.55F) / 0.35F, 0, 1)) : 0;
+            if (air > 0) model.apply(pose, "fall", age / 20F, air);
+            if (landed > 0) model.apply(pose, "land", landing, landed);
+            float ground = calm * (1 - air) * (1 - landed);
+            move *= ground;
+            float gait = entity.gait(partial), stride = entity.stride(partial);   // the feet are where the distance he has covered puts them
+            model.apply(pose, "walk", stride * model.length("walk"), move * (1 - gait));
+            model.apply(pose, "run", stride * model.length("run"), move * gait);
+            model.apply(pose, "idle", age / 20F, ground - move * 0.75F);
+            if (entity.hurtTime > 0) {   // he flinches
+                float flinch = Mth.sin((entity.hurtTime - partial) / 10F * Mth.PI) * 0.08F;
+                pose.rotate(model.bone("peito"), -flinch, 0, 0); pose.rotate(model.bone("cabeca"), -flinch, flinch * 0.7F, 0);
+            }
+            float yaw = Mth.clamp(headYaw, -70, 70) * Mth.DEG_TO_RAD * calm, pitch = Mth.clamp(headPitch, -40, 40) * Mth.DEG_TO_RAD * calm;
+            pose.rotate(model.bone("pescoco"), pitch * 0.4F, yaw * 0.45F, 0); pose.rotate(model.bone("cabeca"), pitch * 0.5F, yaw * 0.55F, 0);
+        }
+        @Override public ResourceLocation getTextureLocation(ScathraxEntity entity) { return TEXTURE; }
+        @Override protected float getFlipDegrees(ScathraxEntity entity) { return 0; }
+        @Override public void render(ScathraxEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+            if (entity.submerged()) return;
+            int cast = entity.cast(), t = entity.castTicks(); boolean dive = cast == ScathraxEntity.PORTAL_DIVE;
+            if (cast == ScathraxEntity.PORTAL || cast == ScathraxEntity.PORTAL_OUT && t < 20 || cast == ScathraxEntity.ARRIVE && t < 66 || dive && t < 18) {   // nothing of him is seen past the pool he goes through
+                float mouth = entity.mouth() - (float) entity.getPosition(partial).y + pose.last().pose().m31();
+                buffers = dive ? new ScathraxBlood.Between(buffers, -10000, mouth + 0.04F) : new ScathraxBlood.Between(buffers, mouth - 0.12F, 10000);
+            }
+            super.render(entity, yaw, partial, pose, buffers, light);
+        }
+        @Override public boolean shouldRender(ScathraxEntity entity, Frustum frustum, double x, double y, double z) { return frustum.isVisible(entity.getBoundingBox().inflate(5, 3, 5)) || super.shouldRender(entity, frustum, x, y, z); }
     }
 
     // --- Shared geometry helpers ---
@@ -188,7 +232,7 @@ public final class ScathraxRenderers {
     public static class Spear extends EntityRenderer<BloodSpearEntity> {
         public Spear(EntityRendererProvider.Context context) { super(context); }
         @Override public void render(BloodSpearEntity spear, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-            float scale = spear.isGreat() ? 2.4F : 1;
+            float scale = spear.isGreat() ? 2.4F : spear.state() == BloodSpearEntity.STAGED ? Mth.clamp((spear.tickCount + partial) / 9F, 0.05F, 1) : 1;
             Vec3 here = spear.getPosition(partial);
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE);
             if (!spear.trail.isEmpty()) {   // a dripping trail of black blood behind thrown spears
@@ -218,22 +262,9 @@ public final class ScathraxRenderers {
         private static final int SEGMENTS = 18;
         public Tentacle(EntityRendererProvider.Context context) { super(context); }
         @Override public void render(BloodTentacleEntity tentacle, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-            float t = tentacle.tickCount + partial, life = tentacle.lifetime();
-            Vec3 here = tentacle.getPosition(partial), normal = Vec3.atLowerCornerOf(tentacle.normal().getNormal());
-            Entity target = tentacle.tipTarget();
-            Vec3 reach = target == null ? normal.scale(3).add(Mth.sin(t * 0.2F) * 1.2, 0, Mth.cos(t * 0.17F) * 1.2)
-                    : target.getPosition(partial).add(0, target.getBbHeight() * 0.5, 0).subtract(here);
-            float extension = Math.min(Math.min(1, t / BloodTentacleEntity.LATCH), Math.max(0, (life - t) / 8));
-            Vec3 tip = reach.scale(extension);
-            Vec3 control = normal.scale(Math.max(2, tip.length() * 0.6)).add(Mth.sin(t * 0.3F) * 0.6, 0, Mth.cos(t * 0.27F) * 0.6);
-            Vec3[] path = new Vec3[SEGMENTS + 1];
-            Vec3[] axes = basis(normal);
-            for (int s = 0; s <= SEGMENTS; s++) {
-                float u = s / (float) SEGMENTS;
-                Vec3 point = control.scale(2 * u * (1 - u)).add(tip.scale(u * u));
-                double writhe = Math.sin(u * 10 - t * 0.5) * 0.15 * Math.sin(Math.PI * u);   // a slow writhing wave along it
-                path[s] = point.add(axes[0].scale(writhe)).add(axes[1].scale(Math.cos(u * 8 - t * 0.4) * 0.1 * Math.sin(Math.PI * u)));
-            }
+            float t = tentacle.tickCount + partial;
+            Entity target = tentacle.tipTarget(); float extension = tentacle.extension(t);
+            Vec3[] path = tentacle.curve(SEGMENTS, t, partial);
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE); Matrix4f matrix = pose.last().pose();
             float lit = brightness(light);
             tube(vertices, matrix, path, 0.42, 0.08, lit, 4);

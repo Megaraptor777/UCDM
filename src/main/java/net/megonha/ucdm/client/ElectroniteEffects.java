@@ -35,11 +35,17 @@ public final class ElectroniteEffects {
     private static final Map<Long, Vec3> ANCHORS = new HashMap<>();
     /** Made In Sauron's breath: where it was sent on each of the last ticks (as far as it could go), newest first, per caster. */
     private static final Map<Integer, java.util.ArrayDeque<Vec3>> JETS = new HashMap<>();
+    /** Where each of Scathrax's jets ended a tick ago, so it sweeps after its prey instead of jumping. */
+    private static final Map<Long, Vec3> SWEEPS = new HashMap<>();
     private ElectroniteEffects() { }
 
     public static void receive(ElectroniteArcPayload payload) {
         var level = Minecraft.getInstance().level; if (level == null) return;
         if (ARCS.size() > 256) ARCS.remove(0);
+        if (payload.kind() == ElectroniteArcPayload.BLOOD_JET) {
+            long key = ((long) payload.casterId() << 8) | payload.anchor(); SWEEPS.remove(key);
+            for (Arc arc : ARCS) if (arc.payload.kind() == ElectroniteArcPayload.BLOOD_JET && arc.payload.casterId() == payload.casterId() && arc.payload.anchor() == payload.anchor()) SWEEPS.put(key, arc.payload.end());
+        }
         // A laser segment is refreshed every tick: keep only the newest per caster.
         if (payload.kind() == ElectroniteArcPayload.LASER || payload.kind() == ElectroniteArcPayload.BLOOD_JET
                 || payload.kind() == ElectroniteArcPayload.POISON_JET || payload.kind() == ElectroniteArcPayload.VINE_ROPE
@@ -78,6 +84,7 @@ public final class ElectroniteEffects {
         var level = Minecraft.getInstance().level;
         ARCS.removeIf(arc -> arc.level != level || level.getGameTime() - arc.started >= arc.payload.ticks());
         JETS.keySet().removeIf(id -> ARCS.stream().noneMatch(arc -> arc.payload.kind() == ElectroniteArcPayload.SAURON_JET && arc.payload.casterId() == id));
+        if (ARCS.isEmpty()) SWEEPS.clear();
         PULSES.removeIf(pulse -> pulse.level != level || level.getGameTime() - pulse.started >= pulse.payload.ticks());
         FIELDS.removeIf(field -> field.level != level || level.getGameTime() - field.started >= field.payload.ticks()
                 || !(level.getEntity(field.payload.entityId()) instanceof LivingEntity entity) || !entity.isAlive());
@@ -100,6 +107,8 @@ public final class ElectroniteEffects {
             Vec3 endWorld = payload.end();
             if (payload.targetId() >= 0 && minecraft.level.getEntity(payload.targetId()) instanceof LivingEntity target && target.isAlive())
                 endWorld = target.getPosition(partial).add(0, target.getBbHeight() * 0.6, 0);
+            if (payload.kind() == ElectroniteArcPayload.BLOOD_JET && SWEEPS.get(((long) payload.casterId() << 8) | payload.anchor()) instanceof Vec3 before && before.distanceToSqr(endWorld) < 64)
+                endWorld = before.lerp(endWorld, Math.min(1, time - arc.started + partial));
             Vec3 end = transform(pose, endWorld.subtract(camera));
             if (start.distanceToSqr(end) < 0.0001) continue;
             float age = time - arc.started + partial, fade = Math.max(0, Math.min(1, (payload.ticks() - age) / Math.max(1, payload.ticks() * 0.5F)));

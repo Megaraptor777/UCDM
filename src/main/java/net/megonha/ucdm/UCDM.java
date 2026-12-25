@@ -334,8 +334,11 @@ public class UCDM {
     public static final DeferredItem<Item> ELECTRONITE_CPU = ITEMS.register("electronite_cpu",
             () -> net.megonha.ucdm.tech.ProcessorItem.create(net.megonha.ucdm.tech.ProcessorTier.ELECTRONITE, new Item.Properties().fireResistant()));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.ScathraxEntity>> SCATHRAX = ENTITIES.register("scathrax",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.ScathraxEntity::new, MobCategory.MONSTER).sized(2.6F, 6.0F).fireImmune()
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.ScathraxEntity::new, MobCategory.MONSTER).sized(2.6F, 6.0F).eyeHeight(5.3F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:scathrax"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodHuskEntity>> BLOOD_HUSK = ENTITIES.register("blood_husk",
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.BloodHuskEntity::new, MobCategory.MONSTER).sized(0.6F, 1.8F).fireImmune().noSummon()
+                    .clientTrackingRange(10).updateInterval(2).build("ucdm:blood_husk"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodPoolEntity>> BLOOD_POOL = ENTITIES.register("blood_pool",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.BloodPoolEntity>of(net.megonha.ucdm.entity.BloodPoolEntity::new, MobCategory.MISC).sized(1.0F, 0.1F).fireImmune()
                     .clientTrackingRange(16).updateInterval(2).build("ucdm:blood_pool"));
@@ -940,6 +943,7 @@ public class UCDM {
         event.put(LUSHFIEND.get(), net.megonha.ucdm.entity.LushfiendEntity.createAttributes().build());
         event.put(ELECTRONITE.get(), net.megonha.ucdm.entity.ElectroniteEntity.createAttributes().build());
         event.put(SCATHRAX.get(), net.megonha.ucdm.entity.ScathraxEntity.createAttributes().build());
+        event.put(BLOOD_HUSK.get(), net.megonha.ucdm.entity.BloodHuskEntity.createAttributes().build());
         event.put(NEXUS_DRAKE.get(), net.megonha.ucdm.entity.NexusDrakeEntity.createAttributes().build());
         event.put(NEXUS_DRONE.get(), net.megonha.ucdm.entity.NexusDroneEntity.createAttributes().build());
         event.put(DRYOSKEL.get(), net.megonha.ucdm.entity.DryoskelEntity.createAttributes().build());

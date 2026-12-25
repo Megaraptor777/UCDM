@@ -69,7 +69,8 @@ import java.util.UUID;
  * leaves a pool of blood; using it again on the pool draws a pentagram in it. Nine pentagrams in a 3x3 join into one
  * great pentagram. With a lit black candle two blocks north, south, east and west of its middle, an animal or a player
  * killed on it is a sacrifice: whoever killed it is asked, and "yes" turns the pentagram black, melts it into a pool of
- * black blood and, a few seconds later, Scathrax climbs out of it.
+ * black blood that climbs the candles and lights them again and, a few seconds later, Scathrax rises out of it wrapped in
+ * his wings, opens them and blows the candles out.
  */
 public final class BloodPentagram {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(UCDM.MODID);
@@ -82,6 +83,8 @@ public final class BloodPentagram {
     static final String PENDING = "UcdmScathraxChallengeUntil", DIMENSION = "UcdmScathraxChallengeDimension", ALTAR = "UcdmScathraxChallengeAltar";
     /** Ticks from "yes" until the black pentagram melts, and until Scathrax starts rising out of the pool. */
     public static final int BLACKEN_TICKS = 40, RISE_TICKS = 80, POOL_TICKS = RISE_TICKS + 60 + 80;
+    /** The blood runs to the candles, climbs them until it lights them again, and burns there until Scathrax opens his wings. */
+    private static final int RUN_TICKS = 12, CLIMB_TICKS = 44, LIGHT_TICKS = 68, WINGS_TICKS = RISE_TICKS + 72;
     private static final DustParticleOptions BLOOD = new DustParticleOptions(new Vector3f(0.6F, 0.02F, 0.05F), 1.2F);
     private static final DustParticleOptions BLACK_BLOOD = new DustParticleOptions(new Vector3f(0.1F, 0.0F, 0.02F), 1.6F);
 
@@ -275,11 +278,38 @@ public final class BloodPentagram {
         return true;
     }
 
+    private static void feedCandles(ServerLevel level, BlockPos center, int t) {
+        if (t < RUN_TICKS || t > WINGS_TICKS) return;
+        boolean lit = false;
+        for (int[] o : CANDLES) {
+            BlockPos pos = center.offset(o[0], 0, o[1]); BlockState state = level.getBlockState(pos);
+            if (!state.is(Blocks.BLACK_CANDLE)) continue;
+            double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
+            if (t < CLIMB_TICKS) {   // a thread of blood runs along the ground to its foot
+                double u = (t - RUN_TICKS) / (double) (CLIMB_TICKS - RUN_TICKS);
+                for (int i = 0; i < 3; i++) { double k = 0.5 + 0.5 * Math.max(0, u - i * 0.06); level.sendParticles(BLOOD, center.getX() + 0.5 + o[0] * k, y + 0.06, center.getZ() + 0.5 + o[1] * k, 1, 0.03, 0, 0.03, 0); }
+            } else if (t < LIGHT_TICKS) {   // and winds its way up
+                double u = (t - CLIMB_TICKS) / (double) (LIGHT_TICKS - CLIMB_TICKS);
+                for (int i = 0; i < 4; i++) { double a = t * 0.7 + i * Math.PI / 2; level.sendParticles(BLOOD, x + Math.cos(a) * 0.14, y + 0.45 * u, z + Math.sin(a) * 0.14, 1, 0, 0, 0, 0); }
+            } else if (t == LIGHT_TICKS) { level.setBlock(pos, state.setValue(CandleBlock.LIT, true), 3); lit = true; level.sendParticles(BLOOD, x, y + 0.7, z, 14, 0.06, 0.15, 0.06, 0); }
+            else if (t < WINGS_TICKS && t % 2 == 0) {   // it burns red, and what burns is drawn into the pool
+                Vec3 in = Vec3.atBottomCenterOf(center).subtract(x, y, z).scale(0.07);
+                level.sendParticles(BLOOD, x, y + 0.75, z, 1, 0.03, 0.08, 0.03, 0); level.sendParticles(BLACK_BLOOD, x, y + 0.8, z, 0, in.x, 0.05, in.z, 1);
+            }
+        }
+        if (lit) { level.playSound(null, center, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.5F, 0.5F); level.playSound(null, center, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 3, 0.7F); }
+        if (t == WINGS_TICKS) {   // the wings blow them all out at once
+            snuffCandles(level, center); Vec3 c = Vec3.atBottomCenterOf(center);
+            for (int i = 0; i < 24; i++) { double a = Math.PI * i / 12; level.sendParticles(ParticleTypes.CLOUD, c.x + Math.cos(a), c.y + 0.4, c.z + Math.sin(a), 0, Math.cos(a), 0.05, Math.sin(a), 0.6); }
+        }
+    }
+
     public static void tick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || RISING.isEmpty()) return;
         RISING.removeIf(rising -> {
             if (rising.dimension() != level.dimension()) return false;
             int t = ++rising.ticks()[0]; BlockPos center = rising.center(); Vec3 c = Vec3.atBottomCenterOf(center);
+            feedCandles(level, center, t);
             if (t < BLACKEN_TICKS) {
                 level.sendParticles(BLACK_BLOOD, c.x, c.y + 0.15, c.z, 6, 1.3, 0.05, 1.3, 0);
                 if (t % 10 == 0) level.playSound(null, center, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2, 0.5F);
@@ -316,9 +346,9 @@ public final class BloodPentagram {
         float yaw = player == null ? 0 : (float) Math.toDegrees(Math.atan2(player.getZ() - c.z, player.getX() - c.x)) - 90;
         boss.moveTo(c.x, c.y, c.z, yaw, 0);
         boss.finalizeSpawn(level, level.getCurrentDifficultyAt(center), net.minecraft.world.entity.MobSpawnType.EVENT, null);
-        level.addFreshEntity(boss);
         LivingEntity target = player != null && player.isAlive() ? player : level.getNearestPlayer(c.x, c.y, c.z, 64, false);
-        if (target != null) boss.beginEmergence(target);
+        if (target != null) boss.beginEmergence(target);   // already under the pool when the first player sees him
+        level.addFreshEntity(boss);
         level.playSound(null, center, UCDM.SCATHRAX_SUMMON.get(), SoundSource.HOSTILE, 3, 1);
         level.playSound(null, center, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 4, 0.6F);
         for (ServerPlayer near : level.getPlayers(p -> p.distanceToSqr(c) < 64 * 64)) {

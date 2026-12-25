@@ -285,8 +285,9 @@ tasks.named('processResources').configure {
         include 'floral_bomb.png', 'floral_bomb_glow.png'
         into 'assets/ucdm/textures/entity'
     }
-    from('Recursos') {
-        include 'scathrax.png', 'scathrax_glow.png'
+    // Scathrax: his skin, his eyes, his heart and the blood that burns in his frenzy (Recursos/scathrax/exportar_modelo.py).
+    from('Recursos/scathrax') {
+        include 'scathrax.png', 'scathrax_glow.png', 'scathrax_heart.png', 'scathrax_fury.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {

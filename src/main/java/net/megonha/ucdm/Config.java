@@ -49,8 +49,9 @@ public final class Config {
                     "grenade_power", 2.5, "tnt_power", 4, "bomb_power", 5, "missile_power", 6},
             "solar_panels", "beam_absorption", "overload");
     public static final BossSettings SCATHRAX = boss("scathrax", 1100, 85, 10, 6,
-            new Object[]{"blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250, "tentacle_grab", 7, "pool_absorption", 30},
-            "black_blood_absorption", "contamination");
+            new Object[]{"blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250, "tentacle_grab", 7, "pool_absorption", 30,
+                    "glide", 80, "drain", 12, "drain_break", 60, "cocoon_return", 200, "frenzy_heal", 15, "heart_break", 60, "tentacle_health", 20},
+            "black_blood_absorption", "contamination", "husks", "blood_scent", "thirst_frenzy", "evasion");
     public static final BossSettings NEXUS_DRAKE = boss("nexus_drake", 3600, 360, 30, 25,
             new Object[]{"light_step", 60, "turret", 5, "hammer", 240, "saw", 15, "scythe", 80, "tail_slam", 300, "laser", 25,
                     "drone_gun", 2, "drone_beam", 4, "drone_self_destruct", 45, "reflect_fraction", 0.5},

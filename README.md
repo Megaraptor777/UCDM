@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.66.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.67.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.66.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.66.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.67.0**) e uma atualização
+Versão atual: **0.67.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.67.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.68.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -1838,6 +1838,8 @@ fumaça.
 
 ## Scathrax — Demônio do Sangue Negro (versão 0.0.51)
 
+> Refeito na versão 0.67.0: veja "Scathrax refeito". O que está abaixo é histórico.
+
 Um vampiro negro, alto e esguio, criado para o mod a partir da arte de referência (modelo,
 textura e animações gerados juntos, sem z-fighting nem tamanhos fracionários):
 
@@ -2223,6 +2225,65 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Scathrax refeito — versão 0.67.0
+
+Modelo, textura, animações e luta novos, feitos a partir da imagem de referência. Os antigos não são mais usados. Ele tem **7,5 blocos de
+altura** até a ponta da galhada, e as asas ficam **fechadas como uma capa**: só se abrem em algumas habilidades. Vida (1100) e dano (85)
+não mudaram, e nenhuma habilidade foi removida.
+
+### Invocação: Pentagrama de Sangue
+
+O ritual é o mesmo. A chegada mudou: o sangue corre até as quatro velas pretas, sobe por elas e as acende de novo. Scathrax emerge da poça
+embrulhado nas asas, abre-as e o vento apaga as velas.
+
+### Golpes e corpo
+
+- **Golpes no compasso da animação:** garra direita, garra esquerda, as duas juntas, bicada e uma batida de asas em quem está atrás.
+- **Coração Exposto:** nas grandes habilidades as costelas se abrem. Acertar o coração causa o **dobro do dano**, e 60 de dano nele
+  interrompem a habilidade e o atordoam.
+- **Contaminação:** entrar na **água** lava o sangue negro e devolve a sua cura.
+- **Faro de Sangue:** quem está com menos da metade da vida ouve o próprio coração, e ele o encontra até através das paredes.
+
+### Habilidades
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| Espetos | A poça borbulha meio segundo e o espeto sai (90) | Saia de cima da poça |
+| Jato | Dois jatos saem das palmas e seguem você com atraso (10 por tick, uma vez só mesmo com os dois) | Corra de lado |
+| Portal | Embrulha-se nas asas e afunda; a poça de saída borbulha antes. De cima, ele cai de cabeça, crava as garras no chão e cai de pé | Afaste-se da poça que borbulha |
+| Cortes | Cada corte (75) sai da garra que fez o movimento | Saia da linha da garra |
+| Lanças | Nascem entre os chifres (50). As que erram ficam no chão e ele as puxa de volta | Não fique entre ele e as lanças |
+| Lança gigante | As lanças se fundem numa só, que persegue (250) | Um golpe na hora certa a despedaça |
+| Tentáculos | Prendem por 3 s | Corte-os (20 de vida); um amigo também pode |
+| Rasante | Abre as asas, salta e plana rasgando com as garras (80) | Saia da frente |
+| Chuva Negra | 12 s de sangue negro contaminam quem está a céu aberto | Fique sob um teto |
+| Exangues | As poças das vítimas se levantam como silhuetas vermelho-escuras de quem morreu, até 4 | Mate-os; cada um é uma poça a menos para ele beber |
+| Dreno | Agarra, crava o bico e bebe a sua vida (12 a cada meio segundo) | 60 de dano fazem ele soltar |
+| Casulo | Fecha as asas, absorve os golpes e devolve tudo em espetos | Pare de bater |
+| Frenesi de Sede | Abaixo de 30% da vida: mais rápido, e se cura a cada golpe | Se ele passar 5 s sem acertar, perde vida |
+
+### Lutar recuado
+
+Contra quem tem mais vida, mais dano ou já o feriu demais, ele agora:
+
+- **aprende** o alcance, a velocidade e o tipo de ataque de cada oponente e fica fora desse alcance;
+- **simula a perseguição** antes de escolher para onde correr, e evita cantos (que agora percebe antes de entrar neles), água, abismos e passar perto do inimigo;
+- **salta para trás** numa investida e **para o lado** de um projétil;
+- **não começa uma habilidade que não terá tempo de terminar** e larga pela metade a que ficou perigosa;
+- procura cobertura contra arqueiros, foge pelo portal antes do golpe quando está encurralado e mantém os Exangues entre ele e o inimigo;
+- só chega perto quando a presa está presa, ocupada ou morrendo.
+
+Os valores novos ficam em `scathrax` na configuração: `glide`, `drain`, `drain_break`, `cocoon_return`, `frenzy_heal`, `heart_break` e
+`tentacle_health`, e os passivos `husks`, `blood_scent`, `thirst_frenzy` e `evasion`. As poças e lanças do Sageki não mudaram.
+
+Parte dos sons é do Minecraft com outro tom (asas, batimentos, trovão, mel).
+
+### Arquivos
+
+`Recursos/scathrax`: `modelo.py`, `pintura.py` e `animacoes.py` descrevem o Scathrax; `construir_modelo.py` o monta no Blockbench;
+`exportar_modelo.py` gera o que o jogo lê; `gerar_extras.py`, o ovo gerador, a barra e o rabisco do Bestiário. O modelo antigo está em
+`antigo/`.
 
 ## King Lurker refeito — versão 0.66.0
 
