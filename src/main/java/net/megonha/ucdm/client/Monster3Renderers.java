@@ -63,10 +63,10 @@ public final class Monster3Renderers {
     }
 
     public static class Mm extends MobRenderer<MmEntity, MmModel> {
-        private static final ResourceLocation TEXTURE = texture("mm");
+        private static final ResourceLocation TEXTURE = texture("mm"), ASLEEP = texture("mm_asleep");
         public Mm(EntityRendererProvider.Context context) { super(context, new MmModel(context.bakeLayer(MmModel.LAYER_LOCATION)), 1.4F); }
         @Override protected void scale(MmEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
-        @Override public ResourceLocation getTextureLocation(MmEntity entity) { return TEXTURE; }
+        @Override public ResourceLocation getTextureLocation(MmEntity entity) { return entity.sleepBlend > 0.4F ? ASLEEP : TEXTURE; }   // its eyes shut as it sits down
     }
 
     public static class Bananosaurus extends MobRenderer<BananosaurusEntity, BananosaurusModel> {

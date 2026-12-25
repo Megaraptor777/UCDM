@@ -116,6 +116,12 @@ public final class BbModel {
     public Animation animation(String name) { return animations.get(name); }
     public float length(String name) { Animation a = animations.get(name); return a == null ? 0 : a.length; }
     public int size() { return bones.length; }
+    /** Weights for {@link #apply(Pose, String, float, float[])}: {@code on} for that bone and all that hangs from it, {@code off} for the rest. */
+    public float[] limb(String name, float on, float off) {
+        int limb = bone(name); float[] out = new float[bones.length];
+        for (int i = 0; i < out.length; i++) { int b = i; while (b >= 0 && b != limb) b = bones[b].parent; out[i] = b == limb && limb >= 0 ? on : off; }
+        return out;
+    }
     public Pose newPose() { return new Pose(bones.length); }
 
     /** Animated offsets of every bone, summed from any number of animations; rotations in radians, positions in pixels. */

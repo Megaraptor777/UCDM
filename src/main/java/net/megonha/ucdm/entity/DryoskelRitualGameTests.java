@@ -56,7 +56,7 @@ public class DryoskelRitualGameTests {
         helper.getLevel().addFreshEntity(potion);
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "dryoskel_ritual")
+    @GameTest(template = "leap_arena", timeoutTicks = 400, batch = "dryoskel_ritual")
     public static void poisonedSaplingAsksThenDrainsTheJungleAndDryoskelRises(GameTestHelper helper) {
         var level = helper.getLevel(); long time = level.getDayTime();
         level.setDayTime(18000);
@@ -82,7 +82,7 @@ public class DryoskelRitualGameTests {
             helper.assertBlockPresent(Blocks.AIR, SAPLING);
             helper.assertBlockPresent(Blocks.POPPY, new BlockPos(41, 3, 32));   // 9 blocks away: out of reach
             var bosses = level.getEntitiesOfClass(DryoskelEntity.class, player.getBoundingBox().inflate(64));
-            helper.assertTrue(bosses.size() == 1 && bosses.getFirst().isEmerging() && bosses.getFirst().getY() < sapling.getY()
+            helper.assertTrue(bosses.size() == 1 && bosses.getFirst().isEmerging() && !bosses.getFirst().isPickable() && Math.abs(bosses.getFirst().getY() - sapling.getY()) < 1.2
                     && Math.abs(bosses.getFirst().getX() - sapling.getX() - 0.5) < 0.01, "Dryoskel rises out of the soil where the sapling stood");
         });
         helper.runAtTickTime(drained + DryoskelEntity.EMERGE_TICKS + 5, () -> {

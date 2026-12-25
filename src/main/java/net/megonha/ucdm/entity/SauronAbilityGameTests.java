@@ -149,7 +149,7 @@ public class SauronAbilityGameTests {
         boss.setNoAi(false); boss.setNoGravity(false);
         boss.getPersistentData().putUUID("UcdmRevealedAggressor", pig.getUUID());
         boss.setPersistenceRequired();
-        helper.runAfterDelay(3, () -> { boss.setTarget(pig); boss.begin(4, 200); });
+        helper.runAfterDelay(3, () -> { java.util.Arrays.fill(boss.cooldowns, 10000); boss.setTarget(pig); boss.begin(4, 200); });   // nothing but his jaws, horns and claws after the pull
         helper.runAfterDelay(36, () -> helper.assertTrue(pig.getHealth() == 1000 && pig.distanceTo(boss) > 20, "It sucks in first"));
         int[] swapped = {0, 0};
         helper.onEachTick(() -> { if (swapped[1] != 0 && boss.attack() != 0 && boss.attack() != swapped[1]) swapped[0]++; swapped[1] = boss.attack(); });

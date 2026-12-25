@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GTG",
+    "T T",
+    "GTG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "T": {
+      "item": "ucdm:kazuo_tendon"
+    }
+  },
+  "result": {
+    "id": "ucdm:jungle_king_bracelet",
+    "count": 1
+  }
+}

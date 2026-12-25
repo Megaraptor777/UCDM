@@ -4,6 +4,9 @@ import net.megonha.ucdm.UCDM;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -11,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
@@ -25,7 +29,31 @@ public final class Paralysis {
 
     public static void apply(LivingEntity victim, int ticks) { apply(victim, ticks, false); }
     /** Sonic paralysis (Aerocolossus's scream) is the same stillness, shown by stunned stars instead of sparks. */
-    public static void apply(LivingEntity victim, int ticks, boolean sonic) {
+    public static void apply(LivingEntity victim, int ticks, boolean sonic) { hold(victim, shortened(victim, ticks), sonic); }
+
+    /** The Jungle King's Bracelet, anywhere in the inventory: every paralysis lasts half as long. */
+    public static boolean braced(LivingEntity victim) {
+        return victim instanceof Player player && player.getInventory().contains(stack -> stack.is(MonsterUpdate4.JUNGLE_KING_BRACELET.get()));
+    }
+    private static int shortened(LivingEntity victim, int ticks) {
+        if (ticks < 2 || !braced(victim)) return ticks;
+        if (victim.level() instanceof ServerLevel level && !paralyzed(victim)) {
+            level.sendParticles(ParticleTypes.CRIMSON_SPORE, victim.getX(), victim.getY(0.6), victim.getZ(), 24, 0.5, 0.6, 0.5, 0.05);
+            level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.LEASH_KNOT_BREAK, SoundSource.PLAYERS, 1.2F, 0.6F);
+        }
+        return (ticks + 1) / 2;
+    }
+    private static boolean halving;
+    /** The same for the paralysis that comes as a potion effect. */
+    public static void shorten(MobEffectEvent.Applicable event) {
+        MobEffectInstance effect = event.getEffectInstance(); LivingEntity victim = event.getEntity();
+        if (halving || victim.level().isClientSide || effect == null || !effect.is(UCDM.PARALYSIS) || effect.isInfiniteDuration() || victim.hasEffect(UCDM.PARALYSIS) || !braced(victim)) return;
+        event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        halving = true;
+        try { victim.addEffect(new MobEffectInstance(effect.getEffect(), shortened(victim, effect.getDuration()), effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon())); }
+        finally { halving = false; }
+    }
+    static void hold(LivingEntity victim, int ticks, boolean sonic) {
         if (sonic && !(victim instanceof Player player && (player.isCreative() || player.isSpectator()))) victim.getPersistentData().putBoolean(SONIC, true);
         else if (!sonic) victim.getPersistentData().remove(SONIC);
         if (victim instanceof ElectroniteEntity || victim instanceof BogarasEntity || victim instanceof Player player && (player.isCreative() || player.isSpectator())) return;

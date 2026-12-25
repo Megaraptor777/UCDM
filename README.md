@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.67.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.69.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.67.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.67.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.68.0**) e uma atualização
+Versão atual: **0.69.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.69.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.70.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -525,8 +525,11 @@ A ferrugem da segunda fase é uma camada desenhada por cima da textura. Tudo é 
 | 9 Ferrugens | 1 Bloco de Metal Enferrujado (e de volta) |
 | 1 Ferrugem | 1 corante laranja |
 | 1 Ferrugem na fornalha ou no alto-forno | 1 pepita de ferro |
-| Jóia da Ferrugem cercada por 8 Blocos de Metal Enferrujado | 8 blocos de ferro |
 | Jóia da Ferrugem + qualquer arma, ferramenta ou armadura que enferruje | A mesma peça, limpa e **imune à ferrugem para sempre** |
+
+**Limpar com a jóia (0.68.0):** clique com o botão direito num Bloco de Metal Enferrujado, ou em cobre oxidado de qualquer
+tipo, e a jóia limpa **todos os blocos conectados em sequência**: metal enferrujado vira bloco de ferro e o cobre volta a
+brilhar (até 512 por clique). A jóia não se gasta. A receita que fazia blocos de ferro com ela saiu.
 
 O **Bloco de Metal Enferrujado** ganhou textura nova: duas chapas rebitadas com a ferrugem descendo em degraus regulares.
 
@@ -2108,15 +2111,13 @@ com musgo e uma azaleia; Made In Sauron de crosta preta com veios de magma; Gaia
 chifres de folhas e raízes; Electronite de aço violeta com um raio ciano; Monochromatic marfim com
 uma faixa do espectro; e Nexus Drake branco com circuitos e um núcleo violeta.
 
-## Dryoskel — Demônio da Selva Mortal (versão 0.0.59)
+## Dryoskel — Demônio da Selva Mortal (refeito na versão 0.68.0)
 
-Um Demônio do Pentágono, logo abaixo de Vankyu em força: uma floresta morta que anda, feita de casca, raízes e
-musgo, com nós ocos de olhos verdes pelo corpo e um coração em espiral que brilha no peito. Desde a 0.0.60 usa um
-**capuz** rasgado de musgo e folhas mortas (com bico no topo, uma ponta caindo sobre a testa e um manto pelas
-costas), e o rosto é um **crânio de madeira afundado na sombra do capuz**: olhos estreitos e inclinados em verde
-tóxico, sem nariz, e uma mandíbula escancarada com presas tortas e a garganta brilhando lá no fundo.
-Desde a 0.36.0 é invocado pela **Muda Envenenada** (veja abaixo); também
-surge pelo **Ovo Gerador de Dryoskel** (aba de chefes, logo antes de Vankyu). Ao morrer deixa a **Semente da Selva Mortal** e faz a mata crescer onde caiu.
+Um Demônio do Pentágono, logo abaixo de Vankyu em força. Foi refeito do zero a partir de uma imagem: um corpo de casca
+e raízes com **capuz e capa de folhas**, **galhada**, garras compridas, um coração em espiral no peito e **quatro nós
+que enxergam**, dois no peito e um em cada ombro. Tem **8 blocos** até a ponta dos galhos. Surge pela **Muda
+Envenenada** ou pelo **Ovo Gerador de Dryoskel**. Ao morrer deixa a **Semente da Selva Mortal** e faz a mata crescer
+onde caiu.
 
 ### Invocação: Muda Envenenada — versão 0.36.0
 
@@ -2135,65 +2136,132 @@ Matar monstros na selva não o chama mais. Agora é preciso um ritual:
      - grama e musgo viram terra;
      - o altar vai por último.
 
-     Depois a muda estoura e o Dryoskel **rasga o solo** onde ela estava, subindo em 2,5 s, intocável enquanto
-     sobe e já caçando quem o chamou. A tela mostra **"A SELVA FOI SUGADA"** / *"tudo o que era verde virou
-     veneno... e o veneno se levantou"*, e o chat diz: *"Dryoskel: Uma muda envenenada, oferecida no escuro... que
-     gentileza. Bebi a sua selva inteira e ainda estou com sede."*
+     Depois a muda estoura e o Dryoskel chega (0.68.0): **uma mão gigante rompe o chão**, depois a outra, e ele
+     **se puxa para fora** entre as duas, em 7 s, intocável até terminar de sair e já caçando quem o chamou. A tela
+     mostra **"A SELVA FOI SUGADA"** / *"tudo o que era verde virou veneno... e o veneno se levantou"*, e o chat
+     diz: *"Dryoskel: Uma muda envenenada, oferecida no escuro... que gentileza. Bebi a sua selva inteira e ainda
+     estou com sede."*
    - **Não**, ou fechar a tela: o veneno se perde, e a muda e o altar ficam.
 
 De dia ou fora da selva, um aviso explica que nada vai beber. Se já houver um Dryoskel a até 128 blocos, ou se a
 muda ou o altar forem desfeitos antes da resposta, nada vem. A resposta vale por 5 minutos e só na mesma dimensão.
 
-### Ajustes — versão 0.0.61
-
-- **Mãos:** cada garra agora é uma corrente de três falanges ligadas à palma (antes os segmentos flutuavam
-  soltos), curvadas **para a frente e para dentro**, como mãos que agarram (antes curvavam para trás), com o
-  polegar do lado de dentro.
-- **Caça:** dentro de **32 blocos** ele sente a presa através de folhas, troncos e paredes (Sentido Sobrenatural),
-  e folhas e plantas não bloqueiam suas garras; antes, na mata, perdia o alvo atrás de qualquer folhagem. Prefere
-  presas que consegue pegar: monstros fracos (que fogem dele) só contam se não houver outra coisa, e um que fugiu
-  por 10 s sem levar golpe é trocado por algo melhor; jogadores vêm primeiro. Não se esquiva mais das flechas dos
-  próprios lacaios, e, sem nada para caçar, **perambula** pela região em vez de ficar parado.
-
 ### Atributos
 
-| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento | Alcance |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1250 | 90 | 10 | 0,43 | 1 | 128 blocos | 3 blocos |
+| Vida | Dano | Armadura | Velocidade | Resist. a repulsão | Rastreamento |
+| --- | --- | --- | --- | --- | --- |
+| 1250 | 90 | 10 | 0,43 | 1 | 128 blocos |
 
-Imune a explosões, efeitos de poção, queda e cactos (e não fica preso em arbustos de bagas nem teias). Quebra
-blocos (menos bedrock) para chegar ao alcance do alvo. Som ambiente de zoglin e de dor de warden, os dois bem mais
-lentos e graves (o grito de morte também é de warden). Barra de chefe própria: galhos podres com musgo, um coração
-em espiral no centro e veneno escorrendo.
+Imune a explosões, efeitos de poção, queda e cactos (e não fica preso em arbustos de bagas nem teias). Quebra blocos
+(menos bedrock) para chegar ao alvo; árvores no caminho se abrem e depois voltam. Som ambiente de zoglin e de dor de
+warden, bem mais lentos e graves. Barra de chefe própria.
+
+### Golpes físicos
+
+O dano sai no instante em que as garras chegam, e só onde elas passam.
+
+| Golpe | Dano | Alcance |
+| --- | --- | --- |
+| Garra direita ou esquerda (a do lado do alvo) | 90 | 4,8 blocos à frente |
+| As duas mãos de cima para baixo | 126 | 5,8 blocos à frente |
+| Varrida para trás com o braço | 72 | 5,3 blocos atrás |
 
 ### Passivas
 
-- **Regeneração Contínua:** 4 de vida por segundo — o segundo demônio que mais se regenera, depois de Scathrax (6).
-- **Imune às próprias habilidades:** cipós, jatos e os monstros que controla nunca o ferem.
+- **Regeneração Contínua:** 4 de vida por segundo.
+- **Nós que Veem:** enquanto pelo menos um dos quatro olhos estiver aberto, nenhum projétil o acerta. Cada olho aberto
+  dá **10% de esquiva** contra golpes (40% com os quatro). **Acertar um golpe mirando num olho o fecha por 8 s.** Com os
+  quatro fechados, flechas também acertam e ele não se esquiva de nada.
 - **Toque Venenoso:** todo ataque e toda habilidade envenenam (Veneno II por 6 s).
-- **Absorção Vegetal:** a cada 2 s seca uma planta perto dele (até 6 blocos) e enfraquece os animais por perto,
-  curando-se com isso. Vale para qualquer planta: grama (vira terra), flores, plantações, mudas, arbustos e bagas,
-  cactos, cana, bambu, trepadeiras, algas, cogumelos, musgo, folhas e troncos. Tábuas e construções não são tocadas.
-- **Sentido Sobrenatural:** desvia de **100% dos projéteis** — enxerga os que vêm na direção dele e se esquiva antes
-  do impacto (e nenhum impacto chega a acontecer) — e de **40% dos golpes corpo a corpo**. As esquivas têm animações
-  próprias: para a esquerda, para a direita, para trás, avançando por baixo do golpe e um **salto em câmera lenta**
-  de 1,5 s.
+- **Semente no Corpo:** três golpes seguidos plantam uma semente em você. **Água, chuva ou leite** a removem. Depois de
+  10 s ela brota, prende você por 3 s e cura o Dryoskel. Três golpes cortam o broto.
+- **Absorção Vegetal:** a cada 2 s seca uma planta perto dele e enfraquece os animais por perto, curando-se com isso.
+- **Madeira Seca:** fogo causa o **dobro do dano (no mínimo 15)** e corta toda a cura. Depois de 5 s ele se sacode,
+  apaga e fica 10 s sem pegar fogo de novo.
+- **Virar Árvore:** quando perde você de vista por 6 s, uma copa de folhas brota em volta dele e ele fica imóvel como uma árvore, **sem barra de chefe**, por até 30 s.
+  Quem chega a menos de 5 blocos leva 135. Os olhos piscam de vez em quando.
 - **Supremacia Monstruosa:** monstros com menos de 100 de vida fogem dele e nunca o escolhem como alvo.
+- **Sentido Sobrenatural:** dentro de 32 blocos sente a presa através de folhas, troncos e paredes.
+
+**A selva volta a crescer:** tudo o que ele seca, arranca ou derruba da mata volta sozinho em cerca de **3 minutos**, de
+baixo para cima, mesmo que você saia e entre no mundo. Se você construir no lugar, a planta desiste.
 
 ### Habilidades
 
-| Habilidade | Quando | Recarga | Efeito |
+| Habilidade | Recarga | O que faz | Como escapar |
 | --- | --- | --- | --- |
-| Absorção Massiva | Abaixo de 70% de vida (40%), ou raramente em luta | 30 s | Abre os braços e drena **toda** a vida vegetal num raio de **15 blocos**, numa onda que sai dele em 2 s, e enfraquece os animais na área; cada planta cura 3. Com **30 ou mais** plantas, fica **sobrecarregado por 15 s**: dano das habilidades em dobro e **50% mais rápido**. Com menos, só se cura. |
-| Cipó Selvagem | Alvo a até 18 blocos; 40% | 10 s | Até **4 cipós** grossos e espinhosos brotam do chão ao lado dele, cada um contra uma vítima próxima: **agarra** (ergue e aperta por 3 s, **4 de dano a cada 0,25 s**), **puxa** (um golpe e arrasta até os pés dele) ou **chicoteia** (dois golpes que arremessam). Cada golpe causa **45**. |
-| Balanço no cipó | Alvo 4+ blocos acima e perto | 5 s | Lança um cipó para o alto (no teto, numa árvore ou na beira) e se balança até a plataforma do alvo, como um homem-aranha. |
-| Lutem Por Mim | 15%, se tiver menos de 4 lacaios | 45 s | Ruge e crava as garras no chão: surgem **7 a 12 monstros de tipos diferentes** (qualquer monstro registrado, inclusive de outros mods, com até 100 de vida base; nunca chefes, wardens, wither, dragão, guardiões ou gigantes), com **o dobro da vida e do dano base** e **40% mais rápidos**. Ficam com uma **película verde** pulsando sobre a textura, não mudam de alvo, não se ferem entre si nem são atingidos pelas habilidades dele e, quando ele morre, **definham um a um**. |
-| Jato de Veneno | Alvo a até 20 blocos e visível; 35% | 12 s | Junta o veneno nas palmas por 0,75 s e dispara um jato verde de cada mão por 2,5 s, em **até 2 alvos**: **11 de dano por tick**, ignorando os i-frames, e veneno. |
+| Absorção Massiva | 30 s | Raízes saem dos pés e a mata seca em onda num raio de 15 blocos. Cada planta cura 3. Com 30 ou mais, folhas brotam nele e ele fica sobrecarregado por 15 s: 50% mais rápido e habilidades com o dobro do dano. | 60 de dano durante a absorção a interrompe e o derruba. |
+| Cipó Selvagem | 10 s | Crava a mão no chão; a terra racha até as vítimas e brotam até 4 cipós que agarram (4 a cada 0,25 s), puxam ou chicoteiam (45). | Três golpes cortam um cipó, seus ou de um amigo. |
+| Balanço no Cipó | 8 s | A corda sai da palma, prende num teto ou na beira da plataforma, e ele balança sem atravessar paredes. Cai com os dois pés: 110. | Saia do ponto de queda. |
+| Lutem Por Mim | 45 s | Nascem **5 a 8 casulos de raiz**; cada um abre em 3 a 5 s com um monstro diferente, com o dobro de vida e dano. | Dois golpes quebram um casulo fechado. |
+| Jato de Veneno | 12 s | Um jato de cada palma por 2,5 s, em até 2 alvos: 11 por tick (uma vez por tick, mesmo com os dois jatos em você). | Seguem você com atraso: corra de lado. |
+| Foice de Duas Lâminas | 11 s | Cresce do braço dele, uma lâmina embaixo da outra, e varre a frente e os lados até 7,5 blocos: 120. Só existe durante o golpe. | Pular não adianta. Fique **colado nele**. |
+| Sopro de Esporos | 16 s | Quatro nuvens saem do capuz e ficam 12 s no ar: 5 a cada meio segundo. | **Fogo as explode** (50), e a explosão também fere e queima o Dryoskel. |
+| Armadilhas da Mata | 15 s | Arremessa sementes que viram plantas carnívoras escondidas (até 8). Prendem por 2,5 s, com 9 a cada meio segundo. | Um olhinho verde as denuncia. Dois golpes as destroem. |
+| Enxame | 20 s | Três nuvens de insetos saem do oco das costas e perseguem: 4 a cada meio segundo. | Água, fogo ou uma tocha na mão as espanta. |
+| Tronco Arrancado | 13 s | Arranca uma árvore de verdade ao alcance dos braços, dá até três pancadas (120, quase 10 blocos) e a arremessa (100). Sem árvore por perto, não usa; postes e casas não contam. | Fique de lado; a pancada é estreita. |
+| Última Primavera | 2,5 min | Abaixo de 30% da vida ele se enraíza por até 15 s: a mata cresce em volta e **quatro raízes** o curam e o protegem. | Destrua as quatro (4 golpes cada): ele cai por 4 s e recebe 50% mais dano. |
 
-Danos configuráveis em `ucdm-bosses.toml`, seção `dryoskel` (`wild_vine`, `vine_squeeze`, `poison_jet`,
-`absorption_heal`), e passivas `poison_touch`, `plant_absorption`, `supernatural_sense` e `monstrous_supremacy`.
-Modelo, textura (e uma textura de brilho para olhos, nós e coração) em `Recursos/Dryoskel.bbmodel`,
-`dryoskel.png` e `dryoskel_glow.png`; as animações são feitas em código (`DryoskelModel`).
+Danos em `ucdm-bosses.toml`, seção `dryoskel`. Passivas: `poison_touch`, `plant_absorption`, `supernatural_sense`,
+`monstrous_supremacy`, `planted_seed`, `disguise` e `dry_bark`.
+
+### Modelo e animações
+
+São 230 cubos em 72 ossos e 39 animações, montados no Blockbench pelo MCP. Tudo é gerado por `Recursos/dryoskel/`
+(`modelo.py` → `pintura.py` → `construir_modelo.py` → `exportar_modelo.py`; `gerar_obras.py` faz os casulos, plantas,
+raízes e insetos; `gerar_extras.py`, o ovo, a barra e o desenho do guia). A arte antiga está em `Recursos/dryoskel/antigo/`.
+Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos da árvore arrancada.
+
+### Correções — versão 0.68.1
+
+- **Golpes tortos:** a 0.68.0 saiu com as animações antigas do Dryoskel, porque o arquivo do jogo foi gerado antes de o projeto do
+  Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
+- **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
+  **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Killer Kazuo e Berinkong refeitos — versão 0.69.0
+
+Os dois foram refeitos do zero a partir das imagens de referência, no Blockbench, com modelo, pele e animações próprios.
+O Kazuo tem **5,4 blocos** de altura (31 cubos) e o Berinkong **6** (38 cubos). Os dois **andam sobre os punhos** e se erguem
+para rugir e bater. Os olhos vermelhos do Kazuo brilham no escuro; os do Berinkong são brancos de pupila preta e não brilham.
+
+| Ação | Kazuo | Berinkong |
+|---|---|---|
+| Soco (direito ou esquerdo) | 16, aos 0,45 s | 15, aos 0,45 s |
+| Dois punhos por cima | 21,6, aos 0,65 s | 20,3, aos 0,65 s |
+| Queda do salto | 12 | 11,3 |
+
+- **Dano no impacto:** o golpe só acerta quando os punhos descem, e em **todos que estiverem à frente** deles. Nos últimos
+  0,2 s ele não muda mais de direção: é a hora de sair.
+- **Atordoamento sem prisão:** dura 1,5 s, e nos 4 s seguintes a vítima não pode ser atordoada por nenhum dos dois. O dano é normal.
+- **Salto:** só com a presa à vista, a até 12 blocos, e se o corpo couber no arco inteiro. Nunca em lava ou água funda. Quem
+  estiver embaixo leva dano e é jogado para o lado.
+- **Pulos para os lados:** com animação própria e só para onde há chão; nunca em buraco ou lava.
+- **Rugido:** ele para, se ergue e bate no peito ao ver uma presa nova, no máximo uma vez a cada 30 s.
+- **Kazuo na selva:** folhas naturais, bambu e cipós cedem quando ele passa. Troncos, folhas colocadas por alguém e
+  construções ficam de pé. Respeita a regra `mobGriefing`.
+
+### O que eles deixam
+
+| Item | De quem | Para quê |
+|---|---|---|
+| **Tendão de Kazuo** (`kazuo_tendon`) | Killer Kazuo, 1 a 2 | O bracelete e o gancho reforçado |
+| **Bracelete do Rei da Selva** (`jungle_king_bracelet`) | 4 tendões e 4 lingotes de ouro, em volta | No inventário, **toda paralisia dura a metade** (raios da Electronite, pulso do Nexus Drake, grito do Aerocolossus, poção) |
+| **Gancho de Escalada Reforçado** (`reinforced_grappling_hook`) | Gancho de Escalada, 3 tendões e 4 correntes | Alcança uns **64 blocos** (o comum, 40), recolhe mais rápido e dura o triplo. Também é um **arpão** |
+| **Levedura Roxa** (`purple_yeast`) | Berinkong, 1 a 2 | O vinho |
+| **Vinho Envelhecido** (`aged_wine`) | 1 balde de vinho, 1 levedura e 3 frascos, para 3 | Força e Resistência por 3 minutos, com náusea por 7 segundos |
+
+- **Arpão:** fere em 8 a criatura que acertar. As mais leves (até o tamanho de uma aranha) vêm arrastadas até você; as pesadas e
+  os chefes só levam o golpe. Não pega jogadores, os seus bichos nem a sua montaria.
+- O gancho comum vira o reforçado mantendo encantamentos, nome e desgaste.
+
+### Scathrax e Pyrotitan também abrem caminho sem parar
+
+O tapa rápido que o Dryoskel ganhou na 0.68.1 vale para os dois: diante de uma parede eles dão um **tapa de 0,5 s**, um braço de
+cada vez, sem parar de andar, no lugar do golpe comum.
+
+Tudo sai de `Recursos/macacos/` (`modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e `gerar_itens.py`). Os sons são
+do Minecraft (urso-polar, ravager, maça e tridente) em outros tons, e as partículas também são dele.
 
 ## Abas do criativo — versão 0.41.1
 
@@ -2273,6 +2341,8 @@ Contra quem tem mais vida, mais dano ou já o feriu demais, ele agora:
 - **não começa uma habilidade que não terá tempo de terminar** e larga pela metade a que ficou perigosa;
 - procura cobertura contra arqueiros, foge pelo portal antes do golpe quando está encurralado e mantém os Exangues entre ele e o inimigo;
 - só chega perto quando a presa está presa, ocupada ou morrendo.
+
+Na 0.68.0: a poça de fuga não o leva mais para fora de uma sala fechada nem para longe demais, onde ele congelava, intocável.
 
 Os valores novos ficam em `scathrax` na configuração: `glide`, `drain`, `drain_break`, `cocoon_return`, `frenzy_heal`, `heart_break` e
 `tentacle_health`, e os passivos `husks`, `blood_scent`, `thirst_frenzy` e `evasion`. As poças e lanças do Sageki não mudaram.
@@ -2920,7 +2990,7 @@ segundo plano e leva alguns segundos. O `/locate structure` do Minecraft também
 | **Moinho Abandonado** (`flighter_mill`) | Flighter | Planícies | Torre de três andares com pás rasgadas e uma quebrada, escada de mão até o sótão escuro e um rombo por onde eles saem voando; 2 geradores e 3 baús |
 | **Cabana do Caçador** (`hunter_cabin`) | Harker | Planícies e taigas | Cabana de troncos com um canto arrombado, lareira, varal de peles, jaula aberta e uma adega com baú debaixo de um alçapão; 2 geradores e 2 baús |
 | **Horta Abandonada** (`carrot_farm`) | Snakarrot | Planícies, savanas e pradarias | Canteiros, espantalho e barracão em cima; embaixo, uma câmara de terra com cenouras gigantes no teto, três tocas para o jogador e uma vala por onde as cobras sobem; 2 geradores e 4 baús |
-| **Casa de Doces** (`candy_house`) | MM | Os mesmos biomas do MM | Casa de biscoito e glacê com jardim de pirulitos e algodão-doce. Um **MM dorme na cama** e só acorda se for ferido; 1 gerador e 3 baús (um escondido nos fundos) |
+| **Casa de Doces** (`candy_house`) | MM | Os mesmos biomas do MM | Casa de biscoito e glacê com jardim de pirulitos e algodão-doce. Um **MM dorme na cama**, de olhos fechados desde a 0.68.0, e só acorda se for ferido; 1 gerador e 3 baús (um escondido nos fundos) |
 | **Lanchonete de Estrada** (`roadside_diner`) | Pancake | Planícies e savanas | Um pedaço de estrada, a lanchonete com a fachada arrombada, balcão, cozinha, caminhonete enferrujada e um letreiro de panquecas com a manteiga acesa; 2 geradores e 3 baús |
 | **Acampamento dos Exploradores** (`explorer_camp`) | Killer Kazuo | Selvas | Clareira com barracas pisoteadas, fogueira apagada, jaula amassada, pegadas gigantes e uma torre de vigia bamba com baú em cima; 2 geradores e 3 baús |
 
@@ -3224,7 +3294,7 @@ comprimento) e hitbox de 4 × 5 blocos.
 - O Dryoskel não vem mais quando alguém mata 20 monstros na selva. Agora ele é chamado pela **Muda Envenenada**:
   à noite, numa selva, uma muda no centro de um 3×3 de musgo ou folhas, atingida por uma poção de veneno
   arremessada. Aceitar a pergunta faz a muda sugar toda a vegetação num raio de 6 blocos, e ele sobe do solo onde
-  ela estava. Detalhes na seção do Dryoskel.
+  ela estava. Detalhes na seção do Dryoskel (a chegada mudou na 0.68.0).
 - O Dryoskel ganhou uma **emergência do solo**: sobe enterrado, entre terra, musgo e veneno, sem levar dano.
 - A config `dryoskel.summoning.jungle_kills` saiu.
 - O Bestiário Torto e o banco de dados explicam o ritual novo.
@@ -4266,7 +4336,7 @@ do Fire Lurker, do Ice Lurker e do Berinkong brilham no escuro. Os modelos Java 
 
 Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando quando um é atacado.
 
-- **Berinkong:** a versão bípede e roxa do Killer Kazuo.
+- **Berinkong:** a versão bípede e roxa do Killer Kazuo (refeito na 0.69.0: agora anda sobre os punhos).
   - Caça de forma agressiva e caótica: dá desvios bruscos para os lados e salta em cima de presas a 5–12 blocos.
   - Ao avistar uma presa, ruge batendo no peito.
   - Cada golpe dos braços **atordoa** a vítima: fica paralisada por 1,5 s (a paralisia do mod).

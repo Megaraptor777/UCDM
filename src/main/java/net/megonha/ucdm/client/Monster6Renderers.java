@@ -117,8 +117,10 @@ public final class Monster6Renderers {
         public GrappleHook(EntityRendererProvider.Context context) { super(context); items = context.getItemRenderer(); }
         @Override public void render(GrappleHookEntity hook, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
             pose.pushPose();
-            if (!hook.isStuck()) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((hook.tickCount + partial) * 40));
-            items.renderStatic(new ItemStack(MonsterUpdate6.HORN_SHARD.get()), ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, hook.level(), hook.getId());
+            if (hook.isReinforced()) pose.scale(1.4F, 1.4F, 1.4F);
+            if (!hook.isStuck() && hook.caught() == null) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((hook.tickCount + partial) * 40));
+            if (hook.tickCount > 1 || entityRenderDispatcher.camera.getPosition().distanceToSqr(hook.position()) > 12)   // not right in the face of whoever throws it
+                items.renderStatic(new ItemStack(MonsterUpdate6.HORN_SHARD.get()), ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, hook.level(), hook.getId());
             pose.popPose();
             if (hook.getOwner() instanceof Player owner) rope(hook, owner, partial, pose, buffers);
             super.render(hook, yaw, partial, pose, buffers, light);
@@ -128,20 +130,26 @@ public final class Monster6Renderers {
             float bodyYaw = Mth.lerp(partial, owner.yBodyRotO, owner.yBodyRot) * Mth.DEG_TO_RAD;
             int side = owner.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
             Vec3 hand = owner.getPosition(partial).add(-Mth.cos(bodyYaw) * 0.35 * side, owner.getBbHeight() * 0.55, -Mth.sin(bodyYaw) * 0.35 * side);
+            if (owner == net.minecraft.client.Minecraft.getInstance().getCameraEntity() && entityRenderDispatcher.options.getCameraType().isFirstPerson()) {   // from the launcher's muzzle, as its owner sees it
+                Vec3 look = owner.getViewVector(partial), across = look.cross(new Vec3(0, 1, 0)); across = across.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, owner.getYRot() + 90) : across.normalize();
+                if (owner.getOffhandItem().getItem() instanceof net.megonha.ucdm.entity.GrapplingHookItem && !(owner.getMainHandItem().getItem() instanceof net.megonha.ucdm.entity.GrapplingHookItem)) side = -side;
+                hand = owner.getEyePosition(partial).add(look.scale(1.1)).add(across.scale(0.42 * side)).add(across.cross(look).scale(-0.3));
+            }
+            boolean chain = hook.isReinforced();
             Vec3 to = hand.subtract(here), camera = entityRenderDispatcher.camera.getPosition().subtract(here);
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE);
             Matrix4f matrix = pose.last().pose();
-            int segments = 12;
-            double sag = hook.isStuck() ? 0 : 0.0;
+            int segments = chain ? Mth.clamp((int) (to.length() * 7), 12, 400) : 12;
             for (int i = 0; i < segments; i++) {
                 Vec3 a = to.scale((double) i / segments), b = to.scale((double) (i + 1) / segments);
-                a = a.add(0, -Math.sin(Math.PI * i / segments) * sag, 0); b = b.add(0, -Math.sin(Math.PI * (i + 1) / segments) * sag, 0);
-                Vec3 side2 = b.subtract(a).cross(camera.subtract(a)).normalize().scale(0.035);
+                Vec3 side2 = b.subtract(a).cross(camera.subtract(a)).normalize().scale(chain ? i % 2 == 0 ? 0.034 : 0.014 : 0.035);   // a chain's links are seen flat, then edge on
                 int shade = i % 2 == 0 ? 92 : 74;   // a twisted rope: alternating darker and lighter strands
-                vertex(vertices, matrix, a.add(side2), shade, shade - 18, shade - 40);
-                vertex(vertices, matrix, b.add(side2), shade, shade - 18, shade - 40);
-                vertex(vertices, matrix, b.subtract(side2), shade, shade - 18, shade - 40);
-                vertex(vertices, matrix, a.subtract(side2), shade, shade - 18, shade - 40);
+                int green = shade - 18, blue = shade - 40;
+                if (chain) { shade = i % 8 == 0 ? 150 : i % 2 == 0 ? 96 : 66; green = i % 8 == 0 ? 60 : shade + 3; blue = i % 8 == 0 ? 62 : shade + 12; }   // steel, bound with red tendon now and then
+                vertex(vertices, matrix, a.add(side2), shade, green, blue);
+                vertex(vertices, matrix, b.add(side2), shade, green, blue);
+                vertex(vertices, matrix, b.subtract(side2), shade, green, blue);
+                vertex(vertices, matrix, a.subtract(side2), shade, green, blue);
             }
         }
         private static void vertex(VertexConsumer vertices, Matrix4f matrix, Vec3 p, int r, int g, int b) {

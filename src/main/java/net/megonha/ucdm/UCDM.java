@@ -67,6 +67,7 @@ public class UCDM {
     public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.RegenerativeBondEffect> REGENERATIVE_BOND = MOB_EFFECTS.register("regenerative_bond", net.megonha.ucdm.entity.RegenerativeBondEffect::new);
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.DryoskelControlEffect> DRYOSKEL_CONTROL = MOB_EFFECTS.register("dryoskel_control", net.megonha.ucdm.entity.DryoskelControlEffect::new);
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.PlantedSeedEffect> PLANTED_SEED = MOB_EFFECTS.register("planted_seed", net.megonha.ucdm.entity.PlantedSeedEffect::new);
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.KingLurkerControlEffect> KING_LURKER_CONTROL = MOB_EFFECTS.register("king_lurker_control", net.megonha.ucdm.entity.KingLurkerControlEffect::new);
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
     public static final DeferredRegister<net.minecraft.world.item.ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
@@ -171,7 +172,7 @@ public class UCDM {
     public static final DeferredItem<Item> RUST = ITEMS.registerSimpleItem("rust");
     public static final DeferredItem<Item> SAURON_EYE = ITEMS.register("made_in_sauron_eye", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
     public static final DeferredItem<Item> GAIA_GEM = ITEMS.register("gaia_gem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
-    public static final DeferredItem<Item> RUST_GEM = ITEMS.register("rust_gem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
+    public static final DeferredItem<Item> RUST_GEM = ITEMS.register("rust_gem", () -> new net.megonha.ucdm.item.RustGemItem(new Item.Properties()));
     public static final DeferredItem<Item> PENASYD_TOTEM = ITEMS.register("penasyd_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> CHROMATIC_SPIKE = ITEMS.register("chromatic_spike", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties()));
     public static final DeferredItem<Item> SAURON_SCALE = ITEMS.register("made_in_sauron_scale", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties(), net.minecraft.ChatFormatting.LIGHT_PURPLE));
@@ -355,11 +356,23 @@ public class UCDM {
     public static final DeferredItem<DeferredSpawnEggItem> SCATHRAX_EGG = ITEMS.register("scathrax_spawn_egg",
             () -> new DeferredSpawnEggItem(SCATHRAX, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelEntity>> DRYOSKEL = ENTITIES.register("dryoskel",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.DryoskelEntity::new, MobCategory.MONSTER).sized(2.4F, 5.0F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.DryoskelEntity::new, MobCategory.MONSTER).sized(2.6F, 6.2F)
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:dryoskel"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelVineEntity>> DRYOSKEL_VINE = ENTITIES.register("dryoskel_vine",
-            () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelVineEntity>of(net.megonha.ucdm.entity.DryoskelVineEntity::new, MobCategory.MISC).sized(0.6F, 0.6F)
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelVineEntity>of(net.megonha.ucdm.entity.DryoskelVineEntity::new, MobCategory.MISC).sized(1.0F, 2.6F)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_vine"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelGrowthEntity>> DRYOSKEL_GROWTH = ENTITIES.register("dryoskel_growth",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelGrowthEntity>of(net.megonha.ucdm.entity.DryoskelGrowthEntity::new, MobCategory.MISC).sized(1.4F, 2.1F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_growth"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelSwarmEntity>> DRYOSKEL_SWARM = ENTITIES.register("dryoskel_swarm",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelSwarmEntity>of(net.megonha.ucdm.entity.DryoskelSwarmEntity::new, MobCategory.MISC).sized(0.8F, 0.8F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_swarm"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelSporesEntity>> DRYOSKEL_SPORES = ENTITIES.register("dryoskel_spores",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelSporesEntity>of(net.megonha.ucdm.entity.DryoskelSporesEntity::new, MobCategory.MISC).sized(1.0F, 1.0F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_spores"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelTrunkEntity>> DRYOSKEL_TRUNK = ENTITIES.register("dryoskel_trunk",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelTrunkEntity>of(net.megonha.ucdm.entity.DryoskelTrunkEntity::new, MobCategory.MISC).sized(1.2F, 1.2F)
+                    .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_trunk"));
     public static final DeferredItem<DeferredSpawnEggItem> DRYOSKEL_EGG = ITEMS.register("dryoskel_spawn_egg",
             () -> new DeferredSpawnEggItem(DRYOSKEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<Item> DRYOSKEL_TOTEM = ITEMS.register("dryoskel_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
@@ -768,6 +781,7 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PyrotitanCall::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::blockMelee);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Paralysis::shorten);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.ElectroniteEntity::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.RegenerativeBondEffect::onHeal);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.ScathraxEntity::onDeath);
@@ -789,6 +803,10 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.MonsterUpdate::lifesteal);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.CaveLocator::register);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.DryoskelRules::minionTick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.DryoskelRegrowth::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PlantedSeedEffect::expired);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.item.RustGemItem::tick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> net.megonha.ucdm.item.RustGemItem.clear());
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.DryoskelRules::targetChange);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.DryoskelRules::friendlyFire);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.DryoskelRules::projectileImpact);

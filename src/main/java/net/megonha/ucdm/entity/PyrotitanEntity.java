@@ -148,7 +148,8 @@ public class PyrotitanEntity extends Monster {
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_20);
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final int[] cooldowns = new int[ABILITY_COUNT];
-    private int castTicks, stageAt, attackTicks, lastAttack, globalCooldown = 40, meleeCooldown, lastHurtSound = -100, flashTicks, flyHold, exposedTicks, lastPhase,
+    int globalCooldown = 40;
+    private int castTicks, stageAt, attackTicks, lastAttack, meleeCooldown, lastHurtSound = -100, flashTicks, flyHold, exposedTicks, lastPhase,
             idleTicks, grabbedAt = -1, fireballCount, launched, punchTicks;
     private long nextBreak;
     private float supernovaDamage;
@@ -1600,7 +1601,13 @@ public class PyrotitanEntity extends Monster {
     }
 
     // --- Breaking through to the target ---
+    /** A quick swipe of one arm, then the other, without breaking his stride: what stands in the way gives as the claw goes through it. */
+    static final byte CLEAR_EVENT = 91, CLEAR_LEFT_EVENT = 92;
+    static final int CLEAR_AT = 4, CLEAR_EVERY = 8;
+    private int clearing;
+    private boolean clearSide;
     private void breakthrough(ServerLevel server, LivingEntity target) {
+        if (clearing > 0) { if (--clearing == 0) clear(server, target); return; }
         if (withinReach(target, 0) || server.getGameTime() < nextBreak) return;
         Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1);
         if (direction.lengthSqr() < 0.01) return;
@@ -1608,7 +1615,14 @@ public class PyrotitanEntity extends Monster {
         AABB ahead = getBoundingBox().expandTowards(direction.scale(1.2));
         boolean open = server.clip(new ClipContext(getEyePosition(), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
         if (server.noCollision(this, ahead.deflate(0.00001)) && (open || getNavigation().isInProgress())) return;
-        nextBreak = server.getGameTime() + 12;
+        if (isCasting()) { nextBreak = server.getGameTime() + 6; clear(server, target); return; }   // dragging, his fists are already ahead of him
+        nextBreak = server.getGameTime() + CLEAR_EVERY; clearing = CLEAR_AT; clearSide = !clearSide;
+        level().broadcastEntityEvent(this, clearSide ? CLEAR_EVENT : CLEAR_LEFT_EVENT); playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.5F);
+    }
+    private void clear(ServerLevel server, LivingEntity target) {
+        Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1);
+        if (direction.lengthSqr() < 0.01) return;
+        direction = direction.normalize();
         AABB cut = getBoundingBox().expandTowards(direction.scale(2)).inflate(0.3, 0, 0.3);
         if (target.getY() > getY() + 2) cut = cut.expandTowards(0, 2, 0);
         int floor = (int) Math.ceil(Math.min(getY(), target.getY()) - 0.00001), broken = 0;
@@ -1618,7 +1632,14 @@ public class PyrotitanEntity extends Monster {
             BlockState state = server.getBlockState(pos);
             if (ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null && server.destroyBlock(pos, broken % 6 == 0, this)) broken++;
         }
-        if (broken > 0 && !isCasting()) startAttack(target);
+        if (broken > 0) { Vec3 at = position().add(direction.scale(2)); server.sendParticles(DUST[flame()], at.x, at.y + 4, at.z, 20, 1.5, 1.5, 1.5, 0.1); playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1.6F, 0.4F); }
+    }
+    /** When he last swiped at what was in his way, and with which arm. */
+    public int clearStarted = -100;
+    public boolean clearsLeft;
+    @Override public void handleEntityEvent(byte id) {
+        if (id == CLEAR_EVENT || id == CLEAR_LEFT_EVENT) { clearStarted = tickCount; clearsLeft = id == CLEAR_LEFT_EVENT; }
+        else super.handleEntityEvent(id);
     }
 
     // --- Damage, passives and sounds ---

@@ -111,12 +111,16 @@ public final class PyrotitanRenderers {
             if (entity.faded != null) play(model, pose, entity.faded, entity.fadedTicks + age - entity.turnedAt, 1 - turned);
             if (entity.shown != null) play(model, pose, entity.shown, entity.actingTicks(entity.shown) + partial, turned);
             float air = calm * entity.flightBlend(partial), ground = calm - air, soar = entity.soar(partial);
-            model.apply(pose, "fly_idle", age / 20F, air * (1 - soar)); model.apply(pose, "fly", age / 20F, air * soar);
+            // Opening his way, one arm leaves the stride for a swipe while the legs keep going.
+            String clip = entity.clearsLeft ? "clear_m" : "clear", arm = entity.clearsLeft ? "braco_e" : "braco_d";
+            float swipe = (age - entity.clearStarted) / 20F, length = model.length(clip), out = swipe < 0 || swipe >= length ? 0 : calm * Mth.clamp(Math.min(swipe / 0.08F, (length - swipe) / 0.16F), 0, 1);
+            model.apply(pose, "fly_idle", age / 20F, model.limb(arm, air * (1 - soar) * (1 - out), air * (1 - soar))); model.apply(pose, "fly", age / 20F, model.limb(arm, air * soar * (1 - out), air * soar));
             // the hooves are where the distance he has covered puts them, walking or running
             float move = entity.pace(partial) * ground, gait = entity.gait(partial), stride = entity.stride(partial);
-            model.apply(pose, "walk", stride * model.length("walk"), move * (1 - gait));
-            model.apply(pose, "run", stride * model.length("run"), move * gait);
-            model.apply(pose, "idle", age / 20F, ground - move);
+            model.apply(pose, "walk", stride * model.length("walk"), model.limb(arm, move * (1 - gait) * (1 - out), move * (1 - gait)));
+            model.apply(pose, "run", stride * model.length("run"), model.limb(arm, move * gait * (1 - out), move * gait));
+            model.apply(pose, "idle", age / 20F, model.limb(arm, (ground - move) * (1 - out), ground - move));
+            if (out > 0) model.apply(pose, clip, swipe, model.limb("cintura", out, 0));
             if (entity.hurtTime > 0) {   // he flinches
                 float flinch = Mth.sin((entity.hurtTime - partial) / 10F * Mth.PI) * 0.08F;
                 pose.rotate(model.bone("torax"), -flinch, 0, 0); pose.rotate(model.bone("cabeca"), -flinch, flinch * 0.8F, 0);

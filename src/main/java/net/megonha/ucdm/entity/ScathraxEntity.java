@@ -115,7 +115,8 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     final ScathraxTactics tactics = new ScathraxTactics(this);
     private final int[] cooldowns = new int[ABILITY_COUNT];
-    private int castTicks, globalCooldown = 40, lastHurtSound = -100, dodgeTicks, dodgeCooldown, spearCount, rainTicks, rainCooldown, emergeTicks, lastLanded, lastFrenzyHeal = -100;
+    int globalCooldown = 40;
+    private int castTicks, lastHurtSound = -100, dodgeTicks, dodgeCooldown, spearCount, rainTicks, rainCooldown, emergeTicks, lastLanded, lastFrenzyHeal = -100;
     private long nextBreak;
     private Vec3 dodgeVelocity = Vec3.ZERO;
     private final List<UUID> spears = new ArrayList<>(), stuck = new ArrayList<>();
@@ -650,7 +651,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     private boolean choosePortalExit(ServerLevel server, LivingEntity target) {
         if (target == null || !target.isAlive()) return false;
         if (cautious) {   // the farthest, freest place, never where the foe can already reach him
-            Vec3 far = tactics.refuge(server, target);
+            Vec3 far = tactics.refuge(server, target, portalStart);
             if (far != null && far.distanceToSqr(portalStart) > 9) { portalExit = far; portalAerial = false; return true; }
         }
         Vec3 look = target.getLookAngle().multiply(1, 0, 1); look = look.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : look.normalize();
@@ -670,6 +671,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         int first = random.nextInt(offsets.length);
         for (int attempt = 0; attempt < offsets.length; attempt++) {   // every side in turn, so a blocked one never strands him at the start
             Vec3 landing = BossMovement.nearbyLanding(server, this, target.position().add(offsets[(first + attempt) % offsets.length]));
+            if (cautious && landing != null && !tactics.within(server, target, portalStart, landing)) continue;
             if (landing != null && landing.distanceToSqr(portalStart) > 9) { portalExit = landing; portalAerial = false; return true; }
         }
         return false;
@@ -998,14 +1000,26 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     }
 
     // --- Reaching the target ---
+    /** A quick swipe of one arm, then the other, without breaking his stride: what stands in the way gives as the claw goes through it. */
+    static final byte CLEAR_EVENT = 91, CLEAR_LEFT_EVENT = 92;
+    static final int CLEAR_AT = 4, CLEAR_EVERY = 8;
+    private int clearing;
+    private boolean clearSide;
     private void breakthrough(ServerLevel server, LivingEntity target) {
+        if (clearing > 0) { if (--clearing == 0) clear(server, target); return; }
         if (withinReach(target) || server.getGameTime() < nextBreak) return;
         Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1);
         if (direction.lengthSqr() < 0.01) return;
         direction = direction.normalize();
         AABB ahead = getBoundingBox().expandTowards(direction.scale(1.2));
         if (server.noCollision(this, ahead.deflate(0.00001)) && (clearAttackPath(target) || getNavigation().isInProgress())) return;
-        nextBreak = server.getGameTime() + 15;
+        nextBreak = server.getGameTime() + CLEAR_EVERY; clearing = CLEAR_AT; clearSide = !clearSide;
+        level().broadcastEntityEvent(this, clearSide ? CLEAR_EVENT : CLEAR_LEFT_EVENT); playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.5F);
+    }
+    private void clear(ServerLevel server, LivingEntity target) {
+        Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1);
+        if (direction.lengthSqr() < 0.01) return;
+        direction = direction.normalize();
         AABB cut = getBoundingBox().expandTowards(direction.scale(2)).inflate(0.3, 0, 0.3);
         int floor = (int) Math.ceil(Math.min(getY(), target.getY()) - 0.00001), broken = 0;
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(cut.minX, cut.minY, cut.minZ), BlockPos.containing(cut.maxX, cut.maxY, cut.maxZ))) {
@@ -1014,7 +1028,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             BlockState state = server.getBlockState(pos);
             if (ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null && server.destroyBlock(pos, false, this)) broken++;
         }
-        if (broken > 0) { if (free()) startAttack(CLAWS, null); server.sendParticles(BloodPoolEntity.BLACK_BLOOD, getX(), getY() + 2, getZ(), 20, 1, 1, 1, 0.1); }
+        if (broken > 0) { Vec3 at = position().add(direction.scale(2)); server.sendParticles(BloodPoolEntity.BLACK_BLOOD, at.x, at.y + 3, at.z, 20, 1, 1, 1, 0.1); playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1.4F, 0.5F); }
     }
 
     // --- The heart, damage, passives and sounds ---
@@ -1117,7 +1131,14 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 0.5F, 0.8F, false);
         }
     }
-    @Override public void handleEntityEvent(byte id) { if (id == BossFall.EVENT) fall.announce(); else super.handleEntityEvent(id); }
+    /** When he last swiped at what was in his way, and with which arm. */
+    public int clearStarted = -100;
+    public boolean clearsLeft;
+    @Override public void handleEntityEvent(byte id) {
+        if (id == BossFall.EVENT) fall.announce();
+        else if (id == CLEAR_EVENT || id == CLEAR_LEFT_EVENT) { clearStarted = tickCount; clearsLeft = id == CLEAR_LEFT_EVENT; }
+        else super.handleEntityEvent(id);
+    }
     /** From one pool to another he is never seen on the way, and inside one he follows it without delay. */
     @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
         if (distanceToSqr(x, y, z) > 25) moveTo(x, y, z, yaw, pitch);

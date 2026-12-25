@@ -37,6 +37,25 @@ public class PyrotitanGameTests {
         for (int x = 1; x < 63; x++) for (int z = 1; z < 63; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
     }
 
+    /** A wall three blocks thick costs him swipes of one arm on the move, never a blow that roots him to the spot. */
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "pyrotitan_wall")
+    public static void opensHisWayWithoutStopping(GameTestHelper helper) {
+        for (int x = 1; x < 63; x++) for (int z = 1; z < 63; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        for (int x = 1; x < 63; x++) for (int y = 2; y < 14; y++) for (int z = 36; z <= 38; z++) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        var boss = titan(helper, new BlockPos(32, 2, 32)); boss.setNoAi(false);
+        var pig = provoker(helper, boss, new BlockPos(32, 2, 56), 1000);
+        boss.globalCooldown = 1000; boss.setTarget(pig); int[] through = {0};   // only the way there is under test, not the skills
+        helper.onEachTick(() -> {
+            double z = boss.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
+            if (through[0] == 0 && z < 40) helper.assertTrue(boss.attack() == 0, "He never stops to strike at the wall, but did " + boss.attack() + " at " + z);
+            if (through[0] == 0 && z > 40) through[0] = (int) helper.getTick();
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(through[0] > 0, "Still behind the wall at " + (boss.getZ() - helper.absolutePos(BlockPos.ZERO).getZ()));
+            helper.assertTrue(through[0] <= 60, "Through three blocks of stone in time, took " + through[0]);
+        });
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "pyrotitan_attributes")
     public static void attributesFamilySizeAndImmunities(GameTestHelper helper) {
         floor(helper);

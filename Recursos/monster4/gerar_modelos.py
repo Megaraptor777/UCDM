@@ -145,46 +145,6 @@ dict(name="beterabix", model="BeterabixModel", entity="BeterabixEntity", rig=Non
             body.xRot += -0.35F * rear + 0.7F * slam;
             bounce.z -= 2.5F * slam;
         }"""),
-dict(name="killer_kazuo", model="KillerKazuoModel", entity="KillerKazuoEntity", rig=rig_kazuo,
-     doc=""" * Killer Kazuo: a hulking red ape of the jungle (model by the author), drawn at 3.6 times its size. It runs on its
- * knuckles, hammers its chest when it spots prey, leaps at it with its arms thrown back and brings both fists down
- * on it in a crushing slam. The torso bends at the hips and carries the head and both arms, so nothing comes apart.""",
-     fields="root, bounce, head, body, arm1, arm2, leg1, leg2",
-     ctor="""        bounce = root.getChild("bounce"); body = bounce.getChild("body"); head = body.getChild("head");
-        arm1 = body.getChild("arm1"); arm2 = body.getChild("arm2"); leg1 = bounce.getChild("leg1"); leg2 = bounce.getChild("leg2");""",
-     anim="""        float gait = swing * 0.6F;
-        // A knuckle-walk: the arms swing with the legs on the other side, the body heaving up and down.
-        arm1.xRot = Mth.cos(gait) * 0.8F * amount; arm2.xRot = -Mth.cos(gait) * 0.8F * amount;
-        leg1.xRot = -Mth.cos(gait) * 0.9F * amount; leg2.xRot = Mth.cos(gait) * 0.9F * amount;
-        bounce.y -= Math.abs(Mth.sin(gait)) * 1.6F * amount;
-        body.zRot = Mth.sin(gait) * 0.05F * amount;
-        head.yRot = yaw * Mth.DEG_TO_RAD * 0.8F; head.xRot = pitch * Mth.DEG_TO_RAD * 0.6F;
-        // Idle: heavy breathing; hunting, it twitches and jerks its head around, never still.
-        float breath = Mth.sin(age * 0.08F);
-        body.xRot = -breath * 0.03F * still; head.y += breath * 0.3F * still;
-        if (entity.isAggressive()) { head.zRot += Mth.sin(age * 0.9F) * 0.12F; head.yRot += Mth.sin(age * 0.53F) * 0.25F; }
-        // The leap: arms thrown back, legs tucked, chest out.
-        float leap = entity.leapBlend(age - entity.tickCount);
-        arm1.xRot += 1.1F * leap; arm2.xRot += 1.1F * leap; arm1.zRot -= 0.5F * leap; arm2.zRot += 0.5F * leap;
-        leg1.xRot += 0.7F * leap; leg2.xRot += 0.7F * leap; body.xRot -= 0.25F * leap; head.xRot -= 0.3F * leap;
-        // The slam: both fists raised high over the head, then brought down together.
-        if (attackTime > 0) {
-            float t = attackTime, raise = t < 0.45F ? t / 0.45F : Math.max(0, 1 - (t - 0.45F) / 0.2F), slam = t < 0.45F ? 0 : Mth.sin(Math.min(1, (t - 0.45F) / 0.55F) * Mth.PI);
-            arm1.xRot += -2.8F * raise + 0.5F * slam; arm2.xRot += -2.8F * raise + 0.5F * slam;
-            body.xRot += -0.25F * raise + 0.3F * slam; head.xRot += 0.3F * slam;
-            bounce.y += 1.5F * slam;
-        }
-        // The roar: it rears up and beats its chest, fist after fist.
-        if (entity.roarAnimation.isStarted()) {
-            float t = seconds(entity.roarAnimation, age);
-            if (t > 1.6F) entity.roarAnimation.stop();
-            else {
-                float w = Math.min(1, Math.min(t / 0.2F, (1.6F - t) / 0.25F)), beat = Mth.sin(t * 22);
-                body.xRot -= 0.35F * w; head.xRot -= 0.5F * w;
-                arm1.xRot += (-1.4F + 0.5F * beat) * w; arm2.xRot += (-1.4F - 0.5F * beat) * w;
-                arm1.zRot += 0.6F * w; arm2.zRot -= 0.6F * w;
-            }
-        }"""),
 dict(name="giga_lurker", model="GigaLurkerModel", entity="GigaLurkerEntity", rig=None,
      doc=""" * Giga Lurker: a Grim Lurker grown to monstrous size (model by the author), drawn at 2.75 times its size. Its four
  * long legs step in pairs like a spider's, the fangs in front strike, and the head rears back and lunges to spit.""",

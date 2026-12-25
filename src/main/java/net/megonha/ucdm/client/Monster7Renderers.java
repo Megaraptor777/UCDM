@@ -2,7 +2,6 @@ package net.megonha.ucdm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.megonha.ucdm.entity.BerinkongEntity;
 import net.megonha.ucdm.entity.BoongalongEntity;
 import net.megonha.ucdm.entity.FireLurkerEntity;
 import net.megonha.ucdm.entity.IceLurkerEntity;
@@ -22,8 +21,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Renderers of Monster Update VII. The Berinkong is drawn at 2.55 times its model's size and the Boongalong at 1.5 times;
- * the rest at their models' size. The Fire Lurker's and Ice Lurker's eyes and the Berinkong's red eyes glow. The
+ * Renderers of Monster Update VII. The Boongalong is drawn at 1.5 times its model's size, the rest at their
+ * models' size (the Berinkong, by {@link ApeRenderer}). The Fire Lurker's and Ice Lurker's eyes glow. The
  * Mogger's block of ice is a real block of ice, tumbling.
  */
 public final class Monster7Renderers {
@@ -34,12 +33,6 @@ public final class Monster7Renderers {
         renderer.addLayer(new EyesLayer<>(renderer) { @Override public RenderType renderType() { return type; } });
     }
 
-    public static class Berinkong extends MobRenderer<BerinkongEntity, BerinkongModel> {
-        private static final ResourceLocation TEXTURE = texture("berinkong");
-        public Berinkong(EntityRendererProvider.Context context) { super(context, new BerinkongModel(context.bakeLayer(BerinkongModel.LAYER_LOCATION)), 1.4F); eyes(this, "berinkong_glow"); }
-        @Override protected void scale(BerinkongEntity entity, PoseStack pose, float partial) { float s = MonsterUpdate7.BERINKONG_SCALE; pose.scale(s, s, s); }
-        @Override public ResourceLocation getTextureLocation(BerinkongEntity entity) { return TEXTURE; }
-    }
     public static class Boongalong extends MobRenderer<BoongalongEntity, BoongalongModel> {
         private static final ResourceLocation TEXTURE = texture("boongalong");
         public Boongalong(EntityRendererProvider.Context context) { super(context, new BoongalongModel(context.bakeLayer(BoongalongModel.LAYER_LOCATION)), 0.8F); }

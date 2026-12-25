@@ -248,6 +248,12 @@ def attack_horns(t):
     p = Pose(); k = lambda *v: K(t, (0, 0), (.28, v[0]), (.38, v[1]), (.56, v[2]), (.74, v[3]), (1.10, 0)); p.tronco(k(-24, -34, 4, 9), k(6, 0, -6, -4), 0, 0, k(-7, -8, -2, -1), k(5, -7, -7, -4), k(-14, -20, 9, 12)); p.olha(k(-26, -30, 26, 26), 0, k(6, 0, -8, -5)); p.boca(k(4, 6, 24, 20)); p.punhos(linha(t, (0, 0), (.25, 1), (.85, 1), (1.08, 0)))
     for l, d in (("_e", 0), ("_d", 1)): p.mao(l, (R[0] + k(3, 4, 6, 4), R[1] + k(5, 6, 13, 8), R[2] + k(9, 14, 2, 0)))
     _passo(p, "_e", t, .32, .52, .82, 1.06, -8); p.pe("_d", 0, 0, 0, -20 * linha(t, (.36, 0), (.54, 1), (.8, 1), (1.0, 0))); p.asas(k(.10, .10, .34, .22), k(-6, -10, 22, 14), k(-10, -18, 26, 16)); p.pano(k(20, 26, -6, -6), k(-10, -14, 8, 6)); return p.cauda(0, k(20, 28, -4, -6), 0, 0)
+def clear(t, l):
+    """Tapa de mão aberta que derruba a parede sem parar de andar: o braço sobe por fora do ombro e varre a frente do peito. O jogo só usa o tronco e esse braço,
+    por cima da passada; o impacto é aos 0,2 s. 0,5 s."""
+    s = 1 if l == "_d" else -1; p = Pose(); a = K(t, (0, 0), (.10, 1), (.20, 0)) if t < .2 else 0; m = K(t, (.08, 0), (.22, 1), (.32, .85), (.50, 0)) if t > .08 else 0
+    p.tronco(2 * a - 5 * m, s * (-10 * a + 13 * m), s * (-2 * a + 2 * m), 0, 0, 0, 2 * a - 3 * m); p.olha(4 * m, s * (8 * a - 11 * m)); p.boca(12 * m); p.mao(l, V3(t, (0, R), (.05, (24, 46, 0)), (.11, (26, 57, -8)), (.20, (14, 52, -26)), (.28, (0, 45, -23)), (.38, (6, 38, -14)), (.50, R)))
+    p.cotovelo[l] = -18 * a - 10 * m; p.fecha[l] = 25 * m - 10 * a; p.vira(l, 0, 14 * m); return p
 def fly_claw(t):
     """No ar: recua com as duas garras abertas e rasga em X em 0,4 s, com um golpe de asas."""
     p = Pose(); k = lambda *v: K(t, (0, 0), (.24, v[0]), (.40, v[1]), (.54, v[2]), (.90, 0)); f = t / .9; p.asas(1, K(t, (0, 8), (.24, 46), (.42, -30), (.66, 0), (.90, 8)), K(t, (0, 0), (.24, 22), (.42, 10), (.62, -30), (.90, 0))); p.tronco(-3 + k(12, -20, -16), 0, 0, 0, k(2, -1, -2), k(4, -6, -5), k(8, -12, -10)); p.olha(1 + k(-4, 12, 10)); p.boca(3 + k(20, 34, 18))
@@ -465,7 +471,7 @@ def death(t):
 
 
 LISTA = [("idle", 4, "loop", idle), ("walk", 1.8, "loop", walk), ("run", .9, "loop", run), ("fly_idle", 1.2, "loop", fly_idle), ("fly", .8, "loop", fly),
-         ("attack_hook", 1.10, "once", attack_hook), ("attack_slam", 1.25, "once", attack_slam), ("attack_horns", 1.10, "once", attack_horns), ("fly_claw", .90, "once", fly_claw),
+         ("attack_hook", 1.10, "once", attack_hook), ("attack_slam", 1.25, "once", attack_slam), ("attack_horns", 1.10, "once", attack_horns), ("fly_claw", .90, "once", fly_claw), ("clear", .5, "once", lambda t: clear(t, "_d")), ("clear_m", .5, "once", lambda t: clear(t, "_e")),
          ("skill_flame", 4.5, "once", skill_flame), ("fly_flame", 4.5, "once", fly_flame), ("skill_fireballs", 3.75, "once", skill_fireballs), ("fly_fireballs", 3.75, "once", fly_fireballs), ("skill_pyrodama", 5.5, "once", skill_pyrodama),
          ("drag_rush", .5, "loop", drag_rush), ("drag", .4, "loop", drag), ("drag_throw", .8, "once", drag_throw), ("dive_rise", 1.5, "hold", dive_rise), ("dive_fall", .6, "loop", dive_fall), ("dive_land", 1.15, "once", dive_land),
          ("skill_piston", 2.0, "once", skill_piston), ("skill_seismic", 2.5, "once", skill_seismic), ("skill_mountain", 2.75, "once", skill_mountain), ("charge_wind", 1.2, "hold", charge_wind), ("charge", .5, "loop", charge), ("charge_toss", .9, "once", charge_toss), ("dazed", 3, "once", dazed),

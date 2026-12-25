@@ -50,7 +50,7 @@ public class MonsterUpdate4GameTests {
         helper.assertTrue(stats(kazuo, 120, 16, 0.35) && kazuo.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Killer Kazuo: 120 health, 16 damage, 0.35 speed, steps of 1");
         helper.assertTrue(stats(giga, 300, 28, 0.33) && giga.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Giga Lurker: 300 health, 28 damage, 0.33 speed, steps of 1");
         helper.assertTrue(stats(speedon, 40, 6, 0.57) && speedon.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Speedon: 40 health, 6 damage, 0.57 speed, steps of 1");
-        helper.assertTrue(kazuo.getBbHeight() > 5 && kazuo.getBbWidth() > 4 && giga.getBbHeight() > 8 && giga.getBbWidth() > 7, "The Killer Kazuo is 3.6 times its model's size, the Giga Lurker 2.75 times");
+        helper.assertTrue(kazuo.getBbHeight() > 5 && kazuo.getBbWidth() > 4 && giga.getBbHeight() > 8 && giga.getBbWidth() > 7, "The Killer Kazuo is over five blocks tall, the Giga Lurker over eight");
         for (var item : new net.minecraft.world.item.Item[]{Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.TORCHFLOWER_SEEDS})
             helper.assertTrue(apple.isFood(new ItemStack(item)) && beet.isFood(new ItemStack(item)), "Both breed with any seed: " + item);
         helper.assertTrue(!MonsterUpdate.isPrey(apple) && !MonsterUpdate.isPrey(beet), "The vegetable folk are not hunted");

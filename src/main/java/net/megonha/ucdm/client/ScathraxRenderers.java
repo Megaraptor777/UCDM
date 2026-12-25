@@ -81,9 +81,13 @@ public final class ScathraxRenderers {
             float ground = calm * (1 - air) * (1 - landed);
             move *= ground;
             float gait = entity.gait(partial), stride = entity.stride(partial);   // the feet are where the distance he has covered puts them
-            model.apply(pose, "walk", stride * model.length("walk"), move * (1 - gait));
-            model.apply(pose, "run", stride * model.length("run"), move * gait);
-            model.apply(pose, "idle", age / 20F, ground - move * 0.75F);
+            // Opening his way, one arm leaves the stride for a swipe while the legs keep going.
+            String clip = entity.clearsLeft ? "clear_m" : "clear", arm = entity.clearsLeft ? "braco_e" : "braco_d";
+            float swipe = (age - entity.clearStarted) / 20F, length = model.length(clip), out = swipe < 0 || swipe >= length ? 0 : calm * Mth.clamp(Math.min(swipe / 0.08F, (length - swipe) / 0.16F), 0, 1);
+            model.apply(pose, "walk", stride * model.length("walk"), model.limb(arm, move * (1 - gait) * (1 - out), move * (1 - gait)));
+            model.apply(pose, "run", stride * model.length("run"), model.limb(arm, move * gait * (1 - out), move * gait));
+            model.apply(pose, "idle", age / 20F, model.limb(arm, (ground - move * 0.75F) * (1 - out), ground - move * 0.75F));
+            if (out > 0) model.apply(pose, clip, swipe, model.limb("abdome", out, 0));
             if (entity.hurtTime > 0) {   // he flinches
                 float flinch = Mth.sin((entity.hurtTime - partial) / 10F * Mth.PI) * 0.08F;
                 pose.rotate(model.bone("peito"), -flinch, 0, 0); pose.rotate(model.bone("cabeca"), -flinch, flinch * 0.7F, 0);

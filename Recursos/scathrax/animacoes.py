@@ -272,6 +272,12 @@ def attack_claw(t):
     """Garra direita: o tronco torce, o braço vem de cima e atravessa a frente aos 0,4 s. 0,85 s."""
     p = Pose(); a = K(t, (0, 0), (.27, 1), (.42, 0)) if t < .42 else 0; m = K(t, (.28, 0), (.44, 1), (.56, .85), (.85, 0)) if t > .28 else 0; garra(p, "_d", t, .4)
     p.corpo(-3 * a - 13 * m, -9 * a + 12 * m, 0, -2 * a - 9 * m, 3 * a - 7 * m); p.tronco(6 * a - 27 * m, -20 * a + 27 * m, -5 * a + 7 * m); p.cabeca(-2 * a + 33 * m, 24 * a - 30 * m, 5 * a); p.boca(12 * m); p.mao("_e", 4 * m + 2 * a, 7 * m, 7 * m - 8 * a, 14 * m); p.fecha("_e", 8, leque=6); p.asa("_d", "meia", .45 * a + .35 * m); p.bate(0, 6 * m); p.saia(7 * m, 0, t * 2, 3 * m); p.pe("_d", 1.5 * m, 5 * morro(t, .2, .42), -8 * m, 14 * morro(t, .2, .42)); p.pe("_e", 1 * m, 0, 3 * m); p.eriça(7 * m); return p
+def clear(t, l):
+    """Rasgo que abre caminho sem parar de andar: a garra sobe por fora do ombro e atravessa a parede à frente do peito. O jogo só usa o tronco e esse braço, por
+    cima da passada; o impacto é aos 0,2 s. 0,5 s."""
+    s = sinal(l); p = Pose(); a = K(t, (0, 0), (.1, 1), (.2, 0)) if t < .2 else 0; m = K(t, (.08, 0), (.22, 1), (.32, .85), (.5, 0)) if t > .08 else 0; w = linha(t, (0, 0), (.07, 1), (.34, 1), (.5, 0))
+    p.tronco(3 * a - 9 * m, s * (-10 * a + 13 * m), s * (-2 * a + 3 * m)); p.cabeca(9 * m, s * (9 * a - 12 * m)); p.boca(10 * m); p.eriça(5 * m)
+    p.prende(l, caminho(t, (0, (17, 60, -8)), (.11, (21, 86, -4)), (.2, (11, 56, -34)), (.27, (-3, 41, -30)), (.5, (4, 42, -16))), w); p.aponta(l, caminho(t, (0, (.4, -.6, -.6)), (.11, (.3, .9, -.3)), (.2, (0, -.2, -1)), (.28, (-.6, -.5, -.6)), (.5, (-.2, -1, -.2))), caminho(t, (0, (-1, 0, -.3)), (.11, (-.4, -.2, -1)), (.2, (-.6, -.8, -.1)), (.28, (-.4, -.5, .8)), (.5, (-.8, 0, .5))), w); p.fecha(l, 9 * w, 0, 13 * w); return p
 def attack_claws(t):
     """As duas garras: ergue os braços e as asas, mergulha e rasga em X aos 0,55 s. 1,1 s."""
     p = Pose(); a = K(t, (0, 0), (.36, 1), (.46, .9), (.57, 0)) if t < .57 else 0; m = K(t, (.42, 0), (.58, 1), (.74, .9), (1.1, 0)) if t > .42 else 0; i = impacto(t, .57, .7)
@@ -412,7 +418,7 @@ def death(t):
 
 
 LISTA = dict(idle=(idle, 8, "loop"), walk=(walk, 1.5, "loop"), run=(run, .65, "loop"), fall=(fall, .8, "loop"), land=(land, 1.0, "once"), hop_back=(hop_back, .7, "once"), step_left=(lambda t: side_step(t, 1), .6, "once"), step_right=(lambda t: side_step(t, -1), .6, "once"),
-             attack_claw=(attack_claw, .85, "once"), attack_claws=(attack_claws, 1.1, "once"), attack_peck=(attack_peck, .9, "once"), attack_wings=(attack_wings, 1.0, "once"),
+             attack_claw=(attack_claw, .85, "once"), attack_claws=(attack_claws, 1.1, "once"), attack_peck=(attack_peck, .9, "once"), attack_wings=(attack_wings, 1.0, "once"), clear=(lambda t: clear(t, "_d"), .5, "once"), clear_m=(lambda t: clear(t, "_e"), .5, "once"),
              skill_spikes=(skill_spikes, 2.0, "once"), skill_jet=(skill_jet, 3.5, "once"), portal_in=(portal_in, .7, "hold"), portal_out=(portal_out, 1.2, "once"), portal_dive=(portal_dive, 1.5, "once"), skill_slash=(skill_slash, 1.8, "once"), skill_spears=(skill_spears, 3.0, "once"), skill_great=(skill_great, 3.5, "once"), skill_recall=(skill_recall, 1.1, "once"),
              skill_tentacles=(skill_tentacles, 2.0, "once"), skill_glide=(skill_glide, 2.5, "once"), skill_rain=(skill_rain, 2.2, "once"), skill_raise=(skill_raise, 1.2, "once"), skill_drain=(skill_drain, 4.7, "once"), skill_cocoon=(skill_cocoon, 4.0, "hold"), skill_burst=(skill_burst, 1.2, "once"), skill_frenzy=(skill_frenzy, 1.8, "once"), stagger=(stagger, 2.5, "once"), arrive=(arrive, 4.6, "once"), death=(death, 3.0, "hold"))
 

@@ -12,7 +12,7 @@ public final class BossMovement {
 
     public static Vec3 nearbyLanding(ServerLevel level, Entity boss, Vec3 around) {
         BlockPos column = BlockPos.containing(around);
-        if (!level.hasChunkAt(column)) return null;
+        if (!level.hasChunkAt(column) || boss.isAddedToLevel() && !level.isPositionEntityTicking(column)) return null;   // where nothing ticks he would freeze
         for (int offset = 0; offset <= 16; offset++) {
             for (int sign : new int[]{1, -1}) {
                 BlockPos feet = column.offset(0, offset * sign, 0);

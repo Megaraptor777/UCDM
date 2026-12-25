@@ -1,0 +1,34 @@
+{
+  "type": "ucdm:gear_upgrade",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:grappling_hook"
+    },
+    {
+      "item": "ucdm:kazuo_tendon"
+    },
+    {
+      "item": "ucdm:kazuo_tendon"
+    },
+    {
+      "item": "ucdm:kazuo_tendon"
+    },
+    {
+      "item": "minecraft:chain"
+    },
+    {
+      "item": "minecraft:chain"
+    },
+    {
+      "item": "minecraft:chain"
+    },
+    {
+      "item": "minecraft:chain"
+    }
+  ],
+  "result": {
+    "id": "ucdm:reinforced_grappling_hook",
+    "count": 1
+  }
+}

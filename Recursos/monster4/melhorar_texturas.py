@@ -121,8 +121,6 @@ def egg(name, shell, spots, pattern):
 if __name__ == "__main__":
     save(enhance("applenite", apple), "applenite")
     save(enhance("beterabix", beet), "beterabix")
-    kazuo = enhance("killer_kazuo", fur); save(kazuo, "killer_kazuo")
-    save(glow(Image.open(os.path.join(HERE, "originais", "killer_kazuo.png")).convert("RGBA"), lambda c: c == (255, 0, 0), (255, 60, 40)), "killer_kazuo_glow")
     giga = enhance("giga_lurker", plates); save(giga, "giga_lurker")
     save(glow(Image.open(os.path.join(HERE, "originais", "giga_lurker.png")).convert("RGBA"), lambda c: c in ((255, 232, 0), (235, 222, 96))), "giga_lurker_glow")
     speed = enhance("speedon", sleek); save(speed, "speedon")

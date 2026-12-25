@@ -43,7 +43,7 @@ import java.util.UUID;
  * Dryoskel's summoning (0.36.0), the Poisoned Sapling. At night, in a jungle (sparse and bamboo jungles too), a
  * sapling planted on the middle of a 3x3 of moss blocks or leaves is hit by a thrown poison potion. The poison soaks
  * in for a few seconds, then the one who threw it is asked; "yes" makes the sapling suck in every plant within 6
- * blocks (trees, grass, flowers, the altar itself) and Dryoskel tears its way up out of the soil where it stood.
+ * blocks (trees, grass, flowers, the altar itself) and Dryoskel drags himself out of the soil where it stood, one giant hand after the other.
  */
 public final class DryoskelCall {
     static final String PENDING = "UcdmDryoskelChallengeUntil", DIMENSION = "UcdmDryoskelChallengeDimension", ALTAR = "UcdmDryoskelChallengeAltar";
@@ -171,7 +171,7 @@ public final class DryoskelCall {
         });
     }
 
-    /** The bloated sapling bursts and Dryoskel claws its way up out of the soil beneath it. */
+    /** The bloated sapling bursts and Dryoskel drags himself up out of the soil beneath it. */
     private static void rise(ServerLevel level, BlockPos sapling, ServerPlayer player) {
         BlockState state = level.getBlockState(sapling);
         if (state.is(BlockTags.SAPLINGS)) level.removeBlock(sapling, false);
@@ -186,10 +186,10 @@ public final class DryoskelCall {
         float yaw = player == null ? 0 : (float) Math.toDegrees(Math.atan2(player.getZ() - c.z, player.getX() - c.x)) - 90;
         boss.moveTo(c.x, c.y, c.z, yaw, 0);
         boss.finalizeSpawn(level, level.getCurrentDifficultyAt(sapling), MobSpawnType.EVENT, null);
-        level.addFreshEntity(boss);
         ServerPlayer target = player != null && player.isAlive() && player.level() == level ? player
                 : level.getNearestPlayer(c.x, c.y, c.z, 64, false) instanceof ServerPlayer near ? near : null;
-        if (target != null) boss.beginEmergence(target);
+        if (target != null) boss.beginEmergence(target);   // before he is in the world, so nobody sees him standing there first
+        level.addFreshEntity(boss);
         for (ServerPlayer near : level.getPlayers(p -> p.distanceToSqr(c) < 64 * 64)) {
             near.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 30));
             near.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.ucdm.dryoskel.subtitle").withStyle(ChatFormatting.GREEN)));

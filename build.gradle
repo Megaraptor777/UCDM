@@ -509,11 +509,16 @@ tasks.named('processResources').configure {
         include 'kakareko_plush_squeak.ogg'
         into 'assets/ucdm/sounds'
     }
-    // Dryoskel, the Demon of the Deadly Jungle.
-    from('Recursos') {
-        include 'dryoskel.png', 'dryoskel_glow.png'
+    // Dryoskel, the Demon of the Deadly Jungle: his bark, his eyes, his heart and scythe (Recursos/dryoskel/exportar_modelo.py),
+    // what his skills plant in the world and the icon of the Planted Seed (gerar_obras.py).
+    from('Recursos/dryoskel') {
+        include 'dryoskel.png', 'dryoskel_glow.png', 'dryoskel_heart.png', 'dryoskel_works.png'
         into 'assets/ucdm/textures/entity'
     }
+    from('Recursos/dryoskel/itens') { include 'planted_seed.png'; into 'assets/ucdm/textures/mob_effect' }
+    // Killer Kazuo and Berinkong: their fur (Recursos/macacos/construir_modelo.py) and what is made of their drops (gerar_itens.py)
+    from('Recursos/macacos') { include 'killer_kazuo.png', 'killer_kazuo_glow.png', 'berinkong.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/macacos/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
 }
 
 // Small empty structure for the integration GameTests (NBT, gzip compressed).

@@ -103,27 +103,33 @@ public final class DryoskelRules {
         candidates = list;
         return list;
     }
-    /** Seven to twelve monsters of different kinds rise around Dryoskel, twice as tough and strong and 40% faster. */
-    static int summon(DryoskelEntity owner, ServerLevel server, LivingEntity target) {
-        List<EntityType<?>> pool = new ArrayList<>(candidates());
-        Collections.shuffle(pool, new java.util.Random(owner.getRandom().nextLong()));
-        int count = 7 + owner.getRandom().nextInt(6), spawned = 0;
-        for (int i = 0, attempt = 0; spawned < count && attempt < pool.size() + count * 2 && !pool.isEmpty(); attempt++) {
-            EntityType<?> type = pool.get(i++ % pool.size());
-            if (!(type.create(server) instanceof Mob mob) || BossCategory.of(mob) != null || !controllable(mob)) continue;
-            double angle = spawned * Math.PI * 2 / count + owner.getRandom().nextDouble() * 0.4, radius = 4 + owner.getRandom().nextDouble() * 3;
-            Vec3 around = owner.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-            Vec3 spot = BossMovement.beside(server, mob, around);
-            mob.moveTo(spot.x, spot.y, spot.z, owner.getRandom().nextFloat() * 360, 0);
-            mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
-            enslave(mob, owner, target);
-            server.addFreshEntity(mob);
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), spot.x, spot.y + 0.3, spot.z, 25, 0.5, 0.3, 0.5, 0.1);
-            server.sendParticles(DryoskelEntity.VENOM, spot.x, spot.y + 1, spot.z, 15, 0.4, 0.8, 0.4, 0);
-            spawned++;
+    /** Five to eight root pods around Dryoskel, each with a monster of a different kind inside, opening one after another: break them first. */
+    static int pods(DryoskelEntity owner, ServerLevel server) {
+        List<EntityType<?>> pool = new ArrayList<>(candidates()); var random = owner.getRandom();
+        Collections.shuffle(pool, new java.util.Random(random.nextLong()));
+        int count = 5 + random.nextInt(4), planted = 0;
+        for (EntityType<?> type : pool) {
+            if (planted == count) break;
+            if (!(type.create(server) instanceof Mob mob)) continue;
+            boolean fit = BossCategory.of(mob) == null && controllable(mob); mob.discard();
+            if (!fit) continue;
+            double angle = planted * Math.PI * 2 / count + random.nextDouble() * 0.4, radius = 4.5 + random.nextDouble() * 3;
+            Vec3 at = DryoskelGrowthEntity.ground(server, owner.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+            if (Math.abs(at.y - owner.getY()) > 5) at = owner.position();
+            var pod = DryoskelGrowthEntity.plant(server, owner, DryoskelGrowthEntity.POD, at); if (pod == null) continue;
+            pod.carry(type, DryoskelGrowthEntity.HATCH + planted * 5); pod.dirt(server, 30); planted++;
         }
         owner.playSound(net.minecraft.sounds.SoundEvents.ROOTED_DIRT_BREAK, 4, 0.4F);
-        return spawned;
+        return planted;
+    }
+    /** One monster answers the call out of its pod, twice as tough and strong and 40% faster. */
+    @javax.annotation.Nullable static Mob answer(DryoskelEntity owner, ServerLevel server, LivingEntity target, EntityType<?> type, Vec3 at) {
+        if (!(type.create(server) instanceof Mob mob)) return null;
+        Vec3 spot = BossMovement.beside(server, mob, at);
+        mob.moveTo(spot.x, spot.y, spot.z, owner.getRandom().nextFloat() * 360, 0);
+        mob.finalizeSpawn(server, server.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
+        enslave(mob, owner, target); server.addFreshEntity(mob);
+        return mob;
     }
     /**
      * Monsters Dryoskel can really command. Left out: those driven by a "brain" (piglins, piglin brutes, hoglins,
@@ -192,10 +198,10 @@ public final class DryoskelRules {
         if (!isMinion(victim) && !isMinion(attacker)) return;
         if (allied(victim, attacker)) event.setCanceled(true);
     }
-    /** Supernatural Sense: no projectile ever lands on Dryoskel; it is already stepping aside. */
+    /** Supernatural Sense: while one of his knots can see, no projectile lands on Dryoskel; he is already stepping aside. */
     public static void projectileImpact(ProjectileImpactEvent event) {
-        if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof DryoskelEntity dryoskel
-                && event.getProjectile().getOwner() != dryoskel && Config.DRYOSKEL.passive("supernatural_sense") && !dryoskel.level().isClientSide) {
+        if (event.getRayTraceResult() instanceof EntityHitResult hit && (hit.getEntity() instanceof BodyPart part ? part.getParent() : hit.getEntity()) instanceof DryoskelEntity dryoskel
+                && event.getProjectile().getOwner() != dryoskel && !dryoskel.level().isClientSide && dryoskel.sidesteps()) {
             event.setCanceled(true);
             dryoskel.dodgeFrom(event.getProjectile().getDeltaMovement());
         }

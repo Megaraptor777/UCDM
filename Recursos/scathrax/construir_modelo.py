@@ -94,3 +94,4 @@ if __name__ == "__main__":
     print("animações:", n)
     texto = blockbench.js("Codecs.project.compile({compressed: false})")
     with open(os.path.join(AQUI, "scathrax.bbmodel"), "w", encoding="utf-8", newline="\n") as arq: arq.write(texto if isinstance(texto, str) else json.dumps(texto))
+    import subprocess, sys; subprocess.run([sys.executable, os.path.join(AQUI, "exportar_modelo.py")], check=True)   # sempre junto, para o jogo nunca ficar com as animações de antes

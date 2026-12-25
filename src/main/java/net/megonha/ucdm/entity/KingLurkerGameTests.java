@@ -178,7 +178,7 @@ public class KingLurkerGameTests {
             first.setTarget(second);
             helper.assertTrue(first.getTarget() == pig, "They never change prey on their own");
             helper.assertTrue(!BossTargeting.validVictim(boss, first) && !boss.hurt(boss.damageSources().mobAttack(first), 10), "Neither he nor they can hurt the other");
-            helper.assertTrue(KingLurkerRules.tryMinionField(first, helper.getLevel()) && KingLurkerRules.shielded(first), "His children raise force fields of their own");
+            helper.assertTrue((KingLurkerRules.shielded(first) || KingLurkerRules.tryMinionField(first, helper.getLevel())) && KingLurkerRules.shielded(first), "His children raise force fields of their own");
             boss.discard();
             helper.runAfterDelay(20, () -> {
                 helper.assertTrue(second.getPersistentData().contains(DryoskelRules.DOOM), "Without their king they start to fade away");

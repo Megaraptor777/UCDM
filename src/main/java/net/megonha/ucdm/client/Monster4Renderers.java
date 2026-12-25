@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.megonha.ucdm.entity.AppleniteEntity;
 import net.megonha.ucdm.entity.BeterabixEntity;
 import net.megonha.ucdm.entity.GigaLurkerEntity;
-import net.megonha.ucdm.entity.KillerKazuoEntity;
 import net.megonha.ucdm.entity.SpeedonEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -14,8 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Renderers of the Monster Update IV creatures. The Applenite and the Beterabix are drawn at their models' own size
- * (their young at half), the Killer Kazuo at 3.6 times its size and the Giga Lurker at 2.75 times. The Kazuo's and the
- * Giga Lurker's eyes and the Speedon's orange lines glow in the dark.
+ * (their young at half) and the Giga Lurker at 2.75 times. The Giga Lurker's eyes and the Speedon's orange lines glow in the
+ * dark. The Killer Kazuo is drawn by {@link ApeRenderer}.
  */
 public final class Monster4Renderers {
     private Monster4Renderers() { }
@@ -33,17 +32,6 @@ public final class Monster4Renderers {
         public Beterabix(EntityRendererProvider.Context context) { super(context, new BeterabixModel(context.bakeLayer(BeterabixModel.LAYER_LOCATION)), 0.5F); }
         @Override protected void scale(BeterabixEntity entity, PoseStack pose, float partialTick) { float s = entity.isBaby() ? 0.5F : 1; pose.scale(s, s, s); }
         @Override public ResourceLocation getTextureLocation(BeterabixEntity entity) { return TEXTURE; }
-    }
-
-    public static class KillerKazuo extends MobRenderer<KillerKazuoEntity, KillerKazuoModel> {
-        private static final ResourceLocation TEXTURE = texture("killer_kazuo");
-        private static final RenderType EYES = RenderType.eyes(texture("killer_kazuo_glow"));
-        public KillerKazuo(EntityRendererProvider.Context context) {
-            super(context, new KillerKazuoModel(context.bakeLayer(KillerKazuoModel.LAYER_LOCATION)), 2.5F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
-        }
-        @Override protected void scale(KillerKazuoEntity entity, PoseStack pose, float partialTick) { pose.scale(3.6F, 3.6F, 3.6F); }
-        @Override public ResourceLocation getTextureLocation(KillerKazuoEntity entity) { return TEXTURE; }
     }
 
     public static class GigaLurker extends MobRenderer<GigaLurkerEntity, GigaLurkerModel> {

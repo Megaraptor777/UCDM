@@ -90,15 +90,15 @@ public final class UCDMTabs {
         add(out, "raw_uranium", "raw_adamantite", "raw_platinum", "raw_cobalt", "raw_titanium", "lightning_shard", "lightning_ingot", "carbon_ingot", "carbon_fiber_rod");
         // Creature drops, from the gentlest creature to the deadliest, then the crusher's dusts.
         add(out, "fertilizer", "gigahorn_horn", "purple_chitin", "chupacabra_fang", "turcrab_carapace", "flighter_wing_fragment", "boongalong_scale", "arkarnis_hide", "arkarnis_claw");
-        add(out, "lurker_hide", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "anker_club_fragment", "stegas_plate_fragment", "sauronyx_scale", "sauronyx_tooth", "shogalla_scale");
-        add(out, "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
+        add(out, "lurker_hide", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "anker_club_fragment", "stegas_plate_fragment", "kazuo_tendon", "purple_yeast", "sauronyx_scale");
+        add(out, "sauronyx_tooth", "shogalla_scale", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
         add(out, "netherite_scrap_dust", "meganium_dust", "adamantite_dust", "platinum_dust", "cobalt_dust", "titanium_dust", "uranium_dust", "lightning_dust", "carbon_dust");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOOLS_TAB = tab("tools", "items", "meganium_pickaxe", (parameters, out) -> {
         // One row per tool, one column per metal.
         for (String tool : List.of("pickaxe", "axe", "shovel", "hoe")) add(out, metals("%s_" + tool));
-        add(out, "pancake_axe", "grappling_hook");
+        add(out, "pancake_axe", "grappling_hook", "reinforced_grappling_hook", "jungle_king_bracelet");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COMBAT_TAB = tab("combat", "tools", "meganium_sword", (parameters, out) -> {
@@ -126,7 +126,7 @@ public final class UCDMTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FOOD_TAB = tab("food", "bosses", "pancake", (parameters, out) -> {
         // The crops and fruits (in the order of the creatures that drop them) and the drinks; then one row per kind of
         // potion: paralysis, thermojurassic venom and levitation, each as a potion, a splash potion and a lingering one.
-        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "chewing_gum", "pancake", "orange_juice", "chemical_u");
+        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "chewing_gum", "pancake", "orange_juice", "aged_wine", "chemical_u");
         potions(out, UCDM.PARALYSIS_POTION, UCDM.LONG_PARALYSIS_POTION, UCDM.TOXIC_PARALYSIS_POTION);
         potions(out, MonsterUpdate8.VENOM_POTION, MonsterUpdate8.LONG_VENOM_POTION, MonsterUpdate8.STRONG_VENOM_POTION);
         potions(out, MonsterUpdate3.LEVITATION_POTION, MonsterUpdate3.LONG_LEVITATION_POTION);

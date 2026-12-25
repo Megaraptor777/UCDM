@@ -233,9 +233,35 @@ public class ZasworderGameTests {
         var recipe = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, helper.getLevel()).orElseThrow();
         ItemStack treated = recipe.value().assemble(input, helper.getLevel().registryAccess());
         helper.assertTrue(treated.is(Items.IRON_SWORD) && treated.getDamageValue() == 7 && PrimordialOxidation.stage(treated) == 0 && !PrimordialOxidation.metallic(treated), "A Rust Gem must clean it and make it immune");
-        for (String id : new String[]{"rusted_metal_block", "rust_from_rusted_metal_block", "orange_dye_from_rust", "iron_nugget_from_rust_smelting", "iron_nugget_from_rust_blasting", "iron_block_from_rust_gem"})
+        for (String id : new String[]{"rusted_metal_block", "rust_from_rusted_metal_block", "orange_dye_from_rust", "iron_nugget_from_rust_smelting", "iron_nugget_from_rust_blasting"})
             helper.assertTrue(helper.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, id)).isPresent(), "Missing recipe " + id);
+        helper.assertTrue(helper.getLevel().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "iron_block_from_rust_gem")).isEmpty(), "The gem cleans rusted metal by hand now, not at the crafting table");
         helper.succeed();
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 60)
+    public static void theRustGemCleansEveryConnectedRustyBlock(GameTestHelper helper) {
+        BlockPos first = new BlockPos(4, 3, 4);
+        for (int x = 0; x < 6; x++) helper.setBlock(first.offset(x, 0, 0), UCDM.RUSTED_METAL.get());
+        helper.setBlock(first.offset(6, 1, 0), net.minecraft.world.level.block.Blocks.OXIDIZED_COPPER);   // touching by an edge
+        helper.setBlock(first.offset(7, 1, 0), net.minecraft.world.level.block.Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.WEST));
+        helper.setBlock(first.offset(0, 0, 4), UCDM.RUSTED_METAL.get());   // on its own, three blocks away
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        ItemStack gem = new ItemStack(UCDM.RUST_GEM.get());
+        BlockPos clicked = helper.absolutePos(first);
+        var result = gem.useOn(new net.minecraft.world.item.context.UseOnContext(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND, gem,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(clicked), net.minecraft.core.Direction.UP, clicked, false)));
+        helper.assertTrue(result.consumesAction() && gem.getCount() == 1, "The gem must work on rust and never be used up");
+        helper.runAtTickTime(20, () -> {
+            for (int x = 0; x < 6; x++) helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.IRON_BLOCK, first.offset(x, 0, 0));
+            helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.COPPER_BLOCK, first.offset(6, 1, 0));
+            var stairs = helper.getBlockState(first.offset(7, 1, 0));
+            helper.assertTrue(stairs.is(net.minecraft.world.level.block.Blocks.WAXED_CUT_COPPER_STAIRS)
+                    && stairs.getValue(net.minecraft.world.level.block.StairBlock.FACING) == net.minecraft.core.Direction.WEST, "Waxed copper stays waxed and turned the same way: " + stairs);
+            helper.assertBlockPresent(UCDM.RUSTED_METAL.get(), first.offset(0, 0, 4));
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "large", timeoutTicks = 30, batch = "boss_targeting")

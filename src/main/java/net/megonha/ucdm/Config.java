@@ -33,8 +33,9 @@ public final class Config {
     public static final BossSettings VANKYU = boss("vankyu", 1350, 95, 12, 2,
             new Object[]{"cryo_blade", 100, "mystic_blizzard", 85, "weakness_crush", 60, "frozen_ninja", 75, "glacial_slam", 150}, "temperature_blessing", "temperature_absorption", "frost_walk");
     public static final BossSettings DRYOSKEL = boss("dryoskel", 1250, 90, 10, 4,
-            new Object[]{"wild_vine", 45, "vine_squeeze", 4, "poison_jet", 11, "absorption_heal", 3},
-            "poison_touch", "plant_absorption", "supernatural_sense", "monstrous_supremacy");
+            new Object[]{"wild_vine", 45, "vine_squeeze", 4, "poison_jet", 11, "absorption_heal", 3, "absorption_break", 60, "swing_kick", 110, "scythe", 120, "spores", 5, "spore_blast", 50,
+                    "trap", 9, "swarm", 4, "planted_seed", 8, "tree_club", 120, "tree_throw", 100, "dry_wood", 15, "spring_heal", 4},
+            "poison_touch", "plant_absorption", "supernatural_sense", "monstrous_supremacy", "planted_seed", "disguise", "dry_bark");
     public static final BossSettings MOTHOK = boss("mothok", 2000, 200, 20, 4,
             new Object[]{"territorial_spikes", 150, "thorn_barrage", 50, "blood_valley", 20, "ferocious_leap", 300},
             "adaptation", "life_steal", "berserk", "carrion_scent");

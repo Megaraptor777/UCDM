@@ -194,8 +194,19 @@ def flighter_legs():
     print('flighter (pernas) ok')
 
 
+def mm_asleep():
+    """0.68.0: the same candy with its eyes shut, two black lines where they were (the face starts at 8, 8)."""
+    img = Image.open(os.path.join(OUT, 'mm.png')).convert('RGBA')
+    for left in (3, 9):
+        for x in (left, left + 1):
+            img.putpixel((8 + x, 8 + 3), img.getpixel((8 + x, 8 + 5)))
+            img.putpixel((8 + x, 8 + 4), (0, 0, 0, 255))
+    img.save(os.path.join(OUT, 'mm_asleep.png'))
+
+
 if __name__ == '__main__':
     process('mm', 'mm.bbmodel', mm)
+    mm_asleep()
     process('flighter', 'Flighter.bbmodel', flighter, flighter_eyes, wing)
     flighter_legs()
     process('arvoris', 'arvoris.bbmodel', arvoris, orange_eyes)

@@ -1,11 +1,17 @@
 package net.megonha.ucdm.entity;
 
 import net.megonha.ucdm.UCDM;
+import net.megonha.ucdm.item.OrangeJuiceItem;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -26,13 +32,11 @@ public final class MonsterUpdate7 {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, UCDM.MODID);
 
-    // Sizes: the Berinkong is drawn at 2.55 times its model's size, about as big as a Killer Kazuo: standing up, flat
-    // and broad, it is compared by its front (43 x 28 px) against the Kazuo's side (24 x 25 px at 3.6 times), the
-    // larger silhouette of each, so it stands taller than the Kazuo on all fours. The Boongalong is drawn at 1.5 times,
-    // the others at their models' own size (the Lurkers as big as a Grim Lurker).
-    public static final float BERINKONG_SCALE = 2.55F, BOONGALONG_SIZE = 1.5F;
+    // Sizes: the Berinkong is 6 blocks tall on its knuckles and its hitbox takes in the body, not the arms at its sides. The Boongalong is
+    // drawn at 1.5 times its model's size, the others at their models' own size (the Lurkers as big as a Grim Lurker).
+    public static final float BOONGALONG_SIZE = 1.5F;
     public static final DeferredHolder<EntityType<?>, EntityType<BerinkongEntity>> BERINKONG = ENTITIES.register("berinkong",
-            () -> EntityType.Builder.of(BerinkongEntity::new, MobCategory.MONSTER).sized(2.8F, 6.8F).eyeHeight(6.1F).clientTrackingRange(12).build("ucdm:berinkong"));
+            () -> EntityType.Builder.of(BerinkongEntity::new, MobCategory.MONSTER).sized(2.9F, 5.9F).eyeHeight(5.0F).clientTrackingRange(12).build("ucdm:berinkong"));
     public static final DeferredHolder<EntityType<?>, EntityType<BoongalongEntity>> BOONGALONG = ENTITIES.register("boongalong",
             () -> EntityType.Builder.of(BoongalongEntity::new, MobCategory.MONSTER).sized(1.2F, 1.4F).eyeHeight(1.0F).fireImmune().clientTrackingRange(10).build("ucdm:boongalong"));
     public static final DeferredHolder<EntityType<?>, EntityType<FireLurkerEntity>> FIRE_LURKER = ENTITIES.register("fire_lurker",
@@ -59,6 +63,13 @@ public final class MonsterUpdate7 {
     }
     public static final DeferredItem<Item> BOONGALONG_SCALE = ITEMS.register("boongalong_scale", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> FROZEN_SCALE = ITEMS.register("frozen_scale", () -> new Item(new Item.Properties()));
+
+    /** The yeast that grows in a Berinkong's fur, and the wine it ages: strength and resistance, and a head that turns for a while. */
+    public static final DeferredItem<Item> PURPLE_YEAST = ITEMS.register("purple_yeast", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<OrangeJuiceItem> AGED_WINE = ITEMS.register("aged_wine", () -> new OrangeJuiceItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.4F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE)
+                    .effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 3600, 0), 1).effect(() -> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 3600, 0), 1)
+                    .effect(() -> new MobEffectInstance(MobEffects.CONFUSION, 140, 0), 1).build())));
 
     public static final DeferredHolder<Feature<?>, MoggerDenFeature> MOGGER_DEN = FEATURES.register("mogger_den", MoggerDenFeature::new);
 

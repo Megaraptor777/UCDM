@@ -10,6 +10,6 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public class ParalysisEffect extends MobEffect {
     public ParalysisEffect() { super(MobEffectCategory.HARMFUL, 0x7FD8FF); }
-    @Override public boolean applyEffectTick(LivingEntity entity, int amplifier) { Paralysis.apply(entity, 6); return true; }
+    @Override public boolean applyEffectTick(LivingEntity entity, int amplifier) { Paralysis.hold(entity, 6, false); return true; }
     @Override public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) { return duration % 5 == 0; }
 }

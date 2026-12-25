@@ -179,43 +179,6 @@ dict(name="megaloraptor", model="MegaloraptorModel", entity="MegaloraptorEntity"
             arm1.xRot = 1.1F; arm2.xRot = 1.1F; leg1.xRot = 0.9F; leg2.xRot = 0.9F;
         }
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); neck.xRot += 0.4F * s; head.xRot += 0.3F * s; arm1.xRot -= 0.8F * s; arm2.xRot -= 0.8F * s; }"""),
-dict(name="berinkong", model="BerinkongModel", entity="BerinkongEntity", id="berinkong", rig=rig_berinkong,
-     doc=""" * Berinkong: a purple ape that walks upright (model by the author), drawn at twice its size. It stomps along
- * swinging its huge arms, hunches forward to hunt, beats its chest when it spots prey and brings both fists down on it.
- * The torso bends at the hips and carries the head and both arms.""",
-     fields="root, bounce, ape, body, head, arm1, arm2, leg1, leg2",
-     ctor="""        bounce = root.getChild("bounce"); ape = bounce.getChild("berinkong"); body = ape.getChild("body");
-        head = body.getChild("head"); arm1 = body.getChild("arm1"); arm2 = body.getChild("arm2");
-        leg1 = ape.getChild("leg1"); leg2 = ape.getChild("leg2");""",
-     anim="""        // A heavy two-legged stomp: arms swinging wide against the legs, the body rolling.
-        float gait = swing * 0.6F;
-        leg1.xRot = Mth.cos(gait) * 0.8F * amount; leg2.xRot = -Mth.cos(gait) * 0.8F * amount;
-        arm1.xRot = -Mth.cos(gait) * 0.7F * amount; arm2.xRot = Mth.cos(gait) * 0.7F * amount;
-        arm1.zRot = -0.1F; arm2.zRot = 0.1F;
-        bounce.y -= Math.abs(Mth.sin(gait)) * 1.5F * amount;
-        body.zRot = Mth.sin(gait) * 0.06F * amount;
-        head.yRot = yaw * Mth.DEG_TO_RAD * 0.8F; head.xRot = pitch * Mth.DEG_TO_RAD * 0.6F;
-        float breath = Mth.sin(age * 0.08F);
-        body.xRot = -breath * 0.03F * still; head.y += breath * 0.3F * still;
-        // Hunting: hunched forward, head jerking about.
-        if (entity.isAggressive()) { body.xRot += 0.25F; head.xRot -= 0.25F; head.zRot += Mth.sin(age * 0.9F) * 0.1F; head.yRot += Mth.sin(age * 0.53F) * 0.2F; }
-        // The blow: both fists raised high over the head, then brought down together.
-        if (attackTime > 0) {
-            float t = attackTime, raise = t < 0.45F ? t / 0.45F : Math.max(0, 1 - (t - 0.45F) / 0.2F), slam = t < 0.45F ? 0 : Mth.sin(Math.min(1, (t - 0.45F) / 0.55F) * Mth.PI);
-            arm1.xRot += -2.8F * raise + 0.5F * slam; arm2.xRot += -2.8F * raise + 0.5F * slam;
-            body.xRot += -0.25F * raise + 0.4F * slam; bounce.y += 1.5F * slam;
-        }
-        // The roar: it rears up and beats its chest, fist after fist.
-        if (entity.roarAnimation.isStarted()) {
-            float t = seconds(entity.roarAnimation, age);
-            if (t > 1.6F) entity.roarAnimation.stop();
-            else {
-                float w = Math.min(1, Math.min(t / 0.2F, (1.6F - t) / 0.25F)), beat = Mth.sin(t * 22);
-                body.xRot -= 0.3F * w; head.xRot -= 0.5F * w;
-                arm1.xRot += (-1.5F + 0.5F * beat) * w; arm2.xRot += (-1.5F - 0.5F * beat) * w;
-                arm1.zRot += 0.7F * w; arm2.zRot -= 0.7F * w;
-            }
-        }"""),
 dict(name="mogger", model="MoggerModel", entity="MoggerEntity", id="mogger", rig=rig_mogger,
      doc=""" * Mogger: a little ice-blue imp (model by the author) that flies on the two fins of its head: they flap fast, the
  * body bobs in the air and the arms dangle; throwing, an arm winds up and flings.""",

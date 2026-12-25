@@ -194,13 +194,17 @@ final class ScathraxTactics {
         return score - Math.sqrt(length) * 0.06;
     }
     private boolean clear(ServerLevel server, Vec3 from, Vec3 to) { return server.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, me)).getType() == HitResult.Type.MISS; }
+    /** In the same place as the fight: in sight of the foe or of the pool he sinks into, never beyond the walls of a closed room. */
+    boolean within(ServerLevel server, LivingEntity target, Vec3 from, Vec3 spot) {
+        Vec3 eye = spot.add(0, 1.6, 0); return clear(server, eye, target.getEyePosition()) || clear(server, eye, from.add(0, 1.6, 0));
+    }
     /** Where a pool takes him to when he runs: out of its reach, with room around, in sight of it unless he is badly hurt. */
-    @Nullable Vec3 refuge(ServerLevel server, LivingEntity target) {
+    @Nullable Vec3 refuge(ServerLevel server, LivingEntity target, Vec3 from) {
         double near = near(target), band = near + 6; Vec3 best = null; double bestScore = -1000;
         for (int i = 0; i < 12; i++) {
             double angle = i * Math.PI / 6 + me.getRandom().nextDouble() * 0.4;
             Vec3 spot = BossMovement.nearbyLanding(server, me, target.position().add(Math.cos(angle) * band, 0, Math.sin(angle) * band));
-            if (spot == null || spot.distanceTo(target.position()) < near) continue;
+            if (spot == null || spot.distanceTo(target.position()) < near || !within(server, target, from, spot)) continue;
             double score = score(server, target, spot, 0, band, archer(target));
             if (score > bestScore) { bestScore = score; best = spot; }
         }

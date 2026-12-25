@@ -69,8 +69,6 @@ if __name__ == "__main__":
     m4.save(glow(Image.open(os.path.join(HERE, "originais", "icelurker.png")).convert("RGBA"), lambda c: c == (255, 255, 255), (200, 245, 255)), "ice_lurker_glow")
     m4.save(enhance("boongalong", scales), "boongalong")
     m4.save(enhance("megaloraptor", stripes), "megaloraptor")
-    m4.save(enhance("berinkong", fur), "berinkong")
-    m4.save(glow(Image.open(os.path.join(HERE, "originais", "berinkong.png")).convert("RGBA"), lambda c: c == (194, 49, 49), (255, 70, 60)), "berinkong_glow")
     m4.save(enhance("mogger", flakes), "mogger")
     egg("berinkong", (60, 27, 67), (157, 93, 171), lambda x, y: (x * 3 + y) % 7 == 0)
     egg("boongalong", (255, 0, 89), (226, 168, 189), lambda x, y: y % 3 == 2 and (x + y // 3) % 2 == 0)

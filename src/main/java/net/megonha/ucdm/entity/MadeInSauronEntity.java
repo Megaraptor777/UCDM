@@ -119,7 +119,7 @@ public class MadeInSauronEntity extends Monster {
     private final Map<String, Adaptation> adaptations = new HashMap<>();
     private final Map<UUID, GravityFlight> flights = new HashMap<>();
     private final ArrayDeque<BlockPos> terrainQueue = new ArrayDeque<>();
-    private final int[] cooldowns = new int[ABILITIES];
+    final int[] cooldowns = new int[ABILITIES];
     private int castTicks, globalCooldown = 60, unreachableTicks;
     private float recentDamage;
     private Vec3 previousPosition = Vec3.ZERO;
