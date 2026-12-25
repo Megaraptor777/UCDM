@@ -4,7 +4,7 @@ Leva o Lushfiend do Blockbench para o jogo, com as funções de Recursos/sageki/
   lushfiend.bbmodel  ->  assets/ucdm/bbmodel/lushfiend.json  e  lushfiend.png
 
 Saem daqui também:
-- lushfiend_eye.png, as órbitas acesas; lushfiend_gem.png, a gema do peito; lushfiend_plates.png, a luz que sobe pelas placas (as três brilham no escuro);
+- lushfiend_gem.png, a gema do peito; lushfiend_plates.png, a luz que sobe pelas placas (as duas brilham no escuro);
 - lushfiend_burnt.png, a pele com o musgo queimado;
 - `attack_claw_m`, `attack_tail_m` e `attack_stomp_m`, os golpes espelhados;
 - assets/ucdm/bbmodel/lushfiend_paths.json (entity/ModelPaths.java): em blocos à direita, acima e à frente dos pés, onde estão a boca, a gema,
@@ -67,7 +67,6 @@ def peles():
     base = np.array(Image.open(os.path.join(AQUI, "lushfiend.png")).convert("RGBA")); c = base[..., :3].astype(float); U = json.load(open(os.path.join(AQUI, "atlas.json"), encoding="utf-8")); l = c @ (.299, .587, .114)
     def salva(nome, T): Image.fromarray(T.astype(np.uint8)).save(os.path.join(AQUI, f"lushfiend_{nome}.png"))
     def area(cubo, f): u = U[cubo][f]; return slice(min(u[1], u[3]), max(u[1], u[3])), slice(min(u[0], u[2]), max(u[0], u[2]))
-    olho = np.zeros_like(base); s = area("cara", "north"); m = c[s].max(-1) <= 26; olho[s][m] = (120, 255, 70, 255); y = np.mgrid[0:m.shape[0], 0:m.shape[1]][0]; miolo = m & (y == 3); olho[s][miolo] = (225, 255, 170, 255); salva("eye", olho)
     gema = np.zeros_like(base)
     for n in ("gema1", "gema2"):
         for f in U[n]: s = area(n, f); k = (l[s] / max(1, l[s].max()))[..., None]; gema[s] = np.concatenate([np.clip(np.array([70, 235, 50]) * k + 90 * k ** 4, 0, 255), np.full_like(k, 255)], -1)
@@ -83,7 +82,7 @@ def peles():
     verde = (base[..., 3] > 0) & (c[..., 1] > 1.12 * c[..., 0]) & (c[..., 1] > 1.35 * c[..., 2]); q = base.copy(); cinza = np.array([(30, 25, 22), (42, 33, 27), (56, 43, 33), (74, 54, 38)]); n = np.clip(((l - 35) / 22).astype(int), 0, 3); q[..., :3][verde] = cinza[n][verde]
     for g in ("gema1", "gema2"):
         for f in U[g]: q[area(g, f)] = base[area(g, f)]
-    salva("burnt", q); print("texels do olho:", int((olho[..., 3] > 0).sum()), "de musgo:", int(verde.sum()))
+    salva("burnt", q); print("texels de musgo:", int(verde.sum()))
 
 
 if __name__ == "__main__": export(os.path.join(AQUI, "lushfiend.bbmodel"), "lushfiend", AQUI, edita, -1); peles()

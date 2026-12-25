@@ -741,6 +741,7 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(VankyuAura::afterMobTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.MothokEntity::onDamageDealt);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.LushfiendCall::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.LushfiendCall::friendlyFire);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.MothokEntity::onKill);
         // Mater Natura Gaia comes only through the Altar do Bosque (ritual/GroveAltar).
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.ritual.GroveAltar::tick);

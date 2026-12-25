@@ -5,12 +5,12 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.65.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.65.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.65.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.65.1**), cada atualização
+Versão atual: **0.65.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.65.2**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.66.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
@@ -2223,6 +2223,14 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
   Combate do próprio Minecraft já lista uma para cada poção.
 - Testes (`CreativeTabsGameTests`): a ordem das abas, todo item do mod em alguma aba (só a fotografia fica de fora,
   porque só a câmera a cria), as colunas dos metais, os ovos divididos entre Mobs e Bosses e as poções.
+
+## Quedas, narinas e criaturas do Lushfiend — versão 0.65.1
+
+- **Quedas pela altura, e não pelo tempo no ar:** Lushfiend, Made In Sauron, Royal Saurophaganax e Zasworder só batem os pés no chão
+  depois de cair **5 blocos ou mais**. Degraus menores são descidos sem parar de andar. A pose de queda aparece a partir de 3 blocos.
+- **Lushfiend:** as narinas não brilham mais.
+- **Chamado da Natureza:** enquanto uma criatura tem a flor dele na cabeça, o Lushfiend não a escolhe como alvo, e nenhum golpe ou
+  habilidade dele a fere, mesmo que ela o tenha atacado antes. Solta, ela volta a ser presa.
 
 ## Lushfiend refeito — versão 0.65.0
 

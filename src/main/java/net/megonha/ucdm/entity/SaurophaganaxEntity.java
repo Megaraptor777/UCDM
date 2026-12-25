@@ -358,8 +358,11 @@ public class SaurophaganaxEntity extends Monster {
     // --- Client: what the renderer needs to keep the feet where the ground is ---
     /** When the skill, the attack, the hop or the landing under way began, in ticks of its own life. */
     public int castStarted = -100, attackStarted = -100, jumpStarted = -100, landStarted = -100;
-    /** Ticks off the ground, and (server) ticks it still braces after a landing. */
+    /** Ticks off the ground (client), and ticks it still braces after a landing (server). */
     private int airborne, bracing;
+    /** Whether it left the ground with a jump, and not off a ledge. */
+    private boolean hopping;
+    final BossFall fall = new BossFall();
     /** Blocks one turn of each gait covers, so the feet on the ground do not slide. */
     private static final float WALK_STRIDE = PATHS.stride("walk"), RUN_STRIDE = PATHS.stride("run"), SPRINT_STRIDE = PATHS.stride("sprint");
     private float stride, strideO, gait, gaitO, pace, paceO, acting, actingO, falling, fallingO;
@@ -372,18 +375,20 @@ public class SaurophaganaxEntity extends Monster {
     public float acting(float partial) { return actingO + (acting - actingO) * partial; }
     /** 1 off the ground (hopping or falling, not in a skill). */
     public float falling(float partial) { return fallingO + (falling - fallingO) * partial; }
+    @Override public void handleEntityEvent(byte id) { if (id == BossFall.EVENT) fall.announce(); else super.handleEntityEvent(id); }
     private void animateSteps() {
         strideO = stride; gaitO = gait; paceO = pace; actingO = acting; fallingO = falling;
         double dx = getX() - xo, dz = getZ() - zo;
         float moved = (float) Math.sqrt(dx * dx + dz * dz);
         boolean busy = acting() != null || isVanished(), grounded = onGround() || isNoGravity() || isInWater() || isInLava() || gatheringWind();
         if (moved > 3 || isVanished()) moved = 0;
+        fall.track(getY(), busy || grounded);
         if (busy || grounded) {
-            if (!busy && airborne >= 5) landStarted = tickCount;
             airborne = 0;
-        } else if (airborne++ == 0) jumpStarted = getY() - yo > 0.15 ? tickCount : tickCount - 20;   // stepping off a ledge it is already stretched out
+        } else if (airborne++ == 0) { hopping = getY() - yo > 0.15; jumpStarted = hopping ? tickCount : tickCount - 20; }   // coming off a ledge it is already stretched out
+        if (fall.strikes(grounded && !busy)) landStarted = tickCount;
         acting = Mth.approach(acting, busy ? 1 : 0, busy ? 0.34F : 0.2F);
-        falling = Mth.approach(falling, airborne > 2 ? 1 : 0, 0.34F);
+        falling = Mth.approach(falling, airborne > 2 && hopping || fall.seen() ? 1 : 0, 0.34F);
         pace = Mth.approach(pace, Math.min(1, moved / 0.05F), 0.2F);
         gait = Mth.approach(gait, gatheringWind() ? 2 : moved > (gait > 0.5F ? 0.14F : 0.19F) ? 1 : 0, 0.2F);
         float before = stride;
@@ -420,6 +425,7 @@ public class SaurophaganaxEntity extends Monster {
         if (stompCooldown > 0) stompCooldown--;
         if (crestCooldown > 0) crestCooldown--;
         if (bracing > 0) { bracing--; getNavigation().stop(); }
+        boolean landed = fall.lands(this, isCasting() || attack() != 0 || onGround() || isNoGravity() || isInWater() || isInLava());
         LivingEntity target = getTarget(); pursuit.update(this, target);
         if (BossTargeting.afraid(this)) { endCast(); return; }
         if (attack() != 0) {
@@ -429,18 +435,14 @@ public class SaurophaganaxEntity extends Monster {
             return;
         }
         if (isCasting()) {
-            airborne = 0;
             if (target != null) getLookControl().setLookAt(target, 30, 30);
             tickCast(server, target);
             return;
         }
-        if (onGround() || isNoGravity() || isInWater() || isInLava()) {
-            if (airborne >= 5) {   // it lands with its whole weight and braces before moving on
-                bracing = 12;
-                stamp(server, position(), 60);
-            }
-            airborne = 0;
-        } else airborne++;
+        if (landed) {   // it comes down with its whole weight and braces before moving on
+            bracing = 12;
+            stamp(server, position(), 60);
+        }
         if (target == null) { if (!isNoAi()) prowl(); return; }
         idleTicks = 0;
         if (isNoAi()) return;

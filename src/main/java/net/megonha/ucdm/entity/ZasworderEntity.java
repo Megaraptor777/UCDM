@@ -252,6 +252,7 @@ public class ZasworderEntity extends Monster {
         LivingEntity target = getTarget();
         pursuitActivity.update(this, target);
         if (cast() == 0 && attack() == 0) updateFury();
+        fall.lands(this, cast() != 0 || attack() != 0 || onGround() || isNoGravity() || isInWater() || isInLava());
         if (attack() != 0) { getNavigation().stop(); tickAttack(server); }
         else if (cast() != 0) { getNavigation().stop(); tickCast(server, target); }
         else if (!isNoAi() && target != null && BossTargeting.validVictim(this, target) && tickCount % 10 == 0 && globalCooldown == 0) chooseAbility(target);
@@ -915,6 +916,9 @@ public class ZasworderEntity extends Monster {
     /** Blocks one turn of each gait covers, so the feet on the ground do not slide. */
     private static final float WALK_STRIDE = PATHS.stride("walk"), RUN_STRIDE = PATHS.stride("run");
     private int airborne;
+    /** Whether he left the ground with a jump, and not off a ledge. */
+    private boolean hopping;
+    final BossFall fall = new BossFall();
     private float stride, strideO, gait, gaitO, pace, paceO, acting, actingO, falling, fallingO;
     public float stride(float partial) { return Mth.lerp(partial, strideO, stride); }
     /** 0 walking, 1 running. */
@@ -931,12 +935,13 @@ public class ZasworderEntity extends Monster {
         float moved = (float) Math.sqrt(dx * dx + dz * dz);
         boolean busy = acting() != null, grounded = onGround() || isNoAi() || isNoGravity() || isInWater() || isInLava();
         if (moved > 3 || cast() != 0) moved = 0;
+        fall.track(getY(), busy || grounded);
         if (busy || grounded) {
-            if (!busy && airborne >= 5) landStarted = tickCount;
             airborne = 0;
-        } else if (airborne++ == 0) jumpStarted = getY() - yo > 0.15 ? tickCount : tickCount - 12;   // stepping off a ledge he is already stretched out
+        } else if (airborne++ == 0) { hopping = getY() - yo > 0.15; jumpStarted = hopping ? tickCount : tickCount - 12; }   // coming off a ledge he is already stretched out
+        if (fall.strikes(grounded && !busy)) landStarted = tickCount;
         acting = Mth.approach(acting, busy ? 1 : 0, busy ? 0.34F : 0.2F);
-        falling = Mth.approach(falling, airborne > 2 ? 1 : 0, 0.34F);
+        falling = Mth.approach(falling, airborne > 2 && hopping || fall.seen() ? 1 : 0, 0.34F);
         pace = Mth.approach(pace, Math.min(1, moved / 0.05F), 0.2F);
         gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.13F : 0.17F) ? 1 : 0, 0.2F);
         float before = stride;
@@ -954,6 +959,7 @@ public class ZasworderEntity extends Monster {
     }
     @Override public void handleEntityEvent(byte id) {
         if (id == 5) { if (jumpLanded == 0) jumpLanded = tickCount; }   // about to touch the ground
+        else if (id == BossFall.EVENT) fall.announce();
         else super.handleEntityEvent(id);
     }
 

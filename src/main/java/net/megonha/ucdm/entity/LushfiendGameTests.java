@@ -210,8 +210,13 @@ public class LushfiendGameTests {
         helper.runAtTickTime(30, () -> {
             var buds = grown(helper, LushGrowthEntity.BUD);
             helper.assertTrue(LushfiendCall.controlled(wolf) && wolf.getTarget() == victim && buds.size() == 1 && buds.get(0).seat() == wolf, "Weaker creatures must be turned against his target, with a flower on their heads");
-            buds.get(0).hurt(helper.getLevel().damageSources().mobAttack(victim), 1);
-            helper.assertTrue(buds.get(0).isRemoved() && !LushfiendCall.controlled(wolf) && wolf.getTarget() == null, "Striking the flower must free the creature"); helper.succeed();
+            var sources = helper.getLevel().damageSources();
+            boss.getPersistentData().putUUID("UcdmRevealedAggressor", wolf.getUUID());
+            helper.assertTrue(!BossTargeting.validVictim(boss, wolf) && !boss.doHurtTarget(wolf) && !wolf.hurt(sources.mobAttack(boss), 5) && !wolf.hurt(sources.thrown(buds.get(0), boss), 5) && wolf.getHealth() == wolf.getMaxHealth(),
+                    "While it is his, he must neither hunt the creature nor harm it, even if it had struck him before");
+            buds.get(0).hurt(sources.mobAttack(victim), 1);
+            helper.assertTrue(buds.get(0).isRemoved() && !LushfiendCall.controlled(wolf) && wolf.getTarget() == null, "Striking the flower must free the creature");
+            helper.assertTrue(BossTargeting.validVictim(boss, wolf), "Once free it is prey again"); helper.succeed();
         });
     }
 

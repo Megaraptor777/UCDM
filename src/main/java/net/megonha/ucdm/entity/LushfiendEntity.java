@@ -367,7 +367,7 @@ public class LushfiendEntity extends Monster {
 
     // --- Client: what the renderer needs to keep the feet where the ground is ---
     public int castStarted = -100, stageStarted = -100, attackStarted = -100, landStarted = -100;
-    private int airborne;
+    final BossFall fall = new BossFall();
     private static final float WALK_STRIDE = PATHS.stride("walk"), RUN_STRIDE = PATHS.stride("run");
     private float stride, strideO, gait, gaitO, pace, paceO, acting, actingO, falling, fallingO, petals = 1, petalsO = 1, growth = 1, growthO = 1;
     public float stride(float partial) { return Mth.lerp(partial, strideO, stride); }
@@ -385,9 +385,10 @@ public class LushfiendEntity extends Monster {
         float moved = (float) Math.hypot(getX() - xo, getZ() - zo);
         boolean busy = acting() != null, grounded = onGround() || isNoGravity() || isInWater() || isInLava();
         if (moved > 3) moved = 0;
-        if (busy || grounded) { if (!busy && airborne >= 5) landStarted = tickCount; airborne = 0; } else airborne++;
+        fall.track(getY(), busy || grounded);
+        if (fall.strikes(grounded && !busy)) landStarted = tickCount;
         acting = Mth.approach(acting, busy ? 1 : 0, busy ? 0.34F : 0.2F);
-        falling = Mth.approach(falling, airborne > 2 ? 1 : 0, 0.34F);
+        falling = Mth.approach(falling, fall.seen() ? 1 : 0, 0.34F);
         pace = Mth.approach(pace, Math.min(1, moved / 0.05F), 0.2F);
         gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.16F : 0.21F) ? 1 : 0, 0.2F);
         petals = Mth.approach(petals, bloomed() ? 2 : mane(), 0.05F);
@@ -401,6 +402,7 @@ public class LushfiendEntity extends Monster {
             if (!ground.isAir()) for (int i = 0; i < 6; i++) level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), getRandomX(0.7), getY() + 0.1, getRandomZ(0.7), 0, 0.1, 0);
         }
     }
+    @Override public void handleEntityEvent(byte id) { if (id == BossFall.EVENT) fall.announce(); else super.handleEntityEvent(id); }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (CAST.equals(key) && cast() != 0) { castStarted = tickCount; stageStarted = tickCount; }
@@ -443,9 +445,10 @@ public class LushfiendEntity extends Monster {
         LivingEntity target = getTarget(); pursuit.update(this, target);
         entityData.set(HUNTING, target != null);
         if (BossTargeting.afraid(this)) { endCast(); return; }
-        if (cast() != 0) { airborne = 0; tickCast(server, target); return; }
+        boolean landed = fall.lands(this, cast() != 0 || attack() != 0 || onGround() || isInWater() || isInLava());
+        if (cast() != 0) { tickCast(server, target); return; }
         if (attack() != 0) { getNavigation().stop(); if (target != null && attack() != TAIL) getLookControl().setLookAt(target, 30, 30); tickAttack(server); return; }
-        if (onGround() || isInWater() || isInLava()) { if (airborne >= 6) { bracing = 14; stamp(server, position(), 3); } airborne = 0; } else airborne++;
+        if (landed) { bracing = 14; stamp(server, position(), 3); }
         if (isNoAi()) return;
         if (!bloomed() && getHealth() < getMaxHealth() * 0.5F) { begin(BLOOM, 0); return; }
         if (target == null) return;

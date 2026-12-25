@@ -140,6 +140,9 @@ public class MadeInSauronEntity extends Monster {
     private int comboUntil;
     /** Server: ticks off the ground, and ticks it still braces after a landing. */
     private int airborne, bracing;
+    /** Whether it left the ground with a jump, and not off a ledge. */
+    private boolean hopping;
+    final BossFall fall = new BossFall();
 
     public MadeInSauronEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -405,12 +408,13 @@ public class MadeInSauronEntity extends Monster {
         float moved = (float) Math.sqrt(dx * dx + dz * dz);
         boolean busy = cast() != 0 || attack() != 0, grounded = onGround() || isNoGravity() || isInWater() || isInLava();
         if (moved > 3 || cast() == DASH || cast() == LEAP || cast() == DAZED) moved = 0;
+        fall.track(getY(), busy || grounded);
         if (busy || grounded) {
-            if (!busy && airborne >= 5) landStarted = tickCount;
             airborne = 0;
-        } else if (airborne++ == 0) jumpStarted = getY() - yo > 0.15 ? tickCount : tickCount - 20;   // stepping off a ledge it is already stretched out
+        } else if (airborne++ == 0) { hopping = getY() - yo > 0.15; jumpStarted = hopping ? tickCount : tickCount - 20; }   // coming off a ledge it is already stretched out
+        if (fall.strikes(grounded && !busy)) landStarted = tickCount;
         acting = net.minecraft.util.Mth.approach(acting, busy ? 1 : 0, busy ? 0.34F : 0.2F);
-        falling = net.minecraft.util.Mth.approach(falling, airborne > 2 ? 1 : 0, 0.34F);
+        falling = net.minecraft.util.Mth.approach(falling, airborne > 2 && hopping || fall.seen() ? 1 : 0, 0.34F);
         pace = net.minecraft.util.Mth.approach(pace, Math.min(1, moved / 0.05F), 0.2F);
         gait = net.minecraft.util.Mth.approach(gait, moved > (gait > 0.5F ? 0.14F : 0.19F) ? 1 : 0, 0.2F);
         float before = stride;
@@ -431,6 +435,7 @@ public class MadeInSauronEntity extends Monster {
     @Override public void handleEntityEvent(byte id) {
         if (id == 5) leapLanded = tickCount;                        // about to touch the ground
         else if (id == 6) leapLanded = tickCount - LAND_CONTACT;    // it hit something before its time
+        else if (id == BossFall.EVENT) fall.announce();
         else super.handleEntityEvent(id);
     }
 
@@ -475,6 +480,7 @@ public class MadeInSauronEntity extends Monster {
         if (tailCooldown > 0) tailCooldown--;
         if (stompCooldown > 0) stompCooldown--;
         if (bracing > 0) { bracing--; getNavigation().stop(); }
+        boolean landed = fall.lands(this, cast() != 0 || attack() != 0 || onGround() || isNoGravity() || isInWater() || isInLava());
         if (attack() != 0) {
             getNavigation().stop();
             if (target != null && attack() != TAIL) getLookControl().setLookAt(target, 30, 30);
@@ -482,20 +488,16 @@ public class MadeInSauronEntity extends Monster {
             return;
         }
         if (cast() != 0) {
-            airborne = 0;
             getNavigation().stop();
             if (target != null && cast() != DAZED) getLookControl().setLookAt(target, 30, 30);
             tickCast(server, target);
             return;
         }
-        if (onGround() || isNoGravity() || isInWater() || isInLava()) {
-            if (airborne >= 5) {   // it lands with its whole weight and braces before moving on
-                bracing = 12;
-                dust(server, position(), 60, 2);
-                playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.5F);
-            }
-            airborne = 0;
-        } else airborne++;
+        if (landed) {   // it comes down with its whole weight and braces before moving on
+            bracing = 12;
+            dust(server, position(), 60, 2);
+            playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.5F);
+        }
         if (target == null || !target.isAlive() || isNoAi()) return;
         if (comboUntil > tickCount && bracing == 0 && level(target) && flatDistance(target) <= BITE_REACH + target.getBbWidth() / 2) {
             comboUntil = 0;   // what it has pulled over, it bites or gores

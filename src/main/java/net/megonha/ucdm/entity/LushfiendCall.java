@@ -12,12 +12,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Lushfiend's two links to the world: the Call of Monstrous Nature (creatures under its control hunt its target) and
@@ -33,6 +36,13 @@ public final class LushfiendCall {
         mob.setTarget(target);
     }
     public static boolean controlled(Mob mob) { return mob.getPersistentData().getLong(UNTIL) > mob.level().getGameTime(); }
+
+    /** While they are his he neither hunts them nor strikes them, whatever they did to him before. */
+    static boolean serves(LivingEntity creature, @Nullable Entity master) { return master instanceof LushfiendEntity && creature instanceof Mob mob && controlled(mob); }
+    /** Nor do they take any harm that comes from him, like the shards of a rock. */
+    public static void friendlyFire(LivingIncomingDamageEvent event) {
+        if (serves(event.getEntity(), event.getSource().getEntity())) event.setCanceled(true);
+    }
 
     /** The flower on its head is gone: the creature is its own again. */
     static void free(Mob mob) {

@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Lushfiend, with the animations of his own model (Recursos/lushfiend/exportar_modelo.py), his glowing eyes, the emerald in
+ * Lushfiend, with the animations of his own model (Recursos/lushfiend/exportar_modelo.py), the emerald in
  * his chest, the light that climbs his back plates and the ray it feeds; and all he brings out of the ground, cut from the
  * same stone, moss and petals (Recursos/lushfiend/gerar_brotos.py): hands, carnivorous flowers, plates, vines, roots.
  */
@@ -42,14 +41,13 @@ public final class LushfiendRenderers {
     private LushfiendRenderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
     private static final ResourceLocation SKIN = texture("lushfiend"), BURNT = texture("lushfiend_burnt"), GROWTH = texture("lush_growth"), GROWTH_MODEL = ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/lush_growth.json");
-    private static final RenderType EYES = RenderType.eyes(texture("lushfiend_eye")), GEM = RenderType.eyes(texture("lushfiend_gem")), PLATES = RenderType.eyes(texture("lushfiend_plates"));
+    private static final RenderType GEM = RenderType.eyes(texture("lushfiend_gem")), PLATES = RenderType.eyes(texture("lushfiend_plates"));
     /** The plates in the order the light climbs them, from the tail to the nape. */
     private static final String[][] CLIMB = {{"serra6"}, {"serra5"}, {"serra4"}, {"serra3"}, {"serra2"}, {"serra1"}, {"placa7", "lado3_e", "lado3_d"}, {"placa6"}, {"placa5", "lado2_e", "lado2_d"}, {"placa4"}, {"placa3", "lado1_e", "lado1_d"}, {"placa2"}, {"placa1"}};
 
     public static class Boss extends MobRenderer<LushfiendEntity, BbEntityModel<LushfiendEntity>> {
         public Boss(EntityRendererProvider.Context context) {
             super(context, new BbEntityModel<>(ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/lushfiend.json"), Boss::animate), 1.8F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
             addLayer(new RenderLayer<>(this) {
                 @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, LushfiendEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
                     BbModel model = getParentModel().model();
