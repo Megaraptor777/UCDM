@@ -126,7 +126,7 @@ public final class UCDMTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FOOD_TAB = tab("food", "bosses", "pancake", (parameters, out) -> {
         // The crops and fruits (in the order of the creatures that drop them) and the drinks; then one row per kind of
         // potion: paralysis, thermojurassic venom and levitation, each as a potion, a splash potion and a lingering one.
-        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "orange", "chewing_gum", "pancake", "ulliemurus_meat", "cooked_ulliemurus_meat", "greens_broth", "orange_juice", "aged_wine", "chemical_u");
+        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "orange", "chewing_gum", "pancake", "ulliemurus_meat", "cooked_ulliemurus_meat", "turcrab_meat", "cooked_turcrab_meat", "stuffed_turcrab", "greens_broth", "orange_juice", "aged_wine", "chemical_u");
         potions(out, UCDM.PARALYSIS_POTION, UCDM.LONG_PARALYSIS_POTION, UCDM.TOXIC_PARALYSIS_POTION);
         potions(out, MonsterUpdate8.VENOM_POTION, MonsterUpdate8.LONG_VENOM_POTION, MonsterUpdate8.STRONG_VENOM_POTION);
         potions(out, MonsterUpdate3.LEVITATION_POTION, MonsterUpdate3.LONG_LEVITATION_POTION);

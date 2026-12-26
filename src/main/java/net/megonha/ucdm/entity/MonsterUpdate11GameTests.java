@@ -77,7 +77,6 @@ public class MonsterUpdate11GameTests {
     @GameTest(template = "empty", timeoutTicks = 20, batch = "monster11_attributes")
     public static void sizesAgainstThePlayer(GameTestHelper helper) {
         double player = MonsterUpdate11.PLAYER_HEIGHT;
-        helper.assertTrue(Math.abs(MonsterUpdate11.TURCRAB_LENGTH * MonsterUpdate11.TURCRAB_SCALE / 16 - 1.25 * player) < 1e-4, "The Turcrab is 1.25 times as long as the player is tall");
         helper.assertTrue(Math.abs(MonsterUpdate11.TATTLETOAD_HEIGHT * MonsterUpdate11.TATTLETOAD_SCALE / 16 - (player + 0.6)) < 1e-4, "The Tattletoad stands 0.6 blocks taller than the player");
         helper.assertTrue(Math.abs(MonsterUpdate11.TERRACHIO_HEIGHT * MonsterUpdate11.TERRACHIO_SCALE / 16 - 3) < 1e-4, "The Terrachio stands 3 blocks tall");
         helper.assertTrue(MonsterUpdate11.TERRACHIO.get().getHeight() == 3F, "Its hitbox fits its height");
@@ -145,18 +144,18 @@ public class MonsterUpdate11GameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster11_turcrab")
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "monster11_turcrab")
     public static void turcrabJetGoesThroughInvulnerability(GameTestHelper helper) {
         floor(helper);
         var crab = helper.spawnWithNoFreeWill(MonsterUpdate11.TURCRAB.get(), new BlockPos(10, 2, 10));
         var victim = pig(helper, new BlockPos(16, 2, 10));
         crab.setYRot(-90); crab.yBodyRot = -90;
-        for (int i = 0; i < 3; i++) {
-            victim.invulnerableTime = 20;
-            helper.assertTrue(crab.spray(victim, 1 + i % 2), "Pulse " + i + " of the jet hits through the invulnerability");
-        }
-        helper.assertTrue(Math.abs(victim.getHealth() - 4997) < 0.01, "1 damage a pulse, got " + victim.getHealth());
-        helper.succeed();
+        crab.startJet(victim); victim.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        helper.onEachTick(() -> victim.invulnerableTime = 20);   // as after a hit
+        helper.runAfterDelay(TurcrabEntity.JET_END + 2, () -> {
+            helper.assertTrue(victim.getHealth() <= 4987 && victim.getHealth() >= 4986, "1 damage a pulse, through the invulnerability, got " + victim.getHealth());
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "monster11_terrachio")

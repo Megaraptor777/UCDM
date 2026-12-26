@@ -172,6 +172,17 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_STEP = electroniteSound("speedon_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_WATER_STEP = electroniteSound("speedon_water_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_VANISH = electroniteSound("speedon_vanish");
+    /** The Turcrab, its pincers and its jet (sounds.json). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_IDLE = electroniteSound("turcrab_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_HURT = electroniteSound("turcrab_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_DEATH = electroniteSound("turcrab_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_STEP = electroniteSound("turcrab_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_SWIM = electroniteSound("turcrab_swim");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_OPEN = electroniteSound("turcrab_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_SNAP = electroniteSound("turcrab_snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_STEAL = electroniteSound("turcrab_steal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_JET_CHARGE = electroniteSound("turcrab_jet_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_JET = electroniteSound("turcrab_jet");
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_HISS = electroniteSound("snakarrot_hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_FRILL = electroniteSound("snakarrot_frill");
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_STRIKE = electroniteSound("snakarrot_strike");

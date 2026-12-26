@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.77.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.78.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.77.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.77.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.78.0**) e uma atualização
+Versão atual: **0.78.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.78.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.79.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,34 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Turcrab refeito e a Casquinha de Turcrab — versão 0.78.0
+
+Continuação da Operação Retcon. O Turcrab foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/turcrab/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, animações, golpes e sons. Vida (40), dano (11),
+armadura (24) e velocidade (0,22) não mudaram.
+
+- **Beliscão avisado:** a pinça recua aberta por **meio segundo**. O dano só sai quando ela se fecha, e só em quem estiver ali.
+- **Roubo visível:** às vezes o beliscão vai no item da mão do jogador. A pinça direita se fecha nele, puxa num tranco e passa a carregá-lo
+  erguido; daí em diante ele belisca com a esquerda. Só devolve ao morrer.
+- **Jato desviável:** a água sai da **pinça livre** e vira devagar atrás do alvo: correr para o lado escapa. Quem fica parado leva 1 de dano
+  a cada 2 ticks, atravessando a invencibilidade depois de um golpe. Paredes e outras criaturas no caminho barram a água.
+- **Andar de caranguejo:** na luta, ele rodeia o inimigo de lado, sempre de frente para ele, e não sai andando de um penhasco. Fora dela,
+  caminha com as quatro patas alternadas.
+- **Nado de verdade:** persegue para cima e para baixo na água, com as patas remando e a cauda empurrando, e sobe na margem.
+- **Filhotes:** cabeça grande, garras e cauda pequenas. Não lutam: fogem, e os adultos por perto os defendem.
+- **O corpo inteiro leva dano:** a cabeça, o casco, as pinças e a cauda.
+- **Vida própria:** abre e fecha as pinças, balança a cauda, pisca e se encolhe quando apanha. Ao morrer, as patas cedem e ele cai de barriga.
+- **Carne de Turcrab** (1 a 2 por Turcrab, além dos drops de antes; já assada se ele morrer em chamas), que assa na fornalha, no
+  defumador e na fogueira.
+- **Casquinha de Turcrab:** um Pedaço de Carapaça, uma Carne de Turcrab Assada e uma alga marinha (kelp). 10 de fome, come-se até de barriga
+  cheia, e dá **Respiração Aquática e Graça do Golfinho por 2 minutos**.
+- **Textos** do Guia de Campo e do Banco de Dados corrigidos; ícones da carapaça e do ovo com as cores novas.
+- **Sons:** os da tartaruga saíram, menos o do nado. São sons do Minecraft (assets da Mojang) em outro tom: strider, tatu, shulker, coral,
+  aranha, chifre de cabra, tosquia, balde, golfinho e água. O feixe do jato usa a textura da água do Minecraft.
+
+O modelo, a textura e as animações são gerados por `Recursos/turcrab/construir_modelo.py`, e os ícones por `gerar_itens.py`. O modelo antigo
+continua em `Recursos/monster11`.
+
 ## Speedon refeito e a Garrafa de Tempestade — versão 0.77.0
 
 Continuação da Operação Retcon. O Speedon foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
@@ -3706,7 +3734,7 @@ Cinco criaturas dos pântanos, um enxame que se funde num Megahorn, sapos mercad
 | **Lushzard** | pântanos e cavernas exuberantes (grupos de 1 a 3) | 12 | 4 | 0 | 0,4 | 1 | lagarto de 1,45 bloco em pé |
 | **Tattletoad** | vilas de cabanas sobre palafitas nos pântanos (1 a 3 por cabana) | 40 | 7 + arma | 0 | 0,32 | 1 | 0,6 bloco mais alto que o jogador (2,4 blocos) |
 | **Terrachio** | pântanos e manguezais (sozinho) | 80 | 15,6 | 0 | 0,3 | 1 | 3 blocos de altura |
-| **Turcrab** | pântanos e praias (grupos de 2 a 4) | 40 | 11 | 24 | 0,22 | 1 | comprimento 1,25 vez a altura do jogador (2,25 blocos) |
+| **Turcrab** | pântanos e praias (grupos de 2 a 4) | 40 | 11 | 24 | 0,22 | 1 | 1,3 bloco de altura e 3,2 de comprimento, das pinças à cauda (desde a 0.78.0) |
 
 ### Gigahorn
 
@@ -3762,16 +3790,18 @@ Cinco criaturas dos pântanos, um enxame que se funde num Megahorn, sapos mercad
 
 ### Turcrab
 
+> Refeito na 0.78.0: veja [Turcrab refeito](#turcrab-refeito-e-a-casquinha-de-turcrab--versão-0780).
+
 - **Neutro, agressivo em grupo:** atacar um Turcrab faz a colônia inteira atacar.
 - **Nadador:** nada muito mais rápido do que anda e não se afoga.
 - **Ladrão:** ao acertar o jogador, pode roubar o item da mão dele:
   - o item fica preso na garra do Turcrab;
   - se o item roubado for uma arma ou ferramenta, o Turcrab causa mais dano;
   - ao morrer, ele sempre solta o item roubado.
-- **Jato d'água:** entre 2,5 e 12 blocos, dispara um jato por uma das garras:
+- **Jato d'água:** entre 2,5 e 12 blocos, dispara um jato pela garra livre:
   - causa 1 de dano a cada 2 ticks;
   - ignora a invencibilidade após o golpe.
-- **Drops:** ervas marinhas, partes de carapaça laranja e picles-do-mar (o do Minecraft).
+- **Drops:** ervas marinhas, pedaços de carapaça, picles-do-mar (o do Minecraft) e, desde a 0.78.0, carne.
 
 ### Recursos da Mojang
 
@@ -3781,7 +3811,7 @@ Os sons das criaturas novas são sons vanilla do Minecraft:
 - axolote e musgo (Lushzard);
 - sapo (Tattletoad);
 - lama, slime e explosão (Terrachio, bolas de lama e o impacto da aterrissagem);
-- tartaruga (Turcrab).
+- tartaruga (Turcrab; trocados na 0.78.0).
 
 As partículas (respingos, bolhas, lama, fumaça) também são vanilla, e as bolas de lama usam a textura do bloco de lama. Modelos e texturas das criaturas são do mod.
 
@@ -6239,6 +6269,9 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
+| Pedaço de Carapaça de Turcrab | Cai do Turcrab (1 a 2); vira a Casquinha (0.78.0) |
+| Carne de Turcrab, crua e assada (0.78.0) | Cai do Turcrab (1 a 2); 2 de fome crua, 6 assada |
+| Casquinha de Turcrab (0.78.0) | Pedaço de Carapaça + carne assada + alga marinha; 10 de fome, Respiração Aquática e Graça do Golfinho por 2 minutos |
 | Pluma de Speedon (0.77.0) | Cai do Speedon (1 a 2); vira a Garrafa de Tempestade |
 | Garrafa de Tempestade (0.77.0) | Pluma de Speedon + Fragmento de Raio + garrafa de vidro; chama uma tempestade por 5 minutos |
 | Rama de Snakarrot (0.76.0) | Cai do Snakarrot (1 a 2); vira o Caldo de Rama |

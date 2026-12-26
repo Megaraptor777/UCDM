@@ -774,6 +774,297 @@
       }
     ]
   },
+  "turcrab_idle": {
+    "subtitle": "subtitles.ucdm.turcrab_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/strider/idle1",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/strider/idle2",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/strider/idle3",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/strider/idle4",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/strider/idle5",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/strider/idle6",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "turcrab_hurt": {
+    "subtitle": "subtitles.ucdm.turcrab_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/hurt_reduced1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/armadillo/hurt_reduced2",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/armadillo/hurt_reduced3",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/armadillo/hurt_reduced4",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "turcrab_death": {
+    "subtitle": "subtitles.ucdm.turcrab_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/strider/death1",
+        "pitch": 0.75,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/strider/death2",
+        "pitch": 0.75,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/strider/death3",
+        "pitch": 0.75,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/strider/death4",
+        "pitch": 0.75,
+        "volume": 0.9
+      }
+    ]
+  },
+  "turcrab_step": {
+    "subtitle": "subtitles.ucdm.turcrab_step",
+    "sounds": [
+      {
+        "name": "minecraft:step/coral1",
+        "pitch": 1.35,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/coral2",
+        "pitch": 1.35,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/coral3",
+        "pitch": 1.35,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/coral4",
+        "pitch": 1.35,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/coral5",
+        "pitch": 1.35,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:step/coral6",
+        "pitch": 1.35,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/spider/step1",
+        "pitch": 1.2,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/spider/step2",
+        "pitch": 1.2,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/spider/step3",
+        "pitch": 1.2,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/spider/step4",
+        "pitch": 1.2,
+        "volume": 0.35
+      }
+    ]
+  },
+  "turcrab_swim": {
+    "subtitle": "subtitles.ucdm.turcrab_swim",
+    "sounds": [
+      {
+        "name": "minecraft:mob/turtle/swim/swim1",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/turtle/swim/swim2",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/turtle/swim/swim3",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/turtle/swim/swim4",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/turtle/swim/swim5",
+        "pitch": 0.9,
+        "volume": 0.8
+      }
+    ]
+  },
+  "turcrab_open": {
+    "subtitle": "subtitles.ucdm.turcrab_open",
+    "sounds": [
+      {
+        "name": "minecraft:entity/shulker/open1",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity/shulker/open2",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity/shulker/open3",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity/shulker/open4",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity/shulker/open5",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "turcrab_snap": {
+    "subtitle": "subtitles.ucdm.turcrab_snap",
+    "sounds": [
+      {
+        "name": "minecraft:entity/shulker/close1",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:entity/shulker/close2",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:entity/shulker/close3",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:entity/shulker/close4",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:entity/shulker/close5",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:mob/goat/horn_break1",
+        "pitch": 1.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/goat/horn_break2",
+        "pitch": 1.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "turcrab_steal": {
+    "subtitle": "subtitles.ucdm.turcrab_steal",
+    "sounds": [
+      {
+        "name": "minecraft:mob/sheep/shear",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/armadillo/unroll_start",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "turcrab_jet_charge": {
+    "subtitle": "subtitles.ucdm.turcrab_jet_charge",
+    "sounds": [
+      {
+        "name": "minecraft:item/bucket/fill1",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:item/bucket/fill2",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:item/bucket/fill3",
+        "pitch": 1.35
+      }
+    ]
+  },
+  "turcrab_jet": {
+    "subtitle": "subtitles.ucdm.turcrab_jet",
+    "sounds": [
+      {
+        "name": "minecraft:liquid/splash",
+        "pitch": 1.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:liquid/splash2",
+        "pitch": 1.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/dolphin/splash1",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/dolphin/splash2",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/dolphin/splash3",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
   "snakarrot_hiss": {
     "subtitle": "subtitles.ucdm.snakarrot_hiss",
     "sounds": [

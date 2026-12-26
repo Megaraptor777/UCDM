@@ -172,12 +172,14 @@ tasks.named('processResources').configure {
     from('Recursos/update_032/item') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/update_032/wood') { include '**/*.png'; into 'assets/ucdm/textures' }
     // Monster Update XI (Swamp): the built and improved textures, the clothes, eggs and items (Recursos/monster11/construir_modelos.py and melhorar_texturas.py)
-    from('Recursos/monster11') {
+    from('Recursos/monster11') {   // the Turcrab has a skin and icons of its own now (Recursos/turcrab, below)
         include '*.png'
+        exclude 'turcrab.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster11/itens') {
         include '*.png'
+        exclude 'turcrab_*.png'
         into 'assets/ucdm/textures/item'
     }
     // Monster Update VIII (Mesozoic): the improved textures, the spike, eggs, items and the venom's icon (Recursos/monster8/melhorar_texturas.py)
@@ -536,6 +538,9 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Turcrab: its skin (Recursos/turcrab/construir_modelo.py), its carapace, its egg, its meat and what is cooked with them (gerar_itens.py)
+    from('Recursos/turcrab') { include 'turcrab.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/turcrab/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Speedon: its skin and the light of each stretch of its body (Recursos/speedon/construir_modelo.py), its plume and the bottled storm (gerar_itens.py)
     from('Recursos/speedon') { include 'speedon.png', 'speedon_luz_*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/speedon/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

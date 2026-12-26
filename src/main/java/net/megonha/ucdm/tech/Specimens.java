@@ -103,7 +103,7 @@ public final class Specimens {
                     "megahorn", "king_lurker", "turcrab"),
             creature("tattletoad", net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD, "neutral", 3, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, List.of(() -> Items.SUGAR_CANE, () -> Items.LILY_PAD, () -> Items.SLIME_BALL),
                     "turcrab", "lushzard", "terrachio"),
-            creature("turcrab", net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB, "neutral", 4, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG, List.of(() -> Items.SEAGRASS, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_CARAPACE, () -> Items.SEA_PICKLE),
+            creature("turcrab", net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB, "neutral", 4, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_CARAPACE, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_MEAT, () -> Items.SEAGRASS, () -> Items.SEA_PICKLE),
                     "tattletoad", "bogaras", "terrashark"),
             creature("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, "hostile", 4, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT),
                     "lord_golem", "stonestake", "tattletoad"),

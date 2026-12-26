@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:turcrab_carapace"
+    },
+    {
+      "item": "ucdm:cooked_turcrab_meat"
+    },
+    {
+      "item": "minecraft:kelp"
+    }
+  ],
+  "result": {
+    "id": "ucdm:stuffed_turcrab",
+    "count": 1
+  }
+}

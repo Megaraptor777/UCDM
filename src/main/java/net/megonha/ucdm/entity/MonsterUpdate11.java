@@ -6,6 +6,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.megonha.ucdm.item.StuffedCrabItem;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -32,12 +36,11 @@ public final class MonsterUpdate11 {
     /** The Gigahorn is drawn a little smaller than its model, the Lushzard as modelled. */
     public static final float GIGAHORN_SCALE = 0.85F;
     // The others are sized against the player, who is 1.8 blocks tall and whose model holds 1664 cubic pixels (head
-    // 8x8x8, body 8x12x4, arms and legs 4x12x4): the Turcrab is 1.25 times as long as the player is tall, the
-    // Tattletoad 0.6 blocks taller than the player; the Terrachio stands 3 blocks tall.
+    // 8x8x8, body 8x12x4, arms and legs 4x12x4): the Tattletoad is 0.6 blocks taller than the player; the Terrachio stands 3 blocks tall.
     public static final double PLAYER_HEIGHT = 1.8, PLAYER_VOLUME = 8 * 8 * 8 + 8 * 12 * 4 + 4 * (4 * 12 * 4);
-    /** The models' measures, in pixels: the Turcrab's length, the Tattletoad's and the Terrachio's heights. */
-    public static final double TURCRAB_LENGTH = 22, TATTLETOAD_HEIGHT = 24, TERRACHIO_HEIGHT = 58, TERRACHIO_BLOCKS = 3;
-    public static final float TURCRAB_SCALE = (float) (1.25 * PLAYER_HEIGHT * 16 / TURCRAB_LENGTH), TATTLETOAD_SCALE = (float) ((PLAYER_HEIGHT + 0.6) * 16 / TATTLETOAD_HEIGHT),
+    /** The models' measures, in pixels: the Tattletoad's and the Terrachio's heights. */
+    public static final double TATTLETOAD_HEIGHT = 24, TERRACHIO_HEIGHT = 58, TERRACHIO_BLOCKS = 3;
+    public static final float TATTLETOAD_SCALE = (float) ((PLAYER_HEIGHT + 0.6) * 16 / TATTLETOAD_HEIGHT),
             TERRACHIO_SCALE = (float) (TERRACHIO_BLOCKS * 16 / TERRACHIO_HEIGHT);
     public static final DeferredHolder<EntityType<?>, EntityType<GigahornEntity>> GIGAHORN = ENTITIES.register("gigahorn",
             () -> EntityType.Builder.of(GigahornEntity::new, MobCategory.MONSTER).sized(1.0F, 1.0F).eyeHeight(0.8F).clientTrackingRange(10).build("ucdm:gigahorn"));
@@ -63,7 +66,11 @@ public final class MonsterUpdate11 {
     public static final DeferredItem<Item> PURPLE_CHITIN = ITEMS.register("purple_chitin", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> GIGAHORN_HORN = ITEMS.register("gigahorn_horn", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final DeferredItem<Item> TURCRAB_CARAPACE = ITEMS.register("turcrab_carapace", () -> new Item(new Item.Properties()));
-    /** Raw, chewy and salty; eating one lets you hold your breath a while longer. */
+    public static final DeferredItem<Item> TURCRAB_MEAT = ITEMS.register("turcrab_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).build())));
+    public static final DeferredItem<Item> COOKED_TURCRAB_MEAT = ITEMS.register("cooked_turcrab_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.7F).build())));
+    /** Its meat with seaweed, served in a piece of its carapace: whoever eats it swims like a dolphin and breathes under water for two minutes. */
+    public static final DeferredItem<StuffedCrabItem> STUFFED_TURCRAB = ITEMS.register("stuffed_turcrab", () -> new StuffedCrabItem(new Item.Properties().food(new FoodProperties.Builder().nutrition(10).saturationModifier(0.8F).alwaysEdible()
+            .effect(() -> new MobEffectInstance(MobEffects.WATER_BREATHING, StuffedCrabItem.SWIM_TICKS), 1).effect(() -> new MobEffectInstance(MobEffects.DOLPHINS_GRACE, StuffedCrabItem.SWIM_TICKS), 1).build())));
     public static final DeferredHolder<Feature<?>, TattletoadHutFeature> TATTLETOAD_HUT = FEATURES.register("tattletoad_hut", TattletoadHutFeature::new);
 
     private MonsterUpdate11() { }

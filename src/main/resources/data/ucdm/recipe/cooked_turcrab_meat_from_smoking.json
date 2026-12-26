@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "ucdm:turcrab_meat"
+  },
+  "result": {
+    "id": "ucdm:cooked_turcrab_meat"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

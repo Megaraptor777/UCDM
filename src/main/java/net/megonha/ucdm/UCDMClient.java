@@ -205,7 +205,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD.get(), net.megonha.ucdm.client.Monster11Renderers.Lushzard::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD.get(), net.megonha.ucdm.client.Monster11Renderers.Tattletoad::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO.get(), net.megonha.ucdm.client.Monster11Renderers.Terrachio::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB.get(), net.megonha.ucdm.client.Monster11Renderers.Turcrab::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB.get(), net.megonha.ucdm.client.TurcrabRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.MUD_BALL.get(), net.megonha.ucdm.client.Monster11Renderers.MudBall::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_FIREBALL.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 4.0F, true));
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MOGGER.get(), net.megonha.ucdm.client.MoggerRenderer::new);
@@ -300,6 +300,5 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.LushzardModel.LAYER_LOCATION, net.megonha.ucdm.client.LushzardModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadClothesModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadClothesModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.TurcrabModel.LAYER_LOCATION, net.megonha.ucdm.client.TurcrabModel::createBodyLayer);
     }
 }

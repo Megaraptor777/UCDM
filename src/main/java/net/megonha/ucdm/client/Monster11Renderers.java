@@ -10,7 +10,6 @@ import net.megonha.ucdm.entity.MonsterUpdate11;
 import net.megonha.ucdm.entity.MudBallEntity;
 import net.megonha.ucdm.entity.TattletoadEntity;
 import net.megonha.ucdm.entity.TerrachioEntity;
-import net.megonha.ucdm.entity.TurcrabEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -22,19 +21,16 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 /**
  * Renderers of Monster Update XI. The Lushzard's chest flower and the Terrachio's eyes glow; the Tattletoad holds its
- * weapon in its right hand and wears its outfit's clothes; the Turcrab holds what it stole in its right claw; the mud
- * balls are little spinning lumps of mud.
+ * weapon in its right hand and wears its outfit's clothes; the mud balls are little spinning lumps of mud. The Turcrab has
+ * its own (see TurcrabRenderer).
  */
 public final class Monster11Renderers {
     private Monster11Renderers() { }
@@ -167,36 +163,6 @@ public final class Monster11Renderers {
             pose.popPose();
         }
     }
-    public static class Turcrab extends MobRenderer<TurcrabEntity, TurcrabModel> {
-        private static final ResourceLocation TEXTURE = texture("turcrab");
-        public Turcrab(EntityRendererProvider.Context context) {
-            super(context, new TurcrabModel(context.bakeLayer(TurcrabModel.LAYER_LOCATION)), 0.9F);
-            addLayer(new Loot(this, context.getItemInHandRenderer()));
-        }
-        @Override protected void scale(TurcrabEntity entity, PoseStack pose, float partial) { Monster11Renderers.scale(entity, pose, MonsterUpdate11.TURCRAB_SCALE); }
-        @Override public ResourceLocation getTextureLocation(TurcrabEntity entity) { return TEXTURE; }
-    }
-    /** What the Turcrab stole, held between the pincers of its right claw, pointing forward. */
-    static class Loot extends RenderLayer<TurcrabEntity, TurcrabModel> {
-        private final ItemInHandRenderer items;
-        Loot(RenderLayerParent<TurcrabEntity, TurcrabModel> parent, ItemInHandRenderer items) { super(parent); this.items = items; }
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, TurcrabEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
-            ItemStack stack = entity.stolen();
-            if (stack.isEmpty()) return;
-            TurcrabModel model = getParentModel();
-            pose.pushPose();
-            model.bounce.translateAndRotate(pose);
-            model.arm1.translateAndRotate(pose);
-            pose.translate(-1 / 16F, 3.5F / 16F, -7.5F / 16F);
-            pose.mulPose(Axis.XP.rotationDegrees(-90));   // the claw points forward, not down like an arm
-            pose.mulPose(Axis.XP.rotationDegrees(-90));
-            pose.mulPose(Axis.YP.rotationDegrees(180));
-            pose.scale(0.75F, 0.75F, 0.75F);
-            items.renderItem(entity, stack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, pose, buffers, light);
-            pose.popPose();
-        }
-    }
-
     /** A lump of mud, spinning as it flies; the big one is twice the size. */
     public static class MudBall extends EntityRenderer<MudBallEntity> {
         private final BlockRenderDispatcher blocks;

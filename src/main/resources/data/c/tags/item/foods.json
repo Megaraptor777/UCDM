@@ -9,6 +9,9 @@
     "ucdm:pepper",
     "ucdm:strawberry",
     "ucdm:ulliemurus_meat",
-    "ucdm:cooked_ulliemurus_meat"
+    "ucdm:cooked_ulliemurus_meat",
+    "ucdm:turcrab_meat",
+    "ucdm:cooked_turcrab_meat",
+    "ucdm:stuffed_turcrab"
   ]
 }
