@@ -95,7 +95,7 @@ tasks.named('processResources').configure {
     }
     from('Recursos') {
         include 'rusted_sword.png', 'rust.png', 'made_in_sauron_eye.png', 'gaia_gem.png', 'rust_gem.png', 'chromatic_spike.png'
-        include 'made_in_sauron_scale.png', 'sauron_ingot.png', 'sauron_helmet.png', 'sauron_chestplate.png', 'sauron_leggings.png', 'sauron_boots.png', 'extinction_blade.png'
+        include 'sauron_ingot.png', 'sauron_helmet.png', 'sauron_chestplate.png', 'sauron_leggings.png', 'sauron_boots.png', 'extinction_blade.png'
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -122,7 +122,7 @@ tasks.named('processResources').configure {
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster3/itens') {
-        include '*_spawn_egg.png', 'arkarnis_hide.png', 'chewing_gum.png', 'banana.png', 'flighter_wing_fragment.png'
+        include '*_spawn_egg.png', 'arkarnis_hide.png', 'chewing_gum.png', 'banana.png'   // the wing fragment is drawn anew: see Recursos/shogalla
         into 'assets/ucdm/textures/item'
     }
     from('Recursos/monster3/itens') {
@@ -161,7 +161,7 @@ tasks.named('processResources').configure {
     from('Recursos/sageki/texturas') { include '*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/sageki/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Chemical U Update: Upscale, Chemical U and the Cosmic Transcendence icon (Recursos/chemical_u/gerar_texturas.py)
-    from('Recursos/chemical_u/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/chemical_u/itens') { include '*.png'; exclude 'upscale.png', 'chemical_u.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/chemical_u/efeito') { include '*.png'; into 'assets/ucdm/textures/mob_effect' }
     from('Recursos/sageki/bloco') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Arsenal Update: metal bows and the Sauronyx and Arkarnis sabers (Recursos/arsenal/gerar_texturas.py)
@@ -169,7 +169,7 @@ tasks.named('processResources').configure {
     // The MM's candy house: gingerbread, icing and candy canes (Recursos/estruturas/gerar_texturas.py)
     from('Recursos/estruturas/block') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Update 0.32.0: totems of the Pentagon demons, Bogaras scale, nuggets, lurker hide and the banana wood (Recursos/update_032/texturas.py)
-    from('Recursos/update_032/item') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/update_032/item') { include '*.png'; exclude 'bogaras_scale.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/update_032/wood') { include '**/*.png'; into 'assets/ucdm/textures' }
     // Monster Update XI (Swamp): the built and improved textures, the clothes, eggs and items (Recursos/monster11/construir_modelos.py and melhorar_texturas.py)
     from('Recursos/monster11') {   // the Turcrab has a skin and icons of its own now (Recursos/turcrab, below)
@@ -185,10 +185,12 @@ tasks.named('processResources').configure {
     // Monster Update VIII (Mesozoic): the improved textures, the spike, eggs, items and the venom's icon (Recursos/monster8/melhorar_texturas.py)
     from('Recursos/monster8') {
         include '*.png'
+        exclude 'shogalla.png', 'shogalla_glow.png'   // the old ones, kept with their model: see Recursos/shogalla
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster8/itens') {
         include '*.png'
+        exclude 'shogalla_*.png', 'sauronyx_scale.png', 'ulliemurus_scale.png'   // the scales are drawn anew, each as big as its owner: see Recursos/shogalla
         into 'assets/ucdm/textures/item'
     }
     from('Recursos/monster8/efeito') {
@@ -202,6 +204,7 @@ tasks.named('processResources').configure {
     }
     from('Recursos/monster7/itens') {
         include '*.png'
+        exclude 'boongalong_scale.png', 'frozen_scale.png'   // see Recursos/shogalla
         into 'assets/ucdm/textures/item'
     }
     // Monster Update VI (Heavy Impact): the generated models' textures (Recursos/monster6/gerar_modelos.py) and the items (gerar_itens.py)
@@ -541,6 +544,9 @@ tasks.named('processResources').configure {
     // Turcrab: its skin (Recursos/turcrab/construir_modelo.py), its carapace, its egg, its meat and what is cooked with them (gerar_itens.py)
     from('Recursos/turcrab') { include 'turcrab.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/turcrab/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Shogalla: its skin and what glows on it (Recursos/shogalla/construir_modelo.py), its fireball, its egg, its meat, its gland and the scales of every monster (gerar_itens.py)
+    from('Recursos/shogalla') { include 'shogalla.png', 'shogalla_glow.png', 'shogalla_fireball.png', 'shogalla_fireball_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/shogalla/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Speedon: its skin and the light of each stretch of its body (Recursos/speedon/construir_modelo.py), its plume and the bottled storm (gerar_itens.py)
     from('Recursos/speedon') { include 'speedon.png', 'speedon_luz_*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/speedon/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

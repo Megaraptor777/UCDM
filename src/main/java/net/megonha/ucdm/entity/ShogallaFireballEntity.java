@@ -32,6 +32,8 @@ public class ShogallaFireballEntity extends Fireball {
         @Override public float getKnockbackMultiplier(Entity entity) { return entity instanceof ShogallaEntity ? 0 : 1; }
     };
 
+    /** It burns on its own: the flat flame the game draws over burning things would cover the ball. */
+    @Override public boolean isOnFire() { return false; }
     @Override protected boolean canHitEntity(Entity entity) { return super.canHitEntity(entity) && !(entity instanceof ShogallaEntity); }
     /** The blast, centred where it hit: everything within reach of it (but Shogallas) takes the damage and catches fire. */
     public int explode(Vec3 at) {

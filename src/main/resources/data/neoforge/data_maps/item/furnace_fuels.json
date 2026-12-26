@@ -2,6 +2,9 @@
   "values": {
     "ucdm:carbon_dust": {
       "burn_time": 1600
+    },
+    "ucdm:fire_gland": {
+      "burn_time": 40000
     }
   }
 }

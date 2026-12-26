@@ -3026,5 +3026,250 @@
         "attenuation_distance": 96
       }
     ]
+  },
+  "shogalla_idle": {
+    "subtitle": "subtitles.ucdm.shogalla_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/idle1",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle2",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle3",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle4",
+        "pitch": 0.45
+      }
+    ]
+  },
+  "shogalla_hurt": {
+    "subtitle": "subtitles.ucdm.shogalla_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/hurt1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt4",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "shogalla_death": {
+    "subtitle": "subtitles.ucdm.shogalla_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/death_1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/death_2",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "shogalla_step": {
+    "subtitle": "subtitles.ucdm.shogalla_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/step_1",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:mob/warden/step_2",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:mob/warden/step_3",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:mob/warden/step_4",
+        "pitch": 0.65
+      }
+    ]
+  },
+  "shogalla_roar": {
+    "subtitle": "subtitles.ucdm.shogalla_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "shogalla_charge": {
+    "subtitle": "subtitles.ucdm.shogalla_charge",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/angry1",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry2",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry3",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry4",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry5",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry6",
+        "pitch": 0.45
+      }
+    ]
+  },
+  "shogalla_open": {
+    "subtitle": "subtitles.ucdm.shogalla_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/warning1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning3",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "shogalla_bite": {
+    "subtitle": "subtitles.ucdm.shogalla_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/attack1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/hoglin/attack2",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "shogalla_inhale": {
+    "subtitle": "subtitles.ucdm.shogalla_inhale",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/inhale1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/breeze/inhale2",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "shogalla_kindle": {
+    "subtitle": "subtitles.ucdm.shogalla_kindle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "shogalla_flame": {
+    "subtitle": "subtitles.ucdm.shogalla_flame",
+    "sounds": [
+      {
+        "name": "minecraft:fire/fire",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "shogalla_spit": {
+    "subtitle": "subtitles.ucdm.shogalla_spit",
+    "sounds": [
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst3",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "shogalla_fall": {
+    "subtitle": "subtitles.ucdm.shogalla_fall",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground_heavy",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "shogalla_snore": {
+    "subtitle": "subtitles.ucdm.shogalla_snore",
+    "sounds": [
+      {
+        "name": "minecraft:mob/sniffer/sniffing1",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/sniffer/sniffing2",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/sniffer/sniffing3",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
   }
 }

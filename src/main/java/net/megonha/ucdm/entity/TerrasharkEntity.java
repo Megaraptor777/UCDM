@@ -27,14 +27,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
@@ -92,7 +90,7 @@ public class TerrasharkEntity extends Monster {
     public TerrasharkEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 10;
-        moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 1.0F, 1.0F, false) {
+        moveControl = new CloseIn.Shore(this, 85, 10, 1.0F) {
             @Override public void tick() {
                 LivingEntity target = getTarget();
                 if (action() == NONE && comesStraight(target)) {   // its fin keeps it at one height, and the path's points are at others: straight at its prey
@@ -101,7 +99,7 @@ public class TerrasharkEntity extends Monster {
                 }
                 if (ashore == 0 || target == null || action() != NONE || isInWater() || target.isInWater() || gap(target) <= reach() * 0.8) { super.tick(); return; }
                 operation = Operation.WAIT;   // just out of the water: straight on, since from the brink the pathfinder would turn it back in
-                setYRot(rotlerp(getYRot(), yawTo(target.position()), 10));
+                setYRot(rotlerp(getYRot(), yawTo(target.position()), turn()));
                 setSpeed((float) getAttributeValue(Attributes.MOVEMENT_SPEED));
             }
         };
@@ -119,7 +117,7 @@ public class TerrasharkEntity extends Monster {
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(FRENZIED, false).define(CLIMBING, false).define(ACTION, NONE); }
-    @Override protected PathNavigation createNavigation(Level level) { return new AmphibiousPathNavigation(this, level); }
+    @Override protected PathNavigation createNavigation(Level level) { return new CloseIn.ShoreNavigation(this, level); }
     public boolean frenzied() { return entityData.get(FRENZIED); }
     public int action() { return entityData.get(ACTION); }
     private void act(int action) { entityData.set(ACTION, action); actionTicks = 0; }
@@ -320,6 +318,11 @@ public class TerrasharkEntity extends Monster {
             double far = distanceTo(target);
             if (lungeCooldown == 0 && far > 4 && far < 9 && random.nextInt(12) == 0 && hasLineOfSight(target) && startLunge(target)) return;
             if (comesStraight(target)) { getNavigation().stop(); repath = 0; return; }   // so does it with its fin out
+            if (CloseIn.straight(TerrasharkEntity.this, target)) {   // on land, straight at it, and never past it: it turns to face it and waits there to bite again
+                getNavigation().stop(); repath = 0;
+                if (gap(target) > reach() * 0.6) getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.2); else face(target.position(), 25);
+                return;
+            }
             if (ashore > 0 && !isInWater() && !target.isInWater()) { getNavigation().stop(); repath = 0; return; }   // the move control takes it on
             if (--repath > 0) return;
             repath = 4 + random.nextInt(4);

@@ -153,7 +153,7 @@ public final class BbModel {
         Animation animation = animations.get(name);
         if (animation == null) return false;
         float t = seconds;
-        if (animation.loop == LOOP) t = animation.length > 0 ? t % animation.length : 0;
+        if (animation.loop == LOOP) t = animation.length > 0 ? net.minecraft.util.Mth.positiveModulo(t, animation.length) : 0;
         else if (animation.loop == HOLD) t = Math.min(t, animation.length);
         else if (t > animation.length) return false;
         Vector3f value = new Vector3f();

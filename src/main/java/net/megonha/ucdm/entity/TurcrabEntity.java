@@ -39,7 +39,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
-import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -165,7 +164,7 @@ public class TurcrabEntity extends Animal {
     // --- walking, sidling and swimming ---
     @Override public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) { return false; }
     @Override public boolean isPushedByFluid() { return false; }
-    @Override protected PathNavigation createNavigation(Level level) { return new AmphibiousPathNavigation(this, level); }
+    @Override protected PathNavigation createNavigation(Level level) { return new CloseIn.ShoreNavigation(this, level); }
     /** In shallower water it wades. */
     public boolean swimming() { return isInWater() && getFluidHeight(FluidTags.WATER) > SWIM_DEPTH * getAgeScale(); }
     /** On land it walks where it faces, or sideways when told to; in the water it swims straight there, up and down too. */

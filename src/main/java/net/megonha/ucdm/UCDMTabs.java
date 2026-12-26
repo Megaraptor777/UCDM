@@ -91,7 +91,7 @@ public final class UCDMTabs {
         // Creature drops, from the gentlest creature to the deadliest, then the crusher's dusts.
         add(out, "fertilizer", "gigahorn_horn", "purple_chitin", "chupacabra_fang", "turcrab_carapace", "flighter_wing_fragment", "boongalong_scale", "diamond_fragment", "speedon_plume", "arkarnis_hide", "arkarnis_claw");
         add(out, "lurker_hide", "ice_dust", "snakarrot_greens", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "bogaras_membrane", "anker_club_fragment", "stegas_plate_fragment", "kazuo_tendon", "purple_yeast", "sauronyx_scale");
-        add(out, "sauronyx_tooth", "shogalla_scale", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
+        add(out, "sauronyx_tooth", "shogalla_scale", "fire_gland", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
         add(out, "netherite_scrap_dust", "meganium_dust", "adamantite_dust", "platinum_dust", "cobalt_dust", "titanium_dust", "uranium_dust", "lightning_dust", "carbon_dust");
     });
 
@@ -126,7 +126,7 @@ public final class UCDMTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FOOD_TAB = tab("food", "bosses", "pancake", (parameters, out) -> {
         // The crops and fruits (in the order of the creatures that drop them) and the drinks; then one row per kind of
         // potion: paralysis, thermojurassic venom and levitation, each as a potion, a splash potion and a lingering one.
-        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "orange", "chewing_gum", "pancake", "ulliemurus_meat", "cooked_ulliemurus_meat", "turcrab_meat", "cooked_turcrab_meat", "stuffed_turcrab", "greens_broth", "orange_juice", "aged_wine", "chemical_u");
+        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "orange", "chewing_gum", "pancake", "ulliemurus_meat", "cooked_ulliemurus_meat", "shogalla_steak", "turcrab_meat", "cooked_turcrab_meat", "stuffed_turcrab", "greens_broth", "orange_juice", "aged_wine", "chemical_u");
         potions(out, UCDM.PARALYSIS_POTION, UCDM.LONG_PARALYSIS_POTION, UCDM.TOXIC_PARALYSIS_POTION);
         potions(out, MonsterUpdate8.VENOM_POTION, MonsterUpdate8.LONG_VENOM_POTION, MonsterUpdate8.STRONG_VENOM_POTION);
         potions(out, MonsterUpdate3.LEVITATION_POTION, MonsterUpdate3.LONG_LEVITATION_POTION);

@@ -28,15 +28,12 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
@@ -68,7 +65,7 @@ public class BananosaurusEntity extends PathfinderMob {
     public BananosaurusEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         xpReward = 30;
-        moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 1.0F, 1.0F, false);
+        moveControl = new CloseIn.Shore(this, 85, 10, 1.0F);
         setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0);
     }
     public static AttributeSupplier.Builder createAttributes() {
@@ -77,7 +74,7 @@ public class BananosaurusEntity extends PathfinderMob {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ATTACK_KNOCKBACK, 1.5).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(SITTING, false); }
-    @Override protected PathNavigation createNavigation(Level level) { return new AmphibiousPathNavigation(this, level); }
+    @Override protected PathNavigation createNavigation(Level level) { return new CloseIn.ShoreNavigation(this, level); }
     public boolean sitting() { return entityData.get(SITTING); }
     void setSitting(boolean sitting) { if (sitting() != sitting) entityData.set(SITTING, sitting); }
     /** On fire now, or not long ago: no healing. */
@@ -85,7 +82,7 @@ public class BananosaurusEntity extends PathfinderMob {
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(1, new SweepGoal());
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
+        goalSelector.addGoal(2, new CloseIn.Melee(this, 1.2, true));
         goalSelector.addGoal(4, new EnjoyTheViewGoal());
         goalSelector.addGoal(6, new RandomStrollGoal(this, 0.7, 240) { @Override public boolean canUse() { return !sitting() && super.canUse(); } });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12));

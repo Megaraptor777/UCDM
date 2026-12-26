@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.78.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.79.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.78.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.78.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.79.0**) e uma atualização
+Versão atual: **0.79.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.79.2**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.80.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,61 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Shogalla refeito e as escamas novas — versão 0.79.0
+
+Continuação da Operação Retcon. O Shogalla foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/shogalla/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, animações, golpes e sons. Vida (400), dano (35),
+velocidade (0,28), o dano do fogo e o tamanho (10% maior que o Giga Lurker) não mudaram.
+
+- **Mordida avisada:** ele ergue a cabeça de boca aberta por **0,9 s** e dá o bote com o corpo todo. O dano só sai quando a boca se fecha, e
+  só em quem estiver ali: perto dos pés, a uns 10 blocos ou no alto. Buraco de até 3 blocos (como as crateras dele) não protege: o focinho
+  entra. Se a presa fica embaixo do corpo, ele recua para alcançá-la.
+- **Espinhos que acendem:** antes das chamas, a luz sobe da ponta da cauda até a cabeça por **1 s**.
+- **Chamas desviáveis:** saem de dentro da boca e viram devagar atrás do alvo: correr para o lado escapa. Continuam com 3 de dano a cada
+  2 ticks por 2 s, até 18 blocos. Paredes as barram.
+- **Bolas de fogo:** ele finca os pés, a garganta brilha e cada bola sai num tranco da cabeça. São pedras em brasa em 3D, no lugar da figura
+  achatada. A rajada de até 3, a explosão de 20 e a cratera são as de antes.
+- **Rugido:** para, joga a cabeça para trás e o chão treme, sem ferir ninguém. Só depois se vira contra o mais próximo.
+- **Andar de gigante:** joelhos e pés dobram, cada passo levanta poeira e a cauda faz contrapeso. Em água rasa, anda pelo fundo.
+- **Investida:** abaixa a cabeça para correr e para atravessar paredes, com animações próprias.
+- **O corpo inteiro leva dano:** a cabeça, o pescoço, o tronco e a cauda.
+- **Sono:** o morador do Campo de Crateras dorme deitado. Acorda se alguém chegar a **14 blocos** ou bater nele, e volta a dormir depois de
+  um bom tempo sossegado. Só vale para crateras geradas a partir desta versão.
+- **Vida própria:** respira, solta fumaça pelas narinas, pisca e se encolhe quando apanha. Ao morrer, desaba para a frente enquanto os olhos
+  e os espinhos se apagam.
+- **Bife de Shogalla** (3 a 6, no lugar do bife de vaca): já cai assado, dá 12 de fome, come-se até de barriga cheia e dá **Resistência ao
+  Fogo por 1 minuto**.
+- **Glândula de Fogo** (1 por Shogalla): combustível que assa **200 itens**, o dobro de um balde de lava.
+- **Escamas redesenhadas**, com as cores principais de antes e do tamanho do dono, da menor à maior: Boongalong, Bogaras, Ice Lurker,
+  Sauronyx, Made In Sauron, Shogalla e Ulliemurus.
+- **Textos** do Guia de Campo e do Banco de Dados corrigidos; ícone do ovo com as cores novas.
+- **Sons:** os do ravager, do ghast e do blaze saíram. São sons do Minecraft (assets da Mojang) em tom mais grave: urso-polar, hoglin,
+  dragão, warden, breeze, farejador, maça, carga de vento e fogo.
+
+O modelo, a textura e as animações são gerados por `Recursos/shogalla/construir_modelo.py`, e os ícones por `gerar_itens.py`. O modelo antigo
+e os ícones antigos continuam em `Recursos/monster8`, `monster7`, `update_032` e na raiz de `Recursos`.
+
+## Perseguição em terra, Shogalla e ícones — versão 0.79.1
+
+- **Terrashark, Bogaras e Bananosaurus não ficam mais rondando em terra.** Fora d'água eles viravam no máximo 10° por tick, como quem nada, e
+  a rota preferia dar a volta pela água. Agora viram 30° por tick, freando na curva, e a até 12 blocos, com o caminho livre, vêm **direto** no
+  alvo e se viram para ele entre uma mordida e outra. Só entram na água atrás de quem está nela ou se for o único caminho. O **Turcrab** também
+  deixou de preferir a água, mas continua lutando de lado.
+- **Sauronyx, Giga Lurker, Stonestake e Pancake** iam até onde o alvo estava um instante antes; de perto, também passaram a ir direto nele.
+- **Mordida do Bogaras** um pouco mais larga: andar de lado já não basta para escapar, correr sim.
+- **Shogalla:** não enterra mais a cabeça e o corpo no chão ao morder logo depois das chamas (a mordida começava com a mira do fogo).
+- **Ícones:** as escamas do Boongalong, do Bogaras e do Ice Lurker cresceram um pouco; a Upscale, o Químico U e o Fragmento de Asa de Flighter
+  foram redesenhados, com as mesmas cores.
+
+A perseguição em terra fica em `CloseIn.java`; os ícones, em `Recursos/shogalla/gerar_itens.py`. Os ícones antigos continuam em
+`Recursos/chemical_u/itens` e `Recursos/monster3/itens`.
+
+## Correção — versão 0.78.1
+
+- **Crash do Turcrab:** o jogo fechava ("Ticking entity") quando um Turcrab recuava, porque a contagem de passos dele ficava negativa. O
+  Terrashark, o Snakarrot e o Speedon usam a mesma conta e podiam causar o mesmo; a correção vale para todos.
+- As patas de quem recua agora andam para trás, em vez de travar numa pose.
+
 ## Turcrab refeito e a Casquinha de Turcrab — versão 0.78.0
 
 Continuação da Operação Retcon. O Turcrab foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
@@ -3080,7 +3135,7 @@ não saem em baús e nenhum monstro os põe.
 | **Ninho de Sauronyx** (`sauronyx_nest`) | Sauronyx | Selvas e planícies | Um ninho de troncos inteiros, seis poças de neon, marcas de garras, um tronco oco e uma ossada; 2 geradores e 4 baús |
 | **Vale das Couraças** (`anker_valley`) | Anker | Planícies e pradarias | Um vale raso com cinco couraças ocas de Ankers antigos, com crânio, espinhos e clava, onde se pode entrar. Vivem ali **2 Ankers e um filhote**; 4 baús |
 | **Bosque de Samambaias Gigantes** (`stegas_grove`) | Stegas | Planícies e pradarias | Sete samambaias do tamanho de árvores, brotos enrolados, um tronco oco e pegadas até a clareira. Vivem ali **2 Stegas e um filhote**; 4 baús |
-| **Campo de Crateras** (`shogalla_craters`) | Shogalla | Desertos | Cinco crateras com vidro derretido no fundo e respingos de vidro que esfriaram no ar. **Um Shogalla** fica na maior; 4 baús |
+| **Campo de Crateras** (`shogalla_craters`) | Shogalla | Desertos | Cinco crateras com vidro derretido no fundo e respingos de vidro que esfriaram no ar. **Um Shogalla** dorme na maior; 4 baús |
 | **Piscina dos Ossos** (`terrashark_pool`) | Terrashark | Praias, costas rochosas e planícies | Um lago fundo com o esqueleto de um tubarão gigante deitado no fundo; entra-se por baixo da mandíbula dele. 3 geradores debaixo d'água e 4 baús, três deles submersos |
 
 - `/ucdm locate <nome>` acha todas. Os moradores fixos (Anker, Stegas e Shogalla) não voltam depois de mortos.
@@ -4114,22 +4169,23 @@ Quatro répteis gigantes, um veneno novo e a correção da reprodução das cria
 
 ### Shogalla
 
+> Refeito na 0.79.0: veja [Shogalla refeito](#shogalla-refeito-e-as-escamas-novas--versão-0790).
+
 - **Caçador caótico:** ataca animais, aldeões, jogadores e monstros de outras espécies.
   - Nunca ataca outro Shogalla nem os chefes.
-  - Quando é ferido, ruge e pode trocar de alvo para o mais próximo.
-- **Chamas:** lança chamas pela boca por 2 s, com 10 blocos de alcance.
+  - De tempos em tempos, ruge e troca de alvo para o mais próximo.
+- **Chamas:** lança chamas pela boca por 2 s, com 18 blocos de alcance (10 até a 0.24).
   - Causam 3 de dano a cada 2 ticks e incendeiam os alvos.
   - Não ferem outros Shogallas.
 - **Bola de fogo:**
-  - causa 30 de dano;
-  - acende fogo onde cai, se `mobGriefing` permitir;
-  - não explode.
+  - causava 30 de dano sem explodir; desde a 0.25.1 são rajadas de 1 a 3, que explodem com 20 de dano;
+  - acende fogo e abre uma cratera onde cai, se `mobGriefing` permitir.
 - Imune a fogo e lava.
 - **Drops:**
   - escamas de shogalla (2–4, não queimam);
   - blocos de magma;
   - obsidiana;
-  - carne assada.
+  - bifes de Shogalla (3–6; eram de vaca até a 0.79.0) e uma Glândula de Fogo.
 
 ### Stegas
 
@@ -4198,7 +4254,7 @@ Refeito na 0.72.0; veja a seção dela para o comportamento e os drops atuais.
   - o ícone do veneno termojurássico é o ícone do veneno vanilla em laranja.
 - **Sons:** todos vanilla (assets da Mojang):
   - hoglin e ravager no Sauronyx;
-  - ravager, ghast e blaze no Shogalla;
+  - ravager, ghast e blaze no Shogalla (trocados na 0.79.0);
   - farejador no Stegas;
   - farejador, ravager e camelo no Ulliemurus.
 - **Guia de Campo:** 36 criaturas.
@@ -6269,6 +6325,8 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
+| Bife de Shogalla (0.79.0) | Cai do Shogalla (3 a 6), já assado; 12 de fome e Resistência ao Fogo por 1 minuto |
+| Glândula de Fogo (0.79.0) | Cai do Shogalla (1); combustível que assa 200 itens |
 | Pedaço de Carapaça de Turcrab | Cai do Turcrab (1 a 2); vira a Casquinha (0.78.0) |
 | Carne de Turcrab, crua e assada (0.78.0) | Cai do Turcrab (1 a 2); 2 de fome crua, 6 assada |
 | Casquinha de Turcrab (0.78.0) | Pedaço de Carapaça + carne assada + alga marinha; 10 de fome, Respiração Aquática e Graça do Golfinho por 2 minutos |

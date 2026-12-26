@@ -40,7 +40,8 @@ final class ModelPaths {
         Path path = paths.get(animation);
         float[] p = path.points.get(point);
         int ticks = p.length / 3 - 1;
-        float t = path.loop ? tick % ticks : Mth.clamp(tick, 0, ticks);
+        float t = path.loop ? Mth.positiveModulo(tick, ticks) :   // a gait counts backwards when it backs away
+                Mth.clamp(tick, 0, ticks);
         int i = Math.min((int) t, ticks - 1);
         float u = t - i;
         i *= 3;

@@ -93,6 +93,14 @@ public class TurcrabGameTests {
         helper.runAfterDelay(55, helper::succeed);
     }
 
+    /** Its legs count their steps backwards: that must not take its hitboxes out of the animation. */
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "turcrab_backs")
+    public static void itCanBackAway(GameTestHelper helper) {
+        floor(helper); TurcrabEntity crab = crab(helper, 30.5, 2, 40.5, false); float[] least = {0};
+        helper.onEachTick(() -> { crab.setDeltaMovement(0, crab.getDeltaMovement().y, -0.2); crab.setYRot(0); crab.setYBodyRot(0); least[0] = Math.min(least[0], crab.stride(1)); });
+        helper.runAfterDelay(60, () -> { helper.assertTrue(least[0] < -0.5F && crab.isAlive() && crab.pace(1) > 0.5F, "It walked backwards: " + least[0]); helper.succeed(); });
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "turcrab_grab")
     public static void itTakesTheItemAsItShutsAndThenUsesTheOtherClaw(GameTestHelper helper) {
         floor(helper);

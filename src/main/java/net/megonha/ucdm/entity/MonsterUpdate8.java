@@ -4,6 +4,7 @@ import net.megonha.ucdm.UCDM;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -38,7 +39,7 @@ public final class MonsterUpdate8 {
     // 10% bigger than the Bananossauro, the Shogalla 10% bigger than the Giga Lurker, the Stegas as big as the Anker; the
     // Ulliemurus, 18.3 blocks tall, is the biggest. A model's size is that of its side view, the square root of its height
     // times its length (so a long, low model and a tall, short one compare fairly).
-    public static final float SAURONYX_SCALE = 3.93F, SHOGALLA_SCALE = 3.27F, STEGAS_SCALE = 2.12F, ULLIEMURUS_SCALE = 3.33F;
+    public static final float SAURONYX_SCALE = 3.93F, SHOGALLA_SCALE = 3.0662F, STEGAS_SCALE = 2.12F, ULLIEMURUS_SCALE = 3.33F;
     /** Side view of a model drawn at a scale, in blocks: the square root of its height times its length (both in model pixels). */
     public static double drawnSize(double scale, double height, double length) { return scale * Math.sqrt(height * length) / 16; }
     public static final DeferredHolder<EntityType<?>, EntityType<SauronyxEntity>> SAURONYX = ENTITIES.register("sauronyx",
@@ -64,6 +65,20 @@ public final class MonsterUpdate8 {
     public static final DeferredItem<Item> SAURONYX_SCALE_ITEM = ITEMS.register("sauronyx_scale", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> SAURONYX_TOOTH = ITEMS.register("sauronyx_tooth", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> SHOGALLA_SCALE_ITEM = ITEMS.register("shogalla_scale", () -> new Item(new Item.Properties().fireResistant()));
+    /** How long the Shogalla's meat keeps fire from hurting whoever eats it: a minute. */
+    public static final int STEAK_TICKS = 1200;
+    public static final DeferredItem<Item> SHOGALLA_STEAK = ITEMS.register("shogalla_steak", () -> described(new Item.Properties().fireResistant().food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.9F)
+            .effect(() -> new MobEffectInstance(MobEffects.FIRE_RESISTANCE, STEAK_TICKS), 1).alwaysEdible().build())));
+    /** What its fire comes from: it burns in a furnace twice as long as a bucket of lava (data_maps/item/furnace_fuels.json). */
+    public static final DeferredItem<Item> FIRE_GLAND = ITEMS.register("fire_gland", () -> described(new Item.Properties().fireResistant()));
+    /** An item that says in blue what it does. */
+    private static Item described(Item.Properties properties) {
+        return new Item(properties) {
+            @Override public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+                tooltip.add(net.minecraft.network.chat.Component.translatable(getDescriptionId() + ".desc").withStyle(net.minecraft.ChatFormatting.BLUE));
+            }
+        };
+    }
     public static final DeferredItem<Item> STEGAS_PLATE_FRAGMENT = ITEMS.register("stegas_plate_fragment", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final DeferredItem<Item> ULLIEMURUS_SCALE_ITEM = ITEMS.register("ulliemurus_scale", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> ULLIEMURUS_MEAT = ITEMS.register("ulliemurus_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build())));

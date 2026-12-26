@@ -172,6 +172,21 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_STEP = electroniteSound("speedon_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_WATER_STEP = electroniteSound("speedon_water_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_VANISH = electroniteSound("speedon_vanish");
+    /** The Shogalla, its jaws, its fire and its fall (sounds.json). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_IDLE = electroniteSound("shogalla_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_HURT = electroniteSound("shogalla_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_DEATH = electroniteSound("shogalla_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_STEP = electroniteSound("shogalla_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_ROAR = electroniteSound("shogalla_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_CHARGE = electroniteSound("shogalla_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_OPEN = electroniteSound("shogalla_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_BITE = electroniteSound("shogalla_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_INHALE = electroniteSound("shogalla_inhale");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_KINDLE = electroniteSound("shogalla_kindle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_FLAME = electroniteSound("shogalla_flame");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_SPIT = electroniteSound("shogalla_spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_FALL = electroniteSound("shogalla_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_SNORE = electroniteSound("shogalla_snore");
     /** The Turcrab, its pincers and its jet (sounds.json). */
     public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_IDLE = electroniteSound("turcrab_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_HURT = electroniteSound("turcrab_hurt");

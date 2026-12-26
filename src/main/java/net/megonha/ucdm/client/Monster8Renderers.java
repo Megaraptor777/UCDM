@@ -3,7 +3,6 @@ package net.megonha.ucdm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.megonha.ucdm.entity.MonsterUpdate8;
 import net.megonha.ucdm.entity.SauronyxEntity;
-import net.megonha.ucdm.entity.ShogallaEntity;
 import net.megonha.ucdm.entity.StegasEntity;
 import net.megonha.ucdm.entity.StegasSpikeEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,17 +45,6 @@ public final class Monster8Renderers {
         @Override protected void scale(SauronyxEntity entity, PoseStack pose, float partial) { Monster8Renderers.scale(entity, pose, MonsterUpdate8.SAURONYX_SCALE); }
         @Override public ResourceLocation getTextureLocation(SauronyxEntity entity) { return TEXTURES[entity.variant()]; }
         @Override public boolean shouldRender(SauronyxEntity entity, Frustum frustum, double x, double y, double z) { return visible(entity, frustum, 8) || super.shouldRender(entity, frustum, x, y, z); }
-    }
-    public static class Shogalla extends MobRenderer<ShogallaEntity, ShogallaModel> {
-        private static final ResourceLocation TEXTURE = texture("shogalla");
-        private static final RenderType GLOW = RenderType.eyes(texture("shogalla_glow"));
-        public Shogalla(EntityRendererProvider.Context context) {
-            super(context, new ShogallaModel(context.bakeLayer(ShogallaModel.LAYER_LOCATION)), 4F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return GLOW; } });
-        }
-        @Override protected void scale(ShogallaEntity entity, PoseStack pose, float partial) { Monster8Renderers.scale(entity, pose, MonsterUpdate8.SHOGALLA_SCALE); }
-        @Override public ResourceLocation getTextureLocation(ShogallaEntity entity) { return TEXTURE; }
-        @Override public boolean shouldRender(ShogallaEntity entity, Frustum frustum, double x, double y, double z) { return visible(entity, frustum, 8) || super.shouldRender(entity, frustum, x, y, z); }
     }
     public static class Stegas extends MobRenderer<StegasEntity, StegasModel> {
         private static final ResourceLocation TEXTURE = texture("stegas");

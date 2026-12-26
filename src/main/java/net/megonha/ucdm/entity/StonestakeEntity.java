@@ -35,7 +35,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -97,7 +96,7 @@ public class StonestakeEntity extends Animal {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new GrowGoal());
         goalSelector.addGoal(2, new ChargeGoal());
-        goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true) { @Override public boolean canUse() { return !isBaby() && state() == CALM && super.canUse(); } });
+        goalSelector.addGoal(3, new CloseIn.Melee(this, 1.2, true) { @Override public boolean canUse() { return !isBaby() && state() == CALM && super.canUse(); } });
         goalSelector.addGoal(4, new BigBreedGoal(this, 0.8));
         goalSelector.addGoal(5, new TemptGoal(this, 0.9, stack -> stack.is(Items.HAY_BLOCK), false));
         goalSelector.addGoal(6, new FollowParentGoal(this, 1.0));

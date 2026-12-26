@@ -99,10 +99,12 @@ def costelas(m, x0, z0, dx, dz, quantas, raio, base, passo=2, abre=100):
                     m.por(*p, deitado('y' if 35 < graus else 'z' if dx else 'x'))
 
 
-def bicho(m, nome, x, y, z, rumo, filhote=False):
+def bicho(m, nome, x, y, z, rumo, filhote=False, dormindo=False):
     nbt = {'id': (STRING, 'ucdm:' + nome), 'PersistenceRequired': (BYTE, 1), 'Rotation': (LIST, (FLOAT, [float(rumo), 0.0]))}
     if filhote:
         nbt['Age'] = (INT, -24000)
+    if dormindo:
+        nbt['Sleeping'] = (BYTE, 1)
     m.entidades.append((x + 0.5, float(y), z + 0.5, nbt))
 
 
@@ -603,7 +605,7 @@ def crateras():
     donos = ((31, 34, 180),)
     y = topo(m, 31, 34)
     caberia(m, 'shogalla_craters', 31, y, 34, 5.7, 12.7)
-    bicho(m, 'shogalla', 31, y, 34, 180)
+    bicho(m, 'shogalla', 31, y, 34, 180, dormindo=True)
     for x, z in ((26, 6), (37, 9), (21, 9), (57, 32), (5, 31)):
         y = topo(m, x, z)
         if m.ver(x, y - 1, z) == 'sand' and m.ar(x, y, z):

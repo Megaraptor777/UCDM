@@ -33,14 +33,12 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
@@ -99,12 +97,12 @@ public class BogarasEntity extends Monster {
     public BogarasEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 25;
-        moveControl = new SmoothSwimmingMoveControl(this, 85, 10, SWIM_SPEED, 1.0F, false) {
+        moveControl = new CloseIn.Shore(this, 85, 10, SWIM_SPEED) {
             @Override public void tick() {
                 LivingEntity target = getTarget();
                 if (ashore == 0 || target == null || action() != NONE || isInWater() || target.isInWater() || gap(target) <= reach() * 0.8) { super.tick(); return; }
                 operation = Operation.WAIT;   // just out of the water: straight on, since from the brink the pathfinder would turn it back in
-                setYRot(rotlerp(getYRot(), (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90, 10));
+                setYRot(rotlerp(getYRot(), (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90, turn()));
                 setSpeed((float) getAttributeValue(Attributes.MOVEMENT_SPEED));
             }
         };
@@ -118,7 +116,7 @@ public class BogarasEntity extends Monster {
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(CHARGES, MAX_CHARGES).define(ACTION, NONE).define(CLIMBING, false); }
-    @Override protected PathNavigation createNavigation(Level level) { return new AmphibiousPathNavigation(this, level); }
+    @Override protected PathNavigation createNavigation(Level level) { return new CloseIn.ShoreNavigation(this, level); }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(2, new HuntGoal());
@@ -240,7 +238,7 @@ public class BogarasEntity extends Monster {
         Vec3 right = Vec3.directionFromRotation(0, yBodyRot + 90); double reach = reach() + 0.5;
         server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 1, reach), victim -> {
             Vec3 to = victim.position().subtract(position()); double half = victim.getBbWidth() / 2, along = to.dot(ahead), side = Math.abs(to.dot(right));
-            return attackable(victim) && along + half > 0.4 && along - half < reach && side - half < 0.8 && to.y < 3.8 && to.y + victim.getBbHeight() > -1.4 && clear(victim);
+            return attackable(victim) && along + half > 0.4 && along - half < reach && side - half < 1 && to.y < 3.8 && to.y + victim.getBbHeight() > -1.4 && clear(victim);
         }).stream().min(Comparator.comparingDouble(victim -> victim == getTarget() ? -1 : gap(victim))).ifPresent(victim -> { if (doHurtTarget(victim)) bitten = victim; });
     }
 
@@ -350,6 +348,11 @@ public class BogarasEntity extends Monster {
             getLookControl().setLookAt(target, 30, 30);
             if (action() != NONE && !isInWater()) return;
             if (action() == NONE && biteRest == 0 && withinReach(target) && clear(target)) { startBite(target); return; }
+            if (CloseIn.straight(BogarasEntity.this, target)) {   // on land, straight at it, and never past it: it turns to face it and waits there to bite again
+                getNavigation().stop(); repath = 0;
+                if (gap(target) > reach() * 0.8) getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.2); else face(target.position(), 25);
+                return;
+            }
             if (ashore > 0 && !isInWater() && !target.isInWater()) { getNavigation().stop(); repath = 0; return; }   // the move control takes it on
             if (--repath > 0) return;
             repath = 4 + random.nextInt(4);

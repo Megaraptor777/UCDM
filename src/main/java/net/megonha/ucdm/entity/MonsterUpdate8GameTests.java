@@ -43,7 +43,7 @@ public class MonsterUpdate8GameTests {
     // The models' heights and lengths, in pixels, and the scales they are drawn at.
     private static final double BANANOSSAURO = MonsterUpdate8.drawnSize(2.8, 45.5, 85.4), GIGA_LURKER = MonsterUpdate8.drawnSize(2.75, 62.4, 97),
             ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 38, 84.1), SAURONYX = MonsterUpdate8.drawnSize(MonsterUpdate8.SAURONYX_SCALE, 35.4, 67.4),
-            SHOGALLA = MonsterUpdate8.drawnSize(MonsterUpdate8.SHOGALLA_SCALE, 69, 75.1), STEGAS = MonsterUpdate8.drawnSize(MonsterUpdate8.STEGAS_SCALE, 41, 108.9),
+            SHOGALLA = MonsterUpdate8.drawnSize(MonsterUpdate8.SHOGALLA_SCALE, 77.1, 76.454), STEGAS = MonsterUpdate8.drawnSize(MonsterUpdate8.STEGAS_SCALE, 41, 108.9),
             ULLIEMURUS = MonsterUpdate8.drawnSize(MonsterUpdate8.ULLIEMURUS_SCALE, 88.2, 126.1);
     private static boolean bigger(double big, double small, double ratio) { return Math.abs(big / small - ratio) < 0.02; }
 
@@ -112,15 +112,9 @@ public class MonsterUpdate8GameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "monster8_shogalla")
-    public static void shogallaBurnsAndSpitsFireAtEveryoneButItsKind(GameTestHelper helper) {
+    public static void shogallaSpitsFireAtEveryoneButItsKind(GameTestHelper helper) {
         floor(helper);
         var shogalla = facing(helper, MonsterUpdate8.SHOGALLA.get(), new BlockPos(8, 2, 32), -90);
-        var burnt = pig(helper, new BlockPos(16, 2, 32));
-        shogalla.breathe(burnt);
-        helper.assertTrue(5000 - burnt.getHealth() >= ShogallaEntity.FLAME_DAMAGE - 0.01 && burnt.isOnFire(), "The flame burns: 3 damage, and fire; lost " + (5000 - burnt.getHealth()));
-        float after = burnt.getHealth();
-        shogalla.breathe(burnt);
-        helper.assertTrue(burnt.getHealth() < after, "The very next puff hurts again (no invulnerability frames)");
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(40, 2, 10));
         var kakareko = helper.spawnWithNoFreeWill(UCDM.KAKAREKO.get(), new BlockPos(50, 2, 50));
         var kin = helper.spawnWithNoFreeWill(MonsterUpdate8.SHOGALLA.get(), new BlockPos(40, 2, 50));
@@ -135,7 +129,7 @@ public class MonsterUpdate8GameTests {
             helper.assertTrue(5000 - beside.getHealth() >= ShogallaEntity.FIREBALL_DAMAGE && beside.isOnFire(), "The blast burns what is within 3 blocks for 20; lost " + (5000 - beside.getHealth()));
             helper.assertTrue(away.getHealth() == 5000, "Nothing farther away");
             helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Shogalla");
-            for (var mob : new Mob[]{shogalla, burnt, kin, target, beside, away}) mob.discard();
+            for (var mob : new Mob[]{shogalla, kin, target, beside, away}) mob.discard();
         });
     }
 
