@@ -184,8 +184,8 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX.get(), net.megonha.ucdm.client.Monster4Renderers.Beterabix::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO.get(), context -> new net.megonha.ucdm.client.ApeRenderer<>(context, "killer_kazuo", 1.85F, true));
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER.get(), net.megonha.ucdm.client.Monster4Renderers.GigaLurker::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON.get(), net.megonha.ucdm.client.Monster4Renderers.Speedon::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT.get(), net.megonha.ucdm.client.Monster5Renderers.Snakarrot::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON.get(), net.megonha.ucdm.client.SpeedonRenderer::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT.get(), net.megonha.ucdm.client.SnakarrotRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX.get(), net.megonha.ucdm.client.Monster5Renderers.Pipimentox::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.MORANGOCERATOPS.get(), net.megonha.ucdm.client.Monster5Renderers.Morangoceratops::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate6.ANKER.get(), net.megonha.ucdm.client.Monster6Renderers.Anker::new);
@@ -286,8 +286,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.AppleniteModel.LAYER_LOCATION, net.megonha.ucdm.client.AppleniteModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BeterabixModel.LAYER_LOCATION, net.megonha.ucdm.client.BeterabixModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GigaLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GigaLurkerModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.SpeedonModel.LAYER_LOCATION, net.megonha.ucdm.client.SpeedonModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.SnakarrotModel.LAYER_LOCATION, net.megonha.ucdm.client.SnakarrotModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PipimentoxModel.LAYER_LOCATION, net.megonha.ucdm.client.PipimentoxModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MorangoceratopsModel.LAYER_LOCATION, net.megonha.ucdm.client.MorangoceratopsModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.StonestakeModel.LAYER_LOCATION, net.megonha.ucdm.client.StonestakeModel::createBodyLayer);

@@ -21,21 +21,6 @@ public final class Monster5Renderers {
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
     public static final float MORANGOCERATOPS_SCALE = MorangoceratopsEntity.MODEL_SCALE;
 
-    public static class Snakarrot extends MobRenderer<SnakarrotEntity, SnakarrotModel> {
-        private static final ResourceLocation TEXTURE = texture("snakarrot");
-        private static final RenderType EYES = RenderType.eyes(texture("snakarrot_glow"));
-        public Snakarrot(EntityRendererProvider.Context context) {
-            super(context, new SnakarrotModel(context.bakeLayer(SnakarrotModel.LAYER_LOCATION)), 1.0F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
-        }
-        @Override protected void scale(SnakarrotEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
-        @Override public ResourceLocation getTextureLocation(SnakarrotEntity entity) { return TEXTURE; }
-        /** The tail trails well behind the narrow hitbox. */
-        @Override public boolean shouldRender(SnakarrotEntity entity, Frustum frustum, double x, double y, double z) {
-            return frustum.isVisible(entity.getBoundingBox().inflate(4, 0, 4)) || super.shouldRender(entity, frustum, x, y, z);
-        }
-    }
-
     public static class Pipimentox extends MobRenderer<PipimentoxEntity, PipimentoxModel> {
         private static final ResourceLocation TEXTURE = texture("pipimentox");
         private static final RenderType EYES = RenderType.eyes(texture("pipimentox_glow"));

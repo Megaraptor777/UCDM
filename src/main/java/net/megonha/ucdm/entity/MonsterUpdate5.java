@@ -33,10 +33,10 @@ public final class MonsterUpdate5 {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(UCDM.MODID);
 
-    // Sizes: the Snakarrot and the Pipimentox are drawn at twice their models' size; the Morangoceratops at 2.992 times
+    // Sizes: the Snakarrot's hitbox is what rears up, to the top of its head; the Pipimentox is drawn at twice its model's size; the Morangoceratops at 2.992 times
     // (its length, and its hitbox, are 64% of the Bananosaurus's: 20% smaller than it, then 20% smaller again in 0.18.2).
     public static final DeferredHolder<EntityType<?>, EntityType<SnakarrotEntity>> SNAKARROT = ENTITIES.register("snakarrot",
-            () -> EntityType.Builder.of(SnakarrotEntity::new, MobCategory.MONSTER).sized(1.4F, 6.0F).eyeHeight(5.4F).clientTrackingRange(12).build("ucdm:snakarrot"));
+            () -> EntityType.Builder.of(SnakarrotEntity::new, MobCategory.MONSTER).sized(1.4F, 4.9F).eyeHeight(4.2F).clientTrackingRange(12).build("ucdm:snakarrot"));
     public static final DeferredHolder<EntityType<?>, EntityType<PipimentoxEntity>> PIPIMENTOX = ENTITIES.register("pipimentox",
             () -> EntityType.Builder.of(PipimentoxEntity::new, MobCategory.MONSTER).sized(2.2F, 6.8F).eyeHeight(5.6F).fireImmune().clientTrackingRange(12).build("ucdm:pipimentox"));
     public static final DeferredHolder<EntityType<?>, EntityType<MorangoceratopsEntity>> MORANGOCERATOPS = ENTITIES.register("morangoceratops",

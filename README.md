@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.75.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.77.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.75.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.74.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.76.0**) e uma atualização
+Versão atual: **0.77.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.77.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.78.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,62 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Speedon refeito e a Garrafa de Tempestade — versão 0.77.0
+
+Continuação da Operação Retcon. O Speedon foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/speedon/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, animações, ataque e sons. Vida (40), dano
+(6, +5 do raio) e velocidade (0,57) não mudaram.
+
+- **Corre sobre a água de verdade:** antes ele afundava, quicava e perdia velocidade a cada passo. Agora fica por cima da superfície,
+  na **mesma velocidade do chão**, levantando água a cada passada. Se cair no fundo, sobe e continua.
+- **Corre reto e faz curvas:** o navegador do Minecraft vai de bloco em bloco, e na velocidade dele isso virava zigue-zague e voltas no
+  mesmo lugar. Agora ele mira o ponto mais longe que alcança em linha reta e reduz nas curvas fechadas.
+- **Mordida avisada:** por meio segundo, as linhas de luz acendem **da cauda para a cabeça**. O dano só sai quando a boca se fecha, e só em
+  quem estiver ali. Ele mira onde a presa vai estar: mudar de direção é o que o faz errar.
+- **Morde de passagem:** não para para lutar. Passa ao lado da presa, abre a curva e volta. Sem espaço para correr, morde no lugar.
+- **Raio próprio:** a mordida que acerta solta um raio pequeno do corpo dele até a vítima, com um estalo. Acabaram o clarão no céu e o
+  trovão a cada golpe.
+- **Choque no lugar do fogo** (que a chuva apagava na hora): Lentidão II por 2 segundos.
+- **Corrida de raptor:** só nas duas patas de trás, com os braços recolhidos. O corpo se inclina nas curvas e a cauda faz o contrapeso.
+- **Plumas vivas:** baixas quando está calmo, eriçadas na caçada. Os arcos azuis estalam e piscam pelo corpo.
+- **O corpo inteiro leva dano:** a cabeça, o pescoço, o tronco e a cauda.
+- **Reações próprias:** o golpe o joga para trás. Ao morrer, ele tropeça, derrapa e as luzes se apagam.
+- **Vai embora com a tempestade:** quando a chuva acaba e ele não está lutando, corre para longe e some num clarão. Fica quem tem etiqueta
+  de nome e quem nunca viu chuva (um ovo usado num dia de sol, por exemplo).
+- **Pluma de Speedon** (1 a 2 por Speedon, além dos drops de antes). Uma pluma, um Fragmento de Raio e uma garrafa de vidro fazem a
+  **Garrafa de Tempestade**: aberta no Mundo Superior, chama uma **tempestade de raios por 5 minutos** e devolve a garrafa. Não é gasta onde
+  o tempo não muda (outras dimensões ou `doWeatherCycle` desligado).
+- **Textos** do Guia de Campo e do Banco de Dados corrigidos.
+- **Sons:** são sons do Minecraft (assets da Mojang) em outro tom: papagaio, raposa, ravager, golfinho, gerador de provação e âncora de
+  renascimento. O estalo do raio usa os sons elétricos do Electronite, do próprio mod.
+
+O modelo, a textura e as animações são gerados por `Recursos/speedon/construir_modelo.py` (o lado de cada peça está em `peles.py`), e os
+ícones por `gerar_itens.py`. O modelo antigo, com o SuperSpeedon, continua em `Recursos/monster4`.
+
+## Snakarrot refeito e o Caldo de Rama — versão 0.76.0
+
+Continuação da Operação Retcon. O Snakarrot foi refeito do zero, no Blockbench, a partir da imagem de referência do autor
+(`Recursos/snakarrot/referencia.png`): modelo, textura, animações, golpes e sons. Vida (60), dano (11) e velocidade (0,4) não mudaram.
+
+- **Rasteja como cobra:** cada gomo do corpo passa por onde a cabeça passou, em curvas de S. O corpo se molda a degraus, se estreita
+  em passagens apertadas e ondula na água.
+- **Juba viva:** as folhas ficam murchas enquanto ele está calmo. Quando vê uma presa, ou apanha, a juba se abre de uma vez, com um chiado.
+- **Bote:** recua a cabeça por **meio segundo**, de boca aberta, e estica o pescoço até a presa (até 4 blocos à frente e uns 3 acima do
+  chão). O dano só sai quando a boca se fecha, e só em quem estiver ali. Depois do recuo a mira trava: um passo para o lado basta.
+- **Veneno avisado:** metade dos botes ainda envenena (Veneno II por 7 s). Nesses, as presas **pingam verde** antes.
+- **O corpo inteiro leva dano:** a cabeça, o pescoço, o tronco e a cauda.
+- **Reações próprias:** a juba e o pescoço se encolhem quando ele apanha. Ao morrer, ele desaba, murcha e se enrola.
+- **Rama de Snakarrot** (1 a 2 por Snakarrot, além das cenouras). Uma rama, uma cenoura e uma tigela fazem o **Caldo de Rama**: 6 de fome,
+  bebe-se até de barriga cheia, **cura o veneno** e dá **Antídoto** por 2 minutos (nenhum veneno pega nesse tempo).
+- **Textos** do Guia de Campo e do Banco de Dados corrigidos.
+- **Rotação de ossos:** uma conta errada da biblioteca de matemática do jogo entortava pescoços e caudas que viravam muito para o lado.
+  Corrigida para o Snakarrot e para os outros que a usam (Monochromatic, King Lurker e quem mira feixes com a boca).
+- **Sons:** todos são sons do Minecraft (assets da Mojang) em outro tom: chama apagando (o chiado), folhas de azaleia, breeze, presas do
+  evoker e raízes. Os do gato saíram.
+
+O modelo, a textura e as animações são gerados por `Recursos/snakarrot/construir_modelo.py`, e os ícones por `gerar_itens.py`. O modelo
+antigo continua em `Recursos/monster5`.
 
 ### Correções — versão 0.75.1
 
@@ -4735,18 +4791,16 @@ amarelos do Snakarrot e os olhos e a boca do Pipimentox brilham no escuro, como 
 
 | Mob | Vida | Dano | Velocidade | Onde nasce | Tamanho |
 | --- | --- | --- | --- | --- | --- |
-| Snakarrot | 60 | 11 | 0,4 | Planícies, savanas e pradarias, à noite | o **dobro** do modelo (uns 6 blocos de altura) |
+| Snakarrot (refeito na 0.76.0) | 60 | 11 | 0,4 | Planícies, savanas e pradarias, à noite | uns 6 blocos de altura, com a juba aberta |
 | Pipimentox | 90 | 16 | 0,37 | Savanas, desertos e planícies, à noite | o **dobro** do modelo (uns 6,8 blocos de altura) |
 | Morangoceratops | 120 (80 na 0.18.0) | 18 | 0,3 | Savanas, planícies e taigas de pinheiros gigantes, de dia | **2,992 vezes** o modelo (3,74 na 0.18.0, quando era exatamente 20% menor que o Bananossauro) |
 
 Os três sobem degraus de um bloco.
 
 - **Snakarrot**: uma cenoura que virou serpente, erguida como uma naja. **Hostil**: caça animais, aldeões e jogadores.
-  - A picada (11 de dano) envenena **metade das vezes** (Veneno II por 7 s), com um jorro de veneno verde.
-  - O bote alcança um pouco além do corpo.
-  - É **imune a veneno**. Derruba **cenouras** (2 a 5).
-  - Animação: o corpo ondula do rabo à cabeça enquanto rasteja; caçando, ergue o tronco com a cabeça para a frente; o
-    bote recua e dá o golpe com o corpo inteiro; as folhas da cabeça balançam.
+  - O bote (11 de dano) envenena **metade das vezes** (Veneno II por 7 s).
+  - É **imune a veneno**. Derruba **cenouras** (2 a 5) e, desde a 0.76.0, **Rama de Snakarrot** (1 a 2).
+  - Refeito na 0.76.0 (veja a seção dela).
 - **Pipimentox**: uma pimenta gigante de camisa branca e calça azul. **Hostil**: caça animais, aldeões e jogadores.
   - Todo golpe (16 de dano) põe **fogo na vítima por 7 s**. É **imune a fogo**.
   - **Arremesso**: às vezes, no lugar do golpe, agarra uma vítima **menor que ele** com as duas mãos e a ergue acima da
@@ -5123,7 +5177,7 @@ Speedon brilham no escuro. Cada ação tem animação própria.
 | --- | --- | --- | --- | --- | --- |
 | Applenite | 4 | — | 0,35 | Planícies e florestas, em grupos de 2 a 4 | o do modelo (desde a 0.13.1) |
 | Beterabix | 8 | 5 | 0,35 | Planícies e florestas, em grupos de 2 a 4 | o do modelo (desde a 0.13.1) |
-| Speedon | 40 | 6 (+5 do raio) | 0,57 | Planícies e pradarias, só com chuva ou tempestade | o do modelo |
+| Speedon (refeito na 0.77.0) | 40 | 6 (+5 do raio) | 0,57 | Planícies e pradarias, só com chuva ou tempestade | 2,1 blocos até o alto da cabeça |
 | Killer Kazuo | 120 | 16 | 0,35 | Selvas, à noite | **3,6 vezes** (desde a 0.13.2; o dobro antes) |
 | Giga Lurker | 300 | 28 | 0,33 | Planícies e pradarias, à noite (raro) | **2,75 vezes** |
 
@@ -5152,10 +5206,10 @@ O Kazuo, o Giga Lurker e o Speedon sobem degraus de um bloco.
     (o Grim Lurker derruba de 1 a 3).
 - **Speedon**: um corredor **supersônico** que só aparece em **chuvas e tempestades**. Caça animais, aldeões e jogadores:
   - é tão rápido que **corre sobre a água** como se fosse chão (e volta à superfície se cair nela);
-  - **cada golpe faz cair um relâmpago na vítima**: mais 5 de dano e fogo por 4 s. O raio **não o fere**, e nenhum
-    raio pode feri-lo;
-  - deixa faíscas, um rastro de ar e respingos quando corre sobre a água. Derruba **pó de glowstone, ossos e
-    redstone** (desde a 0.16.0, **Fragmentos de Raio** no lugar da redstone).
+  - a mordida que acerta solta um raio: mais 5 de dano (e, desde a 0.77.0, lentidão no lugar do fogo). Nenhum raio pode
+    feri-lo;
+  - derruba **pó de glowstone, ossos e Fragmentos de Raio** (desde a 0.16.0, no lugar da redstone) e, desde a 0.77.0,
+    **Pluma de Speedon** (1 a 2). Refeito na 0.77.0 (veja a seção dela).
 
 ### Correções e extras
 
@@ -5171,7 +5225,7 @@ O Kazuo, o Giga Lurker e o Speedon sobem degraus de um bloco.
   - Beterabix: terra enraizada e o grito do bode;
   - Killer Kazuo: urso-polar, ravager e o estrondo da explosão;
   - Giga Lurker: aranha e o chamado do Grim Lurker, bem graves;
-  - Speedon: breeze, passos de cavalo e o trovão.
+  - Speedon: trocados na 0.77.0.
 - 7 gametests novos (`MonsterUpdate4GameTests`): atributos e tamanhos, reprodução com sementes, ataque em grupo do
   Beterabix, atordoamento do Kazuo, mordida, cuspe e medo do Giga Lurker, raio e corrida sobre a água do Speedon, e o
   rasante do Flighter sobrevivendo à morte da presa.
@@ -6185,6 +6239,10 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
+| Pluma de Speedon (0.77.0) | Cai do Speedon (1 a 2); vira a Garrafa de Tempestade |
+| Garrafa de Tempestade (0.77.0) | Pluma de Speedon + Fragmento de Raio + garrafa de vidro; chama uma tempestade por 5 minutos |
+| Rama de Snakarrot (0.76.0) | Cai do Snakarrot (1 a 2); vira o Caldo de Rama |
+| Caldo de Rama (0.76.0) | Rama de Snakarrot + cenoura + tigela; cura veneno e o barra por 2 minutos |
 | Fragmento de Diamante (0.75.0) | Cai do Terrashark (1 a 3); quatro deles fazem um diamante |
 | Suco de Laranja | Bebida (4 de fome); devolve o frasco de vidro |
 | Panqueca | Comida (6 de fome) |

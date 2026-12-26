@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.megonha.ucdm.entity.AppleniteEntity;
 import net.megonha.ucdm.entity.BeterabixEntity;
 import net.megonha.ucdm.entity.GigaLurkerEntity;
-import net.megonha.ucdm.entity.SpeedonEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -13,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Renderers of the Monster Update IV creatures. The Applenite and the Beterabix are drawn at their models' own size
- * (their young at half) and the Giga Lurker at 2.75 times. The Giga Lurker's eyes and the Speedon's orange lines glow in the
- * dark. The Killer Kazuo is drawn by {@link ApeRenderer}.
+ * (their young at half) and the Giga Lurker at 2.75 times. The Giga Lurker's eyes glow in the dark.
+ * The Killer Kazuo is drawn by {@link ApeRenderer} and the Speedon by {@link SpeedonRenderer}.
  */
 public final class Monster4Renderers {
     private Monster4Renderers() { }
@@ -47,15 +46,5 @@ public final class Monster4Renderers {
         @Override public boolean shouldRender(GigaLurkerEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
             return frustum.isVisible(entity.getBoundingBox().inflate(9)) || super.shouldRender(entity, frustum, x, y, z);
         }
-    }
-
-    public static class Speedon extends MobRenderer<SpeedonEntity, SpeedonModel> {
-        private static final ResourceLocation TEXTURE = texture("speedon");
-        private static final RenderType GLOW = RenderType.eyes(texture("speedon_glow"));
-        public Speedon(EntityRendererProvider.Context context) {
-            super(context, new SpeedonModel(context.bakeLayer(SpeedonModel.LAYER_LOCATION)), 0.7F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return GLOW; } });
-        }
-        @Override public ResourceLocation getTextureLocation(SpeedonEntity entity) { return TEXTURE; }
     }
 }

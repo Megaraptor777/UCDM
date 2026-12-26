@@ -36,7 +36,7 @@ public final class MonsterUpdate4 {
     public static final DeferredHolder<EntityType<?>, EntityType<GigaLurkerEntity>> GIGA_LURKER = ENTITIES.register("giga_lurker",
             () -> EntityType.Builder.of(GigaLurkerEntity::new, MobCategory.MONSTER).sized(7.5F, 8.5F).eyeHeight(7.2F).clientTrackingRange(16).build("ucdm:giga_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<SpeedonEntity>> SPEEDON = ENTITIES.register("speedon",
-            () -> EntityType.Builder.of(SpeedonEntity::new, MobCategory.MONSTER).sized(1.2F, 2.1F).eyeHeight(1.9F).clientTrackingRange(12).build("ucdm:speedon"));
+            () -> EntityType.Builder.of(SpeedonEntity::new, MobCategory.MONSTER).sized(1.1F, 1.75F).eyeHeight(1.7F).clientTrackingRange(12).build("ucdm:speedon"));
 
     public static final DeferredItem<DeferredSpawnEggItem> APPLENITE_EGG = egg("applenite", APPLENITE);
     public static final DeferredItem<DeferredSpawnEggItem> BETERABIX_EGG = egg("beterabix", BETERABIX);

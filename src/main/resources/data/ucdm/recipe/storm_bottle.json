@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ucdm:speedon_plume"
+    },
+    {
+      "item": "ucdm:lightning_shard"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "id": "ucdm:storm_bottle",
+    "count": 1
+  }
+}

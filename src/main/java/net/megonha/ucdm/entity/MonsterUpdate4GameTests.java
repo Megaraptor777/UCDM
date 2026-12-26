@@ -7,7 +7,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -111,23 +110,6 @@ public class MonsterUpdate4GameTests {
                     && GigaLurkerEntity.fears(zombie, giga), "A smaller, weaker monster is afraid of it");
             helper.assertTrue(pig.goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof GigaLurkerEntity.FleeGoal), "Animals are not given the monsters' fear");
             giga.discard(); pig.discard(); zombie.discard(); spit.discard(); helper.succeed();
-        });
-    }
-
-    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "monster4_speedon")
-    public static void speedonStrikesWithLightningAndRunsOnWater(GameTestHelper helper) {
-        floor(helper);
-        for (int x = 40; x < 56; x++) for (int z = 40; z < 56; z++) { helper.setBlock(new BlockPos(x, 1, z), Blocks.WATER); helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE); }
-        var speedon = helper.spawnWithNoFreeWill(MonsterUpdate4.SPEEDON.get(), new BlockPos(20, 2, 20));
-        var pig = pig(helper, new BlockPos(22, 2, 20), 500);
-        helper.assertTrue(speedon.doHurtTarget(pig), "The blow lands");
-        helper.assertTrue(500 - pig.getHealth() >= 6 + SpeedonEntity.BOLT_DAMAGE && pig.isOnFire(), "The blow and its bolt of lightning, which sets it alight; lost " + (500 - pig.getHealth()));
-        helper.assertTrue(!helper.getLevel().getEntitiesOfClass(LightningBolt.class, new AABB(pig.blockPosition()).inflate(4)).isEmpty(), "A bolt falls on the victim");
-        helper.assertTrue(!speedon.hurt(helper.getLevel().damageSources().lightningBolt(), 50) && speedon.getHealth() == 40, "Lightning never hurts it");
-        var runner = helper.spawnWithNoFreeWill(MonsterUpdate4.SPEEDON.get(), new BlockPos(48, 3, 48));
-        helper.runAfterDelay(30, () -> {
-            helper.assertTrue(!runner.isUnderWater() && runner.getY() > helper.absolutePos(new BlockPos(48, 1, 48)).getY() + 0.7, "It stands on the water, y " + runner.getY());
-            speedon.discard(); pig.discard(); runner.discard(); helper.succeed();
         });
     }
 

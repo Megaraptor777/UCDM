@@ -201,10 +201,16 @@ public final class BbModel {
         Vector3f angles = new Vector3f();
         for (int k = 0; k < chain.length; k++) {
             int b = chain[k];
-            is.conjugate().mul(ends[k]).normalize().getEulerAnglesZYX(angles);
+            angles(is.conjugate().mul(ends[k]).normalize(), angles);
             pose.rot[b * 3] = angles.x - bones[b].rx; pose.rot[b * 3 + 1] = angles.y - bones[b].ry; pose.rot[b * 3 + 2] = angles.z - bones[b].rz;
             is.set(ends[k]);
         }
+    }
+    /** The angles that rotationZYX takes to give that turn. JOML's own getEulerAnglesZYX is wrong (a flipped sign) once it turns aside. */
+    private static void angles(Quaternionf q, Vector3f out) {
+        float sin = Math.clamp(2 * (q.w * q.y - q.x * q.z), -1, 1);
+        if (Math.abs(sin) > 0.9999F) { out.set(2 * (float) Math.atan2(q.x, q.w), (float) Math.asin(sin), 0); return; }   // a quarter turn aside: one of the other two does for both
+        out.set((float) Math.atan2(q.y * q.z + q.w * q.x, 0.5F - q.x * q.x - q.y * q.y), (float) Math.asin(sin), (float) Math.atan2(q.x * q.y + q.w * q.z, 0.5F - q.y * q.y - q.z * q.z));
     }
     /** Where the pivot of that bone is as posed, in the model's space (pixels, y down). */
     public Vector3f place(Pose pose, int bone) {

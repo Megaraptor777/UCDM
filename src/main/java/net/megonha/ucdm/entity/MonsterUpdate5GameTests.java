@@ -48,7 +48,7 @@ public class MonsterUpdate5GameTests {
         helper.assertTrue(Math.abs(banana.getBbWidth() - 4.2F) < 1e-3 && Math.abs(banana.getBbHeight() - 7.56F) < 1e-3, "The Bananosaurus is 40% bigger: " + banana.getBbWidth() + " x " + banana.getBbHeight());
         helper.assertTrue(Math.abs(morango.getBbWidth() - banana.getBbWidth() * 0.64F) < 1e-3 && Math.abs(morango.getBbHeight() - banana.getBbHeight() * 0.64F) < 1e-2,
                 "The Morangoceratops is 64% of the Bananosaurus (20% smaller, twice)");
-        helper.assertTrue(snake.getBbHeight() >= 6 && pepper.getBbHeight() > 6.5F, "The Snakarrot and the Pipimentox are twice their models' size");
+        helper.assertTrue(Math.abs(snake.getBbHeight() - 4.9F) < 1e-3 && pepper.getBbHeight() > 6.5F, "The Snakarrot is as tall as its head; the Pipimentox is twice its model's size");
         helper.assertTrue(!snake.canBeAffected(new MobEffectInstance(MobEffects.POISON, 100)) && snake.canBeAffected(new MobEffectInstance(MobEffects.WEAKNESS, 100)), "Poison never touches the Snakarrot");
         helper.assertTrue(pepper.fireImmune() && !pepper.hurt(helper.getLevel().damageSources().lava(), 10), "Fire never harms the Pipimentox");
         helper.assertTrue(morango.isFood(new ItemStack(Items.HAY_BLOCK)) && !morango.isFood(new ItemStack(Items.WHEAT)), "Hay bales make Morangoceratops breed");
@@ -64,8 +64,9 @@ public class MonsterUpdate5GameTests {
         var snake = helper.spawnWithNoFreeWill(MonsterUpdate5.SNAKARROT.get(), new BlockPos(20, 2, 20));
         var pig = pig(helper, new BlockPos(22, 2, 20), 5000);
         boolean poisoned = false;
-        for (int i = 0; i < 30 && !poisoned; i++) { pig.invulnerableTime = 0; snake.doHurtTarget(pig); poisoned = pig.hasEffect(MobEffects.POISON); }
-        helper.assertTrue(pig.getHealth() < 5000 && poisoned && pig.getEffect(MobEffects.POISON).getAmplifier() == 1, "Its bite hurts and, sooner or later, poisons (Poison II)");
+        snake.doHurtTarget(pig); helper.assertTrue(!pig.hasEffect(MobEffects.POISON), "Only a venomous strike poisons");
+        snake.startStrike(pig, true); pig.invulnerableTime = 0; snake.doHurtTarget(pig); poisoned = pig.hasEffect(MobEffects.POISON);
+        helper.assertTrue(pig.getHealth() < 5000 && poisoned && pig.getEffect(MobEffects.POISON).getAmplifier() == 1, "The bite of a venomous strike hurts and poisons (Poison II)");
         snake.discard(); pig.discard(); helper.succeed();
     }
 

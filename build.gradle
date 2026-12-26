@@ -132,6 +132,7 @@ tasks.named('processResources').configure {
     // Monster Update IV: the improved textures and eggs (Recursos/monster4/melhorar_texturas.py)
     from('Recursos/monster4') {
         include '*.png'
+        exclude 'speedon.png', 'speedon_glow.png'   // the old ones, kept with their model: see Recursos/speedon
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster4/itens') {
@@ -213,6 +214,7 @@ tasks.named('processResources').configure {
     // Monster Update V (Vegetoscos): the improved textures, eggs, pepper and strawberry (Recursos/monster5/melhorar_texturas.py)
     from('Recursos/monster5') {
         include '*.png'
+        exclude 'snakarrot.png', 'snakarrot_glow.png'   // the old ones, kept with their model: see Recursos/snakarrot
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster5/itens') {
@@ -534,6 +536,13 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Speedon: its skin and the light of each stretch of its body (Recursos/speedon/construir_modelo.py), its plume and the bottled storm (gerar_itens.py)
+    from('Recursos/speedon') { include 'speedon.png', 'speedon_luz_*.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/speedon/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Snakarrot: its skin and the glow of its eyes (Recursos/snakarrot/construir_modelo.py); its greens, their broth and what it gives (gerar_itens.py)
+    from('Recursos/snakarrot') { include 'snakarrot.png', 'snakarrot_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/snakarrot/itens') { include 'snakarrot_greens.png', 'greens_broth.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/snakarrot/itens') { include 'antidote.png'; into 'assets/ucdm/textures/mob_effect' }
     // Bogaras: its skin, its eyes and the spots each charge lights (Recursos/bogaras/construir_modelo.py), and what is made of its membrane (gerar_itens.py)
     from('Recursos/bogaras') { include 'bogaras.png', 'bogaras_olho.png', 'bogaras_carga*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/bogaras/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

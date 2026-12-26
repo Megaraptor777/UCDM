@@ -590,6 +590,346 @@
       }
     ]
   },
+  "speedon_idle": {
+    "subtitle": "subtitles.ucdm.speedon_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/idle1",
+        "pitch": 0.55,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/parrot/idle2",
+        "pitch": 0.55,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/parrot/idle3",
+        "pitch": 0.55,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/parrot/idle4",
+        "pitch": 0.55,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/parrot/idle5",
+        "pitch": 0.55,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/parrot/idle6",
+        "pitch": 0.55,
+        "volume": 0.8
+      }
+    ]
+  },
+  "speedon_call": {
+    "subtitle": "subtitles.ucdm.speedon_call",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/screech1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/screech2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/screech3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/screech4",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "speedon_charge": {
+    "subtitle": "subtitles.ucdm.speedon_charge",
+    "sounds": [
+      {
+        "name": "minecraft:block/trial_spawner/about_to_spawn_item",
+        "pitch": 1.8
+      }
+    ]
+  },
+  "speedon_bite": {
+    "subtitle": "subtitles.ucdm.speedon_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/bite1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/bite2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/bite3",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "speedon_bolt": {
+    "subtitle": "subtitles.ucdm.speedon_bolt",
+    "sounds": [
+      {
+        "name": "ucdm:electronite_taser",
+        "pitch": 1.45
+      },
+      {
+        "name": "ucdm:electronite_shock",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "speedon_hurt": {
+    "subtitle": "subtitles.ucdm.speedon_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/hurt1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/parrot/hurt2",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "speedon_death": {
+    "subtitle": "subtitles.ucdm.speedon_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/death1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/fox/death2",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "speedon_step": {
+    "subtitle": "subtitles.ucdm.speedon_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/step1",
+        "pitch": 1.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step2",
+        "pitch": 1.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step3",
+        "pitch": 1.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step4",
+        "pitch": 1.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step5",
+        "pitch": 1.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "speedon_water_step": {
+    "subtitle": "subtitles.ucdm.speedon_water_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/dolphin/splash1",
+        "pitch": 1.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/dolphin/splash2",
+        "pitch": 1.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/dolphin/splash3",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ]
+  },
+  "speedon_vanish": {
+    "subtitle": "subtitles.ucdm.speedon_vanish",
+    "sounds": [
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/deplete2",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "snakarrot_hiss": {
+    "subtitle": "subtitles.ucdm.snakarrot_hiss",
+    "sounds": [
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 0.62,
+        "volume": 0.55
+      },
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 0.7,
+        "volume": 0.55
+      }
+    ]
+  },
+  "snakarrot_frill": {
+    "subtitle": "subtitles.ucdm.snakarrot_frill",
+    "sounds": [
+      {
+        "name": "minecraft:block/azalea_leaves/break1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/break2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/break3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/break4",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/break5",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/break6",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/azalea_leaves/break7",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "snakarrot_strike": {
+    "subtitle": "subtitles.ucdm.snakarrot_strike",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.jump",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "snakarrot_bite": {
+    "subtitle": "subtitles.ucdm.snakarrot_bite",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker_fangs.attack",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "snakarrot_hurt": {
+    "subtitle": "subtitles.ucdm.snakarrot_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block/roots/break1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/roots/break2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/roots/break3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/roots/break4",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/roots/break5",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/roots/break6",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "snakarrot_death": {
+    "subtitle": "subtitles.ucdm.snakarrot_death",
+    "sounds": [
+      {
+        "name": "minecraft:block/mangrove_roots/break1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/mangrove_roots/break2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/mangrove_roots/break3",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/mangrove_roots/break4",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/mangrove_roots/break5",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block/mangrove_roots/break6",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "snakarrot_slither": {
+    "subtitle": "subtitles.ucdm.snakarrot_slither",
+    "sounds": [
+      {
+        "name": "minecraft:block/hanging_roots/step1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step5",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/hanging_roots/step6",
+        "pitch": 0.6
+      }
+    ]
+  },
   "terrashark_growl": {
     "subtitle": "subtitles.ucdm.terrashark_growl",
     "sounds": [

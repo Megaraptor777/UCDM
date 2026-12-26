@@ -162,6 +162,23 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_DEATH = electroniteSound("terrashark_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_STEP = electroniteSound("terrashark_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_SWIM = electroniteSound("terrashark_swim");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_IDLE = electroniteSound("speedon_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_CALL = electroniteSound("speedon_call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_CHARGE = electroniteSound("speedon_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_BITE = electroniteSound("speedon_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_BOLT = electroniteSound("speedon_bolt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_HURT = electroniteSound("speedon_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_DEATH = electroniteSound("speedon_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_STEP = electroniteSound("speedon_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_WATER_STEP = electroniteSound("speedon_water_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPEEDON_VANISH = electroniteSound("speedon_vanish");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_HISS = electroniteSound("snakarrot_hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_FRILL = electroniteSound("snakarrot_frill");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_STRIKE = electroniteSound("snakarrot_strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_BITE = electroniteSound("snakarrot_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_HURT = electroniteSound("snakarrot_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_DEATH = electroniteSound("snakarrot_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_SLITHER = electroniteSound("snakarrot_slither");
     public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_BOING = electroniteSound("jumpy_lurker_boing");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_SUMMON = electroniteSound("scathrax_summon");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_HURT = electroniteSound("scathrax_hurt");
@@ -632,6 +649,8 @@ public class UCDM {
                     .clientTrackingRange(8).updateInterval(1).build("ucdm:ice_cube"));
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.ParalysisEffect> PARALYSIS = MOB_EFFECTS.register("paralysis",
             net.megonha.ucdm.entity.ParalysisEffect::new);
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.AntidoteEffect> ANTIDOTE = MOB_EFFECTS.register("antidote",
+            net.megonha.ucdm.entity.AntidoteEffect::new);
     // Chemical U Update: Upscale (from four scales and fragments) + Potion of Strength II in a brewing stand = Chemical U
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.CosmicTranscendenceEffect> COSMIC_TRANSCENDENCE = MOB_EFFECTS.register("cosmic_transcendence",
             net.megonha.ucdm.entity.CosmicTranscendenceEffect::new);
@@ -669,6 +688,15 @@ public class UCDM {
     public static final DeferredItem<Item> ORANGE = ITEMS.registerSimpleItem("orange", new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build()));
     /** From the belly of a Terrashark: four make a diamond. */
     public static final DeferredItem<Item> DIAMOND_FRAGMENT = ITEMS.registerSimpleItem("diamond_fragment", new Item.Properties());
+    /** A plume of a Speedon, and the storm it puts in a bottle. */
+    public static final DeferredItem<Item> SPEEDON_PLUME = ITEMS.registerSimpleItem("speedon_plume", new Item.Properties());
+    public static final DeferredItem<net.megonha.ucdm.item.StormBottleItem> STORM_BOTTLE = ITEMS.register("storm_bottle", () -> new net.megonha.ucdm.item.StormBottleItem(new Item.Properties()
+            .stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** The leaves of a Snakarrot, and the broth they make with a carrot. */
+    public static final DeferredItem<Item> SNAKARROT_GREENS = ITEMS.registerSimpleItem("snakarrot_greens", new Item.Properties());
+    public static final DeferredItem<net.megonha.ucdm.item.GreensBrothItem> GREENS_BROTH = ITEMS.register("greens_broth", () -> new net.megonha.ucdm.item.GreensBrothItem(new Item.Properties()
+            .stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible().usingConvertsTo(net.minecraft.world.item.Items.BOWL)
+                    .effect(() -> new net.minecraft.world.effect.MobEffectInstance(ANTIDOTE, net.megonha.ucdm.item.GreensBrothItem.WARD_TICKS), 1).build())));
     public static final DeferredItem<Item> PINEAPPLE = ITEMS.register("pineapple", () -> new net.minecraft.world.item.ItemNameBlockItem(PINEAPPLE_BROMELIAD.get(), new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
     public static final DeferredItem<Item> CHUPACABRA_FANG = ITEMS.registerSimpleItem("chupacabra_fang");
