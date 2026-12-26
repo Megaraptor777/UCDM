@@ -187,6 +187,20 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_SPIT = electroniteSound("shogalla_spit");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_FALL = electroniteSound("shogalla_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_SNORE = electroniteSound("shogalla_snore");
+    /** The Fire Lurker: its two throats, its jaws, its claws, its fire and its fall (sounds.json). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_IDLE = electroniteSound("fire_lurker_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_HURT = electroniteSound("fire_lurker_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_DEATH = electroniteSound("fire_lurker_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_LAST = electroniteSound("fire_lurker_last");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_STEP = electroniteSound("fire_lurker_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_OPEN = electroniteSound("fire_lurker_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_BITE = electroniteSound("fire_lurker_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_CLAW = electroniteSound("fire_lurker_claw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_KINDLE = electroniteSound("fire_lurker_kindle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_SPIT = electroniteSound("fire_lurker_spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_FLAME = electroniteSound("fire_lurker_flame");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_SNAP = electroniteSound("fire_lurker_snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_FALL = electroniteSound("fire_lurker_fall");
     /** The Turcrab, its pincers and its jet (sounds.json). */
     public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_IDLE = electroniteSound("turcrab_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURCRAB_HURT = electroniteSound("turcrab_hurt");

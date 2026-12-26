@@ -86,8 +86,9 @@ final class SauronBreath {
         }
         Slice first = slices.getFirst(), last = slices.getLast();
         if (near == 0) {
-            ElectroniteEffects.sphere(vertices, first.at, pose, 0.75 + 0.1 * Math.sin(time * 2.1), c[6], c[7], c[8], 130);
-            ElectroniteEffects.sphere(vertices, first.at, pose, 0.45, c[9], c[10], c[11], 190);
+            double mouthful = Math.min(1, Math.pow(fire.radius.applyAsDouble(0) / 0.45, 2));   // (no bigger than a small mouth)
+            ElectroniteEffects.sphere(vertices, first.at, pose, (0.75 + 0.1 * Math.sin(time * 2.1)) * mouthful, c[6], c[7], c[8], 130);
+            ElectroniteEffects.sphere(vertices, first.at, pose, 0.45 * mouthful, c[9], c[10], c[11], 190);
         }
         if (stopped && fire.wash) wash(vertices, pose, mouth, last, way(sent, end, SPEED, age), time, whole, fire);
         else if (stopped) {   // it blossoms against the wall

@@ -32,9 +32,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Fire Lurker and the Ice Lurker: cousins of the Grim Lurker that climb walls like it and, instead of spitting
- * venom, breathe: a cone of fire or of freezing air from the mouth, puffed every two ticks, that ignores invulnerability
- * frames and never touches their own kind. A breath lasts 2 seconds and comes from one head or (the Fire Lurker's
- * two heads) from either or both.
+ * venom, breathe: a cone of freezing air from the mouth, puffed every two ticks, that ignores invulnerability frames, stops
+ * at walls and never touches their own kind. A breath lasts 2 seconds. The Fire Lurker, whose two heads fight each on its
+ * own, has its own way of doing it all.
  */
 public abstract class ElementalLurkerEntity extends Monster {
     private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(ElementalLurkerEntity.class, EntityDataSerializers.BOOLEAN);
@@ -61,8 +61,7 @@ public abstract class ElementalLurkerEntity extends Monster {
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new BreathGoal());
-        goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, false));
+        fightGoals();
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -70,6 +69,12 @@ public abstract class ElementalLurkerEntity extends Monster {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, 10, true, false, MonsterUpdate::isPrey));
+    }
+
+    /** How it goes after its prey (priorities 2 to 4). */
+    protected void fightGoals() {
+        goalSelector.addGoal(2, new BreathGoal());
+        goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, false));
     }
 
     @Override public void tick() {

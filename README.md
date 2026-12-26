@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.79.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.80.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.79.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.79.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.80.0**) e uma atualização
+Versão atual: **0.80.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.80.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.81.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,34 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Fire Lurker refeito — versão 0.80.0
+
+Continuação da Operação Retcon. O Fire Lurker foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/fire_lurker/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, animações, golpes e sons. Vida (120), dano (16),
+armadura (4), velocidade (0,42), o dano do sopro, o tamanho e os drops não mudaram.
+
+- **Mordida de verdade:** a cabeça recua de boca aberta e o pescoço dá o bote. O dano só sai quando a boca se fecha, em quem estiver ali. As
+  duas cabeças se revezam.
+- **Garras:** em quem está colado no peito dele, rasga com as mãos, com o mesmo dano e o mesmo fogo.
+- **Aviso do sopro:** a garganta da cabeça que vai cuspir acende por **0,8 s**, do peito até a boca. Dá para ver se vem uma ou se vêm as duas.
+- **Sopro desviável:** sai de dentro da boca e vira devagar atrás do alvo: correr em volta dele escapa. Continua com 5 de dano a cada 2 ticks
+  por cabeça, por 2 s, até 7 blocos.
+- **Paredes barram o sopro**, e também o do **Ice Lurker** e o do **Boongalong**, que antes atravessavam blocos.
+- **Resistência ao Fogo corta o sopro pela metade.** Antes a dica do Guia de Campo prometia proteção, mas ela não fazia nada.
+- **Cabeças independentes:** em paz, uma presta atenção em você enquanto a outra vigia os lados, e de vez em quando as duas se estranham.
+- **Escalada:** o corpo vira com a barriga colada na parede e as patas se agarram a ela.
+- **Perseguição direta** em terra, como a dos outros predadores (`CloseIn.java`).
+- **Lava:** nada com metade do corpo para fora, remando com as patas, e sai pela borda sozinho.
+- **O corpo inteiro leva dano:** cabeças, pescoços, tronco e abdômen.
+- **Vida própria:** respira, pisca, solta fumaça pelas narinas e se encolhe quando apanha. Ao morrer, desaba, e uma cabeça se apaga depois da
+  outra.
+- **Textos** do Guia de Campo e do Banco de Dados corrigidos; ícone do ovo novo.
+- **Sons próprios**, no lugar dos do Grim Lurker e da aranha. São sons do Minecraft (assets da Mojang) em outro tom: ravager, zoglin, gato,
+  blaze, breeze, ghast, aranha, hoglin, presas do invocador e fogo.
+
+O modelo, a textura e as animações são gerados por `Recursos/fire_lurker/construir_modelo.py`, e o ícone por `gerar_itens.py`. O modelo antigo
+e o ícone antigo continuam em `Recursos/monster7`.
 
 ## Shogalla refeito e as escamas novas — versão 0.79.0
 

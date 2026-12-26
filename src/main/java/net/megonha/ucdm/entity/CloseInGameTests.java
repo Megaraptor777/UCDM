@@ -39,6 +39,7 @@ public class CloseInGameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theBananosaurusReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate3.BANANOSAURUS, 11); }
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theGigaLurkerReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate4.GIGA_LURKER, 10); }
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theSauronyxReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate8.SAURONYX, 12); }
+    @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theFireLurkerReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate7.FIRE_LURKER, 9); }
 
     /** Between them, a wall as long as the pond beside it: the way is round its dry end, though the water is nearer. */
     private static void dryWay(GameTestHelper helper, Supplier<? extends EntityType<? extends Mob>> type) {

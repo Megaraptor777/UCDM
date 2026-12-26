@@ -200,11 +200,13 @@ tasks.named('processResources').configure {
     // Monster Update VII (Ice, Wind and Fire): the improved textures, eggs and scales (Recursos/monster7/melhorar_texturas.py)
     from('Recursos/monster7') {
         include '*.png'
+        exclude 'fire_lurker.png', 'fire_lurker_glow.png'   // the old ones, kept with their model: see Recursos/fire_lurker
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster7/itens') {
         include '*.png'
         exclude 'boongalong_scale.png', 'frozen_scale.png'   // see Recursos/shogalla
+        exclude 'fire_lurker_*.png'   // see Recursos/fire_lurker
         into 'assets/ucdm/textures/item'
     }
     // Monster Update VI (Heavy Impact): the generated models' textures (Recursos/monster6/gerar_modelos.py) and the items (gerar_itens.py)
@@ -541,6 +543,9 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Fire Lurker: its skin and what glows on it (Recursos/fire_lurker/construir_modelo.py) and its egg (gerar_itens.py)
+    from('Recursos/fire_lurker') { include 'fire_lurker.png', 'fire_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/fire_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Turcrab: its skin (Recursos/turcrab/construir_modelo.py), its carapace, its egg, its meat and what is cooked with them (gerar_itens.py)
     from('Recursos/turcrab') { include 'turcrab.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/turcrab/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

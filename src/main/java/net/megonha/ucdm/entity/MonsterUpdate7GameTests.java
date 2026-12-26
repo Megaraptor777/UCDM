@@ -64,17 +64,7 @@ public class MonsterUpdate7GameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster7_breath")
     public static void breathsBurnAndFreezeButSpareKin(GameTestHelper helper) {
         floor(helper);
-        // Facing +x (yaw -90): prey right ahead of the mouths.
-        var fire = facing(helper, MonsterUpdate7.FIRE_LURKER.get(), new BlockPos(10, 2, 16), -90);
-        var burnt = pig(helper, new BlockPos(15, 2, 16));
-        var kin = facing(helper, MonsterUpdate7.FIRE_LURKER.get(), new BlockPos(15, 2, 20), 0);
-        fire.breathe(3);
-        fire.puff(burnt);
-        helper.assertTrue(5000 - burnt.getHealth() >= 2 * FireLurkerEntity.BREATH_DAMAGE - 0.01 && burnt.isOnFire(), "Both heads breathe: 5 each, through invulnerability frames, setting it alight; lost " + (5000 - burnt.getHealth()));
-        float after = burnt.getHealth();
-        fire.puff(burnt);
-        helper.assertTrue(burnt.getHealth() < after, "The very next puff hurts again (no invulnerability frames)");
-        helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Fire Lurker");
+        // Facing +x (yaw -90): prey right ahead of the mouths. (The Fire Lurker's: FireLurkerGameTests.)
         var ice = facing(helper, MonsterUpdate7.ICE_LURKER.get(), new BlockPos(10, 2, 40), -90);
         var frozen = pig(helper, new BlockPos(15, 2, 40));
         ice.breathe(1);
@@ -85,7 +75,7 @@ public class MonsterUpdate7GameTests {
         var other = facing(helper, MonsterUpdate7.BOONGALONG.get(), new BlockPos(43, 2, 18), 0);
         newt.spit(lit);
         helper.assertTrue(5000 - lit.getHealth() >= BoongalongEntity.FLAME_DAMAGE - 0.01 && lit.isOnFire() && other.getHealth() == other.getMaxHealth(), "The Boongalong's flame burns its prey, never another Boongalong");
-        for (var mob : new Mob[]{fire, burnt, kin, ice, frozen, newt, lit, other}) mob.discard();
+        for (var mob : new Mob[]{ice, frozen, newt, lit, other}) mob.discard();
         helper.succeed();
     }
 
