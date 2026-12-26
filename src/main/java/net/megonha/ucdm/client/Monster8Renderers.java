@@ -6,7 +6,6 @@ import net.megonha.ucdm.entity.SauronyxEntity;
 import net.megonha.ucdm.entity.ShogallaEntity;
 import net.megonha.ucdm.entity.StegasEntity;
 import net.megonha.ucdm.entity.StegasSpikeEntity;
-import net.megonha.ucdm.entity.UlliemurusEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -65,13 +64,6 @@ public final class Monster8Renderers {
         @Override protected void scale(StegasEntity entity, PoseStack pose, float partial) { Monster8Renderers.scale(entity, pose, MonsterUpdate8.STEGAS_SCALE); }
         @Override public ResourceLocation getTextureLocation(StegasEntity entity) { return TEXTURE; }
         @Override public boolean shouldRender(StegasEntity entity, Frustum frustum, double x, double y, double z) { return visible(entity, frustum, 6) || super.shouldRender(entity, frustum, x, y, z); }
-    }
-    public static class Ulliemurus extends MobRenderer<UlliemurusEntity, UlliemurusModel> {
-        private static final ResourceLocation TEXTURE = texture("ulliemurus");
-        public Ulliemurus(EntityRendererProvider.Context context) { super(context, new UlliemurusModel(context.bakeLayer(UlliemurusModel.LAYER_LOCATION)), 3.5F); }
-        @Override protected void scale(UlliemurusEntity entity, PoseStack pose, float partial) { Monster8Renderers.scale(entity, pose, MonsterUpdate8.ULLIEMURUS_SCALE); }
-        @Override public ResourceLocation getTextureLocation(UlliemurusEntity entity) { return TEXTURE; }
-        @Override public boolean shouldRender(UlliemurusEntity entity, Frustum frustum, double x, double y, double z) { return visible(entity, frustum, 9) || super.shouldRender(entity, frustum, x, y, z); }
     }
 
     /** The Stegas's spike: the arrow's shape in red, twice as big. */

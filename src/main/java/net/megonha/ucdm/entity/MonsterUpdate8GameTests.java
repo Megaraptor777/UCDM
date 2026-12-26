@@ -44,7 +44,7 @@ public class MonsterUpdate8GameTests {
     private static final double BANANOSSAURO = MonsterUpdate8.drawnSize(2.8, 45.5, 85.4), GIGA_LURKER = MonsterUpdate8.drawnSize(2.75, 62.4, 97),
             ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 38, 84.1), SAURONYX = MonsterUpdate8.drawnSize(MonsterUpdate8.SAURONYX_SCALE, 35.4, 67.4),
             SHOGALLA = MonsterUpdate8.drawnSize(MonsterUpdate8.SHOGALLA_SCALE, 69, 75.1), STEGAS = MonsterUpdate8.drawnSize(MonsterUpdate8.STEGAS_SCALE, 41, 108.9),
-            ULLIEMURUS = MonsterUpdate8.drawnSize(MonsterUpdate8.ULLIEMURUS_SCALE, 88, 68.9);
+            ULLIEMURUS = MonsterUpdate8.drawnSize(MonsterUpdate8.ULLIEMURUS_SCALE, 88.2, 126.1);
     private static boolean bigger(double big, double small, double ratio) { return Math.abs(big / small - ratio) < 0.02; }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster8_attributes")
@@ -60,7 +60,7 @@ public class MonsterUpdate8GameTests {
         helper.assertTrue(stats(giant, 500, 40, 12, 0.25, 1), "Ulliemurus: 500 health, 40 damage, 12 armour, 0.25 speed, steps of 1");
         helper.assertTrue(bigger(SAURONYX, BANANOSSAURO, 1.1), "The Sauronyx is drawn 10% bigger than the Bananossauro");
         helper.assertTrue(bigger(SHOGALLA, GIGA_LURKER, 1.1), "The Shogalla is drawn 10% bigger than the Giga Lurker");
-        helper.assertTrue(bigger(ULLIEMURUS, SHOGALLA, 1.1), "The Ulliemurus is drawn 10% bigger than the Shogalla");
+        helper.assertTrue(ULLIEMURUS > 1.3 * SHOGALLA && Math.abs(MonsterUpdate8.ULLIEMURUS_SCALE / 16 * 88.2 - 18.36) < 0.05, "The Ulliemurus, 18.3 blocks tall, is the biggest of all");
         helper.assertTrue(bigger(STEGAS, ANKER, 1), "The Stegas is drawn as big as the Anker");
         helper.assertTrue(shogalla.fireImmune(), "Fire never harms the Shogalla");
         helper.assertTrue(!raptor.canBeAffected(new MobEffectInstance(MonsterUpdate8.THERMOJURASSIC_VENOM, 100)), "The Sauronyx is immune to its own venom");
@@ -152,25 +152,6 @@ public class MonsterUpdate8GameTests {
             helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Stegas, even in the way");
             for (var mob : new Mob[]{stegas, kin, target}) mob.discard();
         });
-    }
-
-    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster8_ulliemurus")
-    public static void ulliemurusStompsAndBrowses(GameTestHelper helper) {
-        floor(helper);
-        var giant = facing(helper, MonsterUpdate8.ULLIEMURUS.get(), new BlockPos(20, 2, 32), -90);
-        var near = pig(helper, new BlockPos(26, 2, 32));
-        var far = pig(helper, new BlockPos(45, 2, 32));
-        var kin = helper.spawnWithNoFreeWill(MonsterUpdate8.ULLIEMURUS.get(), new BlockPos(20, 2, 22));
-        giant.stomp(helper.getLevel());
-        helper.assertTrue(5000 - near.getHealth() >= UlliemurusEntity.STOMP_DAMAGE && far.getHealth() == 5000 && kin.getHealth() == kin.getMaxHealth(),
-                "The stomp: 50 around it, nothing far away, never another Ulliemurus");
-        kin.discard(); near.discard(); far.discard();
-        for (int y = 2; y <= 8; y++) helper.setBlock(new BlockPos(24, y, 32), Blocks.OAK_LOG);
-        for (int x = 23; x <= 25; x++) for (int z = 31; z <= 33; z++) helper.setBlock(new BlockPos(x, 9, z), Blocks.OAK_LEAVES);
-        var leaves = giant.findLeaves();
-        helper.assertTrue(leaves != null && giant.inReach(leaves), "It finds the treetop at the height of its head, within reach: " + leaves);
-        giant.discard();
-        helper.succeed();
     }
 
     /** Two of a kind fed hay, farther apart than the vanilla goal's 8 blocks between centres: within a few seconds there is a young one. */

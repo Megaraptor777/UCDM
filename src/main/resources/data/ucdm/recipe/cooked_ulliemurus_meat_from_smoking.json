@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "ucdm:ulliemurus_meat"
+  },
+  "result": {
+    "id": "ucdm:cooked_ulliemurus_meat"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

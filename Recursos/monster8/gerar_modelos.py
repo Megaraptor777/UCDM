@@ -82,20 +82,6 @@ def rig_stegas(d):
     body["children"].append(new_group(d, "tail", [0, 20, 21], 0x8c01, t1 + [new_group(d, "tail2", [0, 20, 34], 0x8c02, t2)]))
     return d
 
-def rig_ulliemurus(d):
-    head, body = find(d, "head"), find(d, "body")
-    neck = take(d, body, lambda e: e["from"][1] >= 44.9)
-    detach(d, head)
-    body["children"].append(new_group(d, "neck", [0, 45, -5], 0x8d01, neck + [head]))
-    t2 = take(d, body, lambda e: e["from"][2] >= 35.9)
-    t1 = take(d, body, lambda e: e["from"][2] >= 27.9)
-    body["children"].append(new_group(d, "tail", [0, 20, 30], 0x8d02, t1 + [new_group(d, "tail2", [0, 10, 38], 0x8d03, t2)]))
-    for name, o in (("leg1", [5, 32, -2]), ("leg2", [-5, 32, -2]), ("leg3", [5, 28, 11]), ("leg4", [-5, 28, 11])): move_origin(d, name, o)
-    leg1, leg2 = find(d, "leg1"), find(d, "leg2")
-    for n in (body, leg1, leg2): detach(d, n)
-    d["outliner"].insert(0, new_group(d, "front", [0, 28, 11], 0x8d04, [body, leg1, leg2]))
-    return d
-
 def geometry(name, rig):
     d = rig(load(name))
     path = os.path.join(HERE, f"_{name}_rig.bbmodel")
@@ -222,37 +208,6 @@ dict(name="stegas", model="StegasModel", entity="StegasEntity", id="stegas", rig
         }
         // The blow: a swing of the tail to the side.
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); tail.yRot += 0.7F * s; tail2.yRot += 0.5F * s; body.yRot = -0.08F * s; head.xRot += 0.15F * s; }"""),
-dict(name="ulliemurus", model="UlliemurusModel", entity="UlliemurusEntity", id="ulliemurus", rig=rig_ulliemurus,
-     doc=""" * Ulliemurus: a long-necked giant (model by the author). It walks slow and heavy, its neck swaying high; it
- * stretches up to browse on the leaves of trees, swings its neck down to strike, and rears up on its hind legs to
- * bring its front feet crashing down.""",
-     fields="root, bounce, front, body, neck, head, tail, tail2, leg1, leg2, leg3, leg4",
-     ctor="""        bounce = root.getChild("bounce"); front = bounce.getChild("front"); body = front.getChild("body"); neck = body.getChild("neck");
-        head = neck.getChild("head"); tail = body.getChild("tail"); tail2 = tail.getChild("tail2");
-        leg1 = front.getChild("leg1"); leg2 = front.getChild("leg2"); leg3 = bounce.getChild("leg3"); leg4 = bounce.getChild("leg4");""",
-     anim="""        // A slow, heavy walk, legs in diagonal pairs, the neck bobbing with each step and the tail swaying.
-        float gait = swing * 0.5F;
-        leg1.xRot = Mth.cos(gait) * 0.45F * amount; leg4.xRot = Mth.cos(gait) * 0.45F * amount;
-        leg2.xRot = -Mth.cos(gait) * 0.45F * amount; leg3.xRot = -Mth.cos(gait) * 0.45F * amount;
-        bounce.y -= Math.abs(Mth.sin(gait)) * 0.8F * amount;
-        neck.xRot = Mth.sin(gait * 2) * 0.04F * amount + Mth.sin(age * 0.04F) * 0.04F * still;
-        neck.yRot = yaw * Mth.DEG_TO_RAD * 0.4F + Mth.sin(age * 0.03F) * 0.06F * still;
-        head.yRot = yaw * Mth.DEG_TO_RAD * 0.3F; head.xRot = pitch * Mth.DEG_TO_RAD * 0.4F;
-        float sway = Mth.sin(gait) * 0.1F * amount + Mth.sin(age * 0.05F) * 0.08F * still;
-        tail.yRot = sway; tail2.yRot = sway * 1.5F;
-        // Browsing: the neck stretched up into the treetop, the head pulling at the leaves.
-        float browse = entity.browsing(age - entity.tickCount);
-        if (browse > 0) { neck.xRot -= 0.3F * browse; head.xRot -= 0.25F * browse; head.xRot += Mth.sin(age * 0.9F) * 0.12F * browse; head.z += Mth.sin(age * 0.9F) * 0.5F * browse; }
-        // The stomp: rearing up on the hind legs, front legs pawing, then crashing down.
-        float stomp = entity.stomp(age - entity.tickCount);
-        if (stomp > 0) {
-            float rise = stomp < 0.55F ? Mth.sin(stomp / 0.55F * Mth.HALF_PI) : Math.max(0, 1 - (stomp - 0.55F) / 0.15F);
-            front.xRot -= 0.55F * rise; tail.xRot += 0.5F * rise; neck.xRot += 0.25F * rise;
-            leg1.xRot -= 0.5F * rise + Mth.sin(age * 0.8F) * 0.25F * rise; leg2.xRot -= 0.5F * rise - Mth.sin(age * 0.8F) * 0.25F * rise;
-            leg3.xRot += 0.2F * rise; leg4.xRot += 0.2F * rise;
-        }
-        // The blow: the neck swung down like a club.
-        if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); neck.xRot += 0.5F * s; head.xRot += 0.3F * s; }"""),
 ]
 
 for m in MODELS:

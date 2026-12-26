@@ -146,7 +146,6 @@ if __name__ == "__main__":
     m4.save(enhance("shogalla", "shogalla", shogalla_bands), "shogalla")
     m4.save(glow(orig("shogalla"), lambda c: c[0] >= 200 and c[1] < 80 and c[2] < 80, (255, 70, 40)), "shogalla_glow")
     m4.save(enhance("stegas", "stegas", stegas_detail), "stegas")
-    m4.save(enhance("ulliemurus", "ulliemurus"), "ulliemurus")
     egg("sauronyx", (74, 142, 74), (0, 230, 0), lambda x, y: (x + 2 * y) % 5 == 0)
     egg("shogalla", (111, 36, 36), (30, 14, 14), lambda x, y: y % 4 == 3)
     egg("stegas", (31, 186, 46), (187, 51, 51), lambda x, y: x % 4 == 1 and y % 3 == 0)

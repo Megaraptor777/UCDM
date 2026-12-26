@@ -7,6 +7,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
@@ -34,8 +35,8 @@ public final class MonsterUpdate8 {
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
 
     // Sizes of the creatures as drawn (not of their hitboxes), each against the creature it is measured by: the Sauronyx
-    // 10% bigger than the Bananossauro, the Shogalla 10% bigger than the Giga Lurker, the Ulliemurus 10% bigger than the
-    // Shogalla, the Stegas as big as the Anker. A model's size is that of its side view, the square root of its height
+    // 10% bigger than the Bananossauro, the Shogalla 10% bigger than the Giga Lurker, the Stegas as big as the Anker; the
+    // Ulliemurus, 18.3 blocks tall, is the biggest. A model's size is that of its side view, the square root of its height
     // times its length (so a long, low model and a tall, short one compare fairly).
     public static final float SAURONYX_SCALE = 3.93F, SHOGALLA_SCALE = 3.27F, STEGAS_SCALE = 2.12F, ULLIEMURUS_SCALE = 3.33F;
     /** Side view of a model drawn at a scale, in blocks: the square root of its height times its length (both in model pixels). */
@@ -47,7 +48,7 @@ public final class MonsterUpdate8 {
     public static final DeferredHolder<EntityType<?>, EntityType<StegasEntity>> STEGAS = ENTITIES.register("stegas",
             () -> EntityType.Builder.of(StegasEntity::new, MobCategory.CREATURE).sized(3.78F, 4.4F).eyeHeight(2.6F).clientTrackingRange(16).build("ucdm:stegas"));
     public static final DeferredHolder<EntityType<?>, EntityType<UlliemurusEntity>> ULLIEMURUS = ENTITIES.register("ulliemurus",
-            () -> EntityType.Builder.of(UlliemurusEntity::new, MobCategory.CREATURE).sized(4.6F, 16.6F).eyeHeight(15.8F).clientTrackingRange(16).build("ucdm:ulliemurus"));
+            () -> EntityType.Builder.of(UlliemurusEntity::new, MobCategory.CREATURE).sized(4.6F, 10.2F).eyeHeight(15.8F).clientTrackingRange(16).build("ucdm:ulliemurus"));
     public static final DeferredHolder<EntityType<?>, EntityType<StegasSpikeEntity>> STEGAS_SPIKE = ENTITIES.register("stegas_spike",
             () -> EntityType.Builder.<StegasSpikeEntity>of(StegasSpikeEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20).build("ucdm:stegas_spike"));
     public static final DeferredHolder<EntityType<?>, EntityType<ShogallaFireballEntity>> SHOGALLA_FIREBALL = ENTITIES.register("shogalla_fireball",
@@ -65,6 +66,8 @@ public final class MonsterUpdate8 {
     public static final DeferredItem<Item> SHOGALLA_SCALE_ITEM = ITEMS.register("shogalla_scale", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> STEGAS_PLATE_FRAGMENT = ITEMS.register("stegas_plate_fragment", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final DeferredItem<Item> ULLIEMURUS_SCALE_ITEM = ITEMS.register("ulliemurus_scale", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ULLIEMURUS_MEAT = ITEMS.register("ulliemurus_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build())));
+    public static final DeferredItem<Item> COOKED_ULLIEMURUS_MEAT = ITEMS.register("cooked_ulliemurus_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(14).saturationModifier(0.8F).build())));
 
     public static final DeferredHolder<MobEffect, ThermojurassicVenomEffect> THERMOJURASSIC_VENOM = MOB_EFFECTS.register("thermojurassic_venom", ThermojurassicVenomEffect::new);
     public static final DeferredHolder<Potion, Potion> VENOM_POTION = POTIONS.register("thermojurassic_venom",

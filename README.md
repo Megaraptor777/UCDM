@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.71.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.72.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.71.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.71.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.72.0**) e uma atualização
+Versão atual: **0.72.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.72.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.73.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,27 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Ulliemurus refeito — versão 0.72.0
+
+Refeito do zero a partir da imagem de referência: 45 cubos, 27 ossos e 12 animações próprias. Continua com **18,3 blocos** de altura, **500 de
+vida**, **40 de dano** no golpe e **50** na pisada. O filhote agora tem **proporções de bebê**: cabeça grande, pescoço e cauda curtos.
+
+- **Golpe de Pescoço com aviso:** ele recua o pescoço para um lado por 0,7 s e só então varre o chão até o outro. Machuca uma vez quem está **no
+  caminho** da cabeça, de 11 a 14 blocos à frente. Embaixo do pescoço, atrás ou do lado de lá de uma parede, nada acontece.
+- **Pisada com onda:** depois de empinar ele não vira mais. Do pé sai uma **onda de terra** que corre pelo chão até **9 blocos** e só fere quem ela
+  toca: dá para **pular** na hora certa, e **paredes a param**. Ela sobe degraus de um bloco e desce de dois.
+- **Poupa quem não está na briga:** os dois golpes só atingem quem o bando está enfrentando ou quem está atacando o bando. Nunca outro Ulliemurus.
+- **Come folhas de verdade:** abaixa ou estica o pescoço até a folha, em qualquer altura de 1 a 20 blocos, e mastiga (3 de vida por mordida). A árvore
+  não perde folhas.
+- **Atravessa rios** andando pelo fundo, sem pular nem ser levado. Só nada se a água cobrir a cabeça.
+- **Filhote assustado:** ferido, corre para trás do adulto mais próximo, e os adultos vão atrás do agressor. Sozinho, foge.
+- **O corpo inteiro pode ser atingido:** pescoço, cabeça e cauda também contam, e não só o tronco.
+- **Passos pesados:** cada pata levanta terra (ou água) e, perto de um adulto, a tela treme de leve.
+- **Carne de Ulliemurus** (4–8 por Ulliemurus, mais com Pilhagem) no lugar da carne de boi: crua, mata 4 de fome; assada na fornalha, no defumador ou na
+  fogueira, **14**. Se ele morrer queimando, ela já cai assada.
+- `Recursos/ulliemurus/` guarda a referência e os scripts que geram os dois modelos, a pele, as animações e os ícones da carne. Os sons são do próprio
+  Minecraft (farejador, ravager, camelo, explosão e bigorna).
+
 ## Bogaras refeito — versão 0.71.0
 
 Refeito do zero a partir da imagem de referência, no Blockbench: 203 cubos, 37 ossos e 12 animações próprias. Continua com uns **4,4 blocos** de
@@ -3974,6 +3995,8 @@ Quatro répteis gigantes, um veneno novo e a correção da reprodução das cria
   - **fragmento de placa de stegas** (35% de chance, aumentada por Saque).
 
 ### Ulliemurus
+
+Refeito na 0.72.0; veja a seção dela para o comportamento e os drops atuais.
 
 - **Neutro de verdade:** só ataca quem o provoca, e o bando inteiro o defende.
 - **Pisada:** ergue as patas dianteiras e pisa o chão, com tremor de câmera.

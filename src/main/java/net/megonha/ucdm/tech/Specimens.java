@@ -95,7 +95,7 @@ public final class Specimens {
                     "megaloraptor", "bananosaurus", "made_in_sauron"),
             creature("shogalla", net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA, "hostile", 6, net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_SCALE_ITEM, () -> Items.MAGMA_BLOCK, () -> Items.OBSIDIAN, () -> Items.COOKED_BEEF),
                     "giga_lurker", "saurophaganax", "pyrotitan"),
-            creature("ulliemurus", net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS, "neutral", 6, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_SCALE_ITEM, () -> Items.BEEF, () -> Items.BONE),
+            creature("ulliemurus", net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS, "neutral", 6, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_SCALE_ITEM, net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS_MEAT, () -> Items.BONE),
                     "bananosaurus", "stegas", "shogalla"),
             creature("lushzard", net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD, "neutral", 1, net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD_EGG, List.of(() -> Items.MOSS_BLOCK, () -> Items.BEEF, () -> Items.COBBLED_DEEPSLATE),
                     "lushfiend", "tattletoad", "dryoskel"),
