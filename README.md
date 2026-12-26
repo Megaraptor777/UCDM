@@ -5,11 +5,11 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.74.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.75.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.74.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.75.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.74.1**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.75.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
@@ -2219,6 +2219,25 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Terrashark refeito e o Fragmento de Diamante — versão 0.75.0
+
+Refeito do zero a partir da imagem de referência: 79 peças, 24 ossos e 20 animações próprias. Tem **6,2 blocos** do focinho à cauda e **3 de altura** com a
+barbatana, três garras em cada pata e uma fileira de dentes em cima e outra embaixo. Continua com **50 de vida**, **12 de dano**, e nadando tão rápido quanto anda.
+
+- **Mordida no tempo certo:** abre a boca, avança a cabeça e o dano vem quando a boca se fecha. Saindo da frente antes disso, ele erra.
+- **Bote com aviso:** em terra, encolhe-se de boca aberta por **meio segundo** e salta; na água, dobra o corpo e dispara. O bote é em linha reta e morde quem alcançar.
+- **Frenesi que aparece:** com a presa abaixo da metade da vida, ele ruge uma vez, corre de boca aberta e fica 35% mais rápido.
+- **Nado de tubarão:** patas recolhidas, a onda corre do corpo para a cauda, e ele se inclina para subir, descer e virar.
+- **Barbatana para fora:** perto da superfície, aproxima-se da presa **só com a barbatana à mostra**, cortando a água.
+- **Sai da água:** escala a margem atrás de quem está em terra.
+- **Corpo inteiro:** a cabeça e a cauda também levam dano, e a caixa de colisão acompanha o corpo (2,2 × 2,2).
+- **Morte própria:** em terra, tomba de lado; na água, vira de barriga para cima e boia.
+- **Sons novos:** rosnado, rugido, mordida, passos e nado, no lugar dos sons de golfinho e de tartaruga.
+- **Fragmento de Diamante** (1 a 3 por Terrashark, sempre): **quatro deles, em quadrado, fazem um diamante**. Ele ainda deixa bacalhau ou salmão e, com 5% de chance, um
+  diamante inteiro.
+- `Recursos/terrashark/` guarda a referência e os scripts que geram o modelo, a pele, as animações e o ícone do fragmento. Os sons são do próprio Minecraft, em tom mais
+  grave.
 
 ## Sukito refeito e a Laranja — versão 0.74.0
 
@@ -5909,6 +5928,7 @@ Todos sobem degraus de um bloco.
   - **Varrida de Cauda**: gira o corpo inteiro e arremessa quem estiver em volta.
   - Derruba **bananas** e **mudas de bananeira**.
 - **Terrashark**: tubarão anfíbio de quatro patas.
+  - Refeito na 0.75.0 (veja a seção dela).
   - Nada tão rápido quanto anda, não se afoga e não é levado por correntezas.
   - **Bote**: salta de mandíbulas abertas, levantando areia em terra ou bolhas na água.
   - **Frenesi de Sangue**: fica mais rápido quando a presa está abaixo da metade da vida.
@@ -6157,6 +6177,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
+| Fragmento de Diamante (0.75.0) | Cai do Terrashark (1 a 3); quatro deles fazem um diamante |
 | Suco de Laranja | Bebida (4 de fome); devolve o frasco de vidro |
 | Panqueca | Comida (6 de fome) |
 | Machado de Panqueca | Panquecas e gravetos em formato de machado: **11 de dano, 0,9 de velocidade de ataque, 120 de durabilidade**; consertado com panquecas |

@@ -89,7 +89,7 @@ public final class UCDMTabs {
         add(out, "uranium_ingot", "adamantite_nugget", "platinum_nugget", "cobalt_nugget", "titanium_nugget", "tungsten_nugget", "californium_nugget", "ultracarbon_nugget", "niobium_nugget");
         add(out, "raw_uranium", "raw_adamantite", "raw_platinum", "raw_cobalt", "raw_titanium", "lightning_shard", "lightning_ingot", "carbon_ingot", "carbon_fiber_rod");
         // Creature drops, from the gentlest creature to the deadliest, then the crusher's dusts.
-        add(out, "fertilizer", "gigahorn_horn", "purple_chitin", "chupacabra_fang", "turcrab_carapace", "flighter_wing_fragment", "boongalong_scale", "arkarnis_hide", "arkarnis_claw");
+        add(out, "fertilizer", "gigahorn_horn", "purple_chitin", "chupacabra_fang", "turcrab_carapace", "flighter_wing_fragment", "boongalong_scale", "diamond_fragment", "arkarnis_hide", "arkarnis_claw");
         add(out, "lurker_hide", "ice_dust", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "bogaras_membrane", "anker_club_fragment", "stegas_plate_fragment", "kazuo_tendon", "purple_yeast", "sauronyx_scale");
         add(out, "sauronyx_tooth", "shogalla_scale", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
         add(out, "netherite_scrap_dust", "meganium_dust", "adamantite_dust", "platinum_dust", "cobalt_dust", "titanium_dust", "uranium_dust", "lightning_dust", "carbon_dust");

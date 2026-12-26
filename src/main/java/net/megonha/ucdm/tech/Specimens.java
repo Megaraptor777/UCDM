@@ -49,7 +49,7 @@ public final class Specimens {
                     "arkarnis", "harker", "dryoskel"),
             creature("mm", net.megonha.ucdm.entity.MonsterUpdate3.MM, "hostile", 3, net.megonha.ucdm.entity.MonsterUpdate3.MM_EGG, List.of(() -> Items.SUGAR, net.megonha.ucdm.entity.MonsterUpdate3.CHEWING_GUM, () -> Items.HONEY_BOTTLE), "pancake", "sukito", "abacaxitos"),
             creature("pancake", UCDM.PANCAKE_MONSTER, "hostile", 3, UCDM.PANCAKE_EGG, List.of(UCDM.PANCAKE, () -> Items.SUGAR), "sukito", "abacaxitos"),
-            creature("terrashark", net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK, "hostile", 3, net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK_EGG, List.of(() -> Items.COD, () -> Items.SALMON, () -> Items.DIAMOND),
+            creature("terrashark", net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK, "hostile", 3, net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK_EGG, List.of(UCDM.DIAMOND_FRAGMENT, () -> Items.COD, () -> Items.SALMON, () -> Items.DIAMOND),
                     "bogaras", "bananosaurus"),
             creature("speedon", net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON, "hostile", 3, net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON_EGG, List.of(() -> Items.GLOWSTONE_DUST, () -> Items.BONE, net.megonha.ucdm.material.Materials.LIGHTNING_SHARD),
                     "bogaras", "electronite", "terrashark"),

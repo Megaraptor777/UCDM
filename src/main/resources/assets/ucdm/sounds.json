@@ -590,6 +590,81 @@
       }
     ]
   },
+  "terrashark_growl": {
+    "subtitle": "subtitles.ucdm.terrashark_growl",
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.ambient",
+        "type": "event",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "terrashark_roar": {
+    "subtitle": "subtitles.ucdm.terrashark_roar",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "terrashark_bite": {
+    "subtitle": "subtitles.ucdm.terrashark_bite",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker_fangs.attack",
+        "type": "event",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "terrashark_hurt": {
+    "subtitle": "subtitles.ucdm.terrashark_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.hurt",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "terrashark_death": {
+    "subtitle": "subtitles.ucdm.terrashark_death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.polar_bear.death",
+        "type": "event",
+        "pitch": 0.52
+      }
+    ]
+  },
+  "terrashark_step": {
+    "subtitle": "subtitles.ucdm.terrashark_step",
+    "sounds": [
+      {
+        "name": "minecraft:entity.hoglin.step",
+        "type": "event",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "terrashark_swim": {
+    "subtitle": "subtitles.ucdm.terrashark_swim",
+    "sounds": [
+      {
+        "name": "minecraft:entity.dolphin.swim",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  },
   "jumpy_lurker_boing": {
     "subtitle": "subtitles.ucdm.jumpy_lurker_boing",
     "sounds": [

@@ -118,6 +118,7 @@ tasks.named('processResources').configure {
     // Monster Update III: the improved textures (Recursos/monster3/melhorar_texturas.py) and items (gerar_itens.py)
     from('Recursos/monster3') {
         include '*.png'
+        exclude 'terrashark.png'   // the old one, kept with its model: see Recursos/terrashark
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster3/itens') {
@@ -530,6 +531,9 @@ tasks.named('processResources').configure {
     // Sukito: its skin, see-through where the cup is (Recursos/sukito/construir_modelo.py), and its orange and the bottle of its juice (gerar_itens.py)
     from('Recursos/sukito') { include 'sukito.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/sukito/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
+    from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Bogaras: its skin, its eyes and the spots each charge lights (Recursos/bogaras/construir_modelo.py), and what is made of its membrane (gerar_itens.py)
     from('Recursos/bogaras') { include 'bogaras.png', 'bogaras_olho.png', 'bogaras_carga*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/bogaras/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

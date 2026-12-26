@@ -6,7 +6,6 @@ import net.megonha.ucdm.entity.ArvorisEntity;
 import net.megonha.ucdm.entity.BananosaurusEntity;
 import net.megonha.ucdm.entity.FlighterEntity;
 import net.megonha.ucdm.entity.MmEntity;
-import net.megonha.ucdm.entity.TerrasharkEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -18,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Renderers of the Monster Update III creatures. The Bananossauro is drawn at 2.8 times its model's size (+40% since
- * 0.18.0), the MM and the Terrashark at twice their models' size, the Arkarnis at 1.7 times, the Arvoris at 70% (its young at half that); the Arkarnis fades to translucent while it
+ * 0.18.0), the MM at twice its model's size, the Arkarnis at 1.7 times, the Arvoris at 70% (its young at half that); the Arkarnis fades to translucent while it
  * stalks (its red eyes stay lit).
  */
 public final class Monster3Renderers {
@@ -74,13 +73,6 @@ public final class Monster3Renderers {
         public Bananosaurus(EntityRendererProvider.Context context) { super(context, new BananosaurusModel(context.bakeLayer(BananosaurusModel.LAYER_LOCATION)), 3.4F); }
         @Override protected void scale(BananosaurusEntity entity, PoseStack pose, float partialTick) { pose.scale(2.8F, 2.8F, 2.8F); }
         @Override public ResourceLocation getTextureLocation(BananosaurusEntity entity) { return TEXTURE; }
-    }
-
-    public static class Terrashark extends MobRenderer<TerrasharkEntity, TerrasharkModel> {
-        private static final ResourceLocation TEXTURE = texture("terrashark");
-        public Terrashark(EntityRendererProvider.Context context) { super(context, new TerrasharkModel(context.bakeLayer(TerrasharkModel.LAYER_LOCATION)), 1.6F); }
-        @Override protected void scale(TerrasharkEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
-        @Override public ResourceLocation getTextureLocation(TerrasharkEntity entity) { return TEXTURE; }
     }
 
     /**

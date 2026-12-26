@@ -46,7 +46,7 @@ public final class MonsterUpdate3 {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(UCDM.MODID);
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
 
-    // Sizes: the Bananossauro at 2.8 times its model's size (twice, +40% since 0.18.0); the MM and the Terrashark at twice, the Arkarnis at 1.7 times, the Arvoris at 70%.
+    // Sizes: the Bananossauro at 2.8 times its model's size (twice, +40% since 0.18.0); the MM at twice, the Arkarnis at 1.7 times, the Arvoris at 70%.
     public static final DeferredHolder<EntityType<?>, EntityType<ArkarnisEntity>> ARKARNIS = ENTITIES.register("arkarnis",
             () -> EntityType.Builder.of(ArkarnisEntity::new, MobCategory.MONSTER).sized(1.9F, 3.9F).eyeHeight(3.55F).clientTrackingRange(16).build("ucdm:arkarnis"));
     public static final DeferredHolder<EntityType<?>, EntityType<ArvorisEntity>> ARVORIS = ENTITIES.register("arvoris",
@@ -56,7 +56,7 @@ public final class MonsterUpdate3 {
     public static final DeferredHolder<EntityType<?>, EntityType<BananosaurusEntity>> BANANOSAURUS = ENTITIES.register("bananosaurus",
             () -> EntityType.Builder.of(BananosaurusEntity::new, MobCategory.CREATURE).sized(4.2F, 7.56F).eyeHeight(6.86F).clientTrackingRange(16).build("ucdm:bananosaurus"));
     public static final DeferredHolder<EntityType<?>, EntityType<TerrasharkEntity>> TERRASHARK = ENTITIES.register("terrashark",
-            () -> EntityType.Builder.of(TerrasharkEntity::new, MobCategory.MONSTER).sized(2.8F, 2.2F).eyeHeight(1.5F).clientTrackingRange(12).build("ucdm:terrashark"));
+            () -> EntityType.Builder.of(TerrasharkEntity::new, MobCategory.MONSTER).sized(2.2F, 2.2F).eyeHeight(1.7F).clientTrackingRange(12).build("ucdm:terrashark"));
     public static final DeferredHolder<EntityType<?>, EntityType<FlighterEntity>> FLIGHTER = ENTITIES.register("flighter",
             () -> EntityType.Builder.of(FlighterEntity::new, MobCategory.MONSTER).sized(1.5F, 1.2F).eyeHeight(0.7F).clientTrackingRange(16).build("ucdm:flighter"));
 

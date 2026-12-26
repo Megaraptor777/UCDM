@@ -53,7 +53,7 @@ public class MonsterUpdate3GameTests {
         helper.assertTrue(flighter.getMaxHealth() == 50 && flighter.getAttributeValue(Attributes.ATTACK_DAMAGE) == 9, "Flighter: 50 HP, 9 damage");
         // Drawn bigger than the model (the Arvoris smaller), with hitboxes to match.
         helper.assertTrue(arkarnis.getBbHeight() > 3.5 && arkarnis.getBbHeight() < 4.2 && dino.getBbHeight() > 5, "Arkarnis at 1.7 times its model size, Bananossauro at twice");
-        helper.assertTrue(mm.getBbHeight() > 3 && shark.getBbHeight() > 2 && shark.getBbWidth() > 2.5, "MM and Terrashark are twice their model size");
+        helper.assertTrue(mm.getBbHeight() > 3, "The MM is twice its model size");
         helper.assertTrue(arvoris.getBbHeight() < 2 && arvoris.getBbWidth() < 1, "The Arvoris is smaller than before");
         helper.assertTrue(!arkarnis.addEffect(new MobEffectInstance(MobEffects.POISON, 100)) && !arkarnis.addEffect(new MobEffectInstance(MobEffects.WITHER, 100)),
                 "Arkarnis ignores poison and wither");

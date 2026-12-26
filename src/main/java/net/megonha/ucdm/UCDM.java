@@ -155,6 +155,13 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_AMBIENT = electroniteSound("grim_lurker_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_GROWL = electroniteSound("bogaras_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_ROAR = electroniteSound("bogaras_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_GROWL = electroniteSound("terrashark_growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_ROAR = electroniteSound("terrashark_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_BITE = electroniteSound("terrashark_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_HURT = electroniteSound("terrashark_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_DEATH = electroniteSound("terrashark_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_STEP = electroniteSound("terrashark_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_SWIM = electroniteSound("terrashark_swim");
     public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_BOING = electroniteSound("jumpy_lurker_boing");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_SUMMON = electroniteSound("scathrax_summon");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_HURT = electroniteSound("scathrax_hurt");
@@ -660,6 +667,8 @@ public class UCDM {
     public static final DeferredItem<Item> CABBAGE = ITEMS.register("cabbage", () -> new net.minecraft.world.item.ItemNameBlockItem(CABBAGE_CROP.get(), new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.6F).build())));
     public static final DeferredItem<Item> ORANGE = ITEMS.registerSimpleItem("orange", new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build()));
+    /** From the belly of a Terrashark: four make a diamond. */
+    public static final DeferredItem<Item> DIAMOND_FRAGMENT = ITEMS.registerSimpleItem("diamond_fragment", new Item.Properties());
     public static final DeferredItem<Item> PINEAPPLE = ITEMS.register("pineapple", () -> new net.minecraft.world.item.ItemNameBlockItem(PINEAPPLE_BROMELIAD.get(), new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
     public static final DeferredItem<Item> CHUPACABRA_FANG = ITEMS.registerSimpleItem("chupacabra_fang");
