@@ -2,7 +2,6 @@ package net.megonha.ucdm.entity;
 
 import net.megonha.ucdm.UCDM;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -107,7 +106,7 @@ public class MonsterUpdate7GameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "monster7_mogger")
-    public static void moggerThrowsSnowAndIceAndLivesInDens(GameTestHelper helper) {
+    public static void moggerThrowsSnowAndIce(GameTestHelper helper) {
         floor(helper);
         var mogger = helper.spawnWithNoFreeWill(MonsterUpdate7.MOGGER.get(), new BlockPos(10, 3, 20));
         var a = pig(helper, new BlockPos(16, 2, 20));
@@ -120,13 +119,6 @@ public class MonsterUpdate7GameTests {
             mogger.throwAt(b, true);
             helper.runAfterDelay(30, () -> {
                 helper.assertTrue(5000 - b.getHealth() >= MoggerEntity.ICE_DAMAGE && b.getTicksFrozen() > 0, "The block of ice hurts more and freezes; lost " + (5000 - b.getHealth()));
-                // A den: a dome of snow on an ice floor, open on one side.
-                BlockPos den = new BlockPos(40, 2, 40);
-                MoggerDenFeature.build(helper.getLevel(), helper.absolutePos(den), Direction.NORTH);
-                helper.assertBlockPresent(Blocks.PACKED_ICE, den.below());
-                helper.assertBlockPresent(Blocks.SNOW_BLOCK, den.above(MoggerDenFeature.RADIUS));
-                helper.assertBlockPresent(Blocks.AIR, den.above());
-                helper.assertBlockPresent(Blocks.AIR, den.north(MoggerDenFeature.RADIUS).above());
                 for (var mob : new Mob[]{mogger, a, b}) mob.discard();
                 helper.succeed();
             });

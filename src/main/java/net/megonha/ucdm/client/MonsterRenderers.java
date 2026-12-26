@@ -97,12 +97,6 @@ public final class MonsterRenderers {
         @Override public ResourceLocation getTextureLocation(net.megonha.ucdm.entity.PancakeEntity entity) { return TEXTURE; }
     }
 
-    public static class Sukito extends MobRenderer<net.megonha.ucdm.entity.SukitoEntity, SukitoModel> {
-        private static final ResourceLocation TEXTURE = texture("sukito");
-        public Sukito(EntityRendererProvider.Context context) { super(context, new SukitoModel(context.bakeLayer(SukitoModel.LAYER_LOCATION)), 0.5F); }
-        @Override public ResourceLocation getTextureLocation(net.megonha.ucdm.entity.SukitoEntity entity) { return TEXTURE; }
-    }
-
     public static class GrimLurker extends MobRenderer<GrimLurkerEntity, GrimLurkerModel> {
         private static final ResourceLocation TEXTURE = texture("grim_lurker");
         public GrimLurker(EntityRendererProvider.Context context) { super(context, new GrimLurkerModel(context.bakeLayer(GrimLurkerModel.LAYER_LOCATION)), 1.6F); }

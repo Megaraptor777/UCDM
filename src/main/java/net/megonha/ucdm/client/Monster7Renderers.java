@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Renderers of Monster Update VII. The Boongalong is drawn at 1.5 times its model's size, the rest at their
- * models' size (the Berinkong, by {@link ApeRenderer}). The Fire Lurker's and Ice Lurker's eyes glow. The
+ * models' size (the Berinkong, by {@link ApeRenderer}; the Mogger, by {@link MoggerRenderer}). The Fire Lurker's and Ice Lurker's eyes glow. The
  * Mogger's block of ice is a real block of ice, tumbling.
  */
 public final class Monster7Renderers {
@@ -66,12 +66,6 @@ public final class Monster7Renderers {
             return frustum.isVisible(entity.getBoundingBox().inflate(2, 0.5, 2)) || super.shouldRender(entity, frustum, x, y, z);
         }
     }
-    public static class Mogger extends MobRenderer<MoggerEntity, MoggerModel> {
-        private static final ResourceLocation TEXTURE = texture("mogger");
-        public Mogger(EntityRendererProvider.Context context) { super(context, new MoggerModel(context.bakeLayer(MoggerModel.LAYER_LOCATION)), 0.4F); }
-        @Override public ResourceLocation getTextureLocation(MoggerEntity entity) { return TEXTURE; }
-    }
-
     /** The Mogger's block of ice: a full block of ice, tumbling through the air. */
     public static class IceChunk extends EntityRenderer<MoggerEntity.IceChunk> {
         private final net.minecraft.client.renderer.block.BlockRenderDispatcher blocks;

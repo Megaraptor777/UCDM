@@ -6,7 +6,6 @@ dos cubos não mudam):
 - Boongalong: a cauda vira um osso próprio, em duas partes;
 - Megaloraptor: a cabeça passa a ser filha do pescoço;
 - Berinkong: o tronco dobra no quadril e carrega a cabeça e os braços;
-- Mogger: as duas abas da cabeça viram asas articuladas.
 Rode com:  python Recursos/monster7/gerar_modelos.py
 """
 import json, os, sys, uuid
@@ -64,21 +63,6 @@ def thicken_planes(d, t=0.04):
 
 def rig_lurker(d):
     return thicken_planes(d)
-
-def rig_mogger(d):
-    """The two plates on its head become wings, moved 2 px out so they hinge on the edges of the head and flap beside it
-    instead of through it."""
-    thicken_planes(d)
-    els = {e["uuid"]: e for e in d["elements"]}
-    head = find(d, "head")
-    plates = [c for c in head["children"] if isinstance(c, str) and els[c]["from"][1] >= 15.9]
-    head["children"] = [c for c in head["children"] if c not in plates]
-    for i, c in enumerate(plates):
-        e = els[c]
-        side = 1 if e["from"][0] > 0 else -1
-        for k in ("from", "to"): e[k][0] += 2 * side
-        head["children"].append(new_group(d, "wing1" if side > 0 else "wing2", [4 * side, 16, 0], 0x7a20 + i, [c]))
-    return d
 
 def geometry(name, rig):
     d = load(name)
@@ -179,25 +163,6 @@ dict(name="megaloraptor", model="MegaloraptorModel", entity="MegaloraptorEntity"
             arm1.xRot = 1.1F; arm2.xRot = 1.1F; leg1.xRot = 0.9F; leg2.xRot = 0.9F;
         }
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); neck.xRot += 0.4F * s; head.xRot += 0.3F * s; arm1.xRot -= 0.8F * s; arm2.xRot -= 0.8F * s; }"""),
-dict(name="mogger", model="MoggerModel", entity="MoggerEntity", id="mogger", rig=rig_mogger,
-     doc=""" * Mogger: a little ice-blue imp (model by the author) that flies on the two fins of its head: they flap fast, the
- * body bobs in the air and the arms dangle; throwing, an arm winds up and flings.""",
-     fields="root, bounce, head, wing1, wing2, body, arm1, arm2",
-     ctor="""        bounce = root.getChild("bounce"); head = bounce.getChild("head"); body = bounce.getChild("body");
-        wing1 = head.getChild("wing1"); wing2 = head.getChild("wing2"); arm1 = bounce.getChild("arm1"); arm2 = bounce.getChild("arm2");""",
-     anim="""        // Flying: the head fins flap fast, the whole body bobs, the arms dangle and sway.
-        float flap = Mth.sin(age * 1.6F) * 0.6F;
-        wing1.zRot = -0.2F - flap; wing2.zRot = 0.2F + flap;
-        bounce.y += Mth.sin(age * 0.2F) * 1.2F;
-        arm1.zRot += Mth.sin(age * 0.15F) * 0.1F; arm2.zRot -= Mth.sin(age * 0.15F + 1) * 0.1F;
-        arm1.xRot = Mth.cos(swing * 0.6F) * 0.5F * amount; arm2.xRot = -Mth.cos(swing * 0.6F) * 0.5F * amount;
-        head.yRot = yaw * Mth.DEG_TO_RAD * 0.8F; head.xRot = pitch * Mth.DEG_TO_RAD * 0.5F;
-        body.zRot = Mth.sin(age * 0.2F + 0.5F) * 0.05F;
-        // Throwing: the right arm wound back over the head, then flung forward.
-        if (entity.isAggressive()) {
-            float t = (age % 25) / 25F, wind = t < 0.6F ? t / 0.6F : 0, fling = t < 0.6F ? 0 : Mth.sin((t - 0.6F) / 0.4F * Mth.PI);
-            arm1.xRot += -2.4F * wind + 1.0F * fling;
-        }"""),
 ]
 
 for m in MODELS:

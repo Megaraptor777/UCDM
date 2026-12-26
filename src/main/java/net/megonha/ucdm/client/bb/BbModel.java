@@ -25,7 +25,8 @@ import org.joml.Vector3f;
  */
 public final class BbModel {
     public static final int ONCE = 0, LOOP = 1, HOLD = 2;
-    private static final int ROTATION = 0, POSITION = 1, SCALE = 2, QUAD = 23;
+    private static final int ROTATION = 0, POSITION = 1, SCALE = 2;
+    public static final int QUAD = 23;
     private static final Map<ResourceLocation, BbModel> CACHE = new HashMap<>();
 
     record Bone(String name, int parent, float px, float py, float pz, float rx, float ry, float rz, float[] quads, int[] children) { }
@@ -122,13 +123,18 @@ public final class BbModel {
         for (int i = 0; i < out.length; i++) { int b = i; while (b >= 0 && b != limb) b = bones[b].parent; out[i] = b == limb && limb >= 0 ? on : off; }
         return out;
     }
+    /** The faces of that bone: {@link #QUAD} numbers each, four corners (x, y, z against its pivot in pixels, y down; u, v) and the normal. */
+    public float[] quads(int bone) { return bones[bone].quads; }
     public Pose newPose() { return new Pose(bones.length); }
 
     /** Animated offsets of every bone, summed from any number of animations; rotations in radians, positions in pixels. */
     public static final class Pose {
         final float[] rot, pos, scale;
-        Pose(int size) { rot = new float[size * 3]; pos = new float[size * 3]; scale = new float[size * 3]; reset(); }
+        final boolean[] hidden;
+        Pose(int size) { rot = new float[size * 3]; pos = new float[size * 3]; scale = new float[size * 3]; hidden = new boolean[size]; reset(); }
         public void reset() { java.util.Arrays.fill(rot, 0); java.util.Arrays.fill(pos, 0); java.util.Arrays.fill(scale, 1); }
+        /** Leaves out a bone and what hangs from it until told otherwise, whatever its pose. */
+        public void hide(int bone, boolean hide) { if (bone >= 0) hidden[bone] = hide; }
         public void rotate(int bone, float x, float y, float z) { if (bone < 0) return; rot[bone * 3] += x; rot[bone * 3 + 1] += y; rot[bone * 3 + 2] += z; }
         public void move(int bone, float x, float y, float z) { if (bone < 0) return; pos[bone * 3] += x; pos[bone * 3 + 1] += y; pos[bone * 3 + 2] += z; }
         /** Multiplies how far the animations so far have moved a bone. */
@@ -249,6 +255,7 @@ public final class BbModel {
     }
     private void renderBone(int i, PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color) { renderBone(i, stack, vertices, pose, light, overlay, color, true); }
     private void renderBone(int i, PoseStack stack, VertexConsumer vertices, Pose pose, int light, int overlay, int color, boolean deep) {
+        if (pose.hidden[i]) return;
         Bone bone = bones[i];
         stack.pushPose();
         transform(i, stack, pose);

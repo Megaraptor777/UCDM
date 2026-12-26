@@ -388,7 +388,7 @@ public class UlliemurusEntity extends Animal {
         @Override public void stop() { getNavigation().stop(); stopBrowsing(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
-            if (isBrowsing()) return;
+            if (leaves == null || isBrowsing()) return;   // every other tick comes without asking whether it goes on: the meal may just have ended
             ticks++;
             Vec3 to = Vec3.atCenterOf(leaves).subtract(position());
             float neck = neckFor(to.y);

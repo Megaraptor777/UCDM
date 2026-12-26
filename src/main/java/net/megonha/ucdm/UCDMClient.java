@@ -173,7 +173,7 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.KOKO_SEKO.get(), net.megonha.ucdm.client.MonsterRenderers.KokoSeko::new);
         event.registerEntityRenderer(UCDM.JUMPY_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.JumpyLurker::new);
         event.registerEntityRenderer(UCDM.PANCAKE_MONSTER.get(), net.megonha.ucdm.client.MonsterRenderers.Pancake::new);
-        event.registerEntityRenderer(UCDM.SUKITO.get(), net.megonha.ucdm.client.MonsterRenderers.Sukito::new);
+        event.registerEntityRenderer(UCDM.SUKITO.get(), net.megonha.ucdm.client.SukitoRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arkarnis::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arvoris::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.MM.get(), net.megonha.ucdm.client.Monster3Renderers.Mm::new);
@@ -208,10 +208,10 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB.get(), net.megonha.ucdm.client.Monster11Renderers.Turcrab::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.MUD_BALL.get(), net.megonha.ucdm.client.Monster11Renderers.MudBall::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_FIREBALL.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 4.0F, true));
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MOGGER.get(), net.megonha.ucdm.client.Monster7Renderers.Mogger::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MOGGER.get(), net.megonha.ucdm.client.MoggerRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_CHUNK.get(), net.megonha.ucdm.client.Monster7Renderers.IceChunk::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.FROST_SNOWBALL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
-        event.registerEntityRenderer(UCDM.ICE_CUBE.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.3F, false));
+        event.registerEntityRenderer(UCDM.ICE_CUBE.get(), net.megonha.ucdm.client.SukitoRenderer.IceCube::new);
     }
 
     private void menus(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
@@ -278,7 +278,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.KokoSekoModel.LAYER_LOCATION, net.megonha.ucdm.client.KokoSekoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.JumpyLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.JumpyLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PancakeModel.LAYER_LOCATION, net.megonha.ucdm.client.PancakeModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.SukitoModel.LAYER_LOCATION, net.megonha.ucdm.client.SukitoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArkarnisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArkarnisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArvorisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArvorisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MmModel.LAYER_LOCATION, net.megonha.ucdm.client.MmModel::createBodyLayer);
@@ -305,6 +304,5 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadClothesModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadClothesModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.TurcrabModel.LAYER_LOCATION, net.megonha.ucdm.client.TurcrabModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.MoggerModel.LAYER_LOCATION, net.megonha.ucdm.client.MoggerModel::createBodyLayer);
     }
 }

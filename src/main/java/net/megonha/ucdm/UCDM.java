@@ -618,7 +618,7 @@ public class UCDM {
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.PancakeEntity::new, MobCategory.MONSTER).sized(2.2F, 4.2F).eyeHeight(3.6F)
                     .clientTrackingRange(16).build("ucdm:pancake"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SukitoEntity>> SUKITO = ENTITIES.register("sukito",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.SukitoEntity::new, MobCategory.MONSTER).sized(0.8F, 2.0F).eyeHeight(1.6F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.SukitoEntity::new, MobCategory.MONSTER).sized(0.8F, 1.9F).eyeHeight(1.5F)
                     .clientTrackingRange(16).build("ucdm:sukito"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.IceCubeEntity>> ICE_CUBE = ENTITIES.register("ice_cube",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.IceCubeEntity>of(net.megonha.ucdm.entity.IceCubeEntity::new, MobCategory.MISC).sized(0.4F, 0.4F)
@@ -659,6 +659,7 @@ public class UCDM {
             () -> new net.megonha.ucdm.block.PineappleBromeliadBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.CARROTS)));
     public static final DeferredItem<Item> CABBAGE = ITEMS.register("cabbage", () -> new net.minecraft.world.item.ItemNameBlockItem(CABBAGE_CROP.get(), new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.6F).build())));
+    public static final DeferredItem<Item> ORANGE = ITEMS.registerSimpleItem("orange", new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build()));
     public static final DeferredItem<Item> PINEAPPLE = ITEMS.register("pineapple", () -> new net.minecraft.world.item.ItemNameBlockItem(PINEAPPLE_BROMELIAD.get(), new Item.Properties()
             .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
     public static final DeferredItem<Item> CHUPACABRA_FANG = ITEMS.registerSimpleItem("chupacabra_fang");

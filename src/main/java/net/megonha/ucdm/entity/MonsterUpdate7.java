@@ -1,5 +1,10 @@
 package net.megonha.ucdm.entity;
 
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.effect.MobEffect;
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.item.OrangeJuiceItem;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +35,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class MonsterUpdate7 {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, UCDM.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, UCDM.MODID);
+    public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, UCDM.MODID);
 
     // Sizes: the Berinkong is 6 blocks tall on its knuckles and its hitbox takes in the body, not the arms at its sides. The Boongalong is
@@ -46,7 +53,7 @@ public final class MonsterUpdate7 {
     public static final DeferredHolder<EntityType<?>, EntityType<MegaloraptorEntity>> MEGALORAPTOR = ENTITIES.register("megaloraptor",
             () -> EntityType.Builder.of(MegaloraptorEntity::new, MobCategory.MONSTER).sized(1.0F, 2.2F).eyeHeight(1.95F).clientTrackingRange(12).build("ucdm:megaloraptor"));
     public static final DeferredHolder<EntityType<?>, EntityType<MoggerEntity>> MOGGER = ENTITIES.register("mogger",
-            () -> EntityType.Builder.of(MoggerEntity::new, MobCategory.MONSTER).sized(0.7F, 1.1F).eyeHeight(0.8F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(10).build("ucdm:mogger"));
+            () -> EntityType.Builder.of(MoggerEntity::new, MobCategory.MONSTER).sized(0.8F, 1.5F).eyeHeight(1.1F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(10).build("ucdm:mogger"));
     public static final DeferredHolder<EntityType<?>, EntityType<MoggerEntity.FrostSnowball>> FROST_SNOWBALL = ENTITIES.register("frost_snowball",
             () -> EntityType.Builder.<MoggerEntity.FrostSnowball>of(MoggerEntity.FrostSnowball::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(10).build("ucdm:frost_snowball"));
     public static final DeferredHolder<EntityType<?>, EntityType<MoggerEntity.IceChunk>> ICE_CHUNK = ENTITIES.register("ice_chunk",
@@ -64,6 +71,12 @@ public final class MonsterUpdate7 {
     public static final DeferredItem<Item> BOONGALONG_SCALE = ITEMS.register("boongalong_scale", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> FROZEN_SCALE = ITEMS.register("frozen_scale", () -> new Item(new Item.Properties()));
 
+    /** What is left of a Mogger, and what it brews: cold blood, which nothing freezes or slows down. */
+    public static final DeferredItem<Item> ICE_DUST = ITEMS.register("ice_dust", () -> new Item(new Item.Properties()));
+    public static final DeferredHolder<MobEffect, ColdBloodEffect> COLD_BLOOD = MOB_EFFECTS.register("cold_blood", ColdBloodEffect::new);
+    public static final DeferredHolder<Potion, Potion> COLD_BLOOD_POTION = POTIONS.register("cold_blood", () -> new Potion("cold_blood", new MobEffectInstance(COLD_BLOOD, 3600)));
+    public static final DeferredHolder<Potion, Potion> LONG_COLD_BLOOD_POTION = POTIONS.register("long_cold_blood", () -> new Potion("cold_blood", new MobEffectInstance(COLD_BLOOD, 9600)));
+
     /** The yeast that grows in a Berinkong's fur, and the wine it ages: strength and resistance, and a head that turns for a while. */
     public static final DeferredItem<Item> PURPLE_YEAST = ITEMS.register("purple_yeast", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<OrangeJuiceItem> AGED_WINE = ITEMS.register("aged_wine", () -> new OrangeJuiceItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)
@@ -76,11 +89,20 @@ public final class MonsterUpdate7 {
     private MonsterUpdate7() { }
 
     public static void register(IEventBus bus) {
-        ENTITIES.register(bus); ITEMS.register(bus); FEATURES.register(bus);
+        ENTITIES.register(bus); ITEMS.register(bus); FEATURES.register(bus); MOB_EFFECTS.register(bus); POTIONS.register(bus);
+        NeoForge.EVENT_BUS.addListener(MonsterUpdate7::brewing);
+        NeoForge.EVENT_BUS.addListener(ColdBloodEffect::onApplicable);
+        NeoForge.EVENT_BUS.addListener(MoggerEntity::onBreak);
+        NeoForge.EVENT_BUS.addListener(MoggerEntity::onExplosion);
         bus.addListener(MonsterUpdate7::attributes);
         bus.addListener(MonsterUpdate7::spawnPlacements);
     }
 
+    /** Ice dust makes awkward potions into cold blood; redstone makes it last. */
+    private static void brewing(RegisterBrewingRecipesEvent event) {
+        event.getBuilder().addMix(Potions.AWKWARD, ICE_DUST.get(), COLD_BLOOD_POTION);
+        event.getBuilder().addMix(COLD_BLOOD_POTION, Items.REDSTONE, LONG_COLD_BLOOD_POTION);
+    }
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(BERINKONG.get(), BerinkongEntity.createAttributes().build());
         event.put(BOONGALONG.get(), BoongalongEntity.createAttributes().build());

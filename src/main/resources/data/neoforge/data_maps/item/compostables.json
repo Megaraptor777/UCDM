@@ -9,6 +9,9 @@
     "ucdm:banana": {
       "chance": 0.65
     },
+    "ucdm:orange": {
+      "chance": 0.65
+    },
     "ucdm:banana_sapling": {
       "chance": 0.3
     },

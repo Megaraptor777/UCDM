@@ -391,7 +391,7 @@ tasks.named('processResources').configure {
     }
     // Monster Update II: creature skins (with glow layers) and their items.
     from('Recursos') {
-        include 'koko_seko.png', 'jumpy_lurker.png', 'jumpy_lurker_glow.png', 'sukito.png'
+        include 'koko_seko.png', 'jumpy_lurker.png', 'jumpy_lurker_glow.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -400,7 +400,7 @@ tasks.named('processResources').configure {
         rename { 'pancake.png' }
     }
     from('Recursos') {
-        include 'fertilizer.png', 'orange_juice.png', 'pancake.png', 'pancake_axe.png'
+        include 'fertilizer.png', 'pancake.png', 'pancake_axe.png'
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -523,6 +523,13 @@ tasks.named('processResources').configure {
     // Ulliemurus: its skin, which the young share (Recursos/ulliemurus/construir_modelo.py), and its meat (gerar_itens.py)
     from('Recursos/ulliemurus') { include 'ulliemurus.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/ulliemurus/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Mogger: its skin and the ice and cracks of its death (Recursos/mogger/construir_modelo.py), and its ice dust (gerar_itens.py)
+    from('Recursos/mogger') { include 'mogger*.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/mogger/itens') { include 'ice_dust.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/mogger/itens') { include 'cold_blood.png'; into 'assets/ucdm/textures/mob_effect' }
+    // Sukito: its skin, see-through where the cup is (Recursos/sukito/construir_modelo.py), and its orange and the bottle of its juice (gerar_itens.py)
+    from('Recursos/sukito') { include 'sukito.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/sukito/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Bogaras: its skin, its eyes and the spots each charge lights (Recursos/bogaras/construir_modelo.py), and what is made of its membrane (gerar_itens.py)
     from('Recursos/bogaras') { include 'bogaras.png', 'bogaras_olho.png', 'bogaras_carga*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/bogaras/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

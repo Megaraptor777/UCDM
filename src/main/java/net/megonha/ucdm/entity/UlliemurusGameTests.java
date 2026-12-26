@@ -125,6 +125,40 @@ public class UlliemurusGameTests {
         });
     }
 
+    /** Two of them walking up to low leaves; it happens to each as its goal runs, before a tick that checks the goal and before one that does not. */
+    private static void whileWalkingToLeaves(GameTestHelper helper, int wait, java.util.function.BiConsumer<UlliemurusEntity, BlockPos> what) {
+        floor(helper);
+        var giants = new UlliemurusEntity[2];
+        var meals = new BlockPos[2];
+        var since = new int[]{-1, -1};
+        for (int i = 0; i < 2; i++) {
+            BlockPos leaves = new BlockPos(39, 5, 16 + 32 * i);
+            helper.setBlock(leaves, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+            meals[i] = helper.absolutePos(leaves);
+            giants[i] = giant(helper, new BlockPos(23, 2, 16 + 32 * i), true);
+            giants[i].hungry = true;
+        }
+        helper.onEachTick(() -> {
+            for (int i = 0; i < 2; i++) {
+                if (since[i] >= 0) since[i]++;
+                else if (!giants[i].hungry && !giants[i].isBrowsing() && (giants[i].tickCount + giants[i].getId()) % 2 == i) { what.accept(giants[i], meals[i]); since[i] = 0; }
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(since[0] > wait && since[1] > wait, "Not yet");
+            helper.assertTrue(giants[0].isAlive() && giants[1].isAlive() && !giants[0].isBrowsing() && !giants[1].isBrowsing(), "They are done with it");
+            clear(giants);
+        });
+    }
+    @GameTest(template = "leap_arena", timeoutTicks = 300, batch = "ulliemurus_full")
+    public static void itFinishesItsMeal(GameTestHelper helper) {
+        whileWalkingToLeaves(helper, UlliemurusEntity.BROWSE_TICKS + 4, UlliemurusEntity::browse);
+    }
+    @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "ulliemurus_out_of_reach")
+    public static void itGivesUpOnLeavesOutOfReach(GameTestHelper helper) {
+        whileWalkingToLeaves(helper, 4, (giant, leaves) -> giant.setPos(giant.getX(), giant.getY() + 12, giant.getZ()));
+    }
+
     /** A river 6 blocks deep between two gentle banks. */
     @GameTest(template = "leap_arena", timeoutTicks = 700, batch = "ulliemurus_river")
     public static void itWadesAcrossARiver(GameTestHelper helper) {

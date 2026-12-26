@@ -7,7 +7,6 @@ Mesmo sombreamento por face do Monster Update IV, e um detalhe regular para cada
 - Boongalong: escamas em escama de peixe (arcos mais escuros alternados) sobre o rosa;
 - Megaloraptor: listras escuras transversais nas laterais;
 - Berinkong: o pelo do Killer Kazuo (fios curtos em fileiras alternadas) sobre o roxo;
-- Mogger: flocos de neve em grade sobre o azul.
 Os olhos do Fire Lurker, do Ice Lurker e do Berinkong brilham no escuro.
 Rode com:  python Recursos/monster7/melhorar_texturas.py
 """
@@ -33,7 +32,6 @@ frost = pattern((106, 183, 176), lambda i, j, w, h: (i % 6 == 3 and j % 6 in (2,
 scales = pattern((255, 0, 89), lambda i, j, w, h: j % 3 == 2 and (i + (j // 3) % 2) % 2 == 0, lambda c: mul(c, 0.8))
 stripes = pattern((54, 193, 46), lambda i, j, w, h: i % 4 == 1 and j > 0, lambda c: mul(c, 0.72), faces=("east", "west", "up"))
 fur = pattern((60, 27, 67), lambda i, j, w, h: (i + 2 * (j // 2)) % 4 == 0 and j % 2 == 0, lambda c: mul(c, 1.35))
-flakes = pattern((0, 202, 255), lambda i, j, w, h: (i % 4 == 1 and j % 4 == 1), lambda c: mix(c, (235, 250, 255), 0.6))
 
 def item(rows, palette, name):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); p = img.load()
@@ -69,7 +67,6 @@ if __name__ == "__main__":
     m4.save(glow(Image.open(os.path.join(HERE, "originais", "icelurker.png")).convert("RGBA"), lambda c: c == (255, 255, 255), (200, 245, 255)), "ice_lurker_glow")
     m4.save(enhance("boongalong", scales), "boongalong")
     m4.save(enhance("megaloraptor", stripes), "megaloraptor")
-    m4.save(enhance("mogger", flakes), "mogger")
     egg("berinkong", (60, 27, 67), (157, 93, 171), lambda x, y: (x * 3 + y) % 7 == 0)
     egg("boongalong", (255, 0, 89), (226, 168, 189), lambda x, y: y % 3 == 2 and (x + y // 3) % 2 == 0)
     egg("fire_lurker", (200, 0, 0), (255, 187, 0), lambda x, y: (x + 2 * y) % 6 == 0)

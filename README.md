@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.72.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.74.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.72.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.72.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.73.0**) e uma atualização
+Versão atual: **0.74.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.74.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.75.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,45 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Sukito refeito e a Laranja — versão 0.74.0
+
+Refeito do zero a partir da imagem de referência: 36 peças, 21 ossos e 7 animações próprias. É um **copo** de suco de verdade, transparente, com tampa,
+canudo e uma rodela de laranja na borda. Tem **2,5 blocos** até a ponta do canudo. Continua com **40 de vida**, **7 de dano** no soco e **5** no gelo.
+
+- **Arremesso que aparece:** a tampa abre, um cubo de gelo salta do suco, ele apanha, puxa o braço e arremessa. O cubo sai da mão no instante certo.
+- **Mira corrigida:** o gelo desconta a queda no caminho e vai um pouco à frente de quem corre. Antes, caía no chão a partir de uns 15 blocos.
+- **Mantém distância:** fica de **7 a 12 blocos**, andando de lado, e recua de quem se aproxima. Só parte para os socos com alguém a menos de 5 blocos.
+- **Soco no tempo certo:** um braço de cada vez, e o dano vem quando o punho chega.
+- **Suco vivo:** o suco balança quando ele anda, para ou apanha, continua nivelado quando o copo inclina, e **o nível desce com a vida**.
+- **Morte de copo:** a tampa salta, ele tomba para a frente e derrama o que sobrou numa poça, que seca em seguida.
+- **Sons de copo:** líquido, vidro, gelo e canudo, no lugar dos sons do Golem de Neve.
+- **Laranja** (0 a 2 por Sukito, mais com Pilhagem): mata 4 de fome, e **3 laranjas + 1 frasco de vidro** fazem um **Suco de Laranja**, que antes não tinha receita. O suco
+  ganhou um ícone novo: um frasco de vidro com tampa de rosca e rótulo.
+- `Recursos/sukito/` guarda a referência e os scripts que geram o modelo, a pele, as animações e os ícones da laranja e do suco. Os sons e a textura do cubo de gelo são do
+  próprio Minecraft.
+
+## Mogger refeito e a toca nova — versão 0.73.0
+
+Refeito do zero a partir da imagem de referência: 41 cubos, 21 ossos e 10 animações próprias, com rosto sorridente, flocos de neve dos lados da cabeça,
+asas nas costas e uma cauda de gelo no lugar das pernas. A cabeça tem o tamanho de antes; o corpo inteiro tem **1,6 bloco** de altura. Continua com
+**8 de vida**, **3 de dano** na bola de neve e **8** no bloco de gelo.
+
+- **Voo de verdade:** voa em volta da presa, ora para um lado, ora para o outro, e **recua subindo** de quem chega a menos de 5 blocos. As asas dobram no meio
+  a cada batida, o corpo inclina nas curvas e a cauda fica para trás, soltando farelos de gelo.
+- **Arremesso com o braço:** ele puxa o braço, gira o corpo e a bola sai da mão no instante certo do movimento, sem parar de voar.
+- **Aviso do bloco de gelo:** para no ar e junta o gelo sobre a cabeça por **1 segundo**, com o bloco crescendo entre as mãos. Se morrer nesse tempo, o bloco se
+  desfaz.
+- **Mira corrigida:** a bola e o bloco descontam a queda no caminho. Antes, o bloco de gelo caía antes da presa de longe.
+- **Toca nova:** uma **cabeça de Mogger** de gelo e neve, de 11 × 11 blocos. A boca é a porta, as orelhas ficam no telhado, e dentro há três ninhos, uma lanterna de
+  alma e uma pilha de neve para as bolas. `/ucdm locate mogger_den` continua achando a mais próxima.
+- **A toca é a casa deles:** os 2 ou 3 que nascem com ela **dormem lá de dia**, abraçados à cauda, e **caçam por perto à noite**. Ferir um deles, quebrar ou explodir a
+  toca **acorda todos**. Os das tocas antigas também passam a dormir nelas.
+- **Morte de gelo:** o corpo congela, cai, racha e se estilhaça no chão.
+- **Pó de Gelo** (0 ou 1 por Mogger, mais com Pilhagem): numa Poção Estranha, faz a **Poção de Sangue Frio**, 3 minutos **sem congelar nem ficar lento** (8 com
+  redstone). Tem também a versão arremessável, a persistente e a flecha. O dano de um sopro de gelo continua valendo.
+- `Recursos/mogger/` guarda a referência e os scripts que geram o modelo, as peles, as animações e os ícones. Os sons e a textura do bloco de gelo são do próprio
+  Minecraft.
+
 ## Ulliemurus refeito — versão 0.72.0
 
 Refeito do zero a partir da imagem de referência: 45 cubos, 27 ossos e 12 animações próprias. Continua com **18,3 blocos** de altura, **500 de
@@ -2231,7 +2270,7 @@ vida**, **40 de dano** no golpe e **50** na pisada. O filhote agora tem **propor
   toca: dá para **pular** na hora certa, e **paredes a param**. Ela sobe degraus de um bloco e desce de dois.
 - **Poupa quem não está na briga:** os dois golpes só atingem quem o bando está enfrentando ou quem está atacando o bando. Nunca outro Ulliemurus.
 - **Come folhas de verdade:** abaixa ou estica o pescoço até a folha, em qualquer altura de 1 a 20 blocos, e mastiga (3 de vida por mordida). A árvore
-  não perde folhas.
+  não perde folhas. (A 0.72.1 corrigiu um crash que podia fechar o jogo quando ele terminava de comer.)
 - **Atravessa rios** andando pelo fundo, sem pular nem ser levado. Só nada se a água cobrir a cabeça.
 - **Filhote assustado:** ferido, corre para trás do adulto mais próximo, e os adultos vão atrás do agressor. Sozinho, foge.
 - **O corpo inteiro pode ser atingido:** pescoço, cabeça e cauda também contam, e não só o tronco.
@@ -4457,7 +4496,7 @@ Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando qu
   - O dash explode ao bater numa parede, no chão ou na presa: **25 de dano** a tudo num raio de 3,5 blocos, nunca
     nele mesmo.
   - Imune a dano de queda. Derruba carne crua, ossos e, às vezes, **meganium**.
-- **Mogger:** um diabinho azul-gelo que **voa** batendo as duas abas da cabeça.
+- **Mogger** (refeito na 0.73.0; veja a seção dela para o modelo, o comportamento, a toca e os drops atuais): um diabinho azul-gelo que **voa** batendo as duas abas da cabeça.
   - Atira **bolas de neve** (3 de dano e congela) e, uma vez em cinco, um **bloco de gelo** maior que ele (8 de dano,
     congela mais), que gira no ar e se estilhaça.
   - Frágil (8 de vida), imune a congelamento e lentidão, sem dano de queda. Derruba gelo e bolas de neve.
@@ -5807,8 +5846,8 @@ não aparece por cima dela.
 
   | Tag | Itens |
   | --- | --- |
-  | `c:foods` | repolho, abacaxi, banana, chiclete, panqueca |
-  | `c:foods/fruit` | abacaxi, banana |
+  | `c:foods` | repolho, abacaxi, banana, laranja, chiclete, panqueca |
+  | `c:foods/fruit` | abacaxi, banana, laranja |
   | `c:foods/vegetable` | repolho |
   | `c:foods/candy` | chiclete |
   | `c:drinks`, `c:drinks/juice` | suco de laranja |
@@ -6082,7 +6121,7 @@ melhoradas a partir das originais. Todas os monstros hostis do mod agora **ataca
 | **Koko Seko** | Pacífico | 4 | — | 0,25 | Savanas, selvas, desertos, badlands e planícies | Fertilizante |
 | **Jumpy Lurker** | Hostil (animais, aldeões, jogadores) | 40 | 7 | 0,47 | Planícies e pradarias, à noite | Linha, couro, carne podre |
 | **Pancake** | Hostil (jogadores) | 50 | 9 | 0,3 | Planícies e savanas, no escuro | Panquecas, açúcar |
-| **Sukito** | Hostil (jogadores) | 40 | 7 | 0,35 | Biomas frios e planícies, no escuro | Suco de laranja, açúcar, gelo |
+| **Sukito** | Hostil (jogadores) | 40 | 7 | 0,35 | Biomas frios e planícies, no escuro | Laranja, suco de laranja, açúcar, gelo |
 
 Os hostis sobem degraus de um bloco.
 
@@ -6103,7 +6142,8 @@ Os hostis sobem degraus de um bloco.
   - Quando está ferido, **caça um animal e o engole inteiro**, recuperando o dobro da vida dele (inclina, engole e incha).
   - Imune a dano de queda.
 - **Sukito**:
-  - De longe (6 a 20 blocos), **toma impulso e arremessa cubos de gelo**: 5 de dano, lentidão e congelamento.
+  - Refeito na 0.74.0 (veja a seção dela). Mantém **7 a 12 blocos** de distância e **arremessa cubos de gelo**: 5 de dano, lentidão e congelamento.
+  - De perto, dá socos de 7 de dano.
   - Imune ao congelamento.
 
 **Ataque em bando:** provocar um monstro hostil do mod (Chupacabra, Grim Lurker, Bogaras, Jumpy Lurker, Pancake ou
@@ -6116,6 +6156,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Escama de Bogaras (antes Barbatana Elétrica) | Ingrediente de poções (abaixo) |
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
+| Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
 | Suco de Laranja | Bebida (4 de fome); devolve o frasco de vidro |
 | Panqueca | Comida (6 de fome) |
 | Machado de Panqueca | Panquecas e gravetos em formato de machado: **11 de dano, 0,9 de velocidade de ataque, 120 de durabilidade**; consertado com panquecas |

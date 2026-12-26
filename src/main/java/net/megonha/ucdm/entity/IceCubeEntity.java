@@ -3,10 +3,12 @@ package net.megonha.ucdm.entity;
 import net.megonha.ucdm.UCDM;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** The Sukito's ice cube: hits for 5, slows and chills its victim, and shatters into shards. */
 public class IceCubeEntity extends ThrowableItemProjectile {
@@ -24,7 +27,9 @@ public class IceCubeEntity extends ThrowableItemProjectile {
     public IceCubeEntity(EntityType<? extends ThrowableItemProjectile> type, Level level) { super(type, level); }
     public IceCubeEntity(Level level, LivingEntity owner) { super(UCDM.ICE_CUBE.get(), owner, level); }
     @Override protected Item getDefaultItem() { return Items.ICE; }
-    @Override protected double getDefaultGravity() { return 0.04; }
+    @Override protected double getDefaultGravity() { return SukitoEntity.ICE_GRAVITY; }
+    /** From here on it is this that is drawn, and no longer what its thrower holds. */
+    @Override public void recreateFromPacket(ClientboundAddEntityPacket packet) { super.recreateFromPacket(packet); if (getOwner() instanceof SukitoEntity sukito) sukito.thrown = true; }
 
     @Override public void tick() {
         super.tick();
@@ -42,9 +47,12 @@ public class IceCubeEntity extends ThrowableItemProjectile {
         if (result instanceof EntityHitResult entityHit && entityHit.getEntity() == getOwner()) return;
         super.onHit(result);
         if (level() instanceof ServerLevel server) {
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), getX(), getY(), getZ(), 16, 0.2, 0.2, 0.2, 0.1);
-            playSound(SoundEvents.GLASS_BREAK, 0.8F, 1.4F);
+            shatter(server, position().add(0, getBbHeight() * 0.5, 0), this);
             discard();
         }
+    }
+    static void shatter(ServerLevel server, Vec3 at, Entity from) {
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), at.x, at.y, at.z, 16, 0.15, 0.15, 0.15, 0.1);
+        from.playSound(SoundEvents.GLASS_BREAK, 0.8F, 1.4F);
     }
 }
