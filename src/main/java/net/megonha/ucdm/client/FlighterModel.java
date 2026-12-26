@@ -114,5 +114,6 @@ public class FlighterModel extends HierarchicalModel<FlighterEntity> {
             tail.xRot = Mth.lerp(roost, tail.xRot, 0); tail.yRot *= 1 - roost;
             body.y += breath * roost; wing1.y += breath * roost; wing2.y += breath * roost;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

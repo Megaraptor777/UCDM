@@ -123,5 +123,6 @@ public class ShogallaModel extends HierarchicalModel<ShogallaEntity> {
         }
         // The bite: a downward lunge of the head.
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); head.xRot += 0.4F * s; jaw.xRot += 0.6F * s; head.z -= 2 * s; }
+        HurtReaction.recoil(this, entity, age);
     }
 }

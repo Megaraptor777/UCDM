@@ -58,6 +58,12 @@ public final class Monster6Renderers {
                 default -> null;
             };
             float move = Mth.clamp(amount * 2.5F, 0, 1), run = Mth.clamp((amount - RUN + 0.15F) / 0.3F, 0, 1);
+            float hit = HurtReaction.blow(entity, partial, 0), late = HurtReaction.blow(entity, partial, 1.5F), twist = HurtReaction.twist(entity);
+            if (hit > 0 || late > 0) {   // too heavy to be thrown: the armour takes it, the head and the hammer swing
+                pose.rotate(model.bone("carapace"), -0.05F * hit, 0, 0.06F * twist * hit);
+                pose.rotate(model.bone("neck"), -0.14F * hit, 0.18F * twist * hit, 0); pose.rotate(model.bone("head"), -0.16F * late, 0.2F * twist * late, 0.14F * twist * late); pose.rotate(model.bone("jaw"), 0.35F * hit, 0, 0);
+                for (int i = 1; i <= 3; i++) pose.rotate(model.bone("tail_" + i), 0.05F * late, -0.13F * twist * late, 0);
+            }
             if (name != null) {   // the attacks move the whole body
                 model.apply(pose, name, (age - entity.attackStarted) / 20F, 1);
                 return;

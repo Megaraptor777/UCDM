@@ -271,6 +271,7 @@ public class VankyuModel extends HierarchicalModel<VankyuEntity> {
 		animate(entity.attackAnimation, entity.hasBlade() ? VankyuAnimation.BLADE_SLASH : VankyuAnimation.ATTACK, age);
 		head.yRot += Mth.clamp(yaw, -45, 45) * Mth.DEG_TO_RAD;
 		head.xRot += Mth.clamp(pitch, -30, 30) * Mth.DEG_TO_RAD;
+		HurtReaction.recoil(this, entity, age);
 	}
 
 	/** Smoothstep of the interpolated blend weight, so poses ease in and out. */

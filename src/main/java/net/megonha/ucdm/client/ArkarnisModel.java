@@ -124,5 +124,6 @@ public class ArkarnisModel extends HierarchicalModel<ArkarnisEntity> {
                 tail.xRot += 0.3F * d;
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

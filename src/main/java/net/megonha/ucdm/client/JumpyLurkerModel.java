@@ -163,5 +163,6 @@ public class JumpyLurkerModel extends HierarchicalModel<JumpyLurkerEntity> {
                 head.yScale = 1 + 0.12F * thrust; head.zScale = 1 + 0.12F * back;
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

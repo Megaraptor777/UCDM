@@ -110,5 +110,6 @@ public class MorangoceratopsModel extends HierarchicalModel<MorangoceratopsEntit
             float t = attackTime, dip = t < 0.4F ? t / 0.4F : 0, toss = t < 0.4F ? 0 : Mth.sin((t - 0.4F) / 0.6F * Mth.PI);
             head.xRot += 0.5F * dip - 0.7F * toss; bounce.z -= 1.5F * toss;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

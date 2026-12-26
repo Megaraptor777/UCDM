@@ -87,5 +87,6 @@ public class SnakarrotModel extends HierarchicalModel<SnakarrotEntity> {
             neck.xRot += -0.4F * coil + 0.6F * lunge;
             head.xRot += 0.2F * coil + 0.3F * lunge;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

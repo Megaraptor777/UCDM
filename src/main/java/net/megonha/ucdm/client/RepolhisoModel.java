@@ -76,5 +76,6 @@ public class RepolhisoModel extends HierarchicalModel<RepolhisoEntity> {
         float flutter = Mth.sin(age * 0.25F) * 0.12F + hop * 0.35F;
         leafA.zRot += flutter; leafB.zRot -= flutter;
         leafA.xRot += Mth.sin(age * 0.19F + 1) * 0.08F; leafB.xRot -= Mth.sin(age * 0.21F) * 0.08F;
+        HurtReaction.recoil(this, entity, age);
     }
 }

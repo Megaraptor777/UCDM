@@ -88,5 +88,6 @@ public class MmModel extends HierarchicalModel<MmEntity> {
             body.xRot -= 0.18F * sleep + Mth.sin(age * 0.07F) * 0.02F * sleep;
             right_arm.zRot = Mth.lerp(sleep, right_arm.zRot, 0.35F); left_arm.zRot = Mth.lerp(sleep, left_arm.zRot, -0.35F);
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

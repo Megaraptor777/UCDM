@@ -116,5 +116,6 @@ public class ArvorisModel extends HierarchicalModel<ArvorisEntity> {
                 tail.xRot += 0.4F * s;
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

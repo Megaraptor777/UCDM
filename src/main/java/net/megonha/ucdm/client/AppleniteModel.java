@@ -71,5 +71,6 @@ public class AppleniteModel extends HierarchicalModel<AppleniteEntity> {
         body.zRot += Mth.sin(age * 0.05F) * 0.04F * still;
         body.yRot = yaw * Mth.DEG_TO_RAD * 0.3F;
         if (entity.isInLove()) bounce.y -= Math.abs(Mth.sin(age * 0.45F)) * 2.5F;   // little happy hops
+        HurtReaction.recoil(this, entity, age);
     }
 }

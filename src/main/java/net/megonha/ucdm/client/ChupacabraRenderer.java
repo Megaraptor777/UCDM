@@ -37,7 +37,7 @@ public class ChupacabraRenderer extends MobRenderer<ChupacabraEntity, BbEntityMo
         model.apply(pose, "walk", stride * model.length("walk"), move * (1 - low) * (1 - gait));
         model.apply(pose, "run", stride * model.length("run"), move * (1 - low) * gait);
         model.apply(pose, "idle", age / 20, (calm - move) * (1 - low));
-        if (beast.hurtTime > 0) model.apply(pose, "flinch", (10 - beast.hurtTime + partial) / 25, 0.35F + 0.65F * calm);
+        if (beast.hurtTime > 0) model.apply(pose, "flinch", (10 - beast.hurtTime + partial) / 20, 0.85F + 0.15F * calm);
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * calm, pitch = Mth.clamp(headPitch, -35, 35) * Mth.DEG_TO_RAD * calm;
         pose.rotate(model.bone("pescoco"), pitch * 0.25F, yaw * 0.3F, 0); pose.rotate(model.bone("nuca"), pitch * 0.25F, yaw * 0.3F, 0); pose.rotate(model.bone("cabeca"), pitch * 0.5F, yaw * 0.4F, 0);
     }

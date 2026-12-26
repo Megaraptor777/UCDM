@@ -95,6 +95,7 @@ public class LordGolemModel extends HierarchicalModel<LordGolemEntity> {
         }
         if (entity.castAnimation.isStarted()) castPose(entity, entity.shownCast, seconds(entity.castAnimation, age), age);
         animate(entity.deathAnimation, BossDeathAnimation.DEATH, age);
+        HurtReaction.recoil(this, entity, age);
     }
 
     private void castPose(LordGolemEntity entity, int cast, float t, float age) {

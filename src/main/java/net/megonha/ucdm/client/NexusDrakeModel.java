@@ -195,6 +195,7 @@ public class NexusDrakeModel extends HierarchicalModel<NexusDrakeEntity> {
 		animate(entity.deathAnimation, BossDeathAnimation.DEATH, age);
 		head.yRot += Mth.clamp(yaw, -50, 50) * Mth.DEG_TO_RAD;
 		head.xRot += Mth.clamp(pitch, -30, 30) * Mth.DEG_TO_RAD;
+		HurtReaction.recoil(this, entity, age);
 	}
 
 	private void chain(PoseStack pose, ModelPart... parts) { for (ModelPart part : parts) part.translateAndRotate(pose); }

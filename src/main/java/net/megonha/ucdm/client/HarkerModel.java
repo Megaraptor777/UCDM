@@ -115,6 +115,7 @@ public class HarkerModel extends HierarchicalModel<HarkerEntity> {
             head.xRot = Mth.lerp(w, head.xRot, 0.3F + pitch * Mth.DEG_TO_RAD * 0.5F);
             if (entity.isWatching()) head.zRot += Mth.sin(age * 0.08F) * 0.12F * w;   // following the fight, enthralled
         }
+        HurtReaction.recoil(this, entity, age);
         float a = attackTime;
         if (a <= 0) return;
         if (entity.hasSword()) {

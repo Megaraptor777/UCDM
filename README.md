@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.75.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.75.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.75.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.75.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.74.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.75.0**) e uma atualização
+importante soma 1 no segundo (próxima importante: **0.76.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,14 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+### Correções — versão 0.75.1
+
+- **Ninguém mais é empurrado duro:** todo mob reage ao golpe durante o empurrão inteiro. O corpo inclina para longe de quem bateu, seja de frente, de lado ou
+  de costas. Quanto mais difícil de empurrar, menos ele cede.
+- **Quem não tinha reação** agora joga a cabeça para trás, abre os braços, perde o passo e chicoteia a cauda: todos os mobs de modelo antigo, o Anker e o
+  Terrachio. Os bosses de modelo antigo ganharam a mesma reação, bem mais contida. Os redondos, sem membros, são amassados.
+- **Quem tinha uma reação fraca** ganhou outra: Chupacabra, Terrashark, Bogaras, Berinkong e Killer Kazuo mexiam só a cabeça e paravam no meio do empurrão.
 
 ## Terrashark refeito e o Fragmento de Diamante — versão 0.75.0
 

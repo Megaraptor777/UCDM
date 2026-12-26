@@ -141,5 +141,6 @@ public class SauronyxModel extends HierarchicalModel<SauronyxEntity> {
             head.xRot += 0.55F * duck; head.z -= 4 * drive; bounce.z -= 3 * drive; bounce.y += 1.5F * duck;
             tail.xRot += 0.2F * duck; leg1.xRot -= 0.4F * duck; leg2.xRot += 0.3F * duck;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

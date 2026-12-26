@@ -60,6 +60,8 @@ public final class RocketTyrantRenderers {
                 }
                 default -> { }
             }
+            float hit = HurtReaction.blow(entity, Mth.frac(age), 0), twist = HurtReaction.twist(entity);   // he barely gives way
+            head.xRot -= 0.16F * hit; head.zRot += 0.12F * twist * hit; rightArm.zRot += 0.14F * hit; leftArm.zRot -= 0.14F * hit;
             leftSleeve.copyFrom(leftArm); rightSleeve.copyFrom(rightArm); hat.copyFrom(head);
         }
     }

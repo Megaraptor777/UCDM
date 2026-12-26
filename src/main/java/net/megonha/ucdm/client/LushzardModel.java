@@ -85,5 +85,6 @@ public class LushzardModel extends HierarchicalModel<LushzardEntity> {
         }
         // The bite: a lunge, both hands grabbing.
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); head.xRot += 0.4F * s; head.z -= 2 * s; arm1.xRot -= 1.2F * s; arm2.xRot -= 1.2F * s; body.xRot += 0.15F * s; }
+        HurtReaction.recoil(this, entity, age);
     }
 }

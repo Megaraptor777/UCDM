@@ -93,5 +93,6 @@ public class BoongalongModel extends HierarchicalModel<BoongalongEntity> {
         head.xRot = pitch * Mth.DEG_TO_RAD * 0.5F;
         if (entity.spitting()) { head.xRot -= 0.25F + Mth.sin(age * 2.4F) * 0.05F; head.yRot += Mth.sin(age * 1.5F) * 0.06F; }
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); head.xRot += 0.35F * s; head.z -= 1.5F * s; }
+        HurtReaction.recoil(this, entity, age);
     }
 }

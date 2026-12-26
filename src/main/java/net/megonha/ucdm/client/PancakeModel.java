@@ -75,5 +75,6 @@ public class PancakeModel extends HierarchicalModel<PancakeEntity> {
                 pancakebody.xScale *= 1 + 0.25F * gulp; pancakebody.zScale *= 1 + 0.25F * gulp; pancakebody.yScale *= 1 - 0.1F * gulp;
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

@@ -98,5 +98,6 @@ public class AbacaxitosModel extends HierarchicalModel<AbacaxitosEntity> {
             if (a > 0.45F && a < 0.75F) { bounce.yScale *= 0.9F; bounce.xScale *= 1.05F; bounce.zScale *= 1.05F; }
             leg1.xRot -= Mth.sin(a * Mth.PI) * 0.9F; leg2.xRot -= Mth.sin(a * Mth.PI) * 0.9F;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

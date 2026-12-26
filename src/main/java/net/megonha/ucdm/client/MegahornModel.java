@@ -215,5 +215,6 @@ public class MegahornModel extends HierarchicalModel<MegahornEntity> {
                 }
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

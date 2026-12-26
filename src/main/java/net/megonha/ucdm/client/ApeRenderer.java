@@ -36,7 +36,7 @@ public class ApeRenderer<T extends ApeEntity> extends MobRenderer<T, BbEntityMod
         model.apply(pose, "walk", stride * model.length("walk"), move * (1 - gait));
         model.apply(pose, "run", stride * model.length("run"), move * gait);
         model.apply(pose, "idle", age / 20, calm - move);
-        if (ape.hurtTime > 0) model.apply(pose, "flinch", (10 - ape.hurtTime + partial) / 25, 0.35F + 0.65F * calm);
+        if (ape.hurtTime > 0) model.apply(pose, "flinch", (10 - ape.hurtTime + partial) / 20, 0.85F + 0.15F * calm);
         float yaw = Mth.clamp(headYaw, -55, 55) * Mth.DEG_TO_RAD * calm, pitch = Mth.clamp(headPitch, -30, 30) * Mth.DEG_TO_RAD * calm;
         pose.rotate(model.bone("pescoco"), pitch * 0.4F, yaw * 0.4F, 0); pose.rotate(model.bone("cabeca"), pitch * 0.6F, yaw * 0.6F, 0);
     }

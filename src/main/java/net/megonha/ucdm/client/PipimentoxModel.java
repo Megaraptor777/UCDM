@@ -98,5 +98,6 @@ public class PipimentoxModel extends HierarchicalModel<PipimentoxEntity> {
             float s = Mth.sin(attackTime * Mth.PI);
             arm1.xRot -= 1.5F * s; body.yRot += 0.3F * s; arm2.xRot += 0.3F * s;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

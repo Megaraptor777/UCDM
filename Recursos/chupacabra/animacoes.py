@@ -80,6 +80,11 @@ class Pose(dict):
         return self
 
 
+class Somada(Pose):
+    """Uma pose já pronta, para somar a outra."""
+    def resolve(self): return self
+
+
 class Bicho:
     def __init__(self, m):
         self.m = m; P = m.PIVO; self.CANTOS = {}
@@ -87,8 +92,10 @@ class Bicho:
         self.CANTOS = {o: np.concatenate(v) for o, v in self.CANTOS.items()}
         self.AW, self.DW, self.AS, self.DS, self.AR, self.DR = 7.0, .62, 6.2, .68, 10.5, .36; self.passada = dict(walk=2 * self.AW / self.DW, stalk=2 * self.AS / self.DS, run=2 * self.AR / self.DR)
         self.LISTA = dict(idle=(self.idle, 6.0, "loop"), walk=(self.walk, 1.0, "loop"), stalk=(self.stalk, 1.0, "loop"), run=(self.run, 1.0, "loop"), bite_r=(lambda t: self.bite(t, 1), .7, "once"), bite_l=(lambda t: self.bite(t, -1), .7, "once"), crouch=(self.crouch, .5, "hold"), leap=(self.leap, .5, "hold"),
-                          air_bite=(self.air_bite, .5, "hold"), land=(self.land, .5, "once"), skid=(self.skid, 1.1, "once"), drink=(self.drink, 2.0, "once"), flinch=(self.flinch, .4, "once"), death=(self.death, 1.0, "hold"))
-    def pose(self, n, t): return self.LISTA[n][0](t).resolve()
+                          air_bite=(self.air_bite, .5, "hold"), land=(self.land, .5, "once"), skid=(self.skid, 1.1, "once"), drink=(self.drink, 2.0, "once"), flinch=(self.flinch, .5, "once"), death=(self.death, 1.0, "hold"))
+    def pose(self, n, t):
+        if n == "flinch": self.chao = False; p = self.idle(0).resolve(); [p.soma(o, *v) for o, v in self.flinch(t).items()]; return p
+        return self.LISTA[n][0](t).resolve()
 
     def idle(self, t):
         """Respira baixo, fareja o ar, olha para um lado e para o outro e a cauda não para."""
@@ -156,8 +163,16 @@ class Bicho:
         p.corpo(-12 * a, 0, 0, -3.6 * a + .15 * g, -.6 * a); p.costas(-6 * a); p.soma("pescoco", -15 * a - 2.4 * g); p.soma("nuca", -4 * a + 3.0 * g); p.soma("cabeca", 17 * a - 1.5 * g + 12 * lamb, 5 * onda(t / 1.3) * a, 4 * onda(t / 1.3, .2) * a); p.boca(-6 + 7 * a + 7 * g + 9 * lamb * math.sin(t * 24) ** 2); p.orelhas(18 * a - 6 * morro(t, .8, 1.0), 18 * a); p.cauda(16 * a, 0, t / 2, 30, 5)
         for l in LADOS: s = sinal(l); p.pata("mao", l, 1.6 * a, 0, (-1.6 + .9 * s) * a, 0, 16 * a); p.pata("pe", l, .5 * a, 0, .5 * s * a, 0, -5 * a)
         return p
+    def tranco(self, t):
+        """Leva o tranco: o corpo todo é jogado, as patas perdem o chão, a boca escancara e a cauda chicoteia atrás; dura o empurrão inteiro."""
+        p = Pose(self); a = K(t, (0, 0), (.09, 1), (.25, .78), (.5, 0)); b = K(t, (0, 0), (.13, 1), (.29, .72), (.5, 0)); p.corpo(7 * a, 0, 6 * a, .8 * a, 1.8 * a); p.costas(-9 * a, 12 * a, 4 * a); p.cabeca(18 * b, -24 * b, 14 * b); p.boca(28 * a); p.orelhas(38 * a, 28 * a); p.cauda(18 * b, 32 * b)
+        for l in LADOS: s = sinal(l); p.pata("mao", l, 1.2 * a, (5.2 + 1.6 * s) * a, (-4.0 + 1.6 * s) * a, 20 * a, -30 * a, 1); p.pata("pe", l, .4 * a, (2.6 - 1.0 * s) * a, (3.2 + 1.6 * s) * a, -26 * a, -18 * a, 1)
+        return p
     def flinch(self, t):
-        p = Pose(self); a = K(t, (0, 0), (.09, 1), (.2, .4), (.4, 0)); p.corpo(3 * a, 0, 3 * a, -1.4 * a, 1.6 * a); p.costas(4 * a, 7 * a); p.cabeca(10 * a, -16 * a, 9 * a); p.boca(-5 + 26 * a); p.orelhas(30 * a); p.cauda(12 * a, 20 * a); return p
+        """Só a diferença entre o tranco e ele parado: o jogo a soma ao que ele estiver fazendo, sem salto no primeiro quadro."""
+        self.chao = False; p, q = self.tranco(t).resolve(), self.tranco(0).resolve(); r = Somada(self)
+        for o, v in p.items(): d = [a - b for a, b in zip(v, q.get(o, [0.0] * 6))]; r[o] = [(x + 180) % 360 - 180 for x in d[:3]] + d[3:]
+        return r
     def death(self, t):
         """As patas cedem, ele tomba de lado e se encolhe, com a boca aberta e a cauda mole."""
         p = Pose(self); a = suave(t / .28); c = min(1.0, max(0.0, (t - .14) / .44)) ** 2; e = suave((t - .5) / .4); i = baque(t, .58); p.corpo(-3 * a * (1 - c), 0, 98 * c + 2.5 * i); p.costas(5 * a - 14 * c, 5 * c, 2 * c); p.cabeca(12 * a - 20 * c, 13 * c - 3 * i, 4 * c); p.boca(20 * a - 4 * c); p.orelhas(26 * a - 8 * c); p.cauda(10 * a - 6 * c, -34 * c)

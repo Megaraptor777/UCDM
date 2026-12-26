@@ -120,5 +120,6 @@ public class TattletoadModel extends HierarchicalModel<TattletoadEntity> impleme
                 arm2.zRot = Mth.lerp(swim, arm2.zRot, 0.5F + Mth.sin(age * 0.2F) * 0.25F * (1 - move));
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

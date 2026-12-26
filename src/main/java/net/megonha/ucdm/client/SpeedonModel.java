@@ -94,5 +94,6 @@ public class SpeedonModel extends HierarchicalModel<SpeedonEntity> {
             float strike = Mth.sin(attackTime * Mth.PI);
             neck.xRot += 0.5F * strike; head.xRot += 0.3F * strike; body.xRot += 0.1F * strike;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

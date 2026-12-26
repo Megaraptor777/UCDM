@@ -9,7 +9,7 @@ as soma ao que as patas estiverem fazendo, em terra ou nadando. Os tempos são o
 import math
 import numpy as np
 from modelo import PATAS, Modelo, ao_longo, euler, rot, uni
-LADOS = ("_e", "_d"); SOMADAS = ("bite_r", "bite_l", "shock", "roar", "flinch"); BASE = {1: "torax", 2: "corpo", 3: "anca"}
+LADOS = ("_e", "_d"); SOMADAS = ("bite_r", "bite_l", "shock", "roar"); BASE = {1: "torax", 2: "corpo", 3: "anca"}
 
 
 def suave(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -79,6 +79,11 @@ class Pose(dict):
         return self
 
 
+class Somada(Pose):
+    """Uma pose já pronta, para somar a outra."""
+    def resolve(self): return self
+
+
 class Bicho:
     def __init__(self, m):
         self.m = m; P = m.PIVO; self.P0 = P; self.CANTOS = {}; self.chao = True
@@ -88,11 +93,12 @@ class Bicho:
             M = ao_longo(uni(APOIO[n][1])) @ ao_longo(m.pontos[n][3] - m.pontos[n][2]).T; (x, z), _ = APOIO[n]; self.PE[n] = (x, -(self.CANTOS[f"pe{n}_d"] @ M[1]).min(), z)
         self.AW, self.DW, self.AR, self.DR = 6.2, .54, 7.2, .32; self.passada = dict(walk=2 * self.AW / self.DW, run=2 * self.AR / self.DR, swim=70.0)
         self.LISTA = dict(idle=(self.idle, 6.0, "loop"), walk=(self.walk, 1.0, "loop"), run=(self.run, 1.0, "loop"), float=(self.float_, 4.0, "loop"), swim=(self.swim, 1.0, "loop"), climb=(self.climb, 1.0, "loop"),
-                          bite_r=(lambda t: self.bite(t, 1), .8, "once"), bite_l=(lambda t: self.bite(t, -1), .8, "once"), shock=(self.shock, 1.1, "once"), roar=(self.roar, 1.7, "once"), flinch=(self.flinch, .4, "once"), death=(self.death, 1.0, "hold"))
+                          bite_r=(lambda t: self.bite(t, 1), .8, "once"), bite_l=(lambda t: self.bite(t, -1), .8, "once"), shock=(self.shock, 1.1, "once"), roar=(self.roar, 1.7, "once"), flinch=(self.flinch, .5, "once"), death=(self.death, 1.0, "hold"))
     def pose(self, n, t):
+        if n == "flinch": self.chao = False; p = self.idle(0).resolve(); [p.soma(o, *v) for o, v in self.flinch(t).items()]; return p
         p = self.LISTA[n][0](t)
         if n in SOMADAS: return p
-        self.chao = n not in ("float", "swim", "climb"); return p.resolve()
+        self.chao = n not in ("float", "swim", "climb", "flinch"); return p.resolve()
     def mostra(self, n, t):
         """Para as folhas: as somadas aparecem sobre o corpo parado."""
         if n not in SOMADAS: return self.pose(n, t)
@@ -152,8 +158,18 @@ class Bicho:
     def roar(self, t):
         """Ergue o pescoço e ruge para a presa nova, com a cabeça balançando; os leques ficam quietos."""
         p = Pose(self); a = K(t, (0, 0), (.28, 1), (.42, .5), (1.7, 0)); b = K(t, (.25, 0), (.45, 1), (1.2, .95), (1.7, 0)); v = math.sin(t * 34) * b; p.pescoco(15 * a - 11 * b + .8 * v, 7 * onda(t / 1.1, .3) * b); p.cabeca(9 * a + 10 * b + 1.2 * v, 6 * onda(t / 1.1, .35) * b, 2 * v); p.boca(-6 * a + 25 * b + 1.5 * v); p.soma("barba", 8 * v); p.cauda(8 * b, 10 * onda(t / 1.1) * b); return p
+    def tranco(self, t):
+        """Leva o tranco: o corpo todo é jogado, as patas perdem o chão, a boca escancara e a cauda chicoteia atrás; dura o empurrão inteiro."""
+        p = Pose(self); a = K(t, (0, 0), (.09, 1), (.25, .78), (.5, 0)); b = K(t, (0, 0), (.13, 1), (.29, .72), (.5, 0)); p.corpo(4 * a, 0, 5 * a, .5 * a, 1.4 * a); p.soma("torax", 3 * a, 4 * a); p.soma("anca", -4 * a, -5 * a); p.pescoco(13 * b, -20 * b, 7 * b); p.cabeca(9 * b, -14 * b, 11 * b); p.boca(18 * a); p.guelras(26 * a); p.abas(16 * a); p.cauda(12 * b, 28 * b)
+        for l in LADOS:
+            s = sinal(l)
+            for n, h, z in ((1, 4.0 + 1.2 * s, -3.0 + s), (2, 2.6 - 1.2 * s, 1.6 * s), (3, 2.0 + .9 * s, 2.8 - s)): p.pata(n, l, preso=1, soma=(0, h * a, z * a))
+        return p
     def flinch(self, t):
-        p = Pose(self); a = K(t, (0, 0), (.09, 1), (.2, .4), (.4, 0)); p.pescoco(10 * a, -14 * a, 5 * a); p.cabeca(6 * a, -10 * a, 8 * a); p.boca(14 * a); p.cauda(8 * a, 18 * a); return p
+        """Só a diferença entre o tranco e ele parado: o jogo a soma ao que ele estiver fazendo, sem salto no primeiro quadro."""
+        self.chao = False; p, q = self.tranco(t).resolve(), self.tranco(0).resolve(); r = Somada(self)
+        for o, v in p.items(): d = [a - b for a, b in zip(v, q.get(o, [0.0] * 6))]; r[o] = [(x + 180) % 360 - 180 for x in d[:3]] + d[3:]
+        return r
     def death(self, t):
         """As patas cedem uma a uma, ele desaba sobre a barriga, o pescoço cai para o lado e a cauda murcha."""
         p = Pose(self); a = suave(t / .3); c = min(1.0, max(0.0, (t - .1) / .4)) ** 1.8; q = min(1.0, max(0.0, (t - .22) / .43)) ** 1.8; i = baque(t, .5); j = baque(t, .65)
@@ -177,7 +193,7 @@ def montar(m):
         n = round(dur * 40); bones = {}
         for i in range(n + 1):
             t = i / 40
-            for o, v in b.pose(nome, t).items(): q = bones.setdefault(o, dict(rotation=[], position=[])); r = q["rotation"]; r.append([t, *perto(v[:3], r[-1][1:] if r else (0, 0, 0))]); q["position"].append([t, *v[3:]])
+            for o, v in (f(t) if nome == "flinch" else b.pose(nome, t)).items(): q = bones.setdefault(o, dict(rotation=[], position=[])); r = q["rotation"]; r.append([t, *perto(v[:3], r[-1][1:] if r else (0, 0, 0))]); q["position"].append([t, *v[3:]])
         limpo = {}
         for o, cs in bones.items():
             for c, ks in cs.items():

@@ -98,5 +98,6 @@ public class MegaloraptorModel extends HierarchicalModel<MegaloraptorEntity> {
             arm1.xRot = 1.1F; arm2.xRot = 1.1F; leg1.xRot = 0.9F; leg2.xRot = 0.9F;
         }
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); neck.xRot += 0.4F * s; head.xRot += 0.3F * s; arm1.xRot -= 0.8F * s; arm2.xRot -= 0.8F * s; }
+        HurtReaction.recoil(this, entity, age);
     }
 }

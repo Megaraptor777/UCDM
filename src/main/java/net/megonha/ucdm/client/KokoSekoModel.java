@@ -53,5 +53,6 @@ public class KokoSekoModel extends HierarchicalModel<KokoSekoEntity> {
         body.yRot = yaw * Mth.DEG_TO_RAD * 0.3F + Mth.sin(age * 0.05F) * 0.1F * still;
         body.xRot = pitch * Mth.DEG_TO_RAD * 0.2F + Mth.sin(age * 0.12F) * 0.03F * still;
         body.yScale *= 1 + Mth.sin(age * 0.15F) * 0.025F * still;
+        HurtReaction.recoil(this, entity, age);
     }
 }

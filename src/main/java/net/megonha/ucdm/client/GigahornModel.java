@@ -97,5 +97,6 @@ public class GigahornModel extends HierarchicalModel<GigahornEntity> {
             leg1.xRot -= 0.6F * fuse + Mth.sin(age * 0.9F) * 0.3F * fuse; leg2.xRot -= 0.6F * fuse - Mth.sin(age * 0.9F) * 0.3F * fuse;
             leg3.xRot += 0.35F * fuse; leg4.xRot += 0.35F * fuse;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

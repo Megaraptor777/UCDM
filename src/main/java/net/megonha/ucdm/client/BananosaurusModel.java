@@ -146,5 +146,6 @@ public class BananosaurusModel extends HierarchicalModel<BananosaurusEntity> {
             if (t >= 1) entity.roarAnimation.stop();
             else { float s = Mth.sin(t * Mth.PI); head.xRot -= 0.7F * s; head.yRot += Mth.sin(age * 1.4F) * 0.08F * s; arm1.xRot -= 0.6F * s; arm2.xRot -= 0.6F * s; }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

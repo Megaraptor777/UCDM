@@ -78,5 +78,6 @@ public class BeterabixModel extends HierarchicalModel<BeterabixEntity> {
             body.xRot += -0.35F * rear + 0.7F * slam;
             bounce.z -= 2.5F * slam;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

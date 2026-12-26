@@ -104,5 +104,6 @@ public class TurcrabModel extends HierarchicalModel<TurcrabEntity> {
             float move = Math.min(1, amount * 2.5F), paddle = Mth.sin(age * (0.3F + 0.5F * move)) * (0.3F + 0.6F * move);
             leg1.xRot = paddle; leg2.xRot = -paddle;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

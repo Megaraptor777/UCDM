@@ -117,5 +117,6 @@ public class StonestakeModel extends HierarchicalModel<StonestakeEntity> {
             float t = attackTime, dip = t < 0.35F ? t / 0.35F : 0, hook = t < 0.35F ? 0 : Mth.sin((t - 0.35F) / 0.65F * Mth.PI);
             head.xRot += 0.4F * dip - 0.7F * hook;
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

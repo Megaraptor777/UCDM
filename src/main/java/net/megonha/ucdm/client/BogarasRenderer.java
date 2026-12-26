@@ -64,7 +64,7 @@ public class BogarasRenderer extends MobRenderer<BogarasEntity, BbEntityModel<Bo
         float shock = beast.shocking(partial) / 20;
         if (shock >= 0) model.apply(pose, "shock", shock, model.limb("queixo", 1 - biting, 1));   // only one of them has the jaw at a time
         model.apply(pose, "roar", (age - beast.roarStarted) / 20, model.limb("queixo", (1 - biting) * (shock >= 0 && shock < 1.1F ? 0.3F : 1), (1 - low) * (1 - biting)));
-        if (beast.hurtTime > 0) model.apply(pose, "flinch", (10 - beast.hurtTime + partial) / 25, 0.7F);
+        if (beast.hurtTime > 0) model.apply(pose, "flinch", (10 - beast.hurtTime + partial) / 20, 1);
         pose.rotate(model.bone("corpo"), -beast.pitch(partial) * swim * Mth.DEG_TO_RAD, 0, 0);
         float yaw = Mth.clamp(headYaw, -70, 70) * Mth.DEG_TO_RAD, pitch = Mth.clamp(headPitch, -40, 40) * Mth.DEG_TO_RAD * (1 - 0.6F * swim);
         for (String bone : NECK) pose.rotate(model.bone(bone), pitch / NECK.length, yaw / NECK.length, 0);

@@ -93,6 +93,11 @@ class Pose(dict):
         return self
 
 
+class Somada(Pose):
+    """Uma pose já pronta, para somar a outra."""
+    def resolve(self): return self
+
+
 class Bicho:
     def __init__(self, m):
         self.m = m; P = m.PIVO; self.braco = np.linalg.norm(P["ante_d"] - P["braco_d"]) + np.linalg.norm(P["mao_d"] - P["ante_d"]); self.kz = m.nome == "killer_kazuo"; self.CANTOS = {}
@@ -102,8 +107,10 @@ class Bicho:
         self.AP, self.DP, self.AG, self.DG = (5.2, .64, 6.6, .42) if self.kz else (6.6, .64, 9.0, .42); self.passada = dict(walk=2 * self.AP / self.DP, run=2 * self.AG / self.DG)
         self.EMP = 58 if self.kz else 36; self.PEITO = m.p(88, -106, 76) if self.kz else m.p(80, 48, 138)
         self.LISTA = dict(idle=(self.idle, 6.0, "loop"), walk=(self.walk, 1.0, "loop"), run=(self.run, 1.0, "loop"), attack_r=(lambda t: self.soco(t, "_d"), .95, "once"), attack_l=(lambda t: self.soco(t, "_e"), .95, "once"), attack_slam=(self.slam, 1.35, "once"),
-                          roar=(self.roar, 2.6, "once"), leap=(self.leap, .8, "hold"), land=(self.land, .9, "once"), bound_r=(lambda t: self.lado(t, 1), .6, "once"), bound_l=(lambda t: self.lado(t, -1), .6, "once"), flinch=(self.flinch, .4, "once"), death=(self.death, 1.0, "hold"))
-    def pose(self, n, t): return self.LISTA[n][0](t).resolve()
+                          roar=(self.roar, 2.6, "once"), leap=(self.leap, .8, "hold"), land=(self.land, .9, "once"), bound_r=(lambda t: self.lado(t, 1), .6, "once"), bound_l=(lambda t: self.lado(t, -1), .6, "once"), flinch=(self.flinch, .5, "once"), death=(self.death, 1.0, "hold"))
+    def pose(self, n, t):
+        if n == "flinch": self.chao = False; p = self.idle(0).resolve(); [p.soma(o, *v) for o, v in self.flinch(t).items()]; return p
+        return self.LISTA[n][0](t).resolve()
 
     def idle(self, t):
         """Apoiado nos punhos: respira, passa o peso de um lado para o outro, olha em volta e bufa."""
@@ -167,7 +174,16 @@ class Bicho:
         p = Pose(self); ar = morro(t, .06, .44); j = K(t, (0, 0), (.06, 1), (.2, 0), (.4, 0), (.47, 1), (.6, 0)); p.corpo(3 * ar, 0, -s * (11 * ar - 3 * j), -2.0 * j + .5 * ar, 0); p.torax(-2 * ar, -s * 5 * ar, -s * 3 * ar); p.cabeca(2 * j, s * 6 * ar, s * 9 * ar); p.boca(6 * ar + 4)
         for l in LADOS: fora = 1 if sinal(l) == s else -1; p.pe(l, 1.4 * fora * ar, (2.6 if fora > 0 else 1.6) * ar, .8 * ar, -20 * ar); p.mao(l, 1.8 * fora * ar, (3.0 if fora > 0 else 1.9) * ar, -.6 * ar, -24 * ar)
         return p
-    def flinch(self, t): p = Pose(self); a = K(t, (0, 0), (.09, 1), (.2, .4), (.4, 0)); p.corpo(4 * a, 0, 2 * a, -.8 * a, 1.0 * a); p.torax(3 * a, 5 * a, 0); p.cabeca(8 * a, -10 * a, 5 * a); p.boca(15 * a); p.orelhas(-14 * a); return p
+    def tranco(self, t):
+        """Leva o tranco: o corpo todo é jogado, as patas perdem o chão, a boca escancara e a cauda chicoteia atrás; dura o empurrão inteiro."""
+        p = Pose(self); a = K(t, (0, 0), (.09, 1), (.25, .78), (.5, 0)); b = K(t, (0, 0), (.13, 1), (.29, .72), (.5, 0)); p.solto = 1.0; p.corpo(8 * a, 0, 5 * a, .5 * a, 1.8 * a); p.torax(6 * a, 12 * b, 3 * a); p.cabeca(14 * b, -20 * b, 9 * b); p.boca(24 * a); p.orelhas(-18 * a)
+        for l in LADOS: s = sinal(l); p.braco(l, (.72, -.42 + .16 * s, -.42 + .12 * s), a); p.pe(l, .5 * a, (2.0 + .8 * s) * a, (-1.6 + 2.0 * s) * a, 16 * a)
+        return p
+    def flinch(self, t):
+        """Só a diferença entre o tranco e ele parado: o jogo a soma ao que ele estiver fazendo, sem salto no primeiro quadro."""
+        self.chao = False; p, q = self.tranco(t).resolve(), self.tranco(0).resolve(); r = Somada(self)
+        for o, v in p.items(): d = [a - b for a, b in zip(v, q.get(o, [0.0] * 6))]; r[o] = [(x + 180) % 360 - 180 for x in d[:3]] + d[3:]
+        return r
     def death(self, t):
         """Os braços cedem, os joelhos dobram e ele desaba de peito no chão, com um último baque."""
         p = Pose(self); P = self.m.PIVO; a = suave(t / .3); c = min(1.0, max(0.0, (t - .14) / .46)) ** 2; s = suave((t - .2) / .42); i = baque(t, .6); perna = P["coxa_d"][1] - P["pe_d"][1]

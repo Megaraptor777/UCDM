@@ -136,6 +136,7 @@ public class MothokModel extends HierarchicalModel<MothokEntity> {
 			head.yRot += Mth.clamp(yaw, -35, 35) * Mth.DEG_TO_RAD;
 			head.xRot += Mth.clamp(pitch, -20, 20) * Mth.DEG_TO_RAD;
 		}
+		HurtReaction.recoil(this, entity, age);
 	}
 
 	/**

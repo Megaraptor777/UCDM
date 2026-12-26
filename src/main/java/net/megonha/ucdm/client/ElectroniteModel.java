@@ -211,6 +211,7 @@ public class ElectroniteModel extends HierarchicalModel<ElectroniteEntity> {
 		// The head is a cone on a cylinder: it turns freely but only nods a little.
 		head.yRot += Mth.clamp(yaw, -45, 45) * Mth.DEG_TO_RAD;
 		head.xRot += Mth.clamp(pitch, -12, 12) * Mth.DEG_TO_RAD;
+		HurtReaction.recoil(this, entity, age);
 	}
 
 	/** Moves the pose stack along the part chain from the model root to the given part. */

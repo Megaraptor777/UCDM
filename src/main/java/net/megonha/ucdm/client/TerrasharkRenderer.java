@@ -40,7 +40,7 @@ public class TerrasharkRenderer extends MobRenderer<TerrasharkEntity, BbEntityMo
         float roaring = (age - shark.roarStarted) / 20, roar = Mth.clamp(roaring < 0 || roaring > 1.4F ? 0 : Math.min(roaring * 6, (1.4F - roaring) * 4), 0, 1);
         model.apply(pose, "frenzy", age / 20, shark.frenzy(partial) * (1 - acts) * (1 - roar));
         if (roar > 0) model.apply(pose, "roar", roaring, model.limb("queixo", 1 - acts, 1 - acts * 0.7F));
-        if (shark.hurtTime > 0) model.apply(pose, "flinch", (10 - shark.hurtTime + partial) / 25, 0.7F * (1 - acts * 0.6F));
+        if (shark.hurtTime > 0) model.apply(pose, "flinch", (10 - shark.hurtTime + partial) / 20, 1);
         pose.rotate(model.bone("corpo"), -shark.pitch(partial) * swim * Mth.DEG_TO_RAD, 0, shark.turn(partial) * 3 * swim * Mth.DEG_TO_RAD);
         float yaw = Mth.clamp(headYaw, -50, 50) * Mth.DEG_TO_RAD * (1 - 0.5F * whole), pitch = Mth.clamp(headPitch, -30, 30) * Mth.DEG_TO_RAD * (1 - 0.6F * swim) * (1 - 0.5F * whole);
         pose.rotate(model.bone("pescoco"), pitch * 0.4F, yaw * 0.4F, 0); pose.rotate(model.bone("cabeca"), pitch * 0.6F, yaw * 0.6F, 0);

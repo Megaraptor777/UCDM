@@ -166,5 +166,6 @@ public class FireLurkerModel extends HierarchicalModel<FireLurkerEntity> {
         head2.xRot += pitch * Mth.DEG_TO_RAD * 0.5F + Mth.sin(age * 0.07F + 1.7F) * 0.06F;
         if (entity.breathing(1)) { head2.xRot += 0.15F + Mth.sin(age * 2.1F) * 0.04F; head2.z -= 2.5F; head2.yRot += Mth.sin(age * 1.3F) * 0.05F; }
         if (attackTime > 0) head2.xRot += 0.3F * Mth.sin(attackTime * Mth.PI);
+        HurtReaction.recoil(this, entity, age);
     }
 }

@@ -161,6 +161,7 @@ public class XalthurionModel extends HierarchicalModel<XalthurionEntity> {
         }
         if (entity.castAnimation.isStarted()) castPose(entity, entity.shownCast, seconds(entity.castAnimation, age), age);
         animate(entity.deathAnimation, BossDeathAnimation.DEATH, age);
+        HurtReaction.recoil(this, entity, age);
     }
 
     private void castPose(XalthurionEntity entity, int cast, float t, float age) {

@@ -104,6 +104,12 @@ public final class Monster11Renderers {
             float lift = entity.lift(partial);   // it leans back as it shoots up, and raises its fists to strike the ground as it comes down
             pose.rotate(model.bone("torso"), -0.3F * Math.max(0, lift), 0, 0);
             for (String side : new String[]{"arm_l", "arm_r"}) pose.rotate(model.bone(side), 0.35F * Math.max(0, lift) + 0.75F * Math.min(0, lift), 0, 0);
+            float hit = HurtReaction.blow(entity, partial, 0), late = HurtReaction.blow(entity, partial, 1.5F), twist = HurtReaction.twist(entity);
+            if (hit > 0 || late > 0) {   // the chest is thrown back, the fists come off the ground and the head follows
+                pose.rotate(model.bone("torso"), -0.16F * hit, 0.12F * twist * hit, 0); pose.rotate(model.bone("head"), -0.24F * late, 0.24F * twist * late, 0.16F * twist * late);
+                pose.rotate(model.bone("arm_l"), -0.22F * hit, 0, -0.24F * hit); pose.rotate(model.bone("arm_r"), -0.22F * hit, 0, 0.24F * hit);
+                for (int i = 1; i <= 3; i++) pose.rotate(model.bone("drag_tail_" + i), 0, -0.14F * twist * late, 0);
+            }
             if (name != null) {
                 // Its body is seen a couple of ticks late, so the landing waits for it to be on the ground.
                 model.apply(pose, name, action == TerrachioEntity.LAND ? Math.max(0, since - 0.1F) : since, 1);

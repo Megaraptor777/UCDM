@@ -161,5 +161,6 @@ public class GigaLurkerModel extends HierarchicalModel<GigaLurkerEntity> {
                 head.xRot += -0.25F * rear + 0.2F * lunge; body.xRot += -0.04F * rear + 0.03F * lunge;
             }
         }
+        HurtReaction.recoil(this, entity, age);
     }
 }

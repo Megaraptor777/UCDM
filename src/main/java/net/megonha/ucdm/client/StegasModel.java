@@ -136,5 +136,6 @@ public class StegasModel extends HierarchicalModel<StegasEntity> {
         }
         // The blow: a swing of the tail to the side.
         if (attackTime > 0) { float s = Mth.sin(attackTime * Mth.PI); tail.yRot += 0.7F * s; tail2.yRot += 0.5F * s; body.yRot = -0.08F * s; head.xRot += 0.15F * s; }
+        HurtReaction.recoil(this, entity, age);
     }
 }
