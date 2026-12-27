@@ -48,7 +48,7 @@ public class MonsterUpdateGameTests {
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.REPOLHISO.get(), new BlockPos(10, 2, 10)), 4, -1, 0.4, 0), "Repolhiso: 4 health, 0.4 speed");
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.ABACAXITOS.get(), new BlockPos(20, 2, 10)), 10, 4, 0.3, 0), "Abacaxitos: 10 health, 4 damage, 0.3 speed");
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.CHUPACABRA.get(), new BlockPos(30, 2, 10)), 40, 7, 0.4, 1), "Chupacabra: 40 health, 7 damage, 0.4 speed, step 1");
-        helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.HARKER.get(), new BlockPos(40, 2, 10)), 50, 9, 0.37, 1), "Harker: 50 health, 9 damage, 0.37 speed, step 1");
+        helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.HARKER.get(), new BlockPos(40, 2, 10)), 50, 7, 0.37, 1), "Harker: 50 health, 7 damage, 0.37 speed, step 1");
         helper.assertTrue(attributes(helper.spawnWithNoFreeWill(UCDM.GRIM_LURKER.get(), new BlockPos(32, 2, 40)), 100, 14, 0.45, 1), "Grim Lurker: 100 health, 14 damage, 0.45 speed, step 1");
         for (var type : java.util.List.of(UCDM.REPOLHISO.get(), UCDM.ABACAXITOS.get(), UCDM.CHUPACABRA.get(), UCDM.HARKER.get(), UCDM.GRIM_LURKER.get()))
             helper.assertTrue(SpawnPlacements.getPlacementType(type) == SpawnPlacementTypes.ON_GROUND, "Every creature spawns on the ground: " + type);
@@ -152,7 +152,7 @@ public class MonsterUpdateGameTests {
         harker.mobInteract(player, InteractionHand.MAIN_HAND);
         helper.assertTrue(harker.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.DIAMOND_SWORD) && player.getMainHandItem().isEmpty(), "Any sword goes into its jaws");
         helper.runAfterDelay(2, () -> {
-            helper.assertTrue(harker.getAttributeValue(Attributes.ATTACK_DAMAGE) > 9, "The sword adds to its bite");
+            helper.assertTrue(harker.getAttributeValue(Attributes.ATTACK_DAMAGE) > 7, "The sword adds to its bite");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
             harker.mobInteract(player, InteractionHand.MAIN_HAND);
             helper.assertTrue(!harker.hasSword() && player.getInventory().countItem(Items.DIAMOND_SWORD) == 1, "Shears take the sword back");

@@ -1,20 +1,12 @@
 package net.megonha.ucdm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.megonha.ucdm.entity.AbacaxitosEntity;
 import net.megonha.ucdm.entity.GrimLurkerEntity;
-import net.megonha.ucdm.entity.HarkerEntity;
 import net.megonha.ucdm.entity.RepolhisoEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 
 /** Renderers of the Monster Update creatures. Babies are drawn at half size. */
 public final class MonsterRenderers {
@@ -33,41 +25,6 @@ public final class MonsterRenderers {
         public Abacaxitos(EntityRendererProvider.Context context) { super(context, new AbacaxitosModel(context.bakeLayer(AbacaxitosModel.LAYER_LOCATION)), 0.6F); }
         @Override protected void scale(AbacaxitosEntity entity, PoseStack pose, float partialTick) { if (entity.isBaby()) pose.scale(0.5F, 0.5F, 0.5F); }
         @Override public ResourceLocation getTextureLocation(AbacaxitosEntity entity) { return TEXTURE; }
-    }
-
-    public static class Harker extends MobRenderer<HarkerEntity, HarkerModel> {
-        private static final ResourceLocation TEXTURE = texture("harker");
-        public Harker(EntityRendererProvider.Context context) {
-            super(context, new HarkerModel(context.bakeLayer(HarkerModel.LAYER_LOCATION)), 0.8F);
-            addLayer(new SwordInJaws(this, context.getItemInHandRenderer()));
-        }
-        @Override protected void scale(HarkerEntity entity, PoseStack pose, float partialTick) { if (entity.isBaby()) pose.scale(0.5F, 0.5F, 0.5F); }
-        @Override public ResourceLocation getTextureLocation(HarkerEntity entity) { return TEXTURE; }
-    }
-
-    /**
-     * The equipped sword, lying flat across the Harker's jaws and held by its grip, the blade sticking out to one
-     * side. The sprite is laid down (90 degrees about X, so its plane is horizontal) and turned -45 degrees within that
-     * plane so its diagonal blade runs sideways; the grip, a quarter up the diagonal, sits on the mouth.
-     */
-    static class SwordInJaws extends RenderLayer<HarkerEntity, HarkerModel> {
-        private final ItemInHandRenderer items;
-        SwordInJaws(RenderLayerParent<HarkerEntity, HarkerModel> parent, ItemInHandRenderer items) { super(parent); this.items = items; }
-        @Override public void render(PoseStack pose, MultiBufferSource buffer, int light, HarkerEntity entity, float swing, float amount, float partialTick, float age, float yaw, float pitch) {
-            ItemStack sword = entity.getMainHandItem();
-            if (sword.isEmpty()) return;
-            HarkerModel model = getParentModel();
-            pose.pushPose();
-            model.bounce.translateAndRotate(pose);
-            model.head.translateAndRotate(pose);
-            pose.translate(0, 2 / 16F, -12 / 16F);   // between the jaws, just behind the teeth
-            pose.mulPose(Axis.XP.rotationDegrees(90));
-            pose.mulPose(Axis.ZP.rotationDegrees(-45));
-            pose.scale(2, 2, 2);
-            pose.translate(0.125F, 0, 0);             // grip (a quarter up the sprite's diagonal) on the mouth
-            items.renderItem(entity, sword, ItemDisplayContext.GROUND, false, pose, buffer, light);
-            pose.popPose();
-        }
     }
 
     public static class KokoSeko extends MobRenderer<net.megonha.ucdm.entity.KokoSekoEntity, KokoSekoModel> {

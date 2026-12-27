@@ -31,10 +31,10 @@ public class BodyPart extends PartEntity<LivingEntity> {
         refreshDimensions();
     }
 
-    /** Puts it {@code right}, {@code up} and {@code front} blocks from the owner's feet, as its body is turned; half as far for the young. */
+    /** Puts it {@code right}, {@code up} and {@code front} blocks from the owner's feet, as its body is turned; as much nearer or farther as it is smaller or bigger than usual. */
     public void place(double right, double up, double front) {
         LivingEntity owner = getParent();
-        float age = owner.getAgeScale();
+        float age = owner.getAgeScale() * owner.getScale();
         if (Math.abs(getBbWidth() - size.width() * age) > 1e-3) refreshDimensions();
         put(owner.position().add(offset(owner.yBodyRot, right, up, front).scale(age)));
     }
@@ -52,7 +52,7 @@ public class BodyPart extends PartEntity<LivingEntity> {
     /** Not the owner's type: a search for creatures of that type must not find their tails. */
     @Override public EntityType<?> getType() { return EntityType.MARKER; }
     @Override public Component getName() { return getParent().getName(); }
-    @Override public EntityDimensions getDimensions(Pose pose) { return size.scale(getParent().getAgeScale()); }
+    @Override public EntityDimensions getDimensions(Pose pose) { return size.scale(getParent().getAgeScale() * getParent().getScale()); }
     @Override public boolean isPickable() { return !getParent().isRemoved(); }
     @Override public boolean isInvisible() { return getParent().isInvisible(); }
     @Override public ItemStack getPickResult() { return getParent().getPickResult(); }

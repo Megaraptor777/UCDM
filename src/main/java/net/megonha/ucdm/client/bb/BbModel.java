@@ -136,6 +136,8 @@ public final class BbModel {
         /** Leaves out a bone and what hangs from it until told otherwise, whatever its pose. */
         public void hide(int bone, boolean hide) { if (bone >= 0) hidden[bone] = hide; }
         public void rotate(int bone, float x, float y, float z) { if (bone < 0) return; rot[bone * 3] += x; rot[bone * 3 + 1] += y; rot[bone * 3 + 2] += z; }
+        /** Turns a bone that much and no more, whatever the animations so far have done to it. */
+        public void turn(int bone, float x, float y, float z) { if (bone < 0) return; rot[bone * 3] = x; rot[bone * 3 + 1] = y; rot[bone * 3 + 2] = z; }
         public void move(int bone, float x, float y, float z) { if (bone < 0) return; pos[bone * 3] += x; pos[bone * 3 + 1] += y; pos[bone * 3 + 2] += z; }
         /** Multiplies how far the animations so far have moved a bone. */
         public void stretch(int bone, float by) { if (bone < 0) return; pos[bone * 3] *= by; pos[bone * 3 + 1] *= by; pos[bone * 3 + 2] *= by; }

@@ -53,7 +53,7 @@ public final class Specimens {
                     "bogaras", "bananosaurus"),
             creature("speedon", net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON, "hostile", 3, net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON_EGG, List.of(UCDM.SPEEDON_PLUME, () -> Items.GLOWSTONE_DUST, () -> Items.BONE, net.megonha.ucdm.material.Materials.LIGHTNING_SHARD),
                     "bogaras", "electronite", "terrashark"),
-            creature("harker", UCDM.HARKER, "hostile", 4, UCDM.HARKER_EGG, List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH),
+            creature("harker", UCDM.HARKER, "hostile", 4, UCDM.HARKER_EGG, List.of(UCDM.ALPHA_FANG, () -> Items.BONE, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH),
                     "chupacabra", "jumpy_lurker", "grim_lurker"),
             creature("flighter", net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER, "hostile", 4, net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER_EGG, List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.WING_FRAGMENT),
                     "chupacabra", "nexus_drone"),

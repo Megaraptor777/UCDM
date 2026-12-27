@@ -370,6 +370,7 @@ tasks.named('processResources').configure {
     }
     from('Recursos') {
         include '*_spawn_egg.png'
+        exclude 'harker_spawn_egg.png'   // see Recursos/harker
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -383,7 +384,7 @@ tasks.named('processResources').configure {
     }
     // Monster Update: creature skins and their items.
     from('Recursos') {
-        include 'repolhiso.png', 'abacaxitos.png', 'harker.png', 'grim_lurker.png'
+        include 'repolhiso.png', 'abacaxitos.png', 'grim_lurker.png'   // the Harker has a skin of its own now: see Recursos/harker
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -543,6 +544,9 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Harker: its skin, the alpha's and what glows on them (Recursos/harker/construir_modelo.py), its egg, the Alpha's Fang and the whistle (gerar_itens.py)
+    from('Recursos/harker') { include 'harker.png', 'harker_alpha.png', 'harker_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/harker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Fire Lurker: its skin and what glows on it (Recursos/fire_lurker/construir_modelo.py) and its egg (gerar_itens.py)
     from('Recursos/fire_lurker') { include 'fire_lurker.png', 'fire_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/fire_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

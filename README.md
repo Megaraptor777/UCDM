@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.80.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.81.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.80.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.80.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.81.0**) e uma atualização
+Versão atual: **0.81.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.81.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.82.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,39 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Harker refeito — versão 0.81.0
+
+Continuação da Operação Retcon. O Harker foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/harker/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, animações, golpes, alcateia e sons. O dano caiu de 9 para
+**7**; vida (50) e velocidade (0,37) não mudaram. A altura e o comprimento da área de acerto acompanham o corpo novo.
+
+- **Mordida de verdade:** abre a boca, dá o bote e só fere quando ela se fecha. Morde no alto, no meio ou rente ao chão, conforme o alvo.
+- **Salto de caça:** agacha, pula com as patas à frente e cai mordendo.
+- **Perseguição direta e cerco:** vai reto no alvo, sem rondar, e cada membro da alcateia ataca por um lado.
+- **Espada na boca:** presa entre os dentes. O corte é lateral e só fere quando a lâmina passa.
+- **Andar de lobo:** passo, trote e galope, com joelhos, patas e cauda.
+- **Montaria:** galope, salto e pouso animados. Quem monta senta nas costas e sobe e desce com o galope.
+- **Duelo encenado:** os dois se encaram por 3 s de pelo eriçado e só então brigam. O perdedor se encolhe, o vencedor uiva, e a plateia, sentada,
+  uiva junto.
+- **Alfa:** 18% maior, como antes, e agora com a juba mais alta e mais escura.
+- **Solitários formam alcateia:** os de ovo e de gerador (Cabana do Caçador) se juntam à alcateia mais próxima com vaga (até 6) ou formam uma.
+- **Domesticar sem virar almoço:** enquanto um come da sua mão, a alcateia inteira para e observa. Bater em qualquer um acaba com a trégua.
+- **Domesticado mais esperto:** defende o dono e a área de patrulha também de **Harkers selvagens**. Filhotes não entram em briga.
+- **Presa do Alfa:** só o alfa derruba (1). Com uma linha vira o **Apito do Alfa**, que chama todos os seus Harkers a até 48 blocos para seguir
+  você. Mirando em alguém (até 40 blocos), manda todos atacarem. Não gasta.
+- **Olhos:** brilham no escuro só nos selvagens. Ao domesticar, o brilho apaga.
+- **A cabeça e a garupa também levam dano.** Com alguém montado elas não atrapalham a mira de quem monta.
+- **Vida própria:** respira, pisca, mexe as orelhas, fareja, come o que caça e se encolhe quando apanha. A cauda abana perto do dono e abaixa
+  quando ele está ferido. Ao morrer, tomba de lado com a animação dele.
+- **Drops:** osso no lugar da linha; couro e carne podre continuam.
+- **Fire Lurker:** não para mais para cuspir fogo pendurado na beirada de um muro, o que o fazia despencar.
+- **Textos** do Guia de Campo e do Banco de Dados atualizados; ícone do ovo novo.
+- **Sons próprios.** São sons do Minecraft (assets da Mojang) em outro tom: lobo, raposa, urso-polar, zoglin, ravager, golpe de espada e, no apito,
+  chifre de cabra.
+
+O modelo, a textura e as animações são gerados por `Recursos/harker/construir_modelo.py`, e os ícones por `gerar_itens.py`. O modelo, a textura e
+o ícone antigos continuam na raiz de `Recursos`.
 
 ## Fire Lurker refeito — versão 0.80.0
 
@@ -6466,7 +6499,7 @@ antecipação, golpe e recuperação. Todas têm ovo gerador próprio e ficam na
 | Repolhiso | Pacífico | 4 | — | 0,4 | Planícies e florestas (grupos de 2 a 4) | Repolho |
 | Abacaxitos | Neutro | 10 | 4 | 0,3 | Planícies e savanas (2 a 3) | Abacaxi (1–2) |
 | Chupacabra (refeito na 0.70.0) | Hostil | 40 | 7 | 0,4 (sobe 1 bloco) | Cavernas em qualquer lugar; planícies e florestas à noite | Carne podre, ossos e Presa de Chupacabra |
-| Harker | Hostil (domesticável) | 50 | 9 | 0,37 (sobe 1 bloco) | Taigas e planícies à noite, em alcateias de 4 a 6 | Linha, couro e carne podre |
+| Harker (refeito na 0.81.0) | Hostil (domesticável) | 50 | 7 | 0,37 (sobe 1 bloco) | Taigas e planícies à noite, em alcateias de 4 a 6 | Osso, couro e carne podre; Presa do Alfa (só o alfa) |
 | Grim Lurker | Hostil | 100 | 14 | 0,45 (sobe 1 bloco) | Planícies e pradarias à noite | Linha, couro e carne podre |
 
 - **Repolhiso:** saltita, inclina a cabeça e abana as folhinhas; foge quando atacado. Qualquer
@@ -6479,7 +6512,7 @@ antecipação, golpe e recuperação. Todas têm ovo gerador próprio e ficam na
 - **Presa de Chupacabra → Adaga de Chupacabra** (receita: presa sobre graveto): **5 de dano**,
   **velocidade de ataque 2**, **100 de durabilidade**, conserta com presas e também **rouba 50% do
   dano** causado. Conta como espada (tag `minecraft:swords`).
-- **Harker:** lobo enorme que caça em **alcateias de 4 a 6** (o alfa surge e traz o resto). O **alfa**
+- **Harker** (detalhes na 0.81.0)**:** lobo enorme que caça em **alcateias de 4 a 6** (o alfa surge e traz o resto). O **alfa**
   é desenhado ~18% maior e os outros o seguem e caçam o que ele caçar. Quando o alfa morre (ou, de vez
   em quando, quando um membro saudável o desafia), os dois mais fortes **duelam** pelo título: a briga
   nunca é até a morte (o perdedor se rende com ~35% da vida), e o resto **senta em roda e assiste**,

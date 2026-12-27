@@ -166,7 +166,7 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.REPOLHISO.get(), net.megonha.ucdm.client.MonsterRenderers.Repolhiso::new);
         event.registerEntityRenderer(UCDM.ABACAXITOS.get(), net.megonha.ucdm.client.MonsterRenderers.Abacaxitos::new);
         event.registerEntityRenderer(UCDM.CHUPACABRA.get(), net.megonha.ucdm.client.ChupacabraRenderer::new);
-        event.registerEntityRenderer(UCDM.HARKER.get(), net.megonha.ucdm.client.MonsterRenderers.Harker::new);
+        event.registerEntityRenderer(UCDM.HARKER.get(), net.megonha.ucdm.client.HarkerRenderer::new);
         event.registerEntityRenderer(UCDM.GRIM_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.GrimLurker::new);
         event.registerEntityRenderer(UCDM.POISON_SPIT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(UCDM.BOGARAS.get(), net.megonha.ucdm.client.BogarasRenderer::new);
@@ -273,7 +273,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.MAGMA_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::magma);
         event.registerLayerDefinition(net.megonha.ucdm.client.RepolhisoModel.LAYER_LOCATION, net.megonha.ucdm.client.RepolhisoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AbacaxitosModel.LAYER_LOCATION, net.megonha.ucdm.client.AbacaxitosModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.HarkerModel.LAYER_LOCATION, net.megonha.ucdm.client.HarkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GrimLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GrimLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.KokoSekoModel.LAYER_LOCATION, net.megonha.ucdm.client.KokoSekoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.JumpyLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.JumpyLurkerModel::createBodyLayer);

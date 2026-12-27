@@ -151,12 +151,13 @@ public class FireLurkerEntity extends ElementalLurkerEntity {
             Vec3 to = target.position().subtract(position()), at = local(target.getBoundingBox().getCenter());
             double far = to.horizontalDistance() - target.getBbWidth() / 2;
             boolean sees = getSensing().hasLineOfSight(target), free = action() == NONE;
-            if (free && fireCooldown == 0 && sees && wall == 0 && far > 1.6 && distanceTo(target) <= BREATH_RANGE && random.nextInt(4) == 0 && off(to) < 45) { act(BREATH + random.nextInt(3)); return; }
+            boolean firm = onGround() || isInLava() || isInWater();   // stopping to strike as it hangs from the edge of a wall, it would fall all the way down
+            if (free && firm && fireCooldown == 0 && sees && wall == 0 && far > 1.6 && distanceTo(target) <= BREATH_RANGE && random.nextInt(4) == 0 && off(to) < 45) { act(BREATH + random.nextInt(3)); return; }
             if (far > (free ? 1.4 : 2.2)) {
                 if (CloseIn.straight(FireLurkerEntity.this, target)) { getNavigation().stop(); getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), free ? 1 : 0.6); }
                 else if (getNavigation().isDone() || tickCount % 10 == 0) getNavigation().moveTo(target, 1);
             } else { halt(); if (wall == 0) face(to, 14); }
-            if (!free || strikeCooldown > 0 || !sees) return;
+            if (!free || !firm || strikeCooldown > 0 || !sees) return;
             double ahead = at.z - target.getBbWidth() / 2, aside = Math.abs(at.x) - target.getBbWidth() / 2;
             if (ahead < 1.1 && at.z > -0.2 && at.y > -1 && at.y < 2.6 && aside < 1) act(CLAW);
             else if (ahead < BITE_FAR + 0.5 && at.z > 0.6 && at.y > -1 && at.y < BITE_HIGH + 1 && aside < 0.8) act(BITE + nextHead);

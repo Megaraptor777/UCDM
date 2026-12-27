@@ -774,6 +774,297 @@
       }
     ]
   },
+  "harker_idle": {
+    "subtitle": "subtitles.ucdm.harker_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/growl1",
+        "pitch": 0.62,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/wolf/growl2",
+        "pitch": 0.62,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/wolf/growl3",
+        "pitch": 0.62,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/wolf/bark1",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/wolf/panting",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "harker_growl": {
+    "subtitle": "subtitles.ucdm.harker_growl",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/growl1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/wolf/growl2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/wolf/growl3",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning1",
+        "pitch": 1.05,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning2",
+        "pitch": 1.05,
+        "volume": 0.7
+      }
+    ]
+  },
+  "harker_bark": {
+    "subtitle": "subtitles.ucdm.harker_bark",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/bark1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/wolf/bark2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/wolf/bark3",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "harker_howl": {
+    "subtitle": "subtitles.ucdm.harker_howl",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/howl1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/wolf/howl2",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "harker_whine": {
+    "subtitle": "subtitles.ucdm.harker_whine",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/whine",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "harker_pant": {
+    "subtitle": "subtitles.ucdm.harker_pant",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/panting",
+        "pitch": 0.72,
+        "volume": 0.9
+      }
+    ]
+  },
+  "harker_hurt": {
+    "subtitle": "subtitles.ucdm.harker_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/hurt1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/wolf/hurt2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/wolf/hurt3",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "harker_death": {
+    "subtitle": "subtitles.ucdm.harker_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/death",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/fox/death1",
+        "pitch": 0.55,
+        "volume": 0.8
+      }
+    ]
+  },
+  "harker_step": {
+    "subtitle": "subtitles.ucdm.harker_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/wolf/step1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/wolf/step2",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/wolf/step3",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/wolf/step4",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/wolf/step5",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "harker_bite": {
+    "subtitle": "subtitles.ucdm.harker_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 1.35,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 1.35,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 1.35,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/fox/bite1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/fox/bite2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/fox/bite3",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "harker_slash": {
+    "subtitle": "subtitles.ucdm.harker_slash",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.85,
+        "volume": 0.8
+      }
+    ]
+  },
+  "harker_pounce": {
+    "subtitle": "subtitles.ucdm.harker_pounce",
+    "sounds": [
+      {
+        "name": "minecraft:mob/zoglin/angry1",
+        "pitch": 1.1,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/zoglin/angry2",
+        "pitch": 1.1,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/wolf/bark2",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "harker_eat": {
+    "subtitle": "subtitles.ucdm.harker_eat",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/eat1",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:mob/fox/eat2",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:mob/fox/eat3",
+        "pitch": 0.65
+      }
+    ]
+  },
+  "harker_sniff": {
+    "subtitle": "subtitles.ucdm.harker_sniff",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/sniff1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/fox/sniff2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/fox/sniff3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/fox/sniff4",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "alpha_whistle_call": {
+    "subtitle": "subtitles.ucdm.alpha_whistle_call",
+    "sounds": [
+      {
+        "name": "minecraft:item/goat_horn/call0",
+        "pitch": 1.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/goat_horn/call2",
+        "pitch": 1.9,
+        "volume": 0.8
+      }
+    ]
+  },
   "fire_lurker_idle": {
     "subtitle": "subtitles.ucdm.fire_lurker_idle",
     "sounds": [

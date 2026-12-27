@@ -188,6 +188,21 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_FALL = electroniteSound("shogalla_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHOGALLA_SNORE = electroniteSound("shogalla_snore");
     /** The Fire Lurker: its two throats, its jaws, its claws, its fire and its fall (sounds.json). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_IDLE = electroniteSound("harker_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_GROWL = electroniteSound("harker_growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_BARK = electroniteSound("harker_bark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_HOWL = electroniteSound("harker_howl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_WHINE = electroniteSound("harker_whine");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_PANT = electroniteSound("harker_pant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_HURT = electroniteSound("harker_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_DEATH = electroniteSound("harker_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_STEP = electroniteSound("harker_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_BITE = electroniteSound("harker_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_SLASH = electroniteSound("harker_slash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_POUNCE = electroniteSound("harker_pounce");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_EAT = electroniteSound("harker_eat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HARKER_SNIFF = electroniteSound("harker_sniff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALPHA_WHISTLE_CALL = electroniteSound("alpha_whistle_call");
     public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_IDLE = electroniteSound("fire_lurker_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_HURT = electroniteSound("fire_lurker_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> FIRE_LURKER_DEATH = electroniteSound("fire_lurker_death");
@@ -660,7 +675,7 @@ public class UCDM {
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.ChupacabraEntity::new, MobCategory.MONSTER).sized(1.3F, 1.9F).eyeHeight(1.45F)
                     .clientTrackingRange(16).build("ucdm:chupacabra"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.HarkerEntity>> HARKER = ENTITIES.register("harker",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.HarkerEntity::new, MobCategory.MONSTER).sized(1.3F, 1.6F).eyeHeight(1.25F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.HarkerEntity::new, MobCategory.MONSTER).sized(1.3F, 1.65F).eyeHeight(1.33F)
                     .clientTrackingRange(16).build("ucdm:harker"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.GrimLurkerEntity>> GRIM_LURKER = ENTITIES.register("grim_lurker",
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.GrimLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 3.1F).eyeHeight(2.7F)
@@ -732,6 +747,10 @@ public class UCDM {
     public static final DeferredItem<Item> SPEEDON_PLUME = ITEMS.registerSimpleItem("speedon_plume", new Item.Properties());
     public static final DeferredItem<net.megonha.ucdm.item.StormBottleItem> STORM_BOTTLE = ITEMS.register("storm_bottle", () -> new net.megonha.ucdm.item.StormBottleItem(new Item.Properties()
             .stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** The fang of the alpha of a pack of Harkers, and the whistle that calls the tame ones. */
+    public static final DeferredItem<Item> ALPHA_FANG = ITEMS.registerSimpleItem("alpha_fang", new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    public static final DeferredItem<net.megonha.ucdm.item.AlphaWhistleItem> ALPHA_WHISTLE = ITEMS.register("alpha_whistle", () -> new net.megonha.ucdm.item.AlphaWhistleItem(new Item.Properties()
+            .stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     /** The leaves of a Snakarrot, and the broth they make with a carrot. */
     public static final DeferredItem<Item> SNAKARROT_GREENS = ITEMS.registerSimpleItem("snakarrot_greens", new Item.Properties());
     public static final DeferredItem<net.megonha.ucdm.item.GreensBrothItem> GREENS_BROTH = ITEMS.register("greens_broth", () -> new net.megonha.ucdm.item.GreensBrothItem(new Item.Properties()
