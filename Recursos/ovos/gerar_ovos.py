@@ -196,6 +196,23 @@ L.xlx..xlx.L
 ..pppppppp..
 ...qqqqqq...
 ............"""),
+    # verde de couro, os chifres negros abertos, os olhos vermelhos, a fileira de dentes e o abdômen preto embaixo
+    grim_lurker=("4a8f56 356e42 24502f 0f2a17", dict(h="16151b", H="34323d", e="ff3226", d="8c120c", v="6fbf3a", q="74824a", Q="59663a", m="6e2430", a="1c1b22", A="35333f"), """
+.....HH.....
+...h....h...
+..Hh....hH..
+.Hh......hH.
+.hh.k..k.hh.
+..eek..kee..
+..dek..ked..
+............
+...kq..qk...
+.wqwqwqwqwq.
+.wmwmwmwmww.
+.mwmwmwmwmm.
+..QqqvvqqQ..
+..aAaaaAaa..
+............"""),
     # a bola de gelo voadora, com a cara de traquinas
     mogger=("a6ecff 6fd0f4 3ea4d8 175a8c", dict(i="e8fcff", I="c4f4ff", b="0f3f68", e="ffffff", r="2a78b4", m="124a74"), """
 .....i.i....

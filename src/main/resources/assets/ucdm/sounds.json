@@ -572,6 +572,173 @@
       "ucdm:grim_lurker_ambient2"
     ]
   },
+  "grim_lurker_hurt": {
+    "subtitle": "subtitles.ucdm.grim_lurker_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/zoglin/hurt1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt2",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/zoglin/hurt3",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "grim_lurker_death": {
+    "subtitle": "subtitles.ucdm.grim_lurker_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/converted1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/hoglin/converted2",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "grim_lurker_open": {
+    "subtitle": "subtitles.ucdm.grim_lurker_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/warning1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning3",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "grim_lurker_bite": {
+    "subtitle": "subtitles.ucdm.grim_lurker_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.95
+      }
+    ]
+  },
+  "grim_lurker_claw": {
+    "subtitle": "subtitles.ucdm.grim_lurker_claw",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "grim_lurker_gorge": {
+    "subtitle": "subtitles.ucdm.grim_lurker_gorge",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "grim_lurker_spit": {
+    "subtitle": "subtitles.ucdm.grim_lurker_spit",
+    "sounds": [
+      {
+        "name": "minecraft:mob/llama/spit1",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/llama/spit2",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "grim_lurker_step": {
+    "subtitle": "subtitles.ucdm.grim_lurker_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/spider/step1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/spider/step2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/spider/step3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/spider/step4",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "grim_lurker_fall": {
+    "subtitle": "subtitles.ucdm.grim_lurker_fall",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/step1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step4",
+        "pitch": 0.5
+      }
+    ]
+  },
   "bogaras_growl": {
     "subtitle": "subtitles.ucdm.bogaras_growl",
     "sounds": [
@@ -2201,19 +2368,19 @@
     "subtitle": "subtitles.ucdm.megaloraptor_growl",
     "sounds": [
       {
-        "name": "minecraft:mob/polarbear/warning1",
-        "pitch": 1.35,
-        "volume": 0.8
+        "name": "minecraft:mob/ravager/idle3",
+        "pitch": 0.95,
+        "volume": 0.85
       },
       {
-        "name": "minecraft:mob/polarbear/warning2",
-        "pitch": 1.35,
-        "volume": 0.8
+        "name": "minecraft:mob/ravager/idle4",
+        "pitch": 0.95,
+        "volume": 0.85
       },
       {
-        "name": "minecraft:mob/polarbear/warning3",
-        "pitch": 1.4,
-        "volume": 0.8
+        "name": "minecraft:mob/ravager/idle8",
+        "pitch": 0.95,
+        "volume": 0.85
       }
     ]
   },
@@ -2221,18 +2388,18 @@
     "subtitle": "subtitles.ucdm.megaloraptor_call",
     "sounds": [
       {
-        "name": "minecraft:mob/fox/screech1",
-        "pitch": 0.72,
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 1.12,
         "attenuation_distance": 48
       },
       {
-        "name": "minecraft:mob/fox/screech3",
-        "pitch": 0.72,
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 1.12,
         "attenuation_distance": 48
       },
       {
-        "name": "minecraft:mob/fox/screech4",
-        "pitch": 0.76,
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 1.12,
         "attenuation_distance": 48
       }
     ]
@@ -2242,15 +2409,15 @@
     "sounds": [
       {
         "name": "minecraft:mob/ravager/bite1",
-        "pitch": 1.35
+        "pitch": 1.1
       },
       {
         "name": "minecraft:mob/ravager/bite2",
-        "pitch": 1.35
+        "pitch": 1.1
       },
       {
         "name": "minecraft:mob/ravager/bite3",
-        "pitch": 1.4
+        "pitch": 1.1
       }
     ]
   },
@@ -2259,17 +2426,17 @@
     "sounds": [
       {
         "name": "minecraft:mob/phantom/swoop1",
-        "pitch": 1.7,
+        "pitch": 1.1,
         "volume": 0.8
       },
       {
         "name": "minecraft:mob/phantom/swoop2",
-        "pitch": 1.7,
+        "pitch": 1.1,
         "volume": 0.8
       },
       {
         "name": "minecraft:mob/phantom/swoop4",
-        "pitch": 1.7,
+        "pitch": 1.1,
         "volume": 0.8
       }
     ]
@@ -2279,12 +2446,12 @@
     "sounds": [
       {
         "name": "minecraft:mob/breeze/inhale1",
-        "pitch": 1.2,
+        "pitch": 0.85,
         "attenuation_distance": 32
       },
       {
         "name": "minecraft:mob/breeze/inhale2",
-        "pitch": 1.2,
+        "pitch": 0.85,
         "attenuation_distance": 32
       }
     ]
@@ -2343,20 +2510,20 @@
     "subtitle": "subtitles.ucdm.megaloraptor_hurt",
     "sounds": [
       {
-        "name": "minecraft:mob/fox/hurt1",
-        "pitch": 0.7
+        "name": "minecraft:mob/ravager/hurt1",
+        "pitch": 0.92
       },
       {
-        "name": "minecraft:mob/fox/hurt2",
-        "pitch": 0.7
+        "name": "minecraft:mob/ravager/hurt2",
+        "pitch": 0.92
       },
       {
-        "name": "minecraft:mob/fox/hurt3",
-        "pitch": 0.72
+        "name": "minecraft:mob/ravager/hurt3",
+        "pitch": 0.92
       },
       {
-        "name": "minecraft:mob/fox/hurt4",
-        "pitch": 0.7
+        "name": "minecraft:mob/ravager/hurt4",
+        "pitch": 0.92
       }
     ]
   },
@@ -2364,12 +2531,16 @@
     "subtitle": "subtitles.ucdm.megaloraptor_death",
     "sounds": [
       {
-        "name": "minecraft:mob/hoglin/death1",
-        "pitch": 1.3
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 0.85
       },
       {
-        "name": "minecraft:mob/hoglin/death3",
-        "pitch": 1.3
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:mob/ravager/death3",
+        "pitch": 0.85
       }
     ]
   },
@@ -2378,32 +2549,32 @@
     "sounds": [
       {
         "name": "minecraft:mob/hoglin/step1",
-        "pitch": 1.45,
+        "pitch": 1.15,
         "volume": 0.7
       },
       {
         "name": "minecraft:mob/hoglin/step2",
-        "pitch": 1.45,
+        "pitch": 1.15,
         "volume": 0.7
       },
       {
         "name": "minecraft:mob/hoglin/step3",
-        "pitch": 1.45,
+        "pitch": 1.15,
         "volume": 0.7
       },
       {
         "name": "minecraft:mob/hoglin/step4",
-        "pitch": 1.45,
+        "pitch": 1.15,
         "volume": 0.7
       },
       {
         "name": "minecraft:mob/hoglin/step5",
-        "pitch": 1.45,
+        "pitch": 1.15,
         "volume": 0.7
       },
       {
         "name": "minecraft:mob/hoglin/step6",
-        "pitch": 1.45,
+        "pitch": 1.15,
         "volume": 0.7
       }
     ]
@@ -2413,12 +2584,12 @@
     "sounds": [
       {
         "name": "minecraft:mob/ravager/roar1",
-        "pitch": 1.12,
+        "pitch": 0.88,
         "attenuation_distance": 64
       },
       {
         "name": "minecraft:mob/ravager/roar3",
-        "pitch": 1.15,
+        "pitch": 0.88,
         "attenuation_distance": 64
       }
     ]

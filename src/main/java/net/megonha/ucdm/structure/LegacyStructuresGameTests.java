@@ -64,6 +64,8 @@ public class LegacyStructuresGameTests {
                 "The nest has two Grim Lurker and two Jumpy Lurker spawners, got " + lurkers);
         helper.assertTrue(blocks(nest, Blocks.CHEST).size() == 6 && blocks(nest, Blocks.CHEST).stream().allMatch(c -> c.nbt().getString("LootTable").equals("ucdm:chests/lurker_nest")),
                 "and six chests with its loot");
+        var eggs = blocks(nest, MonsterEgg.EGGS.get("grim_lurker").get());
+        helper.assertTrue(eggs.size() == 4 && eggs.stream().allMatch(egg -> egg.state().getValue(MonsterEgg.HATCH) == 0), "and four whole Grim Lurker eggs");
         // The Legacy den was 20x9x25 and the Legacy burrow 28x10x35.
         helper.assertTrue(den.getSize().getX() * den.getSize().getZ() >= 4 * 20 * 25, "The den covers at least 4 times the ground of the old one");
         helper.assertTrue(nest.getSize().getX() * nest.getSize().getZ() >= 2.5 * 28 * 35, "and the nest at least 2.5 times");

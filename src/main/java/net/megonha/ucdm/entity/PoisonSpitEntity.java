@@ -18,7 +18,7 @@ import org.joml.Vector3f;
 
 /** A glob of the Grim Lurker's venom: arcs slightly, hurts and poisons whatever it splashes. Drawn only with particles. */
 public class PoisonSpitEntity extends ThrowableProjectile {
-    private static final DustParticleOptions VENOM = new DustParticleOptions(new Vector3f(0.35F, 0.85F, 0.2F), 1.3F);
+    static final DustParticleOptions VENOM = new DustParticleOptions(new Vector3f(0.35F, 0.85F, 0.2F), 1.3F);
     static final float DAMAGE = 6;
     /** The Giga Lurker spits far bigger globs: more damage and a stronger poison. */
     private float damage = DAMAGE;

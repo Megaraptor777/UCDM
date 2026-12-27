@@ -153,6 +153,15 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> NEXUS_DRAKE_HURT = electroniteSound("nexus_drake_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_AMBIENT = electroniteSound("scathrax_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_AMBIENT = electroniteSound("grim_lurker_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_HURT = electroniteSound("grim_lurker_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_DEATH = electroniteSound("grim_lurker_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_OPEN = electroniteSound("grim_lurker_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_BITE = electroniteSound("grim_lurker_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_CLAW = electroniteSound("grim_lurker_claw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_GORGE = electroniteSound("grim_lurker_gorge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_SPIT = electroniteSound("grim_lurker_spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_STEP = electroniteSound("grim_lurker_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_FALL = electroniteSound("grim_lurker_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_GROWL = electroniteSound("bogaras_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_ROAR = electroniteSound("bogaras_roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> MEGALORAPTOR_GROWL = electroniteSound("megaloraptor_growl");
@@ -725,7 +734,7 @@ public class UCDM {
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.HarkerEntity::new, MobCategory.MONSTER).sized(1.3F, 1.65F).eyeHeight(1.33F)
                     .clientTrackingRange(16).build("ucdm:harker"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.GrimLurkerEntity>> GRIM_LURKER = ENTITIES.register("grim_lurker",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.GrimLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 3.1F).eyeHeight(2.7F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.GrimLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 2.6F).eyeHeight(2.5F)
                     .clientTrackingRange(16).build("ucdm:grim_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.PoisonSpitEntity>> POISON_SPIT = ENTITIES.register("poison_spit",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.PoisonSpitEntity>of(net.megonha.ucdm.entity.PoisonSpitEntity::new, MobCategory.MISC).sized(0.4F, 0.4F)
@@ -867,6 +876,7 @@ public class UCDM {
         FEATURES.register(bus);
         PARTICLES.register(bus);
         net.megonha.ucdm.item.FlippersItem.init();
+        net.megonha.ucdm.item.LurkerBootsItem.init();
         ARMOR_MATERIALS.register(bus);
         net.megonha.ucdm.tech.TechContent.register(bus);
         net.megonha.ucdm.material.Materials.register(bus);

@@ -153,8 +153,9 @@ public class FireLurkerEntity extends ElementalLurkerEntity {
             boolean sees = getSensing().hasLineOfSight(target), free = action() == NONE;
             boolean firm = onGround() || isInLava() || isInWater();   // stopping to strike as it hangs from the edge of a wall, it would fall all the way down
             if (free && firm && fireCooldown == 0 && sees && wall == 0 && far > 1.6 && distanceTo(target) <= BREATH_RANGE && random.nextInt(4) == 0 && off(to) < 45) { act(BREATH + random.nextInt(3)); return; }
-            if (far > (free ? 1.4 : 2.2)) {
-                if (CloseIn.straight(FireLurkerEntity.this, target)) { getNavigation().stop(); getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), free ? 1 : 0.6); }
+            boolean overhead = to.y > 4.6 && to.horizontalDistance() < 6;   // on top of what it is at the foot of: up it goes
+            if (far > (free ? 1.4 : 2.2) || overhead) {
+                if (overhead || CloseIn.straight(FireLurkerEntity.this, target)) { getNavigation().stop(); getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), free ? 1 : 0.6); }
                 else if (getNavigation().isDone() || tickCount % 10 == 0) getNavigation().moveTo(target, 1);
             } else { halt(); if (wall == 0) face(to, 14); }
             if (!free || !firm || strikeCooldown > 0 || !sees) return;

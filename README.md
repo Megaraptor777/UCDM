@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.86.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.87.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.86.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.86.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.87.0**) e uma atualização
+Versão atual: **0.87.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.87.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.88.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,34 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Grim Lurker refeito — versão 0.87.0
+
+O Grim Lurker foi refeito do zero no Blockbench a partir das imagens de referência: 132 cubos, 50 ossos e 17 animações
+novas. Tudo está em `Recursos/grim_lurker`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o
+`grim_lurker.bbmodel`. O modelo e a textura originais continuam em `Recursos`.
+
+Tem 4,0 blocos até a ponta dos chifres e 6,1 de comprimento. Vida, dano, velocidade e armadura são os de antes.
+
+- **Espreita:** a mais de 9 blocos e sem ser visto, vem abaixado, devagar e em silêncio. Dispara quando a presa olha para
+  ele por um instante, quando é ferido ou quando chega a 5,5 blocos.
+- **Mordida:** recua a cabeça e dá o bote para perto, para longe ou para cima. Os 14 de dano e o Veneno II (7 s) saem
+  quando a boca fecha, em quem estiver entre os dentes.
+- **Garras:** em quem está debaixo do peito, rasga com uma mão e depois com a outra: 7 de dano cada, sem veneno.
+- **Cuspe:** entre 5 e 20 blocos, a garganta incha, brilha e pinga por 0,8 s, e o jato sai de dentro da boca. 6 de dano e
+  Veneno II por 8 s; recarga de 4 a 6 s.
+- **Escalada:** sobe de barriga na parede, com as patas nos blocos, e cospe pendurado nela. Vai atrás de quem estiver na
+  beirada de um muro (o Fire Lurker parava embaixo no mesmo caso, e foi corrigido junto).
+- **Corpo inteiro leva dano:** cabeça, pescoço, peito e abdômen.
+- Olhos que brilham sempre, abdômen que pulsa, reação a dano, pouso de queda e uma morte em que encolhe as patas como uma aranha.
+- **Voz própria** para dor, morte, bote, mordida, garras, cuspe e passos. O rosnado é o mesmo. Os sons novos são do
+  Minecraft (assets da Mojang) em tom mais grave: zoglin, hoglin, urso-polar, devastador, slime, lhama e aranha.
+- **Ovo de Grim Lurker:** quatro em cada Ninho de Lurkers novo, entre os geradores. O filhote tem proporções de bebê.
+- **Botas de Lurker:** 4 Couros de Lurker na forma de botas; protegem como as de ferro (2). Andar contra uma parede sobe
+  por ela, na velocidade de uma escada; agachar segura na parede. Modelo e textura em `gerar_itens.py`.
+
+**Também nesta versão:** o Megaloraptor e o Ultravenator trocaram os guinchos de raposa por rosnados de devastador e de
+Ender Dragon, e as garras, a carga do dash e o rugido ficaram mais graves (assets da Mojang em outro tom).
+
 ## Megaloraptor refeito e Ultravenator — versão 0.86.0
 
 O Megaloraptor foi refeito do zero no Blockbench a partir das imagens de referência, e ganhou uma variante vermelha: o
@@ -3611,7 +3639,7 @@ leva alguns segundos em segundo plano, sem travar o jogo. O
 | Estrutura | Onde | Tamanho | Dentro | Baús |
 |---|---|---|---|---|
 | **Toca de Chupacabra** (`ucdm:chupacabra_den`) | Florestas e planícies (uma a cada ~48 chunks) | 43×22×58 (a antiga era 20×9×25: 5× a área e 12× o volume) | Câmara em cúpula meio enterrada, com pilares, entulho, ossadas e teias; 4 geradores de Chupacabra pendurados em correntes | 4 baús: presas de Chupacabra, ossos, carne podre, pedregulho e um sorteio entre crânio de esqueleto, ferro ou a Adaga de Chupacabra |
-| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (piso entre y −40 e 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | 47×19×59 sem contar os túneis (o antigo era 28×10×35: 2,8× a área e 5× o volume) | Caverna oval cheia de teias, com montes de pedra musgosa; 2 geradores de Grim Lurker e 2 de Jumpy Lurker | 6 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
+| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (piso entre y −40 e 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | 47×19×59 sem contar os túneis (o antigo era 28×10×35: 2,8× a área e 5× o volume) | Caverna oval cheia de teias, com montes de pedra musgosa; 2 geradores de Grim Lurker e 2 de Jumpy Lurker; 4 ovos de Grim Lurker (0.87.0) | 6 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
 
 - **Toca esquecida:** o piso fica 9 blocos abaixo do gramado. Do lado de fora só
   aparecem o alto da cúpula, coberto de terra, grama e samambaias, e a boca de um
@@ -6609,6 +6637,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 |---|---|
 | Escama de Bogaras (antes Barbatana Elétrica) | Ingrediente de poções (abaixo) |
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
+| Couro de Lurker (0.87.0) | Faz as Botas de Lurker |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
 | Bife de Shogalla (0.79.0) | Cai do Shogalla (3 a 6), já assado; 12 de fome e Resistência ao Fogo por 1 minuto |
@@ -6751,7 +6780,7 @@ antecipação, golpe e recuperação. Todas têm ovo gerador próprio e ficam na
   - **Espadas:** clique com **qualquer espada** para ele carregá-la **de lado na boca** (a anterior
     volta para você); o dano da espada soma à mordida e o ataque vira um corte lateral com a cabeça.
     **Tesoura** devolve a espada. A espada cai inteira se ele morrer.
-- **Grim Lurker:** criatura de quatro pernas de aranha e braços de louva-a-deus. **Escala paredes**,
+- **Grim Lurker** (refeito na 0.87.0; veja a seção dele para o modelo e o combate atuais): criatura de quatro pernas de aranha e braços de louva-a-deus. **Escala paredes**,
   **cospe veneno** (5 a 20 blocos, recarga de 4–6 s: 6 de dano + Veneno II por 8 s), **envenena a cada
   mordida** e é **imune a veneno**.
 

@@ -40,6 +40,17 @@ def magma(v, y, L, H):
         x = x0 + passo[(y + 3 * int(v // L)) % 8]
         if v % L == x and y > (1 if x0 == 2 else 4): return "ffd84a" if y % 7 == 3 else "ff8a1e" if y % 7 in (2, 4) else "d8380e"
 def magma_topo(x, z, L): return "ffd84a" if abs(x - z) < 1 and 3 < x < L - 4 else "d8380e" if abs(x - z) < 1 or x + z == L - 1 else None
+def teia(v, y, L, H):
+    # escamas de couro; de cada quina desce uma pata negra dobrada, com a garra na ponta, e entre elas brilha o veneno
+    x = v % L; m = min(x, L - 1 - x)
+    if (m, y) in ((0, 3), (0, 4), (1, 2), (2, 2), (3, 3), (3, 4), (3, 5), (2, 6), (2, 7), (0, 9), (0, 10), (1, 8), (2, 8), (3, 9), (3, 10), (3, 11)): return "1a1920"
+    if (m, y) in ((2, 8), (2, 12), (1, 3)): return "3b3944"
+    if x in (L // 2 - 1, L // 2) and y in (6, 7): return "e0ff8a" if (x == L // 2 - 1) == (y == 6) else "8fdc3c"
+    if (m, y) in ((L // 2 - 1, 5), (L // 2 - 1, 8), (L // 2 - 2, 6), (L // 2 - 2, 7)): return "4c8c2a"
+    if (x + 2 * (y // 2 % 2)) % 4 == 0 and y % 2: return "2c5c38"
+def teia_topo(x, z, L):
+    d = int(max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)))
+    return "8fdc3c" if d < 1 else "4c8c2a" if d == 1 and abs(x - z) != 0 and x + z != L - 1 else "1a1920" if d > 1 and (x == z or x + z == L - 1) else None
 def zigue(v, y, L, H):
     p = (v % 4 if v % 4 < 3 else 1); f = (y + p) % 5
     if f == 0: return "ffd9e8"
@@ -51,6 +62,7 @@ OVOS = dict(
     ultravenator=(10, 14, "c92f2c b22323 981a1b 5a0f11", listras("ffb41e", "ffee8a"), topo_de("ffb41e", "ffee8a")),
     boongalong=(8, 11, "ff3a7e ff1463 e0004e a00038", zigue, zigue_topo),
     ice_lurker=(12, 16, "9fe4ea 7ed0da 5fb8c6 3c8a9c", geada, geada_topo),
+    grim_lurker=(12, 16, "4f8a5a 3a6e47 295234 13301c", teia, teia_topo),
     fire_lurker=(12, 16, "4a3a38 382a29 291d1d 160e0e", magma, magma_topo),
     sauronyx=(14, 19, "4f8d53 3f7a43 32663a 1f4426", neon, neon_topo),
     giga_lurker=(16, 22, "35684a 27553a 1c422c 0f281a", faixas, faixas_topo))

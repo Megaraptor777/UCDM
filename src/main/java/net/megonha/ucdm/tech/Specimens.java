@@ -75,7 +75,7 @@ public final class Specimens {
                     "electronite", "lushfiend", "sukito"),
             creature("arkarnis", net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_EGG, List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS_HIDE),
                     "arvoris", "grim_lurker", "scathrax"),
-            creature("grim_lurker", UCDM.GRIM_LURKER, "hostile", 5, UCDM.GRIM_LURKER_EGG, List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH),
+            creature("grim_lurker", UCDM.GRIM_LURKER, "hostile", 5, UCDM.GRIM_LURKER_EGG, List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH, net.megonha.ucdm.entity.MonsterUpdate3.LURKER_HIDE),
                     "jumpy_lurker", "harker", "dryoskel"),
             creature("mogger", net.megonha.ucdm.entity.MonsterUpdate7.MOGGER, "hostile", 2, net.megonha.ucdm.entity.MonsterUpdate7.MOGGER_EGG, List.of(() -> Items.ICE, () -> Items.SNOWBALL, net.megonha.ucdm.entity.MonsterUpdate7.ICE_DUST),
                     "ice_lurker", "vankyu"),

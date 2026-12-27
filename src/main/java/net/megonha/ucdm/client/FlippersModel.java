@@ -42,27 +42,31 @@ public final class FlippersModel {
     private static final float SPLAY = 0.2F;
     private FlippersModel() { }
 
-    public static LayerDefinition create() {
+    public static LayerDefinition create() { return boots(BOXES, BLADE, SPLAY); }
+    /** A pair of boots out of the boxes of the left one; from box {@code blade} on they are turned {@code splay} outwards, as a part of their own. */
+    static LayerDefinition boots(float[][] boxes, int blade, float splay) {
         MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0);
         for (int side : new int[]{1, -1}) {   // left, right
-            CubeListBuilder boot = CubeListBuilder.create().mirror(side < 0), blade = CubeListBuilder.create().mirror(side < 0);
-            for (int i = 0; i < BOXES.length; i++) {
-                float[] b = BOXES[i];
-                (i < BLADE ? boot : blade).texOffs((int) b[0], (int) b[1]).addBox(side > 0 ? b[2] : -b[2] - b[5], b[3], b[4], b[5], b[6], b[7]);
+            CubeListBuilder boot = CubeListBuilder.create().mirror(side < 0), tip = CubeListBuilder.create().mirror(side < 0);
+            for (int i = 0; i < boxes.length; i++) {
+                float[] b = boxes[i];
+                (i < blade ? boot : tip).texOffs((int) b[0], (int) b[1]).addBox(side > 0 ? b[2] : -b[2] - b[5], b[3], b[4], b[5], b[6], b[7]);
             }
             mesh.getRoot().addOrReplaceChild(side > 0 ? "left_leg" : "right_leg", boot, PartPose.offset(1.9F * side, 12, 0))
-                    .addOrReplaceChild("blade", blade, PartPose.rotation(0, -SPLAY * side, 0));
+                    .addOrReplaceChild("blade", tip, PartPose.rotation(0, -splay * side, 0));
         }
         return LayerDefinition.create(mesh, 64, 64);
     }
-    public static void registerItem(RegisterClientExtensionsEvent event) {
+    public static void registerItem(RegisterClientExtensionsEvent event) { wear(event, LAYER, FlippersItem.FLIPPERS.get()); }
+    /** Whoever wears those boots is drawn with that model. */
+    static void wear(RegisterClientExtensionsEvent event, ModelLayerLocation layer, net.minecraft.world.item.Item boots) {
         event.registerItem(new IClientItemExtensions() {
             private HumanoidModel<LivingEntity> model;
             @Override public HumanoidModel<?> getHumanoidArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 if (slot != EquipmentSlot.FEET) return original;
-                if (model == null) model = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(LAYER));
+                if (model == null) model = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(layer));
                 return model;
             }
-        }, FlippersItem.FLIPPERS.get());
+        }, boots);
     }
 }

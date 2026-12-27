@@ -472,7 +472,7 @@ public class MegaloraptorEntity extends Monster {
     public static boolean canSpawn(EntityType<? extends MegaloraptorEntity> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && (MobSpawnType.isSpawner(reason) || level.canSeeSky(pos));
     }
-    float pitch() { return isBabyish() ? 1.7F : 1; }
+    float pitch() { return isBabyish() ? 1.4F : 1; }
     /** Just out of the egg: see {@link Hatchling}. */
     boolean isBabyish() { return getScale() < 0.6F; }
     @Nullable @Override protected SoundEvent getAmbientSound() { return action() == NONE ? UCDM.MEGALORAPTOR_GROWL.get() : null; }

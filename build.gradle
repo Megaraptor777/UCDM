@@ -379,7 +379,7 @@ tasks.named('processResources').configure {
     from('Recursos') {
         include '*_spawn_egg.png'
         exclude 'harker_spawn_egg.png', 'xalthurion_spawn_egg.png'   // see Recursos/harker and Recursos/xalthurion
-        exclude 'bogaras_spawn_egg.png', 'chupacabra_spawn_egg.png', 'gaia_spawn_egg.png', 'kakareko_spawn_egg.png', 'lushfiend_spawn_egg.png', 'made_in_sauron_spawn_egg.png', 'megahorn_spawn_egg.png', 'monochromatic_spawn_egg.png', 'penasyd_spawn_egg.png', 'saurophaganax_spawn_egg.png', 'sukito_spawn_egg.png', 'zasworder_spawn_egg.png'   // see Recursos/ovos
+        exclude 'bogaras_spawn_egg.png', 'chupacabra_spawn_egg.png', 'gaia_spawn_egg.png', 'grim_lurker_spawn_egg.png', 'kakareko_spawn_egg.png', 'lushfiend_spawn_egg.png', 'made_in_sauron_spawn_egg.png', 'megahorn_spawn_egg.png', 'monochromatic_spawn_egg.png', 'penasyd_spawn_egg.png', 'saurophaganax_spawn_egg.png', 'sukito_spawn_egg.png', 'zasworder_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -393,7 +393,7 @@ tasks.named('processResources').configure {
     }
     // Monster Update: creature skins and their items.
     from('Recursos') {
-        include 'repolhiso.png', 'abacaxitos.png', 'grim_lurker.png'   // the Harker has a skin of its own now: see Recursos/harker
+        include 'repolhiso.png', 'abacaxitos.png'   // the Harker and the Grim Lurker have skins of their own now: see Recursos/harker and Recursos/grim_lurker
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {
@@ -570,6 +570,10 @@ tasks.named('processResources').configure {
     // Fire Lurker: its skin and what glows on it (Recursos/fire_lurker/construir_modelo.py) and its egg (gerar_itens.py)
     from('Recursos/fire_lurker') { include 'fire_lurker.png', 'fire_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/fire_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Grim Lurker: its skin and what glows on it (Recursos/grim_lurker/construir_modelo.py), and the boots made of its hide (gerar_itens.py)
+    from('Recursos/grim_lurker') { include 'grim_lurker.png', 'grim_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/grim_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/grim_lurker/itens') { include 'lurker_boots.png'; into 'assets/ucdm/textures/models/armor'; rename { 'lurker_boots_layer_1.png' } }
     // Turcrab: its skin (Recursos/turcrab/construir_modelo.py), its carapace, its egg, its meat and what is cooked with them (gerar_itens.py)
     from('Recursos/turcrab') { include 'turcrab.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/turcrab/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

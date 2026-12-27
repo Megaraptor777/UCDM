@@ -2,7 +2,6 @@ package net.megonha.ucdm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.megonha.ucdm.entity.AbacaxitosEntity;
-import net.megonha.ucdm.entity.GrimLurkerEntity;
 import net.megonha.ucdm.entity.RepolhisoEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -52,11 +51,5 @@ public final class MonsterRenderers {
         public Pancake(EntityRendererProvider.Context context) { super(context, new PancakeModel(context.bakeLayer(PancakeModel.LAYER_LOCATION)), 1.3F); }
         @Override protected void scale(net.megonha.ucdm.entity.PancakeEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
         @Override public ResourceLocation getTextureLocation(net.megonha.ucdm.entity.PancakeEntity entity) { return TEXTURE; }
-    }
-
-    public static class GrimLurker extends MobRenderer<GrimLurkerEntity, GrimLurkerModel> {
-        private static final ResourceLocation TEXTURE = texture("grim_lurker");
-        public GrimLurker(EntityRendererProvider.Context context) { super(context, new GrimLurkerModel(context.bakeLayer(GrimLurkerModel.LAYER_LOCATION)), 1.6F); }
-        @Override public ResourceLocation getTextureLocation(GrimLurkerEntity entity) { return TEXTURE; }
     }
 }

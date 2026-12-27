@@ -112,7 +112,7 @@ public class FireLurkerGameTests {
     public static void itClimbsWithItsBellyAgainstTheWall(GameTestHelper helper) {
         floor(helper);
         for (int x = 20; x < 41; x++) for (int z = 24; z < 40; z++) for (int y = 2; y < 14; y++) helper.setBlock(new BlockPos(x, y, z), Blocks.OBSIDIAN);
-        FireLurkerEntity beast = beast(helper, 30.5, 2, 18.5, true); Mob prey = victim(helper, EntityType.VILLAGER, 30.5, 14, 27.5); float[] most = {0}; double[] head = {0};
+        FireLurkerEntity beast = beast(helper, 30.5, 2, 18.5, true); Mob prey = victim(helper, EntityType.VILLAGER, 30.5, 14, 24.6); float[] most = {0}; double[] head = {0};
         helper.onEachTick(() -> {
             if (beast.getTarget() != prey) beast.setTarget(prey); prey.setHealth(1000);
             if (beast.wall(1) > most[0]) most[0] = beast.wall(1);

@@ -80,7 +80,7 @@ public final class UCDMTabs {
         add(out, "cold_magma", "rusted_metal_block", "black_fire_rune_purple", "black_fire_rune_white", "cryo_glass", "kakareko_plush", "gingerbread_block", "icing_block", "candy_cane_block");
         add(out, "frozen_web", "ember_web", "green_crystal_block", "green_crystal_cluster", "green_crystal_shard", "fossil_armor", "grape_vine", "strawberry_block", "electric_coil");
         add(out, "venom_bucket", "neon_bucket", "molten_glass_bucket", "pepper_sauce_bucket", "wine_bucket");
-        add(out, "boongalong_egg", "megaloraptor_egg", "ultravenator_egg", "sauronyx_egg", "giga_lurker_egg", "ice_lurker_egg", "fire_lurker_egg");
+        add(out, "boongalong_egg", "megaloraptor_egg", "ultravenator_egg", "sauronyx_egg", "giga_lurker_egg", "grim_lurker_egg", "ice_lurker_egg", "fire_lurker_egg");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS_TAB = tab("items", "blocks", "meganium", (parameters, out) -> {
@@ -106,7 +106,7 @@ public final class UCDMTabs {
         // under its metal's column; then Made In Sauron's armour and the Extinction Blade.
         for (String piece : List.of("sword", "helmet", "chestplate", "leggings", "boots")) add(out, metals("%s_" + piece));
         add(out, "chupacabra_dagger", "arkarnis_saber", "anker_mace", "sauronyx_saber", "titanium_bow", "tungsten_bow", "californium_bow", "ultracarbon_bow", "niobium_bow");
-        add(out, "sauron_helmet", "sauron_chestplate", "sauron_leggings", "sauron_boots", "bogaras_flippers");
+        add(out, "sauron_helmet", "sauron_chestplate", "sauron_leggings", "sauron_boots", "bogaras_flippers", "lurker_boots");
         out.accept(net.megonha.ucdm.item.ExtinctionBladeItem.enchantedStack(parameters.holders()));
     });
 

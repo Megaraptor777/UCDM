@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "H H",
+    "H H"
+  ],
+  "key": {
+    "H": {
+      "item": "ucdm:lurker_hide"
+    }
+  },
+  "result": {
+    "id": "ucdm:lurker_boots",
+    "count": 1
+  }
+}
