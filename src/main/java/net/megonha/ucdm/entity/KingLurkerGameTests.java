@@ -412,7 +412,8 @@ public class KingLurkerGameTests {
                 && soldier.getHealth() == 240, "Immune to falls, cacti and potions");
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         int landed = 0, swings = 500;
-        for (int i = 0; i < swings; i++) { soldier.invulnerableTime = 0; soldier.setHealth(240); if (soldier.hurt(soldier.damageSources().playerAttack(player), 1)) landed++; }
+        soldier.parryCooldown = 1000;   // (its guard has a test of its own)
+        for (int i = 0; i < swings; i++) { soldier.invulnerableTime = 0; soldier.dodgeTicks = soldier.dodgeCooldown = 0; soldier.setHealth(240); if (soldier.hurt(soldier.damageSources().playerAttack(player), 1)) landed++; }
         float dodged = 1 - landed / (float) swings;
         helper.assertTrue(dodged > 0.12F && dodged < 0.28F, "About 20% of attacks are dodged, got " + dodged);
         soldier.discard(); helper.succeed();
@@ -438,7 +439,7 @@ public class KingLurkerGameTests {
         var near = pig(helper, new BlockPos(34, 2, 33), 100);
         var far = pig(helper, new BlockPos(32, 2, 42), 100);
         soldier.poisonCloud(helper.getLevel());
-        helper.assertTrue(near.hasEffect(MobEffects.POISON) && !far.hasEffect(MobEffects.POISON) && soldier.cloudActive(), "Everyone within 4 blocks is poisoned, nobody beyond");
+        helper.runAfterDelay(20, () -> helper.assertTrue(near.hasEffect(MobEffects.POISON) && !far.hasEffect(MobEffects.POISON) && soldier.cloudActive(), "Everyone within 4 blocks of it is poisoned, nobody beyond"));
         helper.runAfterDelay(MegahornEntity.CLOUD_TICKS + 2, () -> {
             helper.assertTrue(!soldier.cloudActive(), "The cloud lingers for 3 s");
             soldier.discard(); near.discard(); far.discard(); helper.succeed();

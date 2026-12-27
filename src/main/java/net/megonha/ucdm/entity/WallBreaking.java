@@ -164,7 +164,7 @@ public final class WallBreaking {
             if (c.cooldown > 0) c.cooldown--;
         }
         if ((mob.tickCount + mob.getId()) % INTERVAL != 0 || !mob.isAlive() || mob.isNoAi()) return;
-        if (mob instanceof MegahornEntity soldier && soldier.onGuard()) return;   // King Lurker's guards keep to their posts
+        if (mob instanceof MegahornEntity) return;   // it punches its own way through, and King Lurker's guards keep to their posts
         if (mob instanceof ShogallaEntity shogalla && shogalla.action() != ShogallaEntity.NONE) return;   // it has its feet dug in
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive() || !heavyweight(mob)) return;

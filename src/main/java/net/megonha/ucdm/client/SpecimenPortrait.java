@@ -33,8 +33,8 @@ public final class SpecimenPortrait {
     }
 
     /** How tall and wide it is drawn: its hitbox, unless that is only one piece of it. */
-    static float height(LivingEntity model) { return model instanceof MonochromaticEntity ? 13.5F : model instanceof PyrotitanEntity ? 18 : model.getBbHeight(); }
-    static float width(LivingEntity model) { return model instanceof MonochromaticEntity ? 16 : model instanceof PyrotitanEntity ? 10 : model.getBbWidth(); }
+    static float height(LivingEntity model) { return model instanceof MonochromaticEntity ? 13.5F : model instanceof PyrotitanEntity ? 18 : model instanceof net.megonha.ucdm.entity.MegahornEntity ? 3.5F : model.getBbHeight(); }
+    static float width(LivingEntity model) { return model instanceof MonochromaticEntity ? 16 : model instanceof PyrotitanEntity ? 10 : model instanceof net.megonha.ucdm.entity.MegahornEntity ? 2 : model.getBbWidth(); }
 
     /** Draws the mob scaled to fit the box, turned by {@code yaw} degrees and seen slightly from above. */
     public static void draw(GuiGraphics g, EntityType<?> type, int x, int y, int w, int h, float yaw) {

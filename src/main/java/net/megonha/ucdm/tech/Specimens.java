@@ -148,7 +148,7 @@ public final class Specimens {
             new Specimen("amalgam", UCDM.AMALGAM, Kind.MINION, "anomalies", 6, UCDM.AMALGAM_EGG,
                     List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, UCDM.CHUPACABRA_FANG), List.of("sageki_kyiozaki", "chupacabra")),
             new Specimen("megahorn", UCDM.MEGAHORN, Kind.MINION, "elders", 5, UCDM.MEGAHORN_EGG,
-                    List.of(() -> Items.SPIDER_EYE, () -> Items.GUNPOWDER, () -> Items.LEATHER), List.of("king_lurker", "grim_lurker", "jumpy_lurker")));
+                    List.of(net.megonha.ucdm.entity.MonsterUpdate11.PURPLE_CHITIN, UCDM.PROPULSION_GLAND, () -> Items.SPIDER_EYE, () -> Items.GUNPOWDER, () -> Items.LEATHER), List.of("king_lurker", "grim_lurker", "jumpy_lurker")));
 
     private Specimens() { }
 

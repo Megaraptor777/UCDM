@@ -487,7 +487,7 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.KingBarrierEntity>> KING_BARRIER = ENTITIES.register("king_barrier",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.KingBarrierEntity>of(net.megonha.ucdm.entity.KingBarrierEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().noSummon().clientTrackingRange(10).updateInterval(20).build("ucdm:king_barrier"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.MegahornEntity>> MEGAHORN = ENTITIES.register("megahorn",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.MegahornEntity::new, MobCategory.MONSTER).sized(1.2F, 3.5F).eyeHeight(2.95F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.MegahornEntity::new, MobCategory.MONSTER).sized(1.2F, 2.75F).eyeHeight(2.45F)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:megahorn"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.MegahornMissileEntity>> MEGAHORN_MISSILE = ENTITIES.register("megahorn_missile",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.MegahornMissileEntity>of(net.megonha.ucdm.entity.MegahornMissileEntity::new, MobCategory.MISC).sized(0.4F, 0.4F)
@@ -665,7 +665,9 @@ public class UCDM {
             KING_LURKER_ROAR = electroniteSound("king_lurker_roar"), KING_LURKER_FIELD = electroniteSound("king_lurker_field"), KING_LURKER_GAMMA = electroniteSound("king_lurker_gamma"),
             KING_LURKER_LEAP = electroniteSound("king_lurker_leap"), KING_LURKER_BLAST = electroniteSound("king_lurker_blast"),
             MEGAHORN_AMBIENT = electroniteSound("megahorn_ambient"), MEGAHORN_HURT = electroniteSound("megahorn_hurt"), MEGAHORN_BUZZ = electroniteSound("megahorn_buzz"),
-            MEGAHORN_MISSILE_LAUNCH = electroniteSound("megahorn_missile"), MEGAHORN_SPRAY = electroniteSound("megahorn_spray");
+            MEGAHORN_MISSILE_LAUNCH = electroniteSound("megahorn_missile"), MEGAHORN_SPRAY = electroniteSound("megahorn_spray"), MEGAHORN_STEP = electroniteSound("megahorn_step"), MEGAHORN_PUNCH = electroniteSound("megahorn_punch"),
+            MEGAHORN_SLASH = electroniteSound("megahorn_slash"), MEGAHORN_CLANG = electroniteSound("megahorn_clang"), MEGAHORN_TAKEOFF = electroniteSound("megahorn_takeoff"), MEGAHORN_LAND = electroniteSound("megahorn_land"),
+            MEGAHORN_CRACK = electroniteSound("megahorn_crack"), MEGAHORN_DEATH = electroniteSound("megahorn_death");
     public static final DeferredItem<DeferredSpawnEggItem> VANKYU_EGG = ITEMS.register("vankyu_spawn_egg",
             () -> new DeferredSpawnEggItem(VANKYU, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.NexusDrakeEntity>> NEXUS_DRAKE = ENTITIES.register("nexus_drake",
@@ -755,6 +757,10 @@ public class UCDM {
                     new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 300, 1)));
     public static final DeferredItem<Item> BOGARAS_SCALE = ITEMS.registerSimpleItem("bogaras_scale");
     public static final DeferredItem<net.megonha.ucdm.item.FertilizerItem> FERTILIZER = ITEMS.register("fertilizer", () -> new net.megonha.ucdm.item.FertilizerItem(new Item.Properties()));
+    /** From inside a Megahorn's forearm, now and then: with paper and gunpowder it makes the violet rockets. */
+    public static final DeferredItem<Item> PROPULSION_GLAND = ITEMS.registerSimpleItem("propulsion_gland", new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    public static final DeferredItem<net.megonha.ucdm.item.VioletRocketItem> VIOLET_ROCKET = ITEMS.register("violet_rocket", () -> new net.megonha.ucdm.item.VioletRocketItem(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)
+            .component(net.minecraft.core.component.DataComponents.FIREWORKS, new net.minecraft.world.item.component.Fireworks(net.megonha.ucdm.item.VioletRocketItem.FLIGHT, java.util.List.of()))));
     /** From the sail of a Bananosaurus, now and then: with a banana and milk it makes the shake. */
     public static final DeferredItem<Item> SAIL_SPINE = ITEMS.registerSimpleItem("sail_spine", new Item.Properties());
     public static final DeferredItem<net.megonha.ucdm.item.BananaShakeItem> BANANA_SHAKE = ITEMS.register("banana_shake", () -> new net.megonha.ucdm.item.BananaShakeItem(new Item.Properties()
@@ -876,6 +882,7 @@ public class UCDM {
         bus.addListener(this::payloads);
         bus.addListener(this::capabilities);
         if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) NeoForge.EVENT_BUS.addListener(GameTestPlayers::tick);
+        net.megonha.ucdm.entity.MegahornRules.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RustRitual::entityTick);
         NeoForge.EVENT_BUS.addListener(RustRitual::golemStruck);
         NeoForge.EVENT_BUS.addListener(RustRitual::startTracking);

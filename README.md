@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.84.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.85.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.84.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.84.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.85.0**) e uma atualização
+Versão atual: **0.85.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.85.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.86.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,40 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Megahorn refeito — versão 0.85.0
+
+Continuação da Operação Retcon. O Megahorn foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/megahorn/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, 35 animações, golpes, voo, sons e dois itens novos.
+Os atributos não mudaram (240 de vida, 50 de dano, 10 de armadura, velocidade 0,4). Mede 3,5 blocos até a ponta do chifre; a colisão é de
+1,2 × 2,75, e cabeça, chifre, peito e punhos têm caixas de acerto próprias.
+
+- **Golpes de verdade:** soco direito, soco esquerdo, martelada com os dois punhos (acerta quem está em volta do impacto) e corte com a lâmina do
+  antebraço (acerta todos à frente). O dano só sai no impacto.
+- **Punho-foguete:** o punho do próprio modelo se solta e voa. O braço fica soltando fumaça por 2,5 segundos, até nascer outro.
+- **Rajada de Socos:** firma os pés, os punhos soltam fumaça por 0,5 s e vêm **20 socos em 2 s**, de **6 de dano** cada, ignorando o tempo de
+  invulnerabilidade. O último arremessa. Ele quase não vira durante a rajada: dá para sair pelo lado. Recarga de 12 s. Só um Megahorn por vez usa a
+  Rajada no mesmo alvo, e nunca de punho perdido ou voando.
+- **Contragolpe (parry):** depois de levar **3 golpes corpo a corpo em 3 s**, cruza as lâminas por **1 s**. Um golpe direto pela frente nesse tempo é
+  bloqueado por inteiro: **metade do dano volta (no máximo 25)**, quem bateu é empurrado, a arma fica 1,5 s sem bater e ele emenda um corte.
+  - Só no chão, de frente para quem bate, com os dois punhos e sem estar no meio de outro golpe. A guarda leva 6 s para voltar.
+  - Golpes pelos lados e pelas costas entram, e projéteis também. Um **machado quebra a guarda** e o atordoa por 2 s.
+  - Se ninguém bater, ele baixa os braços e fica meio segundo aberto.
+- **Nuvem de Veneno:** infla o peito e sopra pelo espinho da base do chifre. A nuvem sai pequena dali, avança e se espalha até 4 blocos do centro.
+- **Voo de besouro:** agacha, abre os élitros e salta; no ar o corpo se inclina e as membranas batem; ao pousar, crava os pés e levanta poeira.
+  No chão os élitros ficam fechados.
+- **Esquiva honesta:** os 20% só valem quando ele realmente se desloca. Sem espaço, no intervalo entre esquivas ou no meio da guarda, o golpe acerta.
+- **Abre caminho sem parar:** socos rápidos, um braço de cada vez, andando ou voando.
+- **Guarda do King Lurker:** ao chegar ao posto, bate o punho no peito e fica de sentinela. O posto agora é **salvo com o mundo**.
+- **Fusão encenada:** o corpo se monta peça por peça e, no último segundo, treme e racha antes de virar enxame de novo.
+- **Sons novos:** passos, soco, corte, lâminas, decolagem, pouso, estalo da carapaça e morte.
+- **Drops:** 3 a 6 **Quitinas Roxas** (o Gigahorn dá de 1 a 3), que agora **consertam élitros na bigorna** (um quarto da durabilidade cada, como a
+  membrana de phantom), e a **Glândula Propulsora** (20% de chance, mais com Pilhagem).
+- **Foguete Violeta:** uma Glândula, 2 papéis e 2 pólvoras fazem 6. Impulsiona o voo com élitros pelo **dobro do tempo** do melhor foguete comum.
+- 13 gametests novos, em `MegahornGameTests`.
+
+Os sons novos são sons do jogo base (devastador, golem de ferro, warden, breeze, dragão, escudo, tridente, bigorna, ossos, tartaruga e aranha) em outro
+tom; os de antes continuam. Modelo, texturas, animações e ícones são próprios. O modelo e a textura antigos continuam em `Recursos`.
 
 ## Bananossauro refeito — versão 0.84.0
 
@@ -5958,6 +5992,8 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `king_lurker` (`gamma_ray`, 
 `supernatural_sense` e `advanced_supremacy`.
 
 ### Megahorn
+
+> Refeito na 0.85.0: modelo, golpes, voo, esquiva e nuvem são os da seção "Megahorn refeito". O texto abaixo é o da versão original.
 
 O soldado do King Lurker: um enorme **besouro-rinoceronte violeta** que anda em duas pernas, desenhado com **40% do
 tamanho** do modelo (3,5 blocos de altura; 30% na 0.8.0). Ganhou **asas de besouro**: dois élitros rígidos nas costas e, dobradas

@@ -9,8 +9,6 @@ import net.megonha.ucdm.entity.BossDeath;
 import net.megonha.ucdm.entity.KingBarrierEntity;
 import net.megonha.ucdm.entity.KingLurkerEntity;
 import net.megonha.ucdm.entity.KingWorkEntity;
-import net.megonha.ucdm.entity.MegahornEntity;
-import net.megonha.ucdm.entity.MegahornMissileEntity;
 import net.megonha.ucdm.network.ElectroniteArcPayload;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -31,15 +29,13 @@ import org.joml.Vector3f;
 
 /**
  * King Lurker, with the animations of his own model (Recursos/king_lurker/exportar_modelo.py), his glowing eyes and rubies, the light
- * that climbs his sail before he bursts and the ray in his throat; what his skills leave (Recursos/king_lurker/gerar_obras.py); his
- * Megahorn soldiers (40%) and their fist missiles.
+ * that climbs his sail before he bursts and the ray in his throat; what his skills leave (Recursos/king_lurker/gerar_obras.py).
  */
 public final class KingLurkerRenderers {
     private KingLurkerRenderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
     private static ResourceLocation model(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/" + name + ".json"); }
-    private static final ResourceLocation KING = texture("king_lurker"), WORKS = texture("king_works"), WALL = texture("king_wall"), ACID = texture("king_acid"),
-            MEGAHORN = texture("megahorn"), MEGAHORN_GLOW = texture("megahorn_glow");
+    private static final ResourceLocation KING = texture("king_lurker"), WORKS = texture("king_works"), WALL = texture("king_wall"), ACID = texture("king_acid");
     private static final RenderType GLOW = RenderType.eyes(texture("king_lurker_glow")), SAIL = RenderType.eyes(texture("king_lurker_sail")), THROAT = RenderType.eyes(texture("king_lurker_throat"));
     /** In the head as Blockbench has it: deep in his mouth, and between his lips with the jaw as open as it is for the Gamma Ray. */
     private static final Vector3f THROAT_AT = new Vector3f(0, 46.8F, -48.9F), LIPS_AT = new Vector3f(0, 42.2F, -57.2F);
@@ -221,39 +217,7 @@ public final class KingLurkerRenderers {
         @Override public ResourceLocation getTextureLocation(KingBarrierEntity entity) { return WALL; }
     }
 
-    public static class Megahorn extends MobRenderer<MegahornEntity, MegahornModel> {
-        public Megahorn(EntityRendererProvider.Context context) {
-            super(context, new MegahornModel(context.bakeLayer(MegahornModel.LAYER_LOCATION)), 0.8F);
-            addLayer(new RenderLayer<>(this) {
-                @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, MegahornEntity entity, float swing, float amount,
-                                             float partial, float age, float yaw, float pitch) {
-                    getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(MEGAHORN_GLOW)), 0xF00000, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-                }
-            });
-        }
-        @Override protected void scale(MegahornEntity entity, PoseStack pose, float partial) { pose.scale(0.4F, 0.4F, 0.4F); }
-        @Override public ResourceLocation getTextureLocation(MegahornEntity entity) { return MEGAHORN; }
-    }
-
-    /** A clenched chitin fist trailing a jet of flame: a dark violet core with a bright orange exhaust behind it. */
-    public static class Missile extends EntityRenderer<MegahornMissileEntity> {
-        public Missile(EntityRendererProvider.Context context) { super(context); }
-        @Override public void render(MegahornMissileEntity missile, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-            Vec3 velocity = missile.getDeltaMovement();
-            Vec3 dir = velocity.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : velocity.normalize();
-            VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE);
-            Matrix4f matrix = pose.last().pose();
-            float age = missile.tickCount + partial, flicker = 0.8F + 0.2F * Mth.sin(age * 2.3F);
-            Vec3 nose = dir.scale(0.25), tail = dir.scale(-0.2), flame = dir.scale(-0.2 - 0.5 * flicker);
-            tube(vertices, matrix, tail, nose, 0.17, 70, 30, 110, 255);
-            tube(vertices, matrix, tail, nose, 0.2, 160, 90, 230, 90);
-            tube(vertices, matrix, flame, tail, 0.12, 255, 150, 40, 200);
-            tube(vertices, matrix, flame, tail, 0.2, 255, 90, 20, 70);
-            super.render(missile, yaw, partial, pose, buffers, light);
-        }
-        @Override public ResourceLocation getTextureLocation(MegahornMissileEntity entity) { return MEGAHORN; }
-    }
-    private static void tube(VertexConsumer vertices, Matrix4f matrix, Vec3 a, Vec3 b, double radius, int r, int g, int bl, int alpha) {
+    static void tube(VertexConsumer vertices, Matrix4f matrix, Vec3 a, Vec3 b, double radius, int r, int g, int bl, int alpha) {
         Vec3 dir = b.subtract(a); if (dir.lengthSqr() < 1e-6) return; dir = dir.normalize();
         Vec3 x = Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize(), y = dir.cross(x).normalize();
         for (int i = 0; i < 6; i++) {

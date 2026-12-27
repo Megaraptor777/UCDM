@@ -2615,6 +2615,260 @@
       "ucdm:megahorn_spray"
     ]
   },
+  "megahorn_step": {
+    "subtitle": "subtitles.ucdm.megahorn_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/step1",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step2",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step3",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step4",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/step5",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/irongolem/walk1",
+        "pitch": 1.35,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/irongolem/walk2",
+        "pitch": 1.35,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/irongolem/walk3",
+        "pitch": 1.35,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/irongolem/walk4",
+        "pitch": 1.35,
+        "volume": 0.35
+      }
+    ]
+  },
+  "megahorn_punch": {
+    "subtitle": "subtitles.ucdm.megahorn_punch",
+    "sounds": [
+      {
+        "name": "minecraft:mob/irongolem/hit1",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit2",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit3",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/irongolem/hit4",
+        "pitch": 0.85,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/attack_impact_1",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/attack_impact_2",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "megahorn_slash": {
+    "subtitle": "subtitles.ucdm.megahorn_slash",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 1.25,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 1.25,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "megahorn_clang": {
+    "subtitle": "subtitles.ucdm.megahorn_clang",
+    "sounds": [
+      {
+        "name": "minecraft:item/shield/block1",
+        "pitch": 1.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/shield/block3",
+        "pitch": 1.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/shield/block5",
+        "pitch": 1.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 1.7,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact1",
+        "pitch": 1.35,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact3",
+        "pitch": 1.35,
+        "volume": 0.9
+      }
+    ]
+  },
+  "megahorn_takeoff": {
+    "subtitle": "subtitles.ucdm.megahorn_takeoff",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/breeze/jump1",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/breeze/jump2",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "megahorn_land": {
+    "subtitle": "subtitles.ucdm.megahorn_land",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/step_1",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:mob/warden/step_2",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:mob/warden/step_3",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:mob/warden/step_4",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:mob/breeze/land1",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/breeze/land2",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "megahorn_crack": {
+    "subtitle": "subtitles.ucdm.megahorn_crack",
+    "sounds": [
+      {
+        "name": "minecraft:block/bone_block/break1",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:block/bone_block/break2",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:block/bone_block/break3",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:block/bone_block/break4",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:block/bone_block/break5",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:mob/turtle/armor",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ]
+  },
+  "megahorn_death": {
+    "subtitle": "subtitles.ucdm.megahorn_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 1.35,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 1.35,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/ravager/death3",
+        "pitch": 1.35,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/spider/death",
+        "pitch": 0.45
+      }
+    ]
+  },
   "xalthurion_laugh": {
     "subtitle": "subtitles.ucdm.xalthurion_laugh",
     "sounds": [

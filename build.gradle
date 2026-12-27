@@ -482,10 +482,6 @@ tasks.named('processResources').configure {
     }
     from('Recursos/king_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos') {
-        include 'megahorn.png', 'megahorn_glow.png'
-        into 'assets/ucdm/textures/entity'
-    }
-    from('Recursos') {
         include 'king_lurker_control.png'
         into 'assets/ucdm/textures/mob_effect'
     }
@@ -540,6 +536,9 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Megahorn: its skin and the eyes that glow on it (Recursos/megahorn/construir_modelo.py); its Propulsion Gland and the Violet Rocket (gerar_itens.py)
+    from('Recursos/megahorn') { include 'megahorn.png', 'megahorn_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/megahorn/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Bananosaurus: its skin, the spots of an overripe banana and what glows as it heals (Recursos/bananosaurus/construir_modelo.py); the spine of its sail, the shake and what it gives (gerar_itens.py)
     from('Recursos/bananosaurus') { include 'bananosaurus.png', 'bananosaurus_ripe.png', 'bananosaurus_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/bananosaurus/itens') { include 'sail_spine.png', 'banana_shake.png'; into 'assets/ucdm/textures/item' }

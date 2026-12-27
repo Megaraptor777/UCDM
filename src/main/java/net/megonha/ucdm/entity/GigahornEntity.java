@@ -171,6 +171,7 @@ public class GigahornEntity extends Monster {
         megahorn.moveTo(centre.x, centre.y, centre.z, getYRot(), 0);
         megahorn.fuseFrom(members.size(), FUSION_TICKS);
         if (target != null) megahorn.setTarget(target);
+        megahorn.assemble();
         for (GigahornEntity member : members) {
             server.sendParticles(FUSE_DUST, member.getX(), member.getY(0.5), member.getZ(), 12, 0.3, 0.3, 0.3, 0);
             member.swarm.clear(); member.leader = null;

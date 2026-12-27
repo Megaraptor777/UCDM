@@ -2,6 +2,8 @@ package net.megonha.ucdm.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -19,11 +21,15 @@ import net.minecraft.world.phys.Vec3;
 public class MegahornMissileEntity extends Projectile {
     static final double SPEED = 0.9;
     public static final float HIT_DAMAGE = 18, BLAST_POWER = 1.6F;
+    private static final EntityDataAccessor<Boolean> RIGHT = SynchedEntityData.defineId(MegahornMissileEntity.class, EntityDataSerializers.BOOLEAN);
     private LivingEntity homing;
     private int life;
 
     public MegahornMissileEntity(EntityType<? extends MegahornMissileEntity> type, Level level) { super(type, level); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(RIGHT, true); }
+    /** Which of its fists this is. */
+    public boolean isRight() { return entityData.get(RIGHT); }
+    void setRight(boolean right) { entityData.set(RIGHT, right); }
     void launch(Vec3 direction, LivingEntity target) {
         setDeltaMovement(direction.normalize().scale(SPEED)); homing = target;
         float yaw = (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90;
@@ -48,6 +54,7 @@ public class MegahornMissileEntity extends Projectile {
         } else if (++life > 100) explode();
     }
     @Override protected boolean canHitEntity(Entity entity) {
+        if (entity instanceof net.neoforged.neoforge.entity.PartEntity<?> part) entity = part.getParent();   // a part of its owner is its owner
         if (!super.canHitEntity(entity) || entity instanceof MegahornMissileEntity) return false;
         return !(getOwner() instanceof LivingEntity owner && entity instanceof LivingEntity living && (living == owner || DryoskelRules.allied(owner, living)));
     }
@@ -65,6 +72,6 @@ public class MegahornMissileEntity extends Projectile {
         discard();
     }
     @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 128 * 128; }
-    @Override protected void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putInt("Life", life); }
-    @Override protected void readAdditionalSaveData(CompoundTag tag) { super.readAdditionalSaveData(tag); life = tag.getInt("Life"); }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putInt("Life", life); tag.putBoolean("Right", isRight()); }
+    @Override protected void readAdditionalSaveData(CompoundTag tag) { super.readAdditionalSaveData(tag); life = tag.getInt("Life"); setRight(!tag.contains("Right") || tag.getBoolean("Right")); }
 }
