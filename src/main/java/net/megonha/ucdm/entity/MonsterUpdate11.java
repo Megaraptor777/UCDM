@@ -39,7 +39,7 @@ public final class MonsterUpdate11 {
     // 8x8x8, body 8x12x4, arms and legs 4x12x4): the Tattletoad is 0.6 blocks taller than the player; the Terrachio stands 3 blocks tall.
     public static final double PLAYER_HEIGHT = 1.8, PLAYER_VOLUME = 8 * 8 * 8 + 8 * 12 * 4 + 4 * (4 * 12 * 4);
     /** The models' measures, in pixels: the Tattletoad's and the Terrachio's heights. */
-    public static final double TATTLETOAD_HEIGHT = 24, TERRACHIO_HEIGHT = 58, TERRACHIO_BLOCKS = 3;
+    public static final double TATTLETOAD_HEIGHT = 50.3, TERRACHIO_HEIGHT = 58, TERRACHIO_BLOCKS = 3;
     public static final float TATTLETOAD_SCALE = (float) ((PLAYER_HEIGHT + 0.6) * 16 / TATTLETOAD_HEIGHT),
             TERRACHIO_SCALE = (float) (TERRACHIO_BLOCKS * 16 / TERRACHIO_HEIGHT);
     public static final DeferredHolder<EntityType<?>, EntityType<GigahornEntity>> GIGAHORN = ENTITIES.register("gigahorn",

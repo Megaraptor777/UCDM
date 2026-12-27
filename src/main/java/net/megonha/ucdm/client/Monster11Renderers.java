@@ -8,18 +8,15 @@ import net.megonha.ucdm.entity.GigahornEntity;
 import net.megonha.ucdm.entity.LushzardEntity;
 import net.megonha.ucdm.entity.MonsterUpdate11;
 import net.megonha.ucdm.entity.MudBallEntity;
-import net.megonha.ucdm.entity.TattletoadEntity;
 import net.megonha.ucdm.entity.TerrachioEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -28,9 +25,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Renderers of Monster Update XI. The Lushzard's chest flower and the Terrachio's eyes glow; the Tattletoad holds its
- * weapon in its right hand and wears its outfit's clothes; the mud balls are little spinning lumps of mud. The Turcrab has
- * its own (see TurcrabRenderer).
+ * Renderers of Monster Update XI. The Lushzard's chest flower and the Terrachio's eyes glow; the mud balls are
+ * little spinning lumps of mud. The Turcrab and the Tattletoad have their own (see TurcrabRenderer and TattletoadRenderer).
  */
 public final class Monster11Renderers {
     private Monster11Renderers() { }
@@ -54,28 +50,6 @@ public final class Monster11Renderers {
         }
         @Override protected void scale(LushzardEntity entity, PoseStack pose, float partial) { Monster11Renderers.scale(entity, pose, 1); }
         @Override public ResourceLocation getTextureLocation(LushzardEntity entity) { return TEXTURE; }
-    }
-    public static class Tattletoad extends MobRenderer<TattletoadEntity, TattletoadModel> {
-        private static final ResourceLocation TEXTURE = texture("tattletoad");
-        public Tattletoad(EntityRendererProvider.Context context) {
-            super(context, new TattletoadModel(context.bakeLayer(TattletoadModel.LAYER_LOCATION)), 0.6F);
-            addLayer(new Clothes(this, new TattletoadClothesModel(context.bakeLayer(TattletoadClothesModel.LAYER_LOCATION))));
-            addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
-        }
-        @Override protected void scale(TattletoadEntity entity, PoseStack pose, float partial) { Monster11Renderers.scale(entity, pose, MonsterUpdate11.TATTLETOAD_SCALE); }
-        @Override public ResourceLocation getTextureLocation(TattletoadEntity entity) { return TEXTURE; }
-    }
-    /** The outfit's clothes, over the main one. */
-    static class Clothes extends RenderLayer<TattletoadEntity, TattletoadModel> {
-        private static final ResourceLocation TEXTURE = texture("tattletoad_clothes");
-        private final TattletoadClothesModel clothes;
-        Clothes(RenderLayerParent<TattletoadEntity, TattletoadModel> parent, TattletoadClothesModel clothes) { super(parent); this.clothes = clothes; }
-        @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, TattletoadEntity entity, float swing, float amount, float partial, float age, float yaw, float pitch) {
-            int outfit = entity.outfit();
-            if (outfit == TattletoadEntity.PLAIN || entity.isInvisible()) return;
-            clothes.dress(getParentModel(), outfit);
-            clothes.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, LivingEntityRenderer.getOverlayCoords(entity, 0));
-        }
     }
     public static class Terrachio extends MobRenderer<TerrachioEntity, BbEntityModel<TerrachioEntity>> {
         private static final ResourceLocation TEXTURE = texture("terrachio");

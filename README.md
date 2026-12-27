@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.81.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.82.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.81.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.81.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.82.0**) e uma atualização
+Versão atual: **0.82.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.82.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.83.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,53 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Tattletoad refeito e a vila nova — versão 0.82.0
+
+Continuação da Operação Retcon. O Tattletoad foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/tattletoad/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, 31 animações, roupas, golpes, ofícios, trocas e sons.
+Vida (40), dano (7 + arma), velocidade (0,32), altura (2,4 blocos) e drops não mudaram.
+
+- **Golpes de verdade:** a espada corta de lado, o machado desce por cima da cabeça (mais lento) e, sem arma, ele soca. Só fere quando a arma passa.
+- **Arco consertado:** a flecha saía sem força nenhuma. Agora ele puxa a corda por um segundo com as duas mãos e recua num pulinho se o alvo chega perto.
+- **Salto de sapo:** agacha, estica as pernas no ar e cai batendo no alvo, a até 9 blocos.
+- **Perseguição direta:** vai reto no alvo, sem travar nem rondar.
+- **Andar, correr e nadar:** passo gingado, corrida em saltos, pés que se dobram ao pisar, pernada e braçada na água.
+- **Vida própria:** pisca, mexe um olho de cada vez, incha o papo ao coaxar, se agacha para descansar, se encolhe ao apanhar e cai de costas ao
+  morrer. À noite a vila coaxa em coro.
+- **Arma nas costas:** fica guardada enquanto está calmo; ele a saca quando a briga começa e a guarda depois.
+- **Roupas refeitas:** chapéu de palha e colete do pescador; manto, capa e bolsa do mercador; ombreiras e **capacete fechado** de casco de tartaruga
+  do guerreiro, com aba e protetor de nariz, de onde os olhos espiam por baixo.
+- **Preso à vila:** o limite de distância não era salvo e sumia ao recarregar o mundo. Agora é salvo, e quem vai parar longe volta andando.
+- **Ofícios:**
+  - o **pescador** joga a linha na beira da água e come o que pesca;
+  - o **mercador** passa o dia na barraca e acena para quem chega;
+  - o **guerreiro** faz a ronda e ataca monstros de até 60 de vida (menos creepers e bichos neutros).
+- **Trocas mais baratas e variadas:** cada sapo tem 5 produtos comuns, sorteados entre 12, e mais os do ofício:
+
+  | Ofício | O que vende a mais |
+  |---|---|
+  | Pescador | 3 entre vara de pescar, balde, alga seca, bolsa de tinta, concha de náutilo, barco com baú e cristais de prismarinho |
+  | Mercador | espada de diamante (13 salmões), machado de diamante (15 bacalhaus) e 2 entre pérolas do End, luzes-de-sapo, sela, etiqueta, luneta e frascos de experiência |
+  | Guerreiro | 3 entre escudo, besta, armadura de ferro, casco de tartaruga e flechas espectrais |
+
+- **Troca animada:** ele mostra o produto na mão, pega o peixe com a língua e engole.
+- **Mapa da Fofoca:** por 6 salmões, o mercador vende um mapa até um lugar que ouviu falar: toca de Mogger, caverna de Vankyu, laboratório
+  Maximus ou Vortex, caverna de Mothok, caverna da Rocha do Fogo Negro ou toca de Chupacabra. Ele procura o lugar quando alguém
+  se aproxima; o mapa aparece na loja assim que ele acha.
+- **Sapo fofoqueiro:** quem bate em um fica malfalado com todos a até 32 blocos, e os outros ficam sabendo quando conversam entre si. Ninguém
+  vende para essa pessoa por **1 dia** do jogo. Dar **3 peixes** na mão de um deles limpa o nome.
+- **Vila nova**, com cabanas de 11 × 11, paredes de 5 blocos, porta de 3 × 3 e telhado de palha:
+  - a **praça** tem um braseiro, cuja fumaça se vê de longe, bancos, a **barraca do mercador** e uma escadaria até a água, por onde os sapos sobem;
+  - a **casa do pescador** tem defumador, barris e um píer com barco;
+  - a **casa do mercador** é uma loja com estantes, mesa de cartografia, púlpito e luzes-de-sapo;
+  - a **casa dos guerreiros** é um arsenal (rebolo, mesa de ferraria, mesa de arqueiro, bigorna, alto-forno) com uma **torre de vigia** em cima;
+  - a quarta cabana, quando existe, é uma **moradia** com camas, fornalha e mesa;
+  - os barris de estoque guardam peixe, coisas do pântano e, às vezes, ferro ou esmeraldas.
+- As vilas novas aparecem em áreas ainda não exploradas; as já geradas continuam como estavam, e os sapos delas passam a morar onde estiverem.
+
+**Recursos da Mojang usados:** os sons são do Minecraft (sapo, slime, golpes e couro) em outros tons, e a vila usa só blocos do jogo. A boia da
+linha de pesca é a textura do Minecraft.
+
 ## Harker refeito — versão 0.81.0
 
 Continuação da Operação Retcon. O Harker foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
@@ -3873,23 +3920,18 @@ Cinco criaturas dos pântanos, um enxame que se funde num Megahorn, sapos mercad
 
 ### Tattletoad
 
-- **Vilas:** vivem em pequenas vilas de cabanas de mangue sobre palafitas, nos pântanos:
-  - 3 ou 4 cabanas em volta de uma plataforma com lanternas, cada uma ligada a ela por uma passarela de 3 blocos de largura;
-  - da plataforma desce uma escada até a água;
-  - cada cabana tem 9 × 9 blocos, paredes de 4 blocos e uma porta de 3 blocos de altura (os sapos têm 2,4 blocos);
-  - dentro há uma lanterna, um barril com peixes e vitórias-régias e um caldeirão com água;
-  - cada cabana abriga 1 a 3 sapos, que nunca somem e não se afastam muito da vila.
-- **Defesa em grupo:** atacar um Tattletoad faz todos os sapos por perto lutarem juntos.
+> Refeito na 0.82.0: veja [Tattletoad refeito e a vila nova](#tattletoad-refeito-e-a-vila-nova--versão-0820).
+
+- **Vilas:** 3 ou 4 cabanas de 11 × 11 sobre palafitas, nos pântanos, em volta de uma praça com braseiro e barraca. Cada cabana abriga 1 a 3
+  sapos, que nunca somem e não se afastam muito da vila.
+- **Defesa em grupo:** atacar um Tattletoad faz todos os sapos por perto lutarem juntos, e a fofoca corre: ninguém vende para o agressor por 1 dia.
 - **Paz entre vizinhos:** flechas e golpes de outro Tattletoad não ferem, então eles nunca brigam entre si.
 - **Armas:** usam espadas, machados ou arcos (os guerreiros sempre de ferro); o dano da arma soma ao dano base.
   - Pegam do chão espadas, machados e arcos melhores que os seus: lâmina por lâmina, pelo dano; arco por arco, pelos encantamentos.
   - Precisa de `mobGriefing` ligado, como os outros mobs que pegam itens.
 - **Movimento:** pulam bem alto, não levam dano de quedas curtas e nadam mais rápido do que andam, com a cabeça fora d'água.
-- **Trocas:** clique com o botão direito para trocar peixes por equipamentos (armas, ferramentas e flechas); o estoque se renova a cada 5 minutos.
-- **Roupas extras**, além da roupa principal:
-  - **Pescador:** chapéu de palha e colete;
-  - **Mercador:** manto com bolsa (também vende espada e machado de diamante);
-  - **Guerreiro:** capacete de casco de tartaruga e ombreiras.
+- **Trocas:** clique com o botão direito para trocar peixes por mercadorias; o estoque se renova a cada 5 minutos.
+- **Ofícios e roupas:** pescador (chapéu de palha e colete), mercador (manto, capa e bolsa), guerreiro (capacete de casco de tartaruga, com aba e protetor de nariz, de onde os olhos espiam por baixo, e ombreiras).
 - **Drops:** cana-de-açúcar, vitórias-régias e bolas de slime.
 
 ### Terrachio

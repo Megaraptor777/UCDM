@@ -33,6 +33,7 @@ public class UCDMClient {
         bus.addListener(this::renderers);
         bus.addListener(net.megonha.ucdm.client.NecromancyRender::registerShaders);
         bus.addListener(this::layers);
+        bus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) -> event.register(net.megonha.ucdm.client.TattletoadRenderer.ROD));
         bus.addListener(this::golemLayer);
         bus.addListener(net.megonha.ucdm.client.KakarekoPlushRenderer::registerItem);
         bus.addListener(net.megonha.ucdm.client.FlippersModel::registerItem);
@@ -203,7 +204,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_SPIKE.get(), net.megonha.ucdm.client.Monster8Renderers.Spike::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN.get(), net.megonha.ucdm.client.Monster11Renderers.Gigahorn::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD.get(), net.megonha.ucdm.client.Monster11Renderers.Lushzard::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD.get(), net.megonha.ucdm.client.Monster11Renderers.Tattletoad::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD.get(), net.megonha.ucdm.client.TattletoadRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO.get(), net.megonha.ucdm.client.Monster11Renderers.Terrachio::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB.get(), net.megonha.ucdm.client.TurcrabRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.MUD_BALL.get(), net.megonha.ucdm.client.Monster11Renderers.MudBall::new);
@@ -295,7 +296,5 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.StegasModel.LAYER_LOCATION, net.megonha.ucdm.client.StegasModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GigahornModel.LAYER_LOCATION, net.megonha.ucdm.client.GigahornModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LushzardModel.LAYER_LOCATION, net.megonha.ucdm.client.LushzardModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.TattletoadClothesModel.LAYER_LOCATION, net.megonha.ucdm.client.TattletoadClothesModel::createBodyLayer);
     }
 }

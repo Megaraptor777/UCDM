@@ -172,14 +172,14 @@ tasks.named('processResources').configure {
     from('Recursos/update_032/item') { include '*.png'; exclude 'bogaras_scale.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/update_032/wood') { include '**/*.png'; into 'assets/ucdm/textures' }
     // Monster Update XI (Swamp): the built and improved textures, the clothes, eggs and items (Recursos/monster11/construir_modelos.py and melhorar_texturas.py)
-    from('Recursos/monster11') {   // the Turcrab has a skin and icons of its own now (Recursos/turcrab, below)
+    from('Recursos/monster11') {   // the Turcrab and the Tattletoad have skins and icons of their own now (Recursos/turcrab and Recursos/tattletoad, below)
         include '*.png'
-        exclude 'turcrab.png'
+        exclude 'turcrab.png', 'tattletoad.png', 'tattletoad_clothes.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster11/itens') {
         include '*.png'
-        exclude 'turcrab_*.png'
+        exclude 'turcrab_*.png', 'tattletoad_*.png'
         into 'assets/ucdm/textures/item'
     }
     // Monster Update VIII (Mesozoic): the improved textures, the spike, eggs, items and the venom's icon (Recursos/monster8/melhorar_texturas.py)
@@ -544,6 +544,9 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Tattletoad: its skin with the clothes of every trade (Recursos/tattletoad/construir_modelo.py) and its egg (gerar_itens.py)
+    from('Recursos/tattletoad') { include 'tattletoad.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/tattletoad/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Harker: its skin, the alpha's and what glows on them (Recursos/harker/construir_modelo.py), its egg, the Alpha's Fang and the whistle (gerar_itens.py)
     from('Recursos/harker') { include 'harker.png', 'harker_alpha.png', 'harker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/harker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

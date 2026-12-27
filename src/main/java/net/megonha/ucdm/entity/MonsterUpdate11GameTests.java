@@ -22,7 +22,6 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -209,19 +208,15 @@ public class MonsterUpdate11GameTests {
         var merchant = helper.spawnWithNoFreeWill(MonsterUpdate11.TATTLETOAD.get(), new BlockPos(30, 2, 30));
         merchant.setOutfit(TattletoadEntity.MERCHANT);
         var offers = merchant.getOffers();
-        helper.assertTrue(offers.size() == 6, "Four common wares and two of a merchant's, got " + offers.size());
-        for (var offer : offers) {
-            ItemStack cost = offer.getBaseCostA();
-            helper.assertTrue(cost.is(Items.COD) || cost.is(Items.SALMON) || cost.is(Items.TROPICAL_FISH), "Paid in fish, not " + cost);
-            ItemStack ware = offer.getResult();
-            helper.assertTrue(ware.is(Items.STONE_SWORD) || ware.is(Items.IRON_SWORD) || ware.is(Items.DIAMOND_SWORD) || ware.is(Items.STONE_AXE) || ware.is(Items.IRON_AXE)
-                    || ware.is(Items.DIAMOND_AXE) || ware.is(Items.BOW) || ware.is(Items.ARROW), "Sells weapons, not " + ware);
-        }
+        int wares = TattletoadEntity.COMMON_WARES + 4;
+        helper.assertTrue(offers.size() == wares, "Its common wares and four of a merchant's, got " + offers.size());
+        for (var offer : offers) helper.assertTrue(TattletoadEntity.isFish(offer.getBaseCostA()) && offer.getItemCostB().isEmpty(), "Paid in fish, not " + offer.getBaseCostA());
+        helper.assertTrue(offers.stream().anyMatch(offer -> offer.getResult().is(Items.DIAMOND_SWORD)) && offers.stream().anyMatch(offer -> offer.getResult().is(Items.DIAMOND_AXE)), "A merchant always has the diamond blades");
         CompoundTag saved = new CompoundTag();
         merchant.addAdditionalSaveData(saved);
         var copy = MonsterUpdate11.TATTLETOAD.get().create(helper.getLevel());
         copy.readAdditionalSaveData(saved);
-        helper.assertTrue(copy.outfit() == TattletoadEntity.MERCHANT && copy.getOffers().size() == 6, "Its outfit and wares are saved");
+        helper.assertTrue(copy.outfit() == TattletoadEntity.MERCHANT && copy.getOffers().size() == wares, "Its outfit and wares are saved");
         // Hurt one, and they all go for the attacker.
         var toads = List.of(helper.spawn(MonsterUpdate11.TATTLETOAD.get(), new BlockPos(8, 2, 8)), helper.spawn(MonsterUpdate11.TATTLETOAD.get(), new BlockPos(10, 2, 8)),
                 helper.spawn(MonsterUpdate11.TATTLETOAD.get(), new BlockPos(12, 2, 8)));
@@ -234,15 +229,16 @@ public class MonsterUpdate11GameTests {
     public static void tattletoadHutOnStilts(GameTestHelper helper) {
         for (int x = 1; x < 63; x++) for (int z = 1; z < 63; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.MUD);
         BlockPos floor = new BlockPos(20, 5, 20);
-        TattletoadHutFeature.build(helper.getLevel(), helper.absolutePos(floor), Direction.NORTH);
-        helper.assertBlockPresent(Blocks.MANGROVE_PLANKS, floor);
-        helper.assertBlockPresent(Blocks.MANGROVE_LOG, floor.offset(4, -1, 4));
-        helper.assertBlockPresent(Blocks.MANGROVE_LOG, floor.offset(-4, -3, -4));   // the stilts reach the mud
-        for (int y = 1; y <= 3; y++) helper.assertBlockPresent(Blocks.AIR, floor.north(4).above(y));   // a doorway three high: the toads are 2.4 tall
-        helper.assertBlockPresent(Blocks.MANGROVE_PLANKS, floor.north(4).above(4));
-        helper.assertBlockPresent(Blocks.LANTERN, floor.above(4));
-        helper.assertBlockPresent(Blocks.BARREL, floor.offset(-3, 1, 3));
-        helper.assertBlockState(floor.offset(3, 1, 3), state -> state.is(Blocks.WATER_CAULDRON) && state.getValue(LayeredCauldronBlock.LEVEL) == 3, () -> "A cauldron of water");
+        for (int kind = 0; kind < TattletoadEntity.OUTFITS; kind++) {
+            TattletoadHutFeature.build(helper.getLevel(), helper.absolutePos(floor), Direction.NORTH, kind, helper.getLevel().getRandom());
+            helper.assertBlockPresent(Blocks.MANGROVE_PLANKS, floor);
+            helper.assertBlockPresent(Blocks.MANGROVE_LOG, floor.offset(5, -1, 5));
+            helper.assertBlockPresent(Blocks.MANGROVE_LOG, floor.offset(-5, -3, -5));   // the stilts reach the mud
+            for (int w = -1; w <= 1; w++) for (int y = 1; y <= 3; y++) helper.assertBlockPresent(Blocks.AIR, floor.offset(w, y, -5));   // a doorway three by three: the toads are 2.4 tall
+            helper.assertBlockPresent(Blocks.MANGROVE_PLANKS, floor.offset(0, 4, -5));
+            helper.assertBlockPresent(Blocks.LANTERN, floor.above(5));
+            helper.assertBlockPresent(Blocks.BARREL, floor.offset(kind == TattletoadEntity.MERCHANT ? -4 : 0, 1, kind == TattletoadEntity.MERCHANT ? 1 : 0).offset(kind == TattletoadEntity.MERCHANT ? 0 : -4, 0, kind == TattletoadEntity.MERCHANT ? 0 : 4));
+        }
         helper.succeed();
     }
 
@@ -252,19 +248,18 @@ public class MonsterUpdate11GameTests {
         BlockPos center = new BlockPos(32, 5, 32);
         var huts = TattletoadHutFeature.village(helper.getLevel(), helper.absolutePos(center), helper.getLevel().getRandom(), false);
         helper.assertTrue(huts.size() == 3 || huts.size() == 4, "Three or four huts, got " + huts.size());
-        helper.assertBlockPresent(Blocks.MANGROVE_PLANKS, center);
-        helper.assertBlockPresent(Blocks.LANTERN, center.offset(2, 2, 2));
-        helper.assertBlockPresent(Blocks.LADDER, center.offset(2, 0, 3));
-        helper.assertBlockPresent(Blocks.LADDER, center.offset(2, -3, 3));   // down to the mud
-        for (BlockPos hut : huts) {
-            BlockPos local = hut.subtract(helper.absolutePos(BlockPos.ZERO));   // (relativePos turns positions half round)
+        helper.assertBlockPresent(Blocks.MUD_BRICKS, center);
+        helper.assertBlockPresent(Blocks.CAMPFIRE, center.above(2));
+        for (var hut : huts) {
+            BlockPos local = hut.floor().subtract(helper.absolutePos(BlockPos.ZERO));   // (relativePos turns positions half round)
             Direction toward = Direction.getNearest(center.getX() - local.getX(), 0, center.getZ() - local.getZ());
-            for (int y = 1; y <= 3; y++) helper.assertBlockPresent(Blocks.AIR, local.relative(toward, 4).above(y));   // its doorway faces the platform
-            for (int d = 3; d <= 5; d++) {   // and a boardwalk joins them
+            for (int y = 1; y <= 3; y++) helper.assertBlockPresent(Blocks.AIR, local.relative(toward, 5).above(y));   // its doorway faces the square
+            for (int d = 6; d <= 10; d++) {   // and a boardwalk joins them
                 BlockPos walk = center.relative(toward.getOpposite(), d);
                 helper.assertTrue(helper.getBlockState(walk).is(Blocks.MANGROVE_PLANKS), "A boardwalk at " + walk + " for the hut at " + local);
             }
         }
+        for (int kind : new int[] {TattletoadEntity.FISHER, TattletoadEntity.MERCHANT, TattletoadEntity.WARRIOR}) helper.assertTrue(huts.stream().anyMatch(hut -> hut.kind() == kind), "A hut for every trade, " + kind);
         helper.succeed();
     }
 

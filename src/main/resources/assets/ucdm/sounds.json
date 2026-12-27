@@ -1050,6 +1050,362 @@
       }
     ]
   },
+  "tattletoad_croak": {
+    "subtitle": "subtitles.ucdm.tattletoad_croak",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/idle1",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle2",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle3",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle4",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle5",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle6",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle7",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle8",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "tattletoad_chorus": {
+    "subtitle": "subtitles.ucdm.tattletoad_chorus",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/idle1",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle2",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle3",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/frog/idle4",
+        "pitch": 0.5,
+        "volume": 0.9
+      }
+    ]
+  },
+  "tattletoad_happy": {
+    "subtitle": "subtitles.ucdm.tattletoad_happy",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/idle5",
+        "pitch": 0.82
+      },
+      {
+        "name": "minecraft:mob/frog/idle6",
+        "pitch": 0.82
+      },
+      {
+        "name": "minecraft:mob/frog/idle7",
+        "pitch": 0.82
+      },
+      {
+        "name": "minecraft:mob/frog/idle8",
+        "pitch": 0.82
+      },
+      {
+        "name": "minecraft:mob/frog/lay_spawn1",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "tattletoad_angry": {
+    "subtitle": "subtitles.ucdm.tattletoad_angry",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/hurt1",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/frog/hurt2",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/frog/idle1",
+        "pitch": 0.44
+      },
+      {
+        "name": "minecraft:mob/frog/idle2",
+        "pitch": 0.44
+      },
+      {
+        "name": "minecraft:mob/frog/idle3",
+        "pitch": 0.44
+      }
+    ]
+  },
+  "tattletoad_gossip": {
+    "subtitle": "subtitles.ucdm.tattletoad_gossip",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/idle1",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle2",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle3",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle4",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle5",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle6",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle7",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/idle8",
+        "pitch": 0.95,
+        "volume": 0.7
+      }
+    ]
+  },
+  "tattletoad_hurt": {
+    "subtitle": "subtitles.ucdm.tattletoad_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/hurt1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/hurt2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/hurt3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/hurt4",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/hurt5",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "tattletoad_death": {
+    "subtitle": "subtitles.ucdm.tattletoad_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/death1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/frog/death2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/frog/death3",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "tattletoad_step": {
+    "subtitle": "subtitles.ucdm.tattletoad_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/step1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/step2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/step3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/step4",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "tattletoad_leap": {
+    "subtitle": "subtitles.ucdm.tattletoad_leap",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/long_jump1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/long_jump2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/long_jump3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/long_jump4",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "tattletoad_land": {
+    "subtitle": "subtitles.ucdm.tattletoad_land",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.75,
+        "volume": 0.8
+      }
+    ]
+  },
+  "tattletoad_swing": {
+    "subtitle": "subtitles.ucdm.tattletoad_swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.8,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "tattletoad_draw": {
+    "subtitle": "subtitles.ucdm.tattletoad_draw",
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_leather1",
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather2",
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:item/armor/equip_leather3",
+        "pitch": 0.9
+      }
+    ]
+  },
+  "tattletoad_tongue": {
+    "subtitle": "subtitles.ucdm.tattletoad_tongue",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/tongue1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/tongue2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/tongue3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/frog/tongue4",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "tattletoad_gulp": {
+    "subtitle": "subtitles.ucdm.tattletoad_gulp",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/eat1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/eat2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/eat3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/frog/eat4",
+        "pitch": 0.6
+      }
+    ]
+  },
   "alpha_whistle_call": {
     "subtitle": "subtitles.ucdm.alpha_whistle_call",
     "sounds": [

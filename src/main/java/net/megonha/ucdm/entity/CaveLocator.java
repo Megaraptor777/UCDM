@@ -79,15 +79,7 @@ public final class CaveLocator {
             }, source.getServer());
             return 1;
         }
-        List<BlockPos> caves = switch (kind) {
-            case "mothok_cave" -> mothokCaves(level, from, SHOWN);
-            case "vankyu_cave" -> iceCaves(level, from, SHOWN);
-            case "maximus_lab" -> maximusLabs(level, from, SHOWN);
-            case "black_fire_cave" -> blackFireCaves(level, from, SHOWN);
-            case "mogger_den" -> nearest(RegionSites.around(level, from, RegionSites.MOGGER_DEN), from, SHOWN);
-            case "tattletoad_village" -> nearest(RegionSites.around(level, from, RegionSites.TATTLETOAD_VILLAGE), from, SHOWN);
-            default -> vortexLabs(level, from, SHOWN);
-        };
+        List<BlockPos> caves = places(level, from, kind, SHOWN);
         return report(source, kind, from, caves);
     }
     private static int report(CommandSourceStack source, String kind, BlockPos from, List<BlockPos> caves) {
@@ -103,6 +95,23 @@ public final class CaveLocator {
             source.sendSuccess(() -> Component.translatable("commands.ucdm.locate.more", others), false);
         }
         return distance(from, nearest);
+    }
+
+    /** The nearest place of that kind, by its {@code /ucdm locate} name, looked for away from the server's thread; null if there is none in reach. */
+    public static CompletableFuture<BlockPos> find(ServerLevel level, BlockPos from, String kind) {
+        if (STRUCTURES.contains(kind)) return structures(level, from, kind, 1).thenApply(found -> found.isEmpty() ? null : found.get(0));
+        return CompletableFuture.supplyAsync(() -> places(level, from, kind, 1), Util.backgroundExecutor()).thenApply(found -> found.isEmpty() ? null : found.get(0));
+    }
+    private static List<BlockPos> places(ServerLevel level, BlockPos from, String kind, int count) {
+        return switch (kind) {
+            case "mothok_cave" -> mothokCaves(level, from, count);
+            case "vankyu_cave" -> iceCaves(level, from, count);
+            case "maximus_lab" -> maximusLabs(level, from, count);
+            case "black_fire_cave" -> blackFireCaves(level, from, count);
+            case "mogger_den" -> nearest(RegionSites.around(level, from, RegionSites.MOGGER_DEN), from, count);
+            case "tattletoad_village" -> nearest(RegionSites.around(level, from, RegionSites.TATTLETOAD_VILLAGE), from, count);
+            default -> vortexLabs(level, from, count);
+        };
     }
 
     /** Where Mothok sleeps in each of the nearest Mothok caves, nearest first. */
