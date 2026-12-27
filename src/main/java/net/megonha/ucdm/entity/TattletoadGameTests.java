@@ -144,6 +144,21 @@ public class TattletoadGameTests {
         helper.succeedWhen(() -> helper.assertTrue(home.closerToCenterThan(toad.position(), TattletoadEntity.HOME_RADIUS), "It walks home, now at " + helper.relativeVec(toad.position())));
     }
 
+    /** One of the two leaves in the middle of a chat, whichever tick each of them thinks on: the other must cope with it. */
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "tattletoad_gossip")
+    public static void tattletoadGossipMayBeCutShortAtAnyMoment(GameTestHelper helper) {
+        floor(helper);
+        for (int i = 0; i < 8; i++) {
+            TattletoadEntity one = toad(helper, 6 + i * 7, 20, TattletoadEntity.PLAIN, Items.IRON_SWORD, true), two = toad(helper, 6 + i * 7, 21.5, TattletoadEntity.PLAIN, Items.IRON_SWORD, true);
+            helper.runAfterDelay(20, () -> one.gossipWith(two));
+            helper.runAfterDelay(40, () -> helper.assertTrue(one.isGossiping() && two.isGossiping(), "They chat"));
+            TattletoadEntity leaves = i % 2 == 0 ? one : two, stays = i % 2 == 0 ? two : one; int way = i / 2;
+            helper.runAfterDelay(41 + way, () -> { if (way < 2) leaves.hurt(leaves.damageSources().cactus(), 1); if (way < 2) leaves.setLastHurtByMob(victim(helper, EntityType.PIG, 2, 2)); else leaves.discard(); });
+            helper.runAfterDelay(70, () -> helper.assertTrue(!stays.isGossiping(), "And the other one goes its own way"));
+        }
+        helper.runAfterDelay(75, helper::succeed);
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 900, batch = "tattletoad_fisher")
     public static void tattletoadFisherFishesAtTheWatersEdge(GameTestHelper helper) {
         floor(helper);

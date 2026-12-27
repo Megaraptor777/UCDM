@@ -502,7 +502,8 @@ public class TattletoadEntity extends PathfinderMob implements Merchant, RangedA
         private int time, late;
         GossipGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
         @Override public boolean canUse() {
-            if (gossiping != null) return idle() && gossiping.isAlive();
+            if (gossiping != null && (!gossiping.isAlive() || gossiping.gossiping != TattletoadEntity.this)) gossiping = null;   // gone before the chat began
+            if (gossiping != null) return idle();
             if (!idle() || !onGround() || chatWait > 0) return false;
             chatWait = 60;
             if (getRandom().nextInt(3) != 0) return false;
@@ -519,6 +520,7 @@ public class TattletoadEntity extends PathfinderMob implements Merchant, RangedA
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
+            if (gossiping == null) { getNavigation().stop(); return; }   // the other one left: every other tick comes without asking whether it goes on
             getLookControl().setLookAt(gossiping, 30, 30);
             double apart = distanceTo(gossiping);
             if (loop() != GOSSIP) {
@@ -533,6 +535,8 @@ public class TattletoadEntity extends PathfinderMob implements Merchant, RangedA
             if (time % 24 == (getId() % 2) * 12) playSound(UCDM.TATTLETOAD_GOSSIP.get(), 0.5F, 0.9F + getRandom().nextFloat() * 0.3F);
         }
     }
+    void gossipWith(TattletoadEntity other) { gossiping = other; other.gossiping = this; }
+    boolean isGossiping() { return gossiping != null; }
     private void hear(TattletoadEntity other) {
         other.grudges.forEach((who, until) -> grudges.merge(who, until, Math::max));
         grudges.forEach((who, until) -> other.grudges.merge(who, until, Math::max));
