@@ -43,7 +43,7 @@ public class BossKillGameTests {
         helper.runAtTickTime(70, () -> { helper.assertTrue(gaia.isRemoved(), "She must die on her own: " + gaia.getHealth()); helper.succeed(); });
     }
 
-    @GameTest(template = "large", timeoutTicks = 100, batch = "boss_kill_all")
+    @GameTest(template = "large", timeoutTicks = 160, batch = "boss_kill_all")
     public static void everyBossDiesToKillAndToAnyBlowHoweverHuge(GameTestHelper helper) {
         List<String> wrong = new ArrayList<>(); List<LivingEntity> dying = new ArrayList<>();
         for (BossLadder.Boss kind : BossLadder.ALL) {
@@ -56,7 +56,7 @@ public class BossKillGameTests {
             }
         }
         helper.assertTrue(wrong.isEmpty(), "Still there: " + wrong);
-        helper.runAtTickTime(90, () -> {
+        helper.runAtTickTime(XalthurionEntity.DEATH_TICKS + 10, () -> {
             for (LivingEntity boss : dying) if (!boss.isRemoved()) wrong.add(boss.getType().toShortString() + " " + boss.getHealth());
             helper.assertTrue(wrong.isEmpty(), "Never finished dying: " + wrong); helper.succeed();
         });

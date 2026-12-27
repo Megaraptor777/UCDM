@@ -42,9 +42,9 @@ public final class ElectroniteEffects {
     public static void receive(ElectroniteArcPayload payload) {
         var level = Minecraft.getInstance().level; if (level == null) return;
         if (ARCS.size() > 256) ARCS.remove(0);
-        if (payload.kind() == ElectroniteArcPayload.BLOOD_JET) {
+        if (sweeps(payload.kind())) {
             long key = ((long) payload.casterId() << 8) | payload.anchor(); SWEEPS.remove(key);
-            for (Arc arc : ARCS) if (arc.payload.kind() == ElectroniteArcPayload.BLOOD_JET && arc.payload.casterId() == payload.casterId() && arc.payload.anchor() == payload.anchor()) SWEEPS.put(key, arc.payload.end());
+            for (Arc arc : ARCS) if (arc.payload.kind() == payload.kind() && arc.payload.casterId() == payload.casterId() && arc.payload.anchor() == payload.anchor()) SWEEPS.put(key, arc.payload.end());
         }
         // A laser segment is refreshed every tick: keep only the newest per caster.
         if (payload.kind() == ElectroniteArcPayload.LASER || payload.kind() == ElectroniteArcPayload.BLOOD_JET
@@ -53,7 +53,8 @@ public final class ElectroniteEffects {
                 || payload.kind() == ElectroniteArcPayload.GAMMA_RAY || payload.kind() == ElectroniteArcPayload.DEATH_RAY
                 || payload.kind() == ElectroniteArcPayload.TELEKINESIS || payload.kind() == ElectroniteArcPayload.GOLEM_LASER
                 || payload.kind() == ElectroniteArcPayload.GOLEM_LASER_BIG || payload.kind() == ElectroniteArcPayload.FLAME_JET
-                || payload.kind() == ElectroniteArcPayload.ABSORB_BEAM || payload.kind() == ElectroniteArcPayload.AERO_BEAM || payload.kind() == ElectroniteArcPayload.SAURON_JET)
+                || payload.kind() == ElectroniteArcPayload.ABSORB_BEAM || payload.kind() == ElectroniteArcPayload.AERO_BEAM || payload.kind() == ElectroniteArcPayload.SAURON_JET
+                || payload.kind() == ElectroniteArcPayload.GOLD_RAY)
             ARCS.removeIf(arc -> arc.payload.casterId() == payload.casterId() && arc.payload.kind() == payload.kind() && arc.payload.anchor() == payload.anchor());
         if (payload.kind() == ElectroniteArcPayload.SAURON_JET) {
             var sent = JETS.computeIfAbsent(payload.casterId(), id -> new java.util.ArrayDeque<>());
@@ -62,6 +63,8 @@ public final class ElectroniteEffects {
         }
         ARCS.add(new Arc(payload, level, level.getGameTime(), level.random.nextLong()));
     }
+    /** The beams whose end glides from where it was a tick ago to where it is. */
+    private static boolean sweeps(int kind) { return kind == ElectroniteArcPayload.BLOOD_JET || kind == ElectroniteArcPayload.DEATH_RAY || kind == ElectroniteArcPayload.GOLD_RAY; }
     public static void receive(EnergySpherePayload payload) {
         var level = Minecraft.getInstance().level; if (level != null) PULSES.add(new Pulse(payload, level, level.getGameTime()));
     }
@@ -107,7 +110,7 @@ public final class ElectroniteEffects {
             Vec3 endWorld = payload.end();
             if (payload.targetId() >= 0 && minecraft.level.getEntity(payload.targetId()) instanceof LivingEntity target && target.isAlive())
                 endWorld = target.getPosition(partial).add(0, target.getBbHeight() * 0.6, 0);
-            if (payload.kind() == ElectroniteArcPayload.BLOOD_JET && SWEEPS.get(((long) payload.casterId() << 8) | payload.anchor()) instanceof Vec3 before && before.distanceToSqr(endWorld) < 64)
+            if (sweeps(payload.kind()) && SWEEPS.get(((long) payload.casterId() << 8) | payload.anchor()) instanceof Vec3 before && before.distanceToSqr(endWorld) < 64)
                 endWorld = before.lerp(endWorld, Math.min(1, time - arc.started + partial));
             Vec3 end = transform(pose, endWorld.subtract(camera));
             if (start.distanceToSqr(end) < 0.0001) continue;
@@ -136,6 +139,11 @@ public final class ElectroniteEffects {
                 case ElectroniteArcPayload.VINE_ROPE -> vineRope(vertices, start, end, age);
                 case ElectroniteArcPayload.GAMMA_RAY -> gammaRay(vertices, start, end, age);
                 case ElectroniteArcPayload.DEATH_RAY -> deathRay(vertices, start, end, age);
+                case ElectroniteArcPayload.GOLD_THREAD -> { double out = Math.min(1, age / 4); Vec3 tip = start.lerp(end, out); tube(vertices, start, tip, 0.12, 255, 190, 30, 60); tube(vertices, start, tip, 0.03, 255, 232, 130, 235); }
+                case ElectroniteArcPayload.GOLD_RAY -> {
+                    float flicker = 0.88F + 0.12F * (float) Math.sin(age * 3.3);
+                    tube(vertices, start, end, 0.6 * flicker, 255, 170, 20, 70); tube(vertices, start, end, 0.3, 255, 205, 60, 190); tube(vertices, start, end, 0.12, 255, 248, 205, 255); sphere(vertices, end, pose, 0.8 * flicker, 255, 200, 50, 110);
+                }
                 case ElectroniteArcPayload.GOLEM_LASER -> golemLaser(vertices, pose, start, end, age, 1);
                 case ElectroniteArcPayload.GOLEM_LASER_BIG -> golemLaser(vertices, pose, start, end, age, 2.6);
                 case ElectroniteArcPayload.TELEKINESIS -> telekinesis(vertices, pose, start, end, age, payload.anchor());
@@ -314,7 +322,7 @@ public final class ElectroniteEffects {
         sphere(vertices, start, pose, 0.25, 180, 120, 255, 150);
     }
     /** Xal'thurion's Death Ray: a black beam rimmed in gold, flickering, with a thin gold thread twisting along its core. */
-    private static void deathRay(VertexConsumer vertices, Vec3 start, Vec3 end, float age) {
+    static void deathRay(VertexConsumer vertices, Vec3 start, Vec3 end, float age) {
         Vec3 axis = end.subtract(start); double length = axis.length();
         Vec3 direction = axis.normalize(), side = SolarBeamGeometry.widthAxis(direction), up = direction.cross(side).normalize();
         float flicker = 0.85F + 0.15F * (float) Math.sin(age * 4.1);

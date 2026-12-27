@@ -26,7 +26,8 @@ import net.neoforged.neoforge.entity.PartEntity;
  * to its victim, seizes it (7 damage) and holds it in place for three seconds, then lets go and melts away. It can be cut:
  * its victim, or anyone else, may strike it anywhere along its length to set the victim free.
  */
-public class BloodTentacleEntity extends Entity {
+public class BloodTentacleEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Integer> NORMAL = SynchedEntityData.defineId(BloodTentacleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(BloodTentacleEntity.class, EntityDataSerializers.INT);
     public static final int LATCH = 8, HOLD = 60, REACH = 10;

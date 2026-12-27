@@ -25,7 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The tree Dryoskel tore out of the ground, flying like a spear until it shatters on something. */
-public class DryoskelTrunkEntity extends Entity {
+public class DryoskelTrunkEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Optional<BlockState>> LOG = SynchedEntityData.defineId(DryoskelTrunkEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE), LEAF = SynchedEntityData.defineId(DryoskelTrunkEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE);
     static final double WEIGHT = 0.045, BLAST = 3.2;
     private UUID owner;

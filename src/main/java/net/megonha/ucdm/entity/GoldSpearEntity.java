@@ -17,7 +17,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class GoldSpearEntity extends Entity {
+public class GoldSpearEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Boolean> STAGED = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.BOOLEAN);
     // Staged spears circle their caster; both sides derive the orbit from game time, so the motion stays smooth on clients.
     private static final EntityDataAccessor<Integer> ORBIT_CENTER = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.INT);

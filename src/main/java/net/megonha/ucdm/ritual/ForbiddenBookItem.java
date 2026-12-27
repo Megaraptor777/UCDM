@@ -3,6 +3,8 @@ package net.megonha.ucdm.ritual;
 import java.util.List;
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.entity.BossMovement;
+import net.megonha.ucdm.entity.XalAvatarEntity;
+import net.megonha.ucdm.entity.XalWorkEntity;
 import net.megonha.ucdm.entity.XalthurionEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -19,8 +21,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -35,8 +35,8 @@ import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 /**
  * The Forbidden Book, Xal'thurion's summoning: a cursed book found now and then in woodland mansion and ancient city
- * chests. Read aloud at an enchanting table, it calls the Elder of Humanity: the table's glyphs rise, darkness falls on
- * the reader, a laugh echoes and Xal'thurion steps out of a bolt of lightning. The book is spent.
+ * chests. Read aloud at an enchanting table, it calls the Elder of Humanity: its pages fly round the table, darkness falls on
+ * the reader, an ordinary man appears, smiling, and Xal'thurion tears him open from within. The book is spent.
  */
 public class ForbiddenBookItem extends Item {
     /** Chances of the book in a chest: a woodland mansion's, an ancient city's. */
@@ -60,7 +60,7 @@ public class ForbiddenBookItem extends Item {
 
     /** Reads the book at the table: Xal'thurion comes (unless he already walks nearby). Returns whether he came. */
     public static boolean read(ServerPlayer player, ServerLevel level, BlockPos table) {
-        if (!level.getEntitiesOfClass(XalthurionEntity.class, player.getBoundingBox().inflate(128)).isEmpty()) {
+        if (!level.getEntitiesOfClass(XalthurionEntity.class, player.getBoundingBox().inflate(128)).isEmpty() || !level.getEntitiesOfClass(XalAvatarEntity.class, player.getBoundingBox().inflate(128), XalAvatarEntity::isMan).isEmpty()) {
             player.displayClientMessage(Component.translatable("message.ucdm.xalthurion.already").withStyle(ChatFormatting.DARK_PURPLE), true);
             return false;
         }
@@ -76,18 +76,13 @@ public class ForbiddenBookItem extends Item {
             player.displayClientMessage(Component.translatable("message.ucdm.xalthurion.no_room").withStyle(ChatFormatting.DARK_PURPLE), true);
             return false;
         }
-        // The glyphs of the table rise into the air and swirl, and darkness falls on the reader.
+        // The pages tear themselves out and fly round the table, darkness falls on the reader, and a man nobody knows stands there smiling.
         level.sendParticles(ParticleTypes.ENCHANT, table.getX() + 0.5, table.getY() + 1.2, table.getZ() + 0.5, 120, 0.6, 0.8, 0.6, 1.2);
         level.sendParticles(ParticleTypes.SOUL, table.getX() + 0.5, table.getY() + 1.4, table.getZ() + 0.5, 20, 0.4, 0.4, 0.4, 0.03);
+        XalWorkEntity.pages(level, Vec3.upFromBottomCenterOf(table, 0.8));
+        if (XalAvatarEntity.answer(level, player, spot) == null) return false;
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 140, 0));
-        float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - spot.z, player.getX() - spot.x)) - 90;
-        boss.moveTo(spot.x, spot.y, spot.z, yaw, 0);
-        level.addFreshEntity(boss);
-        boss.setTarget(player);
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
-        if (bolt != null) { bolt.moveTo(spot); bolt.setVisualOnly(true); level.addFreshEntity(bolt); }
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, spot.x, spot.y + 2, spot.z, 60, 1.2, 2, 1.2, 0.05);
-        level.playSound(null, spot.x, spot.y, spot.z, UCDM.XALTHURION_LAUGH.get(), SoundSource.HOSTILE, 5, 0.9F);
+        level.playSound(null, table, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 3, 0.6F);
         level.playSound(null, table, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.5F, 0.5F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.5F, 0.7F);
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 80, 30));

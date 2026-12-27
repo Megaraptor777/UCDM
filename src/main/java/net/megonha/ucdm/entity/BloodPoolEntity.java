@@ -23,7 +23,8 @@ import org.joml.Vector3f;
  * opens them as portals and as the mouths its spikes and tentacles burst from; every victim it kills leaves one behind,
  * marked absorbable, which Scathrax drains to heal or raises as a husk ({@link BloodHuskEntity}).
  */
-public class BloodPoolEntity extends Entity {
+public class BloodPoolEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Integer> NORMAL = SynchedEntityData.defineId(BloodPoolEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(BloodPoolEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(BloodPoolEntity.class, EntityDataSerializers.INT);

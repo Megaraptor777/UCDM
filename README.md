@@ -5,11 +5,11 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.82.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.83.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.82.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.83.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.82.1**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.83.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
@@ -2219,6 +2219,53 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Xal'Thurion refeito — versão 0.83.0
+
+Continuação da Operação Retcon. O Xal'Thurion foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/xalthurion/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, 30 animações, golpes, habilidades, chegada, morte e sons.
+Vida (2600), dano (280), armadura (20), velocidade (0,45) e regeneração (10 por segundo) não mudaram. Mede cerca de 12,4 blocos até a ponta dos
+chifres e 9 de comprimento.
+
+**Corpo**
+
+- **Cinco golpes de verdade:** martelada com os braços de cima, gancho com os de baixo, empinada com pisão, coice e chicotada da cauda. Só ferem quando acertam.
+- **Andar de centauro:** passo, trote e galope, com o tronco balançando. Ele vira o corpo aos poucos.
+- **Área de acerto por partes:** cabeça, tronco, corpo e cauda.
+- **Boca de verdade:** fechada é igual à da imagem; ao rir e urrar, o queixo abre e mostra os dentes.
+
+**Habilidades melhoradas**
+
+- **Raio da Morte:** um feixe por olho aberto, que persegue com atraso. Correr de lado escapa.
+- **Salto Temporal:** deixa uma silhueta dourada onde estava e, às vezes, volta no tempo para ela.
+- **Explosão Demoníaca:** as tatuagens acendem das patas aos chifres, marcando o tempo. Paredes protegem.
+- **Telecinese:** também arranca pedras e árvores, segura flechas no ar e as devolve. Agachar 5 vezes solta você.
+- **Pentágono:** cinco velas ficam nas pontas da estrela; apagar todas antes do fim cancela o demônio. Quando ele se desfaz, o que deixou no terreno some junto.
+- **Destrinchar:** quatro cortes, um de cada braço, cada um avisado por um fio dourado.
+
+**Habilidades novas**
+
+- **Seis Olhos:** cada olho acertado se fecha por 30 s, com um feixe a menos. Com os seis fechados ele fica cego e atordoado.
+- **Quatro Mãos:** um raio de cada palma, em X, girando rente ao chão. Ande junto com o vão.
+- **Peso da Mente:** esmaga uma área marcada. Lá dentro ninguém pula, e o chão afunda.
+- **Controle Mental:** um fio dourado liga o chifre direito a você e inverte seus controles por 4 s. Acertar o chifre corta o fio.
+- **Riso do Terror:** quem ouve causa 35% menos dano e escuta passos falsos por até 20 s, ou até alguém acertar um golpe nele.
+- **Avatar Humano:** some em fumaça e se mistura a aldeões falsos. O verdadeiro tem sombra de chifres: acerte-o e ele cai atordoado.
+- **Correntes do selo, abaixo de 50% de vida:** brotam do chão e o prendem por uns 5 s, em que ele sofre 50% mais dano. Depois ele as arrebenta e fica 15% mais rápido.
+- **Os Cinco Sinais, abaixo de 30%, uma vez por luta:** um pentagrama gigante em que cada ponta solta o poder de um demônio: tornado (Kakareko), laser
+  dourado (Penasyd), espetos de sangue (Scathrax), veneno (Dryoskel) e gelo (Vankyu).
+
+**Chegada, morte e extras**
+
+- **Invocação encenada:** o Livro Proibido continua igual. As páginas voam, um humano comum surge sorrindo e Xal'Thurion rasga o disfarce.
+- **Morte própria:** as correntes o arrastam de volta para a Sexta Dimensão.
+- Ovo, chifre, barra de chefe, ícones de efeito e textos refeitos. A risada enviada pelo autor continua a mesma.
+- **Danos novos** em `ucdm-bosses.toml`, seção `xalthurion`: `palm_rays`, `mind_weight`, `thrown` e `sign_tornado`, `sign_laser`, `sign_stakes`, `sign_poison`, `sign_ice`.
+
+O modelo, a textura e as animações são gerados por `Recursos/xalthurion/construir_modelo.py`, e o resto por `gerar_obras.py`.
+
+**Recursos da Mojang usados:** fora a risada, os sons são do Minecraft em outros tons. Os aldeões falsos usam o modelo e as texturas do aldeão, o
+humano usa o modelo do jogador com textura própria, e as pedras, as árvores e o gelo são blocos do jogo.
 
 ## Tattletoad refeito e a vila nova — versão 0.82.0
 
@@ -5081,8 +5128,8 @@ continua só pelo ovo e pelos comandos, por enquanto; o **King Lurker** ganhou a
   Muda Envenenada; a opção saiu.)*
 - **Xal'thurion — o Livro Proibido:** um livro preto-violeta, encantado, com um pentagrama dourado na capa.
   Aparece às vezes em baús de **mansões da floresta** (1 em 5) e de **cidades antigas** (1 em 8). Use-o numa
-  **mesa de encantamento**: o livro se perde, cai um raio, a risada dele ecoa, você fica sob **Escuridão** por
-  7 s e Xal'thurion surge a 8–14 blocos da mesa. Se ele já anda por perto, as páginas ficam em silêncio e o livro
+  **mesa de encantamento**: o livro se perde, as páginas voam, você fica sob **Escuridão** e um humano comum surge sorrindo
+  a 8–14 blocos da mesa. É ele: Xal'thurion rasga o disfarce em segundos *(encenação da 0.83.0)*. Se ele já anda por perto, as páginas ficam em silêncio e o livro
   não é gasto.
 - **Monochromatic — o fim do arco-íris:** quando a chuva para durante o dia há **30%** de chance de um
   **arco-íris** ficar no céu por **10 minutos**, com um pé tocando o chão a 96–160 blocos de um jogador. Todos no
@@ -5732,6 +5779,8 @@ Danos configuráveis em `ucdm-bosses.toml`, seção `lord_golem` (`eye_laser`, `
   Municipal.
 
 ## Xal'thurion — Ancião da Humanidade (versão 0.9.0)
+
+> Refeito na versão 0.83.0: veja [Xal'Thurion refeito](#xalthurion-refeito--versão-0830). O que está abaixo é histórico.
 
 Um **Ancião**: um gigante dourado e preto com corpo de centauro, **quatro patas**, **quatro braços**, uma cauda,
 uma coroa de chifres e **seis olhos**, desenhado com o **dobro do tamanho** do modelo (caixa de colisão de

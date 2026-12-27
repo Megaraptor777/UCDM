@@ -2,6 +2,7 @@ package net.megonha.ucdm.ritual;
 
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.entity.MonochromaticEntity;
+import net.megonha.ucdm.entity.XalAvatarEntity;
 import net.megonha.ucdm.entity.XalthurionEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -41,19 +42,24 @@ public class SummonsGameTests {
     }
     private static AABB area(GameTestHelper helper) { return new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(80); }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "summon_xalthurion")
+    @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "summon_xalthurion")
     public static void theForbiddenBookCallsXalthurionAtAnEnchantingTable(GameTestHelper helper) {
         floor(helper);
         helper.setBlock(new BlockPos(32, 2, 32), Blocks.ENCHANTING_TABLE);
         ServerPlayer player = player(helper, new BlockPos(32, 2, 30), "ucdm_book_reader");
         helper.assertTrue(ForbiddenBookItem.read(player, helper.getLevel(), helper.absolutePos(new BlockPos(32, 2, 32))), "Read at the table, the book calls him");
-        var bosses = helper.getLevel().getEntitiesOfClass(XalthurionEntity.class, area(helper));
-        helper.assertTrue(bosses.size() == 1 && bosses.get(0).getTarget() == player && player.hasEffect(MobEffects.DARKNESS), "Xal'thurion comes for the reader, and darkness falls");
+        var men = helper.getLevel().getEntitiesOfClass(XalAvatarEntity.class, area(helper), XalAvatarEntity::isMan);
+        helper.assertTrue(men.size() == 1 && player.hasEffect(MobEffects.DARKNESS) && helper.getLevel().getEntitiesOfClass(XalthurionEntity.class, area(helper)).isEmpty(), "Darkness falls, and an ordinary man stands there smiling");
         helper.assertTrue(!ForbiddenBookItem.read(player, helper.getLevel(), helper.absolutePos(new BlockPos(32, 2, 32))), "While he walks nearby, the book stays silent");
         var mansion = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("chests/woodland_mansion")));
         var city = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace("chests/ancient_city")));
         helper.assertTrue(mansion.getPool(ForbiddenBookItem.POOL) != null && city.getPool(ForbiddenBookItem.POOL) != null, "The book can be found in mansion and ancient city chests");
-        bosses.forEach(XalthurionEntity::discard); helper.succeed();
+        helper.runAfterDelay(XalAvatarEntity.SMILES + 6, () -> {
+            var bosses = helper.getLevel().getEntitiesOfClass(XalthurionEntity.class, area(helper));
+            helper.assertTrue(men.get(0).isRemoved() && bosses.size() == 1 && bosses.get(0).cast() == XalthurionEntity.ARRIVE, "Xal'thurion tears the man open and steps out");
+            helper.assertTrue(!bosses.get(0).hurt(bosses.get(0).damageSources().magic(), 100), "Nothing hurts him meanwhile");
+            bosses.forEach(XalthurionEntity::discard); helper.succeed();
+        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "summon_monochromatic")

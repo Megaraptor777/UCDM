@@ -19,11 +19,12 @@ public record ElectroniteArcPayload(int casterId, int kind, int anchor, int targ
             FLAME_JET = 17, MAYFLY_STREAK = 18,
             ABSORB_BEAM = 23,   // Rocket Tyrant's Absorption Ray
             AERO_BEAM = 24,   // Aerocolossus's Ocular Energy Ray
-            SAURON_JET = 25;   // Made In Sauron's flamethrower
+            SAURON_JET = 25,   // Made In Sauron's flamethrower
+            GOLD_THREAD = 26, GOLD_RAY = 27;   // Xal'thurion: where a cut will pass, and the second of the Five Signs
     /** King Lurker's forehead holds three anchors, one per Gamma Ray beam, so the three beams never replace each other. */
     public static final int NONE = 0, RIGHT_HAND = 1, LEFT_HAND = 2, CHEST = 3, CROWN = 4, RIGHT_TURRET = 5, LEFT_TURRET = 6, ARM_TIP = 7, FOREHEAD = 8,
             EYE = 11, TELEKINESIS_ANCHOR = 17, GOLEM_EYE = 21, SAURO_MOUTH = 22,
-            PYRO_RIGHT_HAND = 23, PYRO_LEFT_HAND = 24, ROCKET_HAND = 25, AERO_EYE = 26, SAURON_MOUTH = 27, SAURON_RIGHT_HAND = 28, SAURON_LEFT_HAND = 29;   // Xal'thurion: six eye anchors (11-16), and one telekinesis line per held victim (17-20)
+            PYRO_RIGHT_HAND = 23, PYRO_LEFT_HAND = 24, ROCKET_HAND = 25, AERO_EYE = 26, SAURON_MOUTH = 27, SAURON_RIGHT_HAND = 28, SAURON_LEFT_HAND = 29, PALM = 30;   // Xal'thurion: six eye anchors (11-16), and one telekinesis line per held victim (17-20)
     public static final Type<ElectroniteArcPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "electronite_arc"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ElectroniteArcPayload> STREAM_CODEC = new StreamCodec<>() {
         @Override public ElectroniteArcPayload decode(RegistryFriendlyByteBuf buffer) {

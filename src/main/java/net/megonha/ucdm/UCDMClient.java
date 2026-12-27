@@ -60,6 +60,8 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(ZasworderClientPayloads::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PrimordialOxidation::tooltip);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.XalthurionMind::input);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.XalthurionMind::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.CameraShake::camera);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RustPortalRenderer::tick);
@@ -148,7 +150,9 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.KING_BARRIER.get(), net.megonha.ucdm.client.KingLurkerRenderers.Barrier::new);
         event.registerEntityRenderer(UCDM.MEGAHORN.get(), net.megonha.ucdm.client.KingLurkerRenderers.Megahorn::new);
         event.registerEntityRenderer(UCDM.MEGAHORN_MISSILE.get(), net.megonha.ucdm.client.KingLurkerRenderers.Missile::new);
-        event.registerEntityRenderer(UCDM.XALTHURION.get(), net.megonha.ucdm.client.XalthurionRenderer::new);
+        event.registerEntityRenderer(UCDM.XALTHURION.get(), net.megonha.ucdm.client.XalthurionRenderers.Boss::new);
+        event.registerEntityRenderer(UCDM.XAL_WORK.get(), net.megonha.ucdm.client.XalthurionRenderers.Work::new);
+        event.registerEntityRenderer(UCDM.XAL_AVATAR.get(), net.megonha.ucdm.client.XalthurionRenderers.Avatar::new);
         event.registerEntityRenderer(UCDM.LORD_GOLEM.get(), net.megonha.ucdm.client.LordGolemRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.IDEAL_SPIKE.get(), net.megonha.ucdm.client.LordGolemRenderers.Spike::new);
         event.registerEntityRenderer(UCDM.GOLEM_BOULDER.get(), net.megonha.ucdm.client.LordGolemRenderers.Boulder::new);
@@ -267,7 +271,6 @@ public class UCDMClient {
         event.registerLayerDefinition(CryogenicBladeModel.LAYER_LOCATION, CryogenicBladeModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.FrozenShurikenModel.LAYER_LOCATION, net.megonha.ucdm.client.FrozenShurikenModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MegahornModel.LAYER_LOCATION, net.megonha.ucdm.client.MegahornModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.XalthurionModel.LAYER_LOCATION, net.megonha.ucdm.client.XalthurionModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LordGolemRenderers.SpikeModel.LAYER_LOCATION, net.megonha.ucdm.client.LordGolemRenderers.SpikeModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel.FIREBALL_LAYER, net.megonha.ucdm.client.SaurophaganaxRenderers.BallModel::fireball);

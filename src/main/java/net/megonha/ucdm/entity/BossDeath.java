@@ -44,20 +44,23 @@ public final class BossDeath {
     /** Ticks into the death (both sides count on their own). */
     public static int ticks(Entity boss) { return boss.getPersistentData().getInt(KEY); }
     /** 0..1 through the death, smooth on the client. */
-    public static float progress(Entity boss, float partial) { return Mth.clamp((ticks(boss) + partial) / TICKS, 0, 1); }
+    public static float progress(Entity boss, float partial) { return progress(boss, partial, TICKS); }
+    public static float progress(Entity boss, float partial, int length) { return Mth.clamp((ticks(boss) + partial) / length, 0, 1); }
 
-    public static void tick(LivingEntity boss, Style style, AnimationState animation) {
+    public static void tick(LivingEntity boss, Style style, AnimationState animation) { tick(boss, style, animation, TICKS); }
+    /** For the ones that take their time to die. */
+    public static void tick(LivingEntity boss, Style style, AnimationState animation, int length) {
         int t = ticks(boss) + 1;
         boss.getPersistentData().putInt(KEY, t);
         if (boss.level().isClientSide) { animation.startIfStopped(boss.tickCount); return; }
         ServerLevel server = (ServerLevel) boss.level();
         double h = boss.getBbHeight(), w = boss.getBbWidth();
         Vec3 core = boss.position().add(0, h * 0.5, 0);
-        int amount = 2 + t / 6;   // the bleeding of its element grows as it dies
+        int amount = 2 + t * TICKS / length / 6;   // the bleeding of its element grows as it dies
         for (ParticleOptions particle : particles(style, server, boss))
             server.sendParticles(particle, core.x, core.y, core.z, amount, w * 0.45, h * 0.35, w * 0.45, 0.04);
         if (t == 2) boss.playSound(SoundEvents.WARDEN_HEARTBEAT, 3, 0.5F);
-        if (t >= TICKS - 1) finish(boss, style, server, core);
+        if (t >= length - 1) finish(boss, style, server, core);
     }
     private static ParticleOptions[] particles(Style style, ServerLevel server, LivingEntity boss) {
         return switch (style) {

@@ -26,7 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Insects out of the hollow of Dryoskel's back: they follow their victim around corners and sting, but water and fire (even a torch in the hand) drive them away. */
-public class DryoskelSwarmEntity extends Entity {
+public class DryoskelSwarmEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Boolean> SCARED = SynchedEntityData.defineId(DryoskelSwarmEntity.class, EntityDataSerializers.BOOLEAN);
     static final int LIFE = 260, LEAVE = 24;
     private static final double SPEED = 0.27;   // a walk does not shake them off, a run does

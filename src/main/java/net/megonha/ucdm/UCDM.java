@@ -634,8 +634,15 @@ public class UCDM {
             SAUROPHAGANAX_DASH = electroniteSound("saurophaganax_dash");
     // ---- Xal'thurion, the Elder of Humanity ----
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.XalthurionEntity>> XALTHURION = ENTITIES.register("xalthurion",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.XalthurionEntity::new, MobCategory.MONSTER).sized(5.0F, 12.2F).eyeHeight(9.4F).fireImmune()
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.XalthurionEntity::new, MobCategory.MONSTER).sized(4.4F, 11.8F).eyeHeight(10.4F).fireImmune()
                     .clientTrackingRange(32).updateInterval(1).build("ucdm:xalthurion"));
+    /** What his skills leave, and his human faces. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.XalWorkEntity>> XAL_WORK = ENTITIES.register("xal_work",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.XalWorkEntity>of(net.megonha.ucdm.entity.XalWorkEntity::new, MobCategory.MISC).sized(1, 1).fireImmune().noSummon().clientTrackingRange(10).updateInterval(1).build("ucdm:xal_work"));
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.XalAvatarEntity>> XAL_AVATAR = ENTITIES.register("xal_avatar",
+            () -> EntityType.Builder.<net.megonha.ucdm.entity.XalAvatarEntity>of(net.megonha.ucdm.entity.XalAvatarEntity::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).fireImmune().noSummon().clientTrackingRange(10).updateInterval(2).build("ucdm:xal_avatar"));
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.minecraft.world.effect.MobEffect> MIND_CONTROL = MOB_EFFECTS.register("mind_control", net.megonha.ucdm.entity.XalthurionEffect::control),
+            TERROR = MOB_EFFECTS.register("terror", net.megonha.ucdm.entity.XalthurionEffect::terror), CRUSHED = MOB_EFFECTS.register("crushed", net.megonha.ucdm.entity.XalthurionEffect::crushed);
     public static final DeferredItem<DeferredSpawnEggItem> XALTHURION_EGG = ITEMS.register("xalthurion_spawn_egg",
             () -> new DeferredSpawnEggItem(XALTHURION, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<Item> XALTHURION_HORN = ITEMS.register("xalthurion_horn",
@@ -643,7 +650,9 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> XALTHURION_LAUGH = electroniteSound("xalthurion_laugh"), XALTHURION_HURT = electroniteSound("xalthurion_hurt"),
             XALTHURION_DEATH_RAY = electroniteSound("xalthurion_death_ray"), XALTHURION_BLAST = electroniteSound("xalthurion_blast"),
             XALTHURION_TELEKINESIS = electroniteSound("xalthurion_telekinesis"), XALTHURION_PENTAGON = electroniteSound("xalthurion_pentagon"),
-            XALTHURION_LEAP = electroniteSound("xalthurion_leap"), XALTHURION_SLASH = electroniteSound("xalthurion_slash");
+            XALTHURION_LEAP = electroniteSound("xalthurion_leap"), XALTHURION_SLASH = electroniteSound("xalthurion_slash"),
+            XALTHURION_ROAR = electroniteSound("xalthurion_roar"), XALTHURION_PALMS = electroniteSound("xalthurion_palms"), XALTHURION_CONTROL = electroniteSound("xalthurion_control"),
+            XALTHURION_VANISH = electroniteSound("xalthurion_vanish"), XALTHURION_CHAINS = electroniteSound("xalthurion_chains"), XALTHURION_REWIND = electroniteSound("xalthurion_rewind");
     public static final DeferredHolder<SoundEvent, SoundEvent> KING_LURKER_AMBIENT = electroniteSound("king_lurker_ambient"), KING_LURKER_HURT = electroniteSound("king_lurker_hurt"),
             KING_LURKER_ROAR = electroniteSound("king_lurker_roar"), KING_LURKER_FIELD = electroniteSound("king_lurker_field"), KING_LURKER_GAMMA = electroniteSound("king_lurker_gamma"),
             KING_LURKER_LEAP = electroniteSound("king_lurker_leap"), KING_LURKER_BLAST = electroniteSound("king_lurker_blast"),
@@ -934,6 +943,7 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.XalthurionRules::targetChange);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.XalthurionRules::afterMobTick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.XalthurionRules::servantTick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.XalthurionRules::fearfulBlow);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.XalthurionRules::servantDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, net.megonha.ucdm.entity.UniversalRules::percentDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.UniversalRules::damageCap);
@@ -1082,6 +1092,7 @@ public class UCDM {
         event.put(KING_LURKER.get(), net.megonha.ucdm.entity.KingLurkerEntity.createAttributes().build());
         event.put(MEGAHORN.get(), net.megonha.ucdm.entity.MegahornEntity.createAttributes().build());
         event.put(XALTHURION.get(), net.megonha.ucdm.entity.XalthurionEntity.createAttributes().build());
+        event.put(XAL_AVATAR.get(), net.megonha.ucdm.entity.XalAvatarEntity.createAttributes().build());
         event.put(LORD_GOLEM.get(), net.megonha.ucdm.entity.LordGolemEntity.createAttributes().build());
         event.put(SAUROPHAGANAX.get(), net.megonha.ucdm.entity.SaurophaganaxEntity.createAttributes().build());
         event.put(PYROTITAN.get(), net.megonha.ucdm.entity.PyrotitanEntity.createAttributes().build());

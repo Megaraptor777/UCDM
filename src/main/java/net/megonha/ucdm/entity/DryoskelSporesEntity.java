@@ -21,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /** The toxic breath out of Dryoskel's hood, hanging in the air. Any flame that touches it (or anyone burning inside) sets it off, and the blast hurts him as much as anyone. */
-public class DryoskelSporesEntity extends Entity {
+public class DryoskelSporesEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     static final int LIFE = 240, DRIFT = 26;
     static final float RADIUS = 2.7F;
     private static final DustParticleOptions MIST = new DustParticleOptions(new Vector3f(0.44F, 0.6F, 0.16F), 3.2F), THICK = new DustParticleOptions(new Vector3f(0.25F, 0.4F, 0.1F), 3.6F);

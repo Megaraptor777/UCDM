@@ -11,7 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public class GreedWebEntity extends Entity {
+public class GreedWebEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private UUID owner;
     private int remaining = 200;
     private float damage = 100;

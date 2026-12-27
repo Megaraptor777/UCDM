@@ -2407,20 +2407,36 @@
     "subtitle": "subtitles.ucdm.xalthurion_hurt",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_hurt1",
-        "attenuation_distance": 32
+        "name": "minecraft:mob/ravager/hurt1",
+        "pitch": 0.55,
+        "attenuation_distance": 40
       },
       {
-        "name": "ucdm:xalthurion_hurt2",
-        "attenuation_distance": 32
+        "name": "minecraft:mob/ravager/hurt2",
+        "pitch": 0.55,
+        "attenuation_distance": 40
       },
       {
-        "name": "ucdm:xalthurion_hurt3",
-        "attenuation_distance": 32
+        "name": "minecraft:mob/ravager/hurt3",
+        "pitch": 0.55,
+        "attenuation_distance": 40
       },
       {
-        "name": "ucdm:xalthurion_hurt4",
-        "attenuation_distance": 32
+        "name": "minecraft:mob/ravager/hurt4",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/enderdragon/hit1",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/enderdragon/hit2",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "attenuation_distance": 40
       }
     ]
   },
@@ -2428,8 +2444,24 @@
     "subtitle": "subtitles.ucdm.xalthurion_death_ray",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_death_ray",
-        "attenuation_distance": 48
+        "name": "minecraft:block/respawn_anchor/charge1",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/charge2",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/charge3",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "minecraft:mob/guardian/attack_loop",
+        "pitch": 0.6,
+        "attenuation_distance": 56
       }
     ]
   },
@@ -2437,7 +2469,13 @@
     "subtitle": "subtitles.ucdm.xalthurion_blast",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_blast",
+        "name": "minecraft:mob/evocation_illager/prepare_attack1",
+        "pitch": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/prepare_attack2",
+        "pitch": 0.5,
         "attenuation_distance": 64
       }
     ]
@@ -2446,8 +2484,14 @@
     "subtitle": "subtitles.ucdm.xalthurion_telekinesis",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_telekinesis",
-        "attenuation_distance": 40
+        "name": "minecraft:mob/evocation_illager/prepare_wololo",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_mirror",
+        "pitch": 0.55,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -2455,8 +2499,14 @@
     "subtitle": "subtitles.ucdm.xalthurion_pentagon",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_pentagon",
-        "attenuation_distance": 64
+        "name": "minecraft:block/bell/resonate",
+        "pitch": 0.5,
+        "attenuation_distance": 72
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/prepare_summon",
+        "pitch": 0.5,
+        "attenuation_distance": 72
       }
     ]
   },
@@ -2464,8 +2514,14 @@
     "subtitle": "subtitles.ucdm.xalthurion_leap",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_leap",
-        "attenuation_distance": 40
+        "name": "minecraft:mob/endermen/portal",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/endermen/portal2",
+        "pitch": 0.55,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -2473,8 +2529,45 @@
     "subtitle": "subtitles.ucdm.xalthurion_slash",
     "sounds": [
       {
-        "name": "ucdm:xalthurion_slash",
-        "attenuation_distance": 40
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 1.3,
+        "volume": 0.7,
+        "attenuation_distance": 48
       }
     ]
   },
@@ -4245,6 +4338,157 @@
         "name": "minecraft:mob/sniffer/sniffing3",
         "pitch": 0.5,
         "volume": 0.8
+      }
+    ]
+  },
+  "xalthurion_roar": {
+    "subtitle": "subtitles.ucdm.xalthurion_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/roar1",
+        "pitch": 0.55,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/ravager/roar2",
+        "pitch": 0.55,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/ravager/roar3",
+        "pitch": 0.55,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/ravager/roar4",
+        "pitch": 0.55,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.6,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 0.6,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.6,
+        "attenuation_distance": 80
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.6,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "xalthurion_palms": {
+    "subtitle": "subtitles.ucdm.xalthurion_palms",
+    "sounds": [
+      {
+        "name": "minecraft:block/beacon/power1",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "minecraft:block/beacon/power2",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "minecraft:block/beacon/power3",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "minecraft:block/conduit/activate",
+        "pitch": 0.55,
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "xalthurion_control": {
+    "subtitle": "subtitles.ucdm.xalthurion_control",
+    "sounds": [
+      {
+        "name": "minecraft:mob/guardian/curse",
+        "pitch": 0.7,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_blind",
+        "pitch": 0.6,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "xalthurion_vanish": {
+    "subtitle": "subtitles.ucdm.xalthurion_vanish",
+    "sounds": [
+      {
+        "name": "minecraft:mob/illusion_illager/mirror_move1",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/illusion_illager/mirror_move2",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "xalthurion_chains": {
+    "subtitle": "subtitles.ucdm.xalthurion_chains",
+    "sounds": [
+      {
+        "name": "minecraft:block/chain/break1",
+        "pitch": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:block/chain/break2",
+        "pitch": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:block/chain/break3",
+        "pitch": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:block/chain/break4",
+        "pitch": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/emerge",
+        "pitch": 0.7,
+        "volume": 0.9,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "xalthurion_rewind": {
+    "subtitle": "subtitles.ucdm.xalthurion_rewind",
+    "sounds": [
+      {
+        "name": "minecraft:block/respawn_anchor/deplete1",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/deplete2",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:block/conduit/deactivate",
+        "pitch": 1.5,
+        "attenuation_distance": 48
       }
     ]
   }

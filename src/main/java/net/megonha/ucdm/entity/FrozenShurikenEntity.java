@@ -26,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
  * Frozen Ninja: a large spinning ice-and-coal throwing star. Like Penasyd's spears, it first circles Vankyu (staged),
  * then flies straight at the target; on contact it deals damage, applies Slowness III and sets the victim on fire.
  */
-public class FrozenShurikenEntity extends Entity {
+public class FrozenShurikenEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Boolean> STAGED = SynchedEntityData.defineId(FrozenShurikenEntity.class, EntityDataSerializers.BOOLEAN);
     // Staged stars circle their caster; both sides derive the orbit from game time, so the motion stays smooth on clients.
     private static final EntityDataAccessor<Integer> ORBIT_CENTER = SynchedEntityData.defineId(FrozenShurikenEntity.class, EntityDataSerializers.INT);

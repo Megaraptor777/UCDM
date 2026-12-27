@@ -61,7 +61,7 @@ public final class Config {
             new Object[]{"gamma_ray", 22, "monstrous_explosion", 300, "force_field", 300, "royal_decree", 320, "royal_sting", 180, "acid_pool", 35, "barrier_health", 250},
             "supernatural_sense", "advanced_supremacy");
     public static final BossSettings XALTHURION = boss("xalthurion", 2600, 280, 20, 10,
-            new Object[]{"death_ray", 25, "demonic_explosion", 360, "dissect", 180},
+            new Object[]{"death_ray", 25, "demonic_explosion", 360, "dissect", 180, "palm_rays", 70, "mind_weight", 40, "thrown", 220, "sign_tornado", 160, "sign_laser", 40, "sign_stakes", 140, "sign_poison", 30, "sign_ice", 170},
             "demonic_supremacy");
     public static final BossSettings LORD_GOLEM = boss("lord_golem", 3000, 300, 32, 14,
             new Object[]{"eye_laser", 32, "concentrated_laser", 64, "armadillo", 500, "ideal_explosion", 600, "ideal_spikes", 300, "municipal_boulder", 800});

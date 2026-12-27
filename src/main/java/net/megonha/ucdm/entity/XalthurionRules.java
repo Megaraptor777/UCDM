@@ -60,6 +60,18 @@ public final class XalthurionRules {
                 .ifPresent(target -> mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET));
     }
 
+    // --- Laugh of Terror ---
+    /** With terror in the heart, blows land a third weaker. */
+    static final float FEARFUL = 0.65F;
+    public static void fearfulBlow(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getSource().getEntity() instanceof LivingEntity striker && striker.hasEffect(UCDM.TERROR)) event.setAmount(event.getAmount() * FEARFUL);
+    }
+    /** Someone has landed a blow on him: whoever heard him laugh gets their courage back. */
+    static void takeHeart(XalthurionEntity xal) {
+        if (!(xal.level() instanceof ServerLevel server)) return;
+        for (LivingEntity heard : server.getEntitiesOfClass(LivingEntity.class, xal.getBoundingBox().inflate(80), e -> e.hasEffect(UCDM.TERROR))) heard.removeEffect(UCDM.TERROR);
+    }
+
     // --- Pentagon ---
     public static boolean isServant(Entity entity) { return entity.getPersistentData().contains(SERVANT_UNTIL); }
     static LivingEntity servant(XalthurionEntity master, ServerLevel server) {
@@ -94,8 +106,10 @@ public final class XalthurionRules {
     public static void servantDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Mob mob && isServant(mob) && mob.level() instanceof ServerLevel server) { event.setCanceled(true); dissolve(mob, server); }
     }
+    /** The demon goes, and with it whatever it had left on the ground or in the air. */
     static void dissolve(Mob mob, ServerLevel server) {
         double h = mob.getBbHeight();
+        for (Entity left : server.getEntitiesOfClass(Entity.class, mob.getBoundingBox().inflate(128), e -> e instanceof Owned thing && mob.getUUID().equals(thing.bossId()) || e instanceof BloodHuskEntity husk && husk.serves(mob))) left.discard();
         server.sendParticles(BLACK, mob.getX(), mob.getY() + h / 2, mob.getZ(), 80, mob.getBbWidth() * 0.5, h * 0.4, mob.getBbWidth() * 0.5, 0.03);
         server.sendParticles(YELLOW, mob.getX(), mob.getY() + h / 2, mob.getZ(), 40, mob.getBbWidth() * 0.5, h * 0.4, mob.getBbWidth() * 0.5, 0.05);
         server.sendParticles(ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY() + h / 2, mob.getZ(), 30, mob.getBbWidth() * 0.4, h * 0.3, mob.getBbWidth() * 0.4, 0.02);

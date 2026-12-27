@@ -31,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
  * undergrowth (and the seeds he throws to plant them), the four roots that feed him in his Last Spring, and the sprout of the seed he
  * leaves under the skin, which holds its host and feeds on it.
  */
-public class DryoskelGrowthEntity extends Entity {
+public class DryoskelGrowthEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     public static final int POD = 0, TRAP = 1, ROOT = 2, SPROUT = 3, SEED = 4;
     private static final EntityDimensions[] SIZE = {EntityDimensions.scalable(1.4F, 2.1F), EntityDimensions.scalable(1.5F, 0.6F), EntityDimensions.scalable(1.3F, 3.5F), EntityDimensions.scalable(1.7F, 2.2F), EntityDimensions.scalable(0.4F, 0.4F)};
     private static final int[] BLOWS = {2, 2, 4, 3, 1};

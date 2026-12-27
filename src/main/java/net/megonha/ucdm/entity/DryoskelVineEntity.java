@@ -24,7 +24,8 @@ import net.minecraft.world.phys.Vec3;
  * WHIPs it (two lashes). Lashes deal the Wild Vine damage, squeezing a little every quarter second; all of it poisons. Three blows
  * on its foot, from whoever it holds or from a friend, cut it.
  */
-public class DryoskelVineEntity extends Entity {
+public class DryoskelVineEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(DryoskelVineEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MODE = SynchedEntityData.defineId(DryoskelVineEntity.class, EntityDataSerializers.INT);
     /** The tick it was cut at (it falls back limp from there), or -1. */

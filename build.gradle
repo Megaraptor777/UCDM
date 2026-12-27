@@ -281,6 +281,7 @@ tasks.named('processResources').configure {
     }
     from('Recursos') {
         include 'bossbar_*.png'
+        exclude 'bossbar_xalthurion.png'   // see Recursos/xalthurion
         into 'assets/ucdm/textures/gui/bossbar'
     }
     from('Recursos') {
@@ -370,7 +371,7 @@ tasks.named('processResources').configure {
     }
     from('Recursos') {
         include '*_spawn_egg.png'
-        exclude 'harker_spawn_egg.png'   // see Recursos/harker
+        exclude 'harker_spawn_egg.png', 'xalthurion_spawn_egg.png'   // see Recursos/harker and Recursos/xalthurion
         into 'assets/ucdm/textures/item'
     }
     from('Recursos') {
@@ -465,19 +466,14 @@ tasks.named('processResources').configure {
         include 'saurophaganax_*.ogg'
         into 'assets/ucdm/sounds'
     }
-    // Xal'thurion, the Elder of Humanity.
-    from('Recursos') {
-        include 'xalthurion.png', 'xalthurion_glow.png'
-        into 'assets/ucdm/textures/entity'
-    }
-    from('Recursos') {
-        include 'xalthurion_horn.png'
-        into 'assets/ucdm/textures/item'
-    }
-    from('Recursos') {
-        include 'xalthurion_*.ogg'
-        into 'assets/ucdm/sounds'
-    }
+    // Xal'thurion, the Elder of Humanity: his skin and what glows on it (Recursos/xalthurion/construir_modelo.py), what his skills leave, his human
+    // face, his egg, horn, boss bar and effects (gerar_obras.py). The laugh is the one he has always had; his old textures and sounds stay in Recursos.
+    from('Recursos/xalthurion') { include 'xalthurion.png', 'xalthurion_tattoos.png', 'xalthurion_eyes.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/xalthurion/obras') { include '*.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/xalthurion/itens') { include '*.png'; exclude 'bossbar_*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/xalthurion/itens') { include 'bossbar_*.png'; into 'assets/ucdm/textures/gui/bossbar' }
+    from('Recursos/xalthurion/efeitos') { include '*.png'; into 'assets/ucdm/textures/mob_effect' }
+    from('Recursos') { include 'xalthurion_laugh.ogg'; into 'assets/ucdm/sounds' }
     // King Lurker, the Elder of the lurkers, and his Megahorn soldiers.
     // The king: his skin and what glows on it (Recursos/king_lurker/exportar_modelo.py), what his skills leave and the two crowns (gerar_obras.py).
     from('Recursos/king_lurker') {

@@ -25,7 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * of Scathrax that miss stay stuck in the ground until he calls them back, through whoever is on the way. The great spear,
  * fused from all of them, is bigger, homes in on its target and tears through blocks on its way; a blow shatters Scathrax's.
  */
-public class BloodSpearEntity extends Entity {
+public class BloodSpearEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(BloodSpearEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GREAT = SynchedEntityData.defineId(BloodSpearEntity.class, EntityDataSerializers.BOOLEAN);
     /** Scathrax's great spear can be hit, and breaks. */

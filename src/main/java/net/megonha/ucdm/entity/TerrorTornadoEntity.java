@@ -16,7 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** A large black tornado that hugs the ground, hits each victim once and flings it upward in a random direction. */
-public class TerrorTornadoEntity extends Entity {
+public class TerrorTornadoEntity extends Entity implements Owned {
+    @Override public UUID bossId() { return owner; }
     static final int LIFETIME = 90;
     static final double SPEED = 0.55;
     private UUID owner;
@@ -25,7 +26,7 @@ public class TerrorTornadoEntity extends Entity {
     private final HashSet<UUID> struck = new HashSet<>();
 
     public TerrorTornadoEntity(EntityType<? extends TerrorTornadoEntity> type, Level level) { super(type, level); noPhysics = true; setNoGravity(true); }
-    void setup(KakarekoEntity caster, Vec3 direction, float damage) { owner = caster.getUUID(); heading = direction.normalize(); this.damage = damage; }
+    void setup(Mob caster, Vec3 direction, float damage) { owner = caster.getUUID(); heading = direction.normalize(); this.damage = damage; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { }
 
     @Override public void tick() {
