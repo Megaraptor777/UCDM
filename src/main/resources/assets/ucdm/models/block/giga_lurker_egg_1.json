@@ -1,5 +1,5 @@
 {
-  "parent": "ucdm:block/monster_egg_large",
+  "parent": "ucdm:block/giga_lurker_egg",
   "textures": {
     "egg": "ucdm:block/giga_lurker_egg_1"
   }

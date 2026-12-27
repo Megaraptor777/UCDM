@@ -51,7 +51,9 @@ public final class MonsterUpdate7 {
     public static final DeferredHolder<EntityType<?>, EntityType<IceLurkerEntity>> ICE_LURKER = ENTITIES.register("ice_lurker",
             () -> EntityType.Builder.of(IceLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 3.1F).eyeHeight(2.9F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(16).build("ucdm:ice_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<MegaloraptorEntity>> MEGALORAPTOR = ENTITIES.register("megaloraptor",
-            () -> EntityType.Builder.of(MegaloraptorEntity::new, MobCategory.MONSTER).sized(1.0F, 2.2F).eyeHeight(1.95F).clientTrackingRange(12).build("ucdm:megaloraptor"));
+            () -> EntityType.Builder.of(MegaloraptorEntity::new, MobCategory.MONSTER).sized(1.0F, 1.9F).eyeHeight(1.75F).clientTrackingRange(12).build("ucdm:megaloraptor"));
+    public static final DeferredHolder<EntityType<?>, EntityType<UltravenatorEntity>> ULTRAVENATOR = ENTITIES.register("ultravenator",
+            () -> EntityType.Builder.of(UltravenatorEntity::new, MobCategory.MONSTER).sized(1.3F, 2.45F).eyeHeight(2.28F).clientTrackingRange(14).build("ucdm:ultravenator"));
     public static final DeferredHolder<EntityType<?>, EntityType<MoggerEntity>> MOGGER = ENTITIES.register("mogger",
             () -> EntityType.Builder.of(MoggerEntity::new, MobCategory.MONSTER).sized(0.8F, 1.5F).eyeHeight(1.1F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(10).build("ucdm:mogger"));
     public static final DeferredHolder<EntityType<?>, EntityType<MoggerEntity.FrostSnowball>> FROST_SNOWBALL = ENTITIES.register("frost_snowball",
@@ -64,6 +66,7 @@ public final class MonsterUpdate7 {
     public static final DeferredItem<DeferredSpawnEggItem> FIRE_LURKER_EGG = egg("fire_lurker", FIRE_LURKER);
     public static final DeferredItem<DeferredSpawnEggItem> ICE_LURKER_EGG = egg("ice_lurker", ICE_LURKER);
     public static final DeferredItem<DeferredSpawnEggItem> MEGALORAPTOR_EGG = egg("megaloraptor", MEGALORAPTOR);
+    public static final DeferredItem<DeferredSpawnEggItem> ULTRAVENATOR_EGG = egg("ultravenator", ULTRAVENATOR);
     public static final DeferredItem<DeferredSpawnEggItem> MOGGER_EGG = egg("mogger", MOGGER);
     private static DeferredItem<DeferredSpawnEggItem> egg(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends net.minecraft.world.entity.Mob>> type) {
         return ITEMS.register(name + "_spawn_egg", () -> new DeferredSpawnEggItem(type, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
@@ -109,6 +112,7 @@ public final class MonsterUpdate7 {
         event.put(FIRE_LURKER.get(), FireLurkerEntity.createAttributes().build());
         event.put(ICE_LURKER.get(), IceLurkerEntity.createAttributes().build());
         event.put(MEGALORAPTOR.get(), MegaloraptorEntity.createAttributes().build());
+        event.put(ULTRAVENATOR.get(), UltravenatorEntity.createAttributes().build());
         event.put(MOGGER.get(), MoggerEntity.createAttributes().build());
     }
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -119,6 +123,7 @@ public final class MonsterUpdate7 {
         event.register(FIRE_LURKER.get(), SpawnPlacementTypes.ON_GROUND, ground, FireLurkerEntity::canSpawn, op);
         event.register(ICE_LURKER.get(), SpawnPlacementTypes.ON_GROUND, ground, IceLurkerEntity::canSpawn, op);
         event.register(MEGALORAPTOR.get(), SpawnPlacementTypes.ON_GROUND, ground, MegaloraptorEntity::canSpawn, op);
+        event.register(ULTRAVENATOR.get(), SpawnPlacementTypes.ON_GROUND, ground, MegaloraptorEntity::canSpawn, op);
         event.register(MOGGER.get(), SpawnPlacementTypes.ON_GROUND, ground, MoggerEntity::canSpawn, op);
     }
 }

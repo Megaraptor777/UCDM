@@ -38,6 +38,9 @@ displayName="${mod_name}" #mandatory
 # A file name (in the root of the mod JAR) containing a logo for display
 logoFile="ucdm_logo.png"
 
+# Adds the banana boat to the vanilla boat types (see BananaWood)
+enumExtensions="META-INF/enumextensions.json"
+
 # A text field displayed in the mod UI
 #credits="" #optional
 

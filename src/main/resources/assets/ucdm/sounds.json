@@ -2197,6 +2197,264 @@
       }
     ]
   },
+  "megaloraptor_growl": {
+    "subtitle": "subtitles.ucdm.megaloraptor_growl",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/warning1",
+        "pitch": 1.35,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning2",
+        "pitch": 1.35,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning3",
+        "pitch": 1.4,
+        "volume": 0.8
+      }
+    ]
+  },
+  "megaloraptor_call": {
+    "subtitle": "subtitles.ucdm.megaloraptor_call",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/screech1",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/fox/screech3",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/fox/screech4",
+        "pitch": 0.76,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "megaloraptor_bite": {
+    "subtitle": "subtitles.ucdm.megaloraptor_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "megaloraptor_claw": {
+    "subtitle": "subtitles.ucdm.megaloraptor_claw",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 1.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 1.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 1.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "megaloraptor_charge": {
+    "subtitle": "subtitles.ucdm.megaloraptor_charge",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/inhale1",
+        "pitch": 1.2,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/breeze/inhale2",
+        "pitch": 1.2,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "megaloraptor_dash": {
+    "subtitle": "subtitles.ucdm.megaloraptor_dash",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 1.25,
+        "volume": 0.8,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 1.25,
+        "volume": 0.8,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "megaloraptor_burst": {
+    "subtitle": "subtitles.ucdm.megaloraptor_burst",
+    "sounds": [
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst1",
+        "pitch": 0.7,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "pitch": 0.7,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst3",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "megaloraptor_skid": {
+    "subtitle": "subtitles.ucdm.megaloraptor_skid",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/slide1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/breeze/slide3",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "megaloraptor_hurt": {
+    "subtitle": "subtitles.ucdm.megaloraptor_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/hurt1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/hurt2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/fox/hurt3",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/fox/hurt4",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "megaloraptor_death": {
+    "subtitle": "subtitles.ucdm.megaloraptor_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/death1",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:mob/hoglin/death3",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "megaloraptor_step": {
+    "subtitle": "subtitles.ucdm.megaloraptor_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/step1",
+        "pitch": 1.45,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step2",
+        "pitch": 1.45,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step3",
+        "pitch": 1.45,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step4",
+        "pitch": 1.45,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step5",
+        "pitch": 1.45,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step6",
+        "pitch": 1.45,
+        "volume": 0.7
+      }
+    ]
+  },
+  "ultravenator_roar": {
+    "subtitle": "subtitles.ucdm.ultravenator_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/roar1",
+        "pitch": 1.12,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/ravager/roar3",
+        "pitch": 1.15,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ultravenator_overload": {
+    "subtitle": "subtitles.ucdm.ultravenator_overload",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/thunder1",
+        "pitch": 1.5,
+        "volume": 0.7,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:item/trident/thunder2",
+        "pitch": 1.5,
+        "volume": 0.7,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ultravenator_trail": {
+    "subtitle": "subtitles.ucdm.ultravenator_trail",
+    "sounds": [
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst1",
+        "pitch": 1.35,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
   "bananosaurus_growl": {
     "subtitle": "subtitles.ucdm.bananosaurus_growl",
     "sounds": [

@@ -1,0 +1,437 @@
+"""
+Os ovos geradores de quem já passou pela Operação Retcon e ainda tinha o ovo antigo: cada um é o próprio bicho, na forma de um ovo, com as cores
+do modelo novo. python Recursos/ovos/gerar_ovos.py
+Cada desenho tem 15 linhas de 12: o ponto é a casca (quatro tons, a luz vem de cima à esquerda, a borda escura) e as letras são cores do bicho.
+"""
+import os
+from PIL import Image
+AQUI = os.path.dirname(os.path.abspath(__file__))
+LARGURA = (4, 6, 8, 8, 10, 10, 12, 12, 12, 12, 12, 10, 10, 8, 4)
+COMUM = dict(k="14121a", w="f4f1e6", W="cfc9b8", n="0c0b10")
+OVOS = dict(
+    # focinho comprido, a banana da vela aberta em leque no alto e as pontas pretas
+    bananosaurus=("f7dc4a e9c02c c99a1c 7a5a10", dict(b="3a2c14", B="fff0a0", o="a8761a", p="c8641a", g="fbe98c"), """
+....bbbb....
+...bBobBb...
+..BoBooBoB..
+..BoBooBoB..
+.oBoBooBoBo.
+.oooooooooo.
+............
+..pk....kp..
+..gg....gg..
+............
+.gwgwgwgwgg.
+.pwpwpwpwpp.
+.gggggggggg.
+...oooooo...
+............"""),
+    # preto-violeta, o peito largo e as presas do Berinkong
+    berinkong=("7a4aa0 5d3484 432362 21102f", dict(f="b28ac8", F="8e62ac", r="ffd23c", s="2f1846"), """
+............
+...ssssss...
+..s.s..s.s..
+..ffffffff..
+.fssssssssf.
+.fsrkffkrsf.
+.FFFFffFFFF.
+..FFFnnFFF..
+.FFffffffFF.
+.FwnnnnnnwF.
+.FwwnnnnwwF.
+..FnnnnnnF..
+...FFFFFF...
+....FFFF....
+............"""),
+    # azul do mar, as listras do lombo e a boca de plesiossauro
+    bogaras=("4a9cb4 2f7c98 1f5a74 0f2f40", dict(l="16455c", b="a9d4d6", B="7cb4bc", y="ffe24a", t="6fc0d0"), """
+.....ll.....
+...t.ll.t...
+....llll....
+..l..ll..l..
+.ll......ll.
+..yk....ky..
+..yn....ny..
+l..........l
+ll.t.ll.t.ll
+.wBwBwBwBww.
+.nwnwnwnwnn.
+.bwbwbwbwbb.
+..bbbbbbbb..
+...BBBBBB...
+............"""),
+    # vermelho seco, os espinhos pretos e as presas longas
+    chupacabra=("9c3434 7c2426 5a1719 2c0a0c", dict(s="17090b", b="c9a284", B="a87c62", y="ff5a2a", m="401013"), """
+....s..s....
+...s.ss.s...
+...s.ss.s...
+..s..ss..s..
+.s........s.
+............
+..yy....yy..
+..mny..ynm..
+...mm..mm...
+.BBbbbbbbBB.
+.BwmmmmmmwB.
+.BwwmmmmwwB.
+..wbmmmmbw..
+...bbbbbb...
+............"""),
+    # casca de tronco, o musgo no alto, as rachaduras e o núcleo de luz verde
+    gaia=("8c6238 6e4a28 4e3219 26170a", dict(m="4fa83a", M="2f7a28", g="8dff7a", G="37d957", v="e0ffd8", r="3a2410", f="f08ac8"), """
+....mmMm....
+...mMmmMm...
+..mmmMmMmm..
+..Mr.mm.MfM.
+.r.rM..r..M.
+.r.r.GG.r.r.
+...rGggG..r.
+.r..gvvg.r..
+.rr.gvvg.r.r
+..r.GggG....
+.r...GG..rr.
+.rr.r..r.r..
+..r.rG.r.r..
+...r.Mr.....
+............"""),
+    # preto, com a gema vermelha na testa e a boca de cavalo carniceiro
+    kakareko=("35323c 24222a 18161d 08070a", dict(r="ff3a3a", R="c4101c", h="ff9a8a", d="0f0d13", c="4a4654"), """
+....c..c....
+...cc..cc...
+..c.rrrr.c..
+..crhrrRrc..
+.d.rrrRRr.d.
+.d..rRRr..d.
+............
+.dRR....RRd.
+.ddRr..rRdd.
+............
+..wwwwwwww..
+.dnwnwnwnnd.
+.dwnwnwnwwd.
+...wwwwww...
+............"""),
+    # o macaco vermelho-escuro de cara cinza e sobrancelha fechada
+    killer_kazuo=("8a2020 6a1214 4a0a0d 220406", dict(f="8c8488", F="6a6268", r="ffdc3c", s="35070a", v="d03030"), """
+............
+....v..v....
+...vv..vv...
+..s.vvvv.s..
+.ffssffssff.
+.fssssssssf.
+.fsrkffkrsf.
+..FFffffFF..
+.FFFnffnFFF.
+.FwFFFFFFwF.
+.FwnwnnwnwF.
+.FnnnnnnnnF.
+...wFnnFw...
+....FFFF....
+............"""),
+    # pedra e musgo, com a flor na cabeça e a rocha rachada de verde
+    lushfiend=("4c4f55 383b41 272a2f 111316", dict(p="ff6ad8", P="c234a2", y="ffd84a", m="5a9c34", M="3a7024", g="7dff52", d="1c1e22"), """
+.....PP.....
+...P.pp.P...
+...Ppyypp...
+..PppyypPP..
+.m.P.pp.P.m.
+.mm.PmmP.mm.
+..gg.mm.gg..
+.dkgd..dgkd.
+m..d.mm.d..m
+.m.........M
+..wdwdwdwd..
+.mdwdwdwdwM.
+.Mm.dddd.mM.
+...M.mm.M...
+............"""),
+    # vermelho de rei, os chifres e a vela de ouro
+    made_in_sauron=("d23a2c b0241e 841614 3e0808", dict(y="f0b83c", Y="b27a1c", o="6c4a12", g="49e04a", m="4c0a0c"), """
+....yyyy....
+...yYyyYy...
+..yYyYYyYy..
+..YyYyyYyY..
+.o.YyYYyY.o.
+.oy.Y..Y.yo.
+..yy....yy..
+..gkm..mkg..
+...mm..mm...
+............
+.wwwwwwwwww.
+.mwmwmwmwmm.
+.wmwmwmwmww.
+...mmmmmm...
+............"""),
+    # roxo, o chifre cinza de besouro e a fresta dos olhos
+    megahorn=("6e45a4 543088 3b2064 1b0d31", dict(h="d4d2dc", H="a09cac", G="6c6878", e="ff4adf", d="2a1548", v="8c62c4"), """
+.....hH.....
+.....hH.....
+....vhHv....
+...v.hH.v...
+...vhhHHv...
+.dd.hhHH.dd.
+..dddhHddd..
+.deeddddeed.
+..dddGGddd..
+.v..GhHG..v.
+.vvGhHHHGvv.
+.d.GGnnGG.d.
+...dHnnHd...
+...d.GG.d...
+............"""),
+    # verde, as listras acesas, as duas cristas e os dentes
+    megaloraptor=("3c862d 2e7022 1f4a1a 0e2710", dict(L="35ff35", l="1fd02a", x="15281c", z="2c5130", p="74845f", q="59684c", y="a8ff14", m="7a2a30"), """
+....xx.x....
+...zx..xz...
+...zx..xz...
+..xx.LL.xx..
+.L...LL...L.
+.LL.xxxx.LL.
+..xyk..kyx..
+L.xlx..xlx.L
+.L........L.
+.pnppppppnp.
+.wmwmwmwmww.
+.mwmwmwmwmm.
+..pppppppp..
+...qqqqqq...
+............"""),
+    # a bola de gelo voadora, com a cara de traquinas
+    mogger=("a6ecff 6fd0f4 3ea4d8 175a8c", dict(i="e8fcff", I="c4f4ff", b="0f3f68", e="ffffff", r="2a78b4", m="124a74"), """
+.....i.i....
+...i.ii.....
+...Iii.iI...
+..i......i..
+..rr....rr..
+..brr..rrb..
+.beeb..beeb.
+..ebb..bbe..
+............
+i.bbbbbbbb.i
+.ibwbwbwbbi.
+..mbmbmbmm..
+...bbbbbb.I.
+...I....I...
+............"""),
+    # branco, a coroa de ouro e o arco-íris pelo corpo
+    monochromatic=("ffffff e9e8ee c8c6d2 77748a", dict(c="ffcf3a", C="d89a1c", R="ff4a4a", O="ff9a2a", Y="ffe23a", G="3fd05a", B="3aa0ff", V="a050f0", P="ff5ad0", s="f2ead2"), """
+...c.cc.c...
+...cRccBc...
+..cCcGGcCc..
+............
+..kk....kk..
+..kY....Yk..
+............
+R...nssn...R
+OR........OR
+YORssssssORY
+GYORssssORYG
+.GYOR..ORYG.
+.VBGYOOYGBV.
+...VBGGBV...
+............"""),
+    # o esqueleto de osso claro com chifres e mãos escuros
+    penasyd=("ecd79a d2b870 a88c4c 54421e", dict(b="2a2422", B="463c36", o="6e5628", r="ff7a2a", s="8a6e38"), """
+...b....b...
+...b....b...
+...bb..bb...
+..Bb.oo.bB..
+............
+.bbbb..bbbb.
+.bbrb..brbb.
+..bb.oo.bb..
+.s..onno..s.
+............
+.wnwnwnwnww.
+.nwnwnwnwnn.
+.ssssssssss.
+...bBBBBb...
+............"""),
+    # azul de ardósia, o manto vermelho bordado de ouro e a crista dupla
+    saurophaganax=("5e6a80 485268 333b4e 171b26", dict(r="b42a26", R="861a1a", y="f0b832", Y="b8821e", g="4aff5a", m="3a1216"), """
+...yy..yy...
+...yYrrYy...
+..yrrRRrry..
+..rrrRRrrr..
+.yrRrRRrRry.
+.yryrrrryry.
+..y.yrry.y..
+..gk.yy.kg..
+..k......k..
+............
+.wwwwwwwwww.
+.mwmwmwmwmm.
+.wmwmwmwmww.
+...mmmmmm...
+............"""),
+    # a cenoura-cobra: o capuz de folhas aberto, os olhos e a língua
+    snakarrot=("ff8a2c ee6a14 c04c0c 682404", dict(g="46b437", G="2a8228", l="8adf5a", o="a83c08", t="e02438", y="ffe85a"), """
+....GggG....
+...gGllGg...
+..gGlggGlg..
+.GgGlggGlgG.
+.gGlg..glGg.
+.Gg......gG.
+.g.yy..yy.g.
+g..yk..ky..g
+G..........G
+..o......o..
+.ooowoowooo.
+..owttttwo..
+...o.tt.o...
+...ootoot...
+............"""),
+    # amarelo de raio, as penas de energia azul
+    speedon=("ffd84a f0b41e c4860e 6e4404", dict(c="58f0ff", C="1cb8e0", o="f08a14", e="c42a10", b="fff2b0", m="6a2412"), """
+...c.cC.c...
+...cCccCc...
+..o.cCCc.o..
+..oo.cC.oo..
+.C..o..o..C.
+.cC......Cc.
+c.ew....we.c
+C.ek....ke.C
+.o........o.
+.obbbbbbbbo.
+.wwwwwwwwww.
+.mwmwmwmwmm.
+..wmwmwmww..
+...bbbbbb...
+............"""),
+    # o copo de suco: a tampa, o canudo, a laranja na borda, o suco com bolhas e a calça
+    sukito=("ffb03c ff9420 e87410 8a3c06", dict(r="ee2c34", l="e8f2f4", L="b4c8d0", o="ff8a1c", y="ffe48a", b="26365c", B="1a2440", s="fff0c8"), """
+.....rw.....
+.....wr.....
+...llrwll...
+..LlllllLL..
+.LLLLLLLLLL.
+............
+..kk....kk..
+.skk.y..kks.
+.s........s.
+..k......k..
+.s.kkkkkk.s.
+...yk..ky...
+.bbbbbbbbbb.
+...bBBBBb...
+............"""),
+    # barro, os olhos vermelhos afundados e a boca de lama
+    terrachio=("8a7452 6c593e 4e3f2b 241c12", dict(r="ff3a24", R="a81812", d="2c2217", g="6a8a34", l="a89068", m="3c2e1e"), """
+.....g......
+...g.gg.g...
+...lggggl...
+..l..l...l..
+.d..d..d..d.
+.dddd..dddd.
+.dRrd..drRd.
+..ddd..ddd..
+.l...dd...l.
+l..........l
+..mnmmmmnm..
+.mnnnnnnnnm.
+.lmwnnnnwml.
+...lm..ml...
+............"""),
+    # azul de tubarão, a barbatana, as guelras e a barriga clara
+    terrashark=("7cb0b8 5c929c 42727c 1c3a44", dict(b="d4e2de", B="aac4c4", g="28505c", y="f0e04a", f="8ec4ca", m="8a2c34"), """
+.....ff.....
+.....fg.....
+....ffg.....
+...fffgg....
+............
+..kk....kk..
+..ky....yk..
+.g........g.
+g.g......g.g
+.bbbbbbbbbb.
+.wwwwwwwwww.
+.mwmwmwmwmm.
+..wmwmwmww..
+...bbbbbb...
+............"""),
+    # laranja de braquiossauro, as listras escuras do pescoço e a carinha mansa
+    ulliemurus=("e08a3c c86e26 9c4e16 4c2208", dict(l="7c3a10", c="f0c48c", C="d8a266", L="5c280a"), """
+....l..l....
+...l.ll.l...
+...l.ll.l...
+..ll....ll..
+.l..l..l..l.
+............
+..wk....kw..
+..kk....kk..
+l..........l
+.l.cLccLc.l.
+.lcccccccCl.
+..cLLLLLLC..
+..CcccccCC..
+...CCCCCC...
+............"""),
+    # vermelho, a energia de ouro, a crista cheia e os riscos do rosto
+    ultravenator=("b22323 981a1b 6c1216 330609", dict(L="ff4238", y="f2a514", Y="a86a02", G="ffc83a", x="3c0a0d", p="a07759", q="7c5a45", e="ffe23a", m="4a0a10"), """
+....yyyy....
+...yYyyYy...
+...yYyyYy...
+..GyyYYyyG..
+.G..G..G..G.
+.GG.xxxx.GG.
+..xek..kex..
+L.xLx..xLx.L
+.L.L....L.L.
+.pnppppppnp.
+.wmwmwmwmww.
+.mwmwmwmwmm.
+..pppppppp..
+...qqqqqq...
+............"""),
+    # o couro claro, as placas azul-petróleo e a lâmina enferrujada atravessada
+    zasworder=("d4a878 b88a5c 8e6440 422a18", dict(t="4a7a80", T="2c5258", v="7a4a88", r="c25a28", R="8a3a18", s="b8b4b0", S="8a8480", m="5a2a1c"), """
+....tTTt....
+...tT.vTt...
+..v.tTTt.v..
+..vv.tT.vv..
+.t........t.
+.TT......TT.
+..rk....kr..
+..kk....kk..
+............
+.s........s.
+.SwwwwwwwwS.
+.rRwmwmwRrR.
+..rwRmmRwr..
+...w.rr.w...
+............"""),
+    # as placas de pedra, o fóssil claro nas costas e a cara de anquilossauro
+    anker=("93a04a 75823a 556028 282e10", dict(f="e8dcb4", F="bca878", d="3c4418", y="ffb42c", h="d8cca0"), """
+.....fF.....
+...f.fF.f...
+...F.fF.F...
+..ff.fF.ff..
+.dFF.fF.FFd.
+.d..dddd..d.
+h.yk....ky.h
+hhkk....kkhh
+.h..d..d..h.
+.....dd.....
+..FffffffF..
+.dFdddddddF.
+..FFFFFFFF..
+...dd..dd...
+............"""),
+)
+def cor(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+def ovo(nome):
+    tons, letras, desenho = OVOS[nome]; tons = [cor(t) for t in tons.split()]; letras = {k: cor(v) for k, v in {**COMUM, **letras}.items()}; linhas = desenho.strip("\n").split("\n"); im = Image.new("RGBA", (16, 16))
+    if len(linhas) != 15 or any(len(l) != 12 for l in linhas): raise ValueError((nome, len(linhas), [len(l) for l in linhas]))
+    for y, l in enumerate(linhas):
+        for x, k in enumerate(l):
+            m = (12 - LARGURA[y]) // 2; fora = lambda a, b: not 0 <= b < 15 or not (12 - LARGURA[b]) // 2 <= a < 12 - (12 - LARGURA[b]) // 2
+            if fora(x, y): continue
+            borda = fora(x - 1, y) or fora(x + 1, y) or fora(x, y - 1) or fora(x, y + 1); luz = (x - 4) * .8 + (y - 4) * .75
+            c = letras[k] if k != "." else tons[0 if luz < .8 else 1 if luz < 6.2 else 2]
+            if borda: c = tons[3] if k == "." else tuple(round(a * .55 + b * .45) for a, b in zip(c, tons[3]))
+            im.putpixel((x + 2, y + 1), c)
+    return im
+if __name__ == "__main__":
+    os.makedirs(os.path.join(AQUI, "itens"), exist_ok=True)
+    for n in OVOS: ovo(n).save(os.path.join(AQUI, "itens", n + "_spawn_egg.png"))
+    print(len(OVOS), "ovos")

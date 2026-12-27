@@ -195,7 +195,7 @@ public class TechUpdateGameTests {
         var advancement = helper.getLevel().getServer().getAdvancements().get(FieldGuideDiscovery.STUDIED_ADVANCEMENT);
         helper.assertTrue(advancement != null, "The study advancement exists");
         for (var id : List.of("repolhiso", "koko_seko", "abacaxitos", "sukito", "jumpy_lurker", "chupacabra", "arvoris", "mm", "pancake", "terrashark", "harker", "flighter", "bananosaurus", "bogaras", "arkarnis", "grim_lurker",
-                "applenite", "beterabix", "speedon", "killer_kazuo", "giga_lurker", "snakarrot", "pipimentox", "morangoceratops", "anker", "stonestake", "mogger", "megaloraptor", "boongalong", "berinkong", "fire_lurker", "ice_lurker",
+                "applenite", "beterabix", "speedon", "killer_kazuo", "giga_lurker", "snakarrot", "pipimentox", "morangoceratops", "anker", "stonestake", "mogger", "megaloraptor", "ultravenator", "boongalong", "berinkong", "fire_lurker", "ice_lurker",
                 "stegas", "sauronyx", "shogalla", "ulliemurus", "lushzard", "gigahorn", "tattletoad", "turcrab", "terrachio")) {
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(advancement).isDone(), "Not complete before " + id);
             FieldGuideDiscovery.photograph(player, id);
@@ -208,7 +208,7 @@ public class TechUpdateGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "tech_specimens")
     public static void theDatabaseCatalogsEveryMobOfTheMod(GameTestHelper helper) {
-        helper.assertTrue(Specimens.ALL.size() == 65, "41 creatures, 21 bosses, the drone, the Megahorn and the Amalgam, got " + Specimens.ALL.size());
+        helper.assertTrue(Specimens.ALL.size() == 66, "42 creatures, 21 bosses, the drone, the Megahorn and the Amalgam, got " + Specimens.ALL.size());
         for (var specimen : Specimens.ALL) {
             helper.assertTrue(Specimens.of(specimen.entityType()).orElseThrow() == specimen, "Lookup by type for " + specimen.id());
             for (String other : specimen.related()) helper.assertTrue(Specimens.byId(other).isPresent(), specimen.id() + " links to an unknown page " + other);

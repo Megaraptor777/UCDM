@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "ucdm:green_crystal_shard"
+    }
+  },
+  "result": {
+    "id": "ucdm:green_crystal_block",
+    "count": 1
+  }
+}

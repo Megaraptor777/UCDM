@@ -76,7 +76,8 @@ kmlldmlldmlldmdk
 """
 CORES = dict(k=(66, 30, 20), d=(144, 66, 40), m=(168, 81, 51), l=(186, 96, 63), L=(205, 122, 86), B=(51, 68, 111), b=(69, 91, 143), e=(195, 167, 130), E=(216, 194, 154), f=(171, 142, 112),
              n=(96, 38, 40), p=(226, 134, 118), P=(240, 168, 150), W=(252, 214, 200), q=(178, 82, 76), r=(204, 108, 96), g=(38, 74, 40), G=(78, 128, 58), w=(246, 232, 214))
-ASSADA = CORES | dict(n=(92, 38, 22), p=(224, 128, 74), P=(244, 214, 186), W=(255, 242, 226), q=(170, 72, 36), r=(200, 98, 52))
+RECHEIO = CORES | dict(n=(92, 38, 22), p=(224, 128, 74), P=(244, 214, 186), W=(255, 242, 226), q=(170, 72, 36), r=(200, 98, 52))
+ASSADA = CORES | dict(n=(52, 20, 12), p=(168, 78, 36), P=(206, 122, 62), W=(236, 176, 104), q=(110, 42, 18), r=(138, 58, 26), B=(30, 34, 52), b=(44, 52, 78))          # tostada: bem mais escura que a crua
 def grava(nome, desenho, cores, n=16):
     ls = [l[:n].ljust(n, ".") for l in desenho.strip("\n").splitlines()]; assert len(ls) == n, (nome, len(ls)); im = Image.new("RGBA", (n, n))
     for y, l in enumerate(ls):
@@ -85,4 +86,4 @@ def grava(nome, desenho, cores, n=16):
     im.save(os.path.join(AQUI, "itens", nome + ".png"))
 if __name__ == "__main__":
     os.makedirs(os.path.join(AQUI, "itens"), exist_ok=True)
-    for nome, desenho, cores in (("turcrab_carapace", CARAPACA, CORES), ("turcrab_spawn_egg", OVO, CORES), ("turcrab_meat", CARNE, CORES), ("cooked_turcrab_meat", CARNE, ASSADA), ("stuffed_turcrab", CASQUINHA, ASSADA)): grava(nome, desenho, cores)
+    for nome, desenho, cores in (("turcrab_carapace", CARAPACA, CORES), ("turcrab_spawn_egg", OVO, CORES), ("turcrab_meat", CARNE, CORES), ("cooked_turcrab_meat", CARNE, ASSADA), ("stuffed_turcrab", CASQUINHA, RECHEIO)): grava(nome, desenho, cores)

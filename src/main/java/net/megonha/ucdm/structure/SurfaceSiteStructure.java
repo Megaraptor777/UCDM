@@ -176,6 +176,7 @@ public final class SurfaceSiteStructure extends Structure {
         return top - context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()) <= maxWater ? top : WATER;
     }
 
+    public static final int RED_EGG = 16;
     public static final class Site extends TemplateStructurePiece {
         private final BlockPos entrance;
         private final int groundLayer;
@@ -209,6 +210,7 @@ public final class SurfaceSiteStructure extends Structure {
 
         @Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunk, BlockPos pos) {
             super.postProcess(level, structures, generator, random, box, chunk, pos);
+            redEggs(level, box);
             // Where the ground was lower than the floor, the gap below is filled: earth under earth, sweets under sweets, ice under snow, sandstone under sand, stone under the rest.
             Vec3i size = template.getSize();
             var at = new BlockPos.MutableBlockPos();
@@ -224,6 +226,14 @@ public final class SurfaceSiteStructure extends Structure {
                     level.setBlock(at, filling, 2);
                 }
             }
+        }
+        static boolean red(long seed, BlockPos pos) { return RandomSource.create(net.minecraft.util.Mth.getSeed(pos) ^ seed).nextInt(RED_EGG) == 0; }
+        /** One egg in some sixteen of a nest of Megaloraptors is an Ultravenator's; the same one, whatever order the chunks come in. */
+        private void redEggs(WorldGenLevel level, BoundingBox box) {
+            var green = MonsterEgg.EGGS.get("megaloraptor").get();
+            for (var egg : template.filterBlocks(templatePosition, placeSettings, green))
+                if (box.isInside(egg.pos()) && level.getBlockState(egg.pos()).is(green) && red(level.getSeed(), egg.pos()))
+                    level.setBlock(egg.pos(), MonsterEgg.EGGS.get("ultravenator").get().defaultBlockState(), 2);
         }
         @Override protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox box) { }
     }

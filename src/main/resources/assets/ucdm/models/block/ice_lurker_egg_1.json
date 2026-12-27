@@ -1,5 +1,5 @@
 {
-  "parent": "ucdm:block/monster_egg_medium",
+  "parent": "ucdm:block/ice_lurker_egg",
   "textures": {
     "egg": "ucdm:block/ice_lurker_egg_1"
   }

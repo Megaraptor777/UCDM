@@ -4,7 +4,13 @@ import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.entity.MonsterUpdate3;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.HangingSignItem;
+import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.neoforged.fml.common.asm.enumextension.EnumProxy;
 import net.minecraft.world.item.SignItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -43,7 +49,7 @@ import java.util.function.Supplier;
 
 /**
  * The banana wood set (0.32.0): a stripped stem, wood and stripped wood, planks, stairs, slab, fence, fence gate, door,
- * trapdoor, button, pressure plate, sign and hanging sign. It behaves like oak; there is no banana boat. An axe strips
+ * trapdoor, button, pressure plate, sign and hanging sign. It behaves like oak; since 0.86.0 it also makes a boat, and one with a chest. An axe strips
  * the stem and the wood, and the planks come from any of the four.
  */
 public final class BananaWood {
@@ -82,6 +88,12 @@ public final class BananaWood {
             ITEMS.register("banana_sign", () -> new SignItem(new Item.Properties().stacksTo(16), SIGN.get(), WALL_SIGN.get())),
             ITEMS.register("banana_hanging_sign", () -> new HangingSignItem(HANGING_SIGN.get(), WALL_HANGING_SIGN.get(), new Item.Properties().stacksTo(16))));
 
+    /** Its boats are the vanilla ones, of a type of their own: META-INF/enumextensions.json adds it to the game's, with these parameters. */
+    public static final DeferredItem<BoatItem> BOAT = ITEMS.register("banana_boat", () -> new BoatItem(false, boat(), new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<BoatItem> CHEST_BOAT = ITEMS.register("banana_chest_boat", () -> new BoatItem(true, boat(), new Item.Properties().stacksTo(1)));
+    public static final EnumProxy<Boat.Type> BOAT_TYPE = new EnumProxy<>(Boat.Type.class, (Supplier<Block>) PLANKS::get, UCDM.MODID + ":banana", (Supplier<Item>) BOAT::get, (Supplier<Item>) CHEST_BOAT::get, (Supplier<Item>) () -> Items.STICK, false);
+    public static Boat.Type boat() { return BOAT_TYPE.getValue(); }
+
     /** What an axe turns each log into. */
     private static Map<Block, Block> stripped() {
         return Map.of(MonsterUpdate3.BANANA_STEM.get(), STRIPPED_STEM.get(), WOOD_BLOCK.get(), STRIPPED_WOOD.get());
@@ -92,7 +104,7 @@ public final class BananaWood {
     public static void register(IEventBus bus) {
         BLOCKS.register(bus); ITEMS.register(bus);
         bus.addListener(BananaWood::signs);
-        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(BananaWood::flammable));
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() -> { flammable(); DispenserBlock.registerBehavior(BOAT.get(), new BoatDispenseItemBehavior(boat())); DispenserBlock.registerBehavior(CHEST_BOAT.get(), new BoatDispenseItemBehavior(boat(), true)); }));
         NeoForge.EVENT_BUS.addListener(BananaWood::strip);
     }
 

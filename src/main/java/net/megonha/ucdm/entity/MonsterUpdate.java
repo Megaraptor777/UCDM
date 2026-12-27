@@ -48,7 +48,7 @@ public final class MonsterUpdate {
     }
     public static void alertPack(net.minecraft.world.entity.Mob provoked, LivingEntity attacker) {
         for (net.minecraft.world.entity.Mob member : provoked.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, provoked.getBoundingBox().inflate(PACK_RANGE),
-                m -> m != provoked && m.getType() == provoked.getType() && m.isAlive() && m.getTarget() != attacker))
+                m -> m != provoked && (m.getType() == provoked.getType() || m instanceof MegaloraptorEntity && provoked instanceof MegaloraptorEntity) && m.isAlive() && m.getTarget() != attacker))
             member.setTarget(attacker);
     }
 

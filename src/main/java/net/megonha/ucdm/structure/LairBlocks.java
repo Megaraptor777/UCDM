@@ -14,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * What the nests and open fields of the great beasts are made of: the Megaloraptors' green crystals and the Ankers' fossilized armour (the neon of the Sauronyx and the glass a Shogalla melts are liquids, {@link net.megonha.ucdm.fluid.Liquids}). Textures by
- * Recursos/estruturas/gerar_texturas.py.
+ * Recursos/cristais/gerar_cristais.py and Recursos/estruturas/gerar_texturas.py.
  */
 public final class LairBlocks {
     private LairBlocks() { }
@@ -28,6 +28,8 @@ public final class LairBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).strength(1.5F).sound(SoundType.AMETHYST_CLUSTER).forceSolidOn().noOcclusion().pushReaction(PushReaction.DESTROY).lightLevel(state -> 5)));
     public static final DeferredBlock<Block> FOSSIL_ARMOR = BLOCKS.registerSimpleBlock("fossil_armor",
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.XYLOPHONE).strength(2.5F, 6).sound(SoundType.BONE_BLOCK).requiresCorrectToolForDrops());
+    /** What the cluster breaks into, as amethyst does. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> GREEN_SHARD = ITEMS.registerSimpleItem("green_crystal_shard");
     static {
         for (DeferredBlock<?> block : java.util.List.of(GREEN_CRYSTAL, GREEN_CLUSTER, FOSSIL_ARMOR)) ITEMS.registerSimpleBlockItem(block);
     }

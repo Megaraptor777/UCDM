@@ -1,0 +1,97 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#egg",
+    "egg": "ucdm:block/ultravenator_egg"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        14,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.5,
+            3.5
+          ],
+          "texture": "#egg"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            6.5,
+            3.5
+          ],
+          "texture": "#egg"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            8.0,
+            2.5,
+            11.5
+          ],
+          "texture": "#egg"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            8.0,
+            6.5,
+            11.5
+          ],
+          "texture": "#egg"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            2.5
+          ],
+          "texture": "#egg"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            10.5,
+            10.5
+          ],
+          "texture": "#egg",
+          "cullface": "down"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.68,
+        0
+      ],
+      "scale": [
+        0.781,
+        0.781,
+        0.781
+      ]
+    }
+  }
+}

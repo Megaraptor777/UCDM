@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.85.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.86.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.85.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.85.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.86.0**) e uma atualização
+Versão atual: **0.86.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.86.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.87.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,59 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Megaloraptor refeito e Ultravenator — versão 0.86.0
+
+O Megaloraptor foi refeito do zero no Blockbench a partir das imagens de referência, e ganhou uma variante vermelha: o
+**Ultravenator**. São um modelo só (132 cubos, 61 ossos), duas peles e 21 animações novas. Tudo está em
+`Recursos/megaloraptor`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o `megaloraptor.bbmodel`. O
+modelo e a textura originais continuam em `Recursos/monster7`.
+
+| | Megaloraptor | Ultravenator |
+| --- | --- | --- |
+| Vida / dano / velocidade | 50 / 9 / 0,47 | 120 / 14 / 0,5 |
+| Explosão do dash | 25 num raio de 3,5 blocos | 35 num raio de 4,5 blocos |
+| Tamanho desenhado | 2,4 blocos até a crista, 4,7 de comprimento | 30% maior: 3,1 e 6,1 blocos |
+| Onde vive | Planícies e pradarias, à noite (1 a 2) | Savanas e terras áridas, à noite, sozinho e raro; às vezes nas planícies, com dois Megaloraptors |
+| Drops | Carne crua, ossos e, às vezes, meganium | Os mesmos em dobro, e meganium quase sempre |
+
+**Os dois:**
+- **Energia:** listras, espinhos e olhos brilham o tempo todo e enfraquecem conforme a vida baixa. Na morte, apagam.
+- **Mordida e garras** alternadas, correndo ao lado da presa. O dano sai quando a boca fecha ou a garra passa.
+- **Dash:** de 6 a 14 blocos, agacha, eriça os espinhos, as listras acendem e ele dispara. A energia explode no primeiro
+  que ele atingir ou numa parede. Quem tem algo sólido na frente não é ferido, nem os outros raptores.
+- **Errou, pagou:** se não acerta ninguém, derrapa cravando as garras e fica aberto por 1 segundo.
+- **Caça em dupla:** um encara a presa enquanto o outro dá a volta e dispara pelo lado oposto. Os dois se chamam, e quem
+  acha a presa avisa o outro.
+- Caixas de acerto na cabeça, no pescoço, no peito e na cauda; pouso de queda alta; reação a dano; vozes próprias.
+- O **filhote** que sai do ovo tem proporções de bebê: cabeça grande, cauda curta e tocos de espinhos.
+
+**Só o Ultravenator:**
+- **Dash em cadeia:** até 8 seguidos, enquanto houver por perto um alvo em que ele ainda não foi. Depois de uma cadeia,
+  fica 2 segundos sem fôlego.
+- **Rastro instável:** o dash deixa no chão um risco de energia, que explode em sequência 1 segundo depois (8 de dano).
+- **Rugido de líder:** ao começar uma briga com um jogador, ou com Megaloraptors por perto, chama os que estiverem a até
+  32 blocos. Por meio minuto eles caçam com ele e recarregam o dash na metade do tempo.
+- **Sobrecarga:** abaixo de 30% da vida as listras ficam douradas e ele ataca 40% mais rápido. Se morrer assim, pisca por
+  1,5 segundo e explode.
+- **Ovo vermelho:** cada ovo de um Ninho de Megaloraptor novo tem uma chance em 16 de ser dele. As duas espécies defendem
+  os ovos uma da outra.
+
+**Também nesta versão:**
+- **Ovos dos monstros:** todos são agora um cubo só, um pouco mais alto do que largo, como o ovo de tartaruga, e tanto
+  maior quanto maior o bicho. Texturas e modelos saem de `Recursos/ovos/gerar_ovos_de_bloco.py`.
+- **Ovos geradores** redesenhados para 23 criaturas já refeitas que ainda tinham o ovo antigo, mais o do Ultravenator
+  (`Recursos/ovos/gerar_ovos.py`): cada ovo é a cara do bicho.
+- **Cristal verde** na família da ametista (`Recursos/cristais`). O aglomerado solta 4 **Fragmentos de Cristal Verde** com a
+  picareta (2 sem ela) e só sai inteiro com toque de seda. Quatro fragmentos fazem um bloco, e um bloco faz 1 aglomerado
+  (eram 4, o que agora multiplicaria cristais).
+- **Barco** e **Barco com Baú de Bananeira:** 5 tábuas, e o barco com um baú. As texturas são as do carvalho, da Mojang,
+  nas cores da tábua de bananeira (`Recursos/barco_de_banana`).
+- **Quitina Roxa** e **Chifre Nasal de Gigahorn** desenhados do zero (`Recursos/materiais`), e a carne de Turcrab assada bem
+  mais escura que a crua.
+
+**Sons:** todos do Minecraft (assets da Mojang), com tom ajustado: raposa, urso-polar, hoglin, ravager, phantom, breeze,
+carga de vento e tridente.
+
 ## Megahorn refeito — versão 0.85.0
 
 Continuação da Operação Retcon. O Megahorn foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
@@ -3342,6 +3395,7 @@ não saem em baús e nenhum monstro os põe.
 | Ovo | Onde | Quantos |
 |---|---|---|
 | `megaloraptor_egg` | Ninho de Megaloraptor | 5 |
+| `ultravenator_egg` | Ninho de Megaloraptor | cada um dos 5 pode ser dele (1 em 16) |
 | `sauronyx_egg` | Ninho de Sauronyx | 3 |
 | `giga_lurker_egg` | Poço de Veneno | 4 (um quinto ninho já está vazio e outro guarda um baú) |
 | `boongalong_egg` | Ponte de Basalto | 7 |
@@ -3373,7 +3427,7 @@ não saem em baús e nenhum monstro os põe.
 - `/ucdm locate <nome>` acha todas. Os moradores fixos (Anker, Stegas e Shogalla) não voltam depois de mortos.
 - **Baús:** sempre têm algo do mob, mais comida e minérios; platina e adamantita são mais comuns que titânio, sem cobalto.
 - **Blocos novos** (`LairBlocks`, na aba Blocos, todos com receita):
-  - **Bloco** e **Aglomerado de Cristal Verde:** brilham de leve. Ametista, corante verde e pó de pedra luminosa; um bloco rende 4 aglomerados.
+  - **Bloco** e **Aglomerado de Cristal Verde:** brilham de leve. Ametista, corante verde e pó de pedra luminosa; um bloco rende 1 aglomerado, que quebrado solta 4 fragmentos (0.86.0).
   - **Neon** e **Vidro Derretido:** desde a versão 0.51.0 são fluidos.
   - **Couraça Fossilizada:** blocos de osso e calcita.
 - **Geração:** as seis entraram no sorteio `surface_sites`. Para as construções não ficarem mais raras, a distância média
@@ -3951,7 +4005,7 @@ para quem chama:
   - não nascia nas praias, porque não havia geração natural; agora bananeiras crescem nas praias (cerca de uma a
     cada dois chunks de praia);
   - a árvore ficou mais alta: tronco de 6 a 9 blocos (era de 4 a 6), com folhas que alcançam até 4 blocos;
-  - **conjunto completo de madeira de bananeira** (sem barco): tronco descascado, madeira, madeira descascada,
+  - **conjunto completo de madeira de bananeira** (os barcos vieram na 0.86.0): tronco descascado, madeira, madeira descascada,
     tábuas, escada, laje, cerca, portão, porta, alçapão, botão, placa de pressão, placa e placa suspensa. O machado
     descasca o tronco, e o tronco agora vira 4 tábuas de bananeira (antes eram 2 tábuas de selva).
 - **Texturas:**
@@ -4887,7 +4941,7 @@ Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando qu
   - **Sopro congelante** por 2 s: 3 de dano de congelamento a cada 2 ticks, ignorando a imunidade de dano, com
     lentidão II e a vítima congelando (tela azul e dano de frio enquanto dura). Nunca acerta outro Ice Lurker.
   - Imune a veneno, lentidão e congelamento. Derruba gelo, bolas de neve, **Escamas Congeladas** e carne podre.
-- **Megaloraptor:** um raptor verde e esguio.
+- **Megaloraptor** (refeito na 0.86.0; veja a seção dela para o modelo e o combate atuais): um raptor verde e esguio.
   - A 6–14 blocos da presa, agacha brilhando em verde por meio segundo e faz um **dash de energia**.
   - O dash explode ao bater numa parede, no chão ou na presa: **25 de dano** a tudo num raio de 3,5 blocos, nunca
     nele mesmo.

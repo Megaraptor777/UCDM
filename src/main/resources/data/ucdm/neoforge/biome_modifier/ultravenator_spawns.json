@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#ucdm:ultravenator_biomes",
+  "spawners": {
+    "type": "ucdm:ultravenator",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

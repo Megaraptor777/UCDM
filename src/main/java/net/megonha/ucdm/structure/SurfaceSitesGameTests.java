@@ -314,6 +314,23 @@ public class SurfaceSitesGameTests {
     @GameTest(template = "hall", timeoutTicks = 100, batch = "site_saurian_sanctuary")
     public static void aFamilyOfUlliemurusLivesInTheSanctuary(GameTestHelper helper) { residents(helper, "saurian_sanctuary", 2, 1); }
 
+    /** Now and then, one of the eggs of a new nest of Megaloraptors is an Ultravenator's. */
+    @GameTest(template = "hall", timeoutTicks = 40, batch = "site_red_eggs")
+    public static void someEggsOfTheNestAreRed(GameTestHelper helper) {
+        var level = helper.getLevel(); BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2)); int red = 0, green = 0, wanted = 0;
+        for (int i = 0; i < 4000; i++) if (SurfaceSiteStructure.Site.red(level.getSeed(), origin.offset(i % 20 * 7, i / 400, i / 20 % 20 * 7))) red++;
+        helper.assertTrue(red > 170 && red < 330, "One in sixteen: " + red + " of 4000");
+        var site = new SurfaceSiteStructure.Site(level.getStructureManager(), id("megaloraptor_nest"), origin, net.minecraft.world.level.block.Rotation.NONE, BlockPos.ZERO, BlockPos.ZERO, 0);
+        var box = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(origin, origin.offset(45, 20, 45));
+        site.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.random, box, new net.minecraft.world.level.ChunkPos(origin), origin);
+        red = 0;
+        for (BlockPos at : BlockPos.betweenClosed(origin, origin.offset(45, 20, 45))) {
+            boolean isRed = level.getBlockState(at).is(MonsterEgg.EGGS.get("ultravenator").get()); if (!isRed && !level.getBlockState(at).is(MonsterEgg.EGGS.get("megaloraptor").get())) continue;
+            if (isRed) red++; else green++; if (SurfaceSiteStructure.Site.red(level.getSeed(), at)) wanted++;
+        }
+        helper.assertTrue(red + green == 5 && red == wanted, "Five eggs, and the red ones where they should be: " + red + " + " + green + ", wanted " + wanted); helper.succeed();
+    }
+
     /** The eggs are in the nests, whole, and nowhere else: neither in chests nor in recipes. */
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void theEggsAreOnlyInTheNests(GameTestHelper helper) {

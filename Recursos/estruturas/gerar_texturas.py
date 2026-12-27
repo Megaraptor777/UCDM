@@ -129,90 +129,7 @@ def veneno(q, quadros=8):
 
 
 # --- leva 3 ---
-def cristal(x, y):
-    """Facetas largas em losango (duas por bloco), cada uma com quatro lados de tons diferentes e as arestas claras."""
-    a, b = (x + y) % 16 - 8, (x - y) % 16 - 8            # a cresce para baixo a direita, b para cima a direita
-    if a == -8 or b == -8:
-        return 'C9FFD0' if a == -8 else '7DF58E'
-    if a == 7 or b == 7:
-        return '148A34'
-    if a == b or a == -b - 1:
-        return '4FE067' if a < 0 else '1C9C3F'
-    return ('3BD960' if b > 0 else '2CC653') if a < -abs(b) or a < 0 and abs(b) < -a else '178F3A' if a > abs(b) else '22B048' if b > 0 else '1FA544'
-
-
-def drusa():
-    """Tres prismas que saem do mesmo pe: o do meio reto, os dos lados inclinados; metade clara, metade na sombra."""
-    im = Image.new('RGBA', (N, N))
-    for cx, altura, inclina, meio in ((3.0, 8, -0.22, 1.5), (12.4, 9, 0.24, 1.5), (7.5, 14, 0.0, 2.5)):
-        for k in range(altura):
-            y = 15 - k
-            largura = meio * min(1, (altura - k) / 4)      # a ponta afina
-            c = cx + inclina * k
-            for x in range(N):
-                d = x - c
-                if abs(d) <= largura:
-                    h = 'E4FFE8' if abs(d + largura * 0.45) < 0.5 and k > 1 else '5BEB72' if d < 0 else '1FA845' if d < largura - 0.9 else '117A2E'
-                    im.putpixel((x, y), cor(h))
-    return im
-
-
-# --- os ovos dos monstros: a cor de cada um, com o desenho da pele dele ---
-def tom(h, x):
-    """A volta da casca: mais clara a esquerda, mais escura nas beiras."""
-    k = (0.74, 0.86, 0.96, 1.05, 1.12, 1.14, 1.1, 1.05, 1.0, 0.97, 0.93, 0.89, 0.85, 0.8, 0.74, 0.68)[x]
-    return ''.join('%02X' % min(255, int(int(h[i:i + 2], 16) * k)) for i in (0, 2, 4))
-
-
-def ovo_de_megaloraptor(x, y):
-    return tom('1E7A25' if x % 5 == 2 else '39C93B', x)
-
-
-def ovo_de_sauronyx(x, y):
-    """Pintas de neon em diagonal, cada uma com o seu halo."""
-    dx, dy = (x + 4 * (y // 4 % 2) + 6) % 8, y % 4
-    if dx in (3, 4) and dy in (1, 2):
-        return 'B8FF9A' if (dx, dy) == (3, 1) else '00F000'
-    return tom('2E8F35' if dx in (2, 5) and dy in (1, 2) or dx in (3, 4) else '3F7A43', x)
-
-
-def ovo_de_giga_lurker(x, y):
-    """Verde-escuro com faixas vermelhas em volta e os olhos amarelos entre elas."""
-    f = y % 8
-    if f in (2, 3):
-        return tom('A81414' if f == 2 else '7E0C0C', x)
-    if f == 6 and x % 4 == 1:
-        return 'F2E21A'
-    return tom('2C5F40' if f in (4, 5, 6) else '244D33', x)
-
-
-def ovo_de_ice_lurker(x, y):
-    dx, dy = (x + 2 * (y // 4 % 2)) % 4, y % 4
-    return 'F2FFFD' if (dx, dy) == (1, 1) else tom('8AD6CE' if (dx, dy) in ((0, 1), (2, 1), (1, 0), (1, 2)) else '6CB8B0', x)
-
-
-def ovo_de_fire_lurker(x, y):
-    """Casca preta e vermelha com veios de brasa em ziguezague."""
-    f = (y + abs(x % 8 - 4)) % 8
-    return 'FFB02E' if f == 0 else 'F0500E' if f == 1 else tom('8C0B0B' if f < 5 else '4A0505', x)
-
-
-def ovo_de_boongalong(x, y):
-    f = (y - abs(x % 8 - 4)) % 8
-    return tom('FFC9D6' if f == 0 else 'C00542' if f in (4, 5) else 'F01464', x)
-
-
-RACHADURA = [[(4, 6), (5, 7), (6, 6), (7, 7), (8, 8), (9, 7), (7, 8), (7, 9)],
-             [(1, 5), (2, 6), (3, 5), (9, 6), (10, 5), (11, 6), (12, 7), (13, 6), (14, 7), (6, 10), (7, 11), (8, 12), (5, 5), (5, 4), (6, 3), (11, 8), (11, 9), (12, 10)]]
-
-
-def ovo(nome, f):
-    for fase in range(3):
-        abertas = {p for linha in RACHADURA[:fase] for p in linha}
-        pintar(nome + '_egg' + ('_%d' % fase if fase else ''),
-               lambda x, y: '140E0A' if (x, y) in abertas else tom(f(x, y), 4) if (x, y - 1) in abertas else f(x, y))
-
-
+# (o cristal verde está em Recursos/cristais e os ovos dos monstros em Recursos/ovos)
 def neon(q, quadros=8):
     """Aneis que saem do meio e somem na borda; a poca emenda com as vizinhas porque tudo repete de 16 em 16."""
     im = Image.new('RGBA', (N, N))
@@ -360,11 +277,6 @@ if __name__ == '__main__':
     teia('A9DDF5', '7FC4EC', 'FFFFFF').save(os.path.join(SAIDA, 'frozen_web.png'))
     teia('FF9A2E', 'E0541A', 'FFE07A').save(os.path.join(SAIDA, 'ember_web.png'))
     animada('venom', veneno)
-    pintar('green_crystal_block', cristal)
-    drusa().save(os.path.join(SAIDA, 'green_crystal_cluster.png'))
-    for bicho, f in (('megaloraptor', ovo_de_megaloraptor), ('sauronyx', ovo_de_sauronyx), ('giga_lurker', ovo_de_giga_lurker),
-                     ('ice_lurker', ovo_de_ice_lurker), ('fire_lurker', ovo_de_fire_lurker), ('boongalong', ovo_de_boongalong)):
-        ovo(bicho, f)
     animada('neon_pool', neon)
     pintar('fossil_armor', couraca)
     animada('molten_glass', vidro_derretido)

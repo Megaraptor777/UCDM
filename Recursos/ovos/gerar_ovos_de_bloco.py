@@ -1,0 +1,96 @@
+"""
+Os ovos que ficam nos ninhos e covis (blocos): um cubo só, um pouco mais alto do que largo, como o ovo de tartaruga, e tanto maior quanto maior o
+bicho. Gera as texturas (64x64, com os quatro lados, o topo e o fundo) em block/ e os modelos do jogo. python Recursos/ovos/gerar_ovos_de_bloco.py
+Os tamanhos são os mesmos de MonsterEgg.java.
+"""
+import json, math, os
+from PIL import Image
+AQUI = os.path.dirname(os.path.abspath(__file__)); MODELOS = os.path.join(AQUI, "../../src/main/resources/assets/ucdm/models/block")
+c = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+def mistura(a, b, t): return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+# --- o desenho de cada casca: v dá volta no ovo (0 a 4L), y de cima (0) para baixo; devolve a cor, ou None para a casca lisa
+def listras(cor, brilho):
+    """As listras de energia dos raptores: riscos tortos que descem do alto."""
+    def f(v, y, L, H):
+        for i, (x0, ate) in enumerate(((.12, .62), (.36, .85), (.62, .5), (.86, .74))):
+            x = round((x0 + (v // L) * .0) * L) + (0, 1, 1, 0, -1, -1, 0, 1)[(y // 2 + i * 3 + int(v // L) * 2) % 8]
+            if y < ate * H and v % L == x % L: return brilho if y % 4 == 1 else cor
+    return f
+def topo_de(cor, brilho):
+    def f(x, z, L): r = max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)); return brilho if r < 1 else cor if min(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)) < 1 and r > 1.5 else None
+    return f
+def neon(v, y, L, H):
+    fila = y // 6; dx, dy = (v + 4 * (fila % 2)) % 7, y % 6
+    if dx in (2, 3, 4) and dy in (1, 2, 3): return ("d8ffc4" if (dx, dy) == (3, 2) else "00f024") if dx == 3 or dy == 2 else "2a6a30"
+def neon_topo(x, z, L): d = max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)); return "00f024" if d < 2 else "2a6a30" if d < 3 else "00d81e" if 5 < d < 6 and (x + z) % 4 == 1 else None
+def faixas(v, y, L, H):
+    f = y % 9
+    if f in (5, 6, 7): return ("c01c1c", "961212", "6e0a0a")[f - 5]
+    if f in (1, 2) and v % 8 in (2, 3): return "fff27a" if f == 1 and v % 8 == 2 else "f0cc12"
+def faixas_topo(x, z, L): d = int(max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2))); return "961212" if d in (3, 4) else "f0cc12" if d < 1 else None
+def geada(v, y, L, H):
+    # agulhas de gelo que sobem da base e pingentes que descem do alto
+    p = v % 6; sobe = (3, 5, 8, 6, 3, 2)[p]; desce = (2, 1, 1, 2, 4, 3)[p]
+    if H - 1 - y < sobe: return "f4feff" if p == 2 else "d2f4fb"
+    if y < desce: return "f4feff"
+def geada_topo(x, z, L): d = abs(x - (L - 1) / 2) + abs(z - (L - 1) / 2); return "f4feff" if d < 2 or min(x, z, L - 1 - x, L - 1 - z) == 0 else "d2f4fb" if abs(abs(x - (L - 1) / 2) - abs(z - (L - 1) / 2)) < .5 else None
+def magma(v, y, L, H):
+    # a rocha preta rachada: por dentro ainda é lava
+    for x0, passo in ((2, (0, 0, 1, 2, 2, 1, 0, 0)), (8, (0, 0, 1, 2, 2, 1, 0, 0))):
+        x = x0 + passo[(y + 3 * int(v // L)) % 8]
+        if v % L == x and y > (1 if x0 == 2 else 4): return "ffd84a" if y % 7 == 3 else "ff8a1e" if y % 7 in (2, 4) else "d8380e"
+def magma_topo(x, z, L): return "ffd84a" if abs(x - z) < 1 and 3 < x < L - 4 else "d8380e" if abs(x - z) < 1 or x + z == L - 1 else None
+def zigue(v, y, L, H):
+    p = (v % 4 if v % 4 < 3 else 1); f = (y + p) % 5
+    if f == 0: return "ffd9e8"
+    if f == 1: return "c40046"
+def zigue_topo(x, z, L): d = int(max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2))); return "ffd9e8" if d == 2 else "ffd9e8" if d == 0 else None
+#       largura, altura, casca clara/média/escura/borda, desenho dos lados, desenho do topo
+OVOS = dict(
+    megaloraptor=(8, 11, "4b9a37 3c862d 2e7022 1c4a16", listras("35ff35", "b4ffa0"), topo_de("35ff35", "b4ffa0")),
+    ultravenator=(10, 14, "c92f2c b22323 981a1b 5a0f11", listras("ffb41e", "ffee8a"), topo_de("ffb41e", "ffee8a")),
+    boongalong=(8, 11, "ff3a7e ff1463 e0004e a00038", zigue, zigue_topo),
+    ice_lurker=(12, 16, "9fe4ea 7ed0da 5fb8c6 3c8a9c", geada, geada_topo),
+    fire_lurker=(12, 16, "4a3a38 382a29 291d1d 160e0e", magma, magma_topo),
+    sauronyx=(14, 19, "4f8d53 3f7a43 32663a 1f4426", neon, neon_topo),
+    giga_lurker=(16, 22, "35684a 27553a 1c422c 0f281a", faixas, faixas_topo))
+# por onde a casca racha: primeiro um risco num canto, depois a volta toda
+def rachado(fase, v, y, L, H):
+    if not fase: return False
+    onda = (0, 1, 2, 1, 0, 0, 1, 2, 3, 2, 1, 1)[int(v) % 12]; alto = round(H * .28)
+    if fase == 1: return v < L * 1.25 and y == alto + onda or v == round(L * .6) and y < alto + onda
+    return y == alto + onda or (v % L == round(L * .6) and y < alto + onda) or (v % L == round(L * .3) + (y % 4 > 1) and alto + onda < y < alto + H * .4)
+def pinta(nome, fase):
+    L, H, casca, lado, topo = OVOS[nome]; claro, medio, escuro, borda = map(c, casca.split()); im = Image.new("RGBA", (64, 64)); luz = {}
+    def poe(x, y, cor): im.putpixel((x, y), cor + (255,))
+    for face in range(4):
+        for x in range(L):
+            for y in range(H):
+                v = face * L + x; t = y / (H - 1); base = mistura(claro, medio, min(1, t * 2.2)) if t < .45 else mistura(medio, escuro, (t - .45) / .55)
+                d = lado(v, y, L, H); cor = c(d) if d else base
+                if d and t > .6: cor = mistura(cor, borda, (t - .6) * .5)
+                if x in (0, L - 1): cor = mistura(cor, borda, .3)          # as quinas, arredondadas na luz
+                if y == H - 1: cor = mistura(cor, borda, .55)
+                if y == 0 and not d: cor = mistura(cor, (255, 255, 255), .16)
+                if rachado(fase, v, y, L, H): cor = mistura(borda, (0, 0, 0), .65)
+                elif rachado(fase, v, y - 1, L, H): cor = mistura(cor, (255, 255, 255), .22)
+                poe(face % 2 * 16 + x, face // 2 * 32 + y, cor)
+    for x in range(L):
+        for z in range(L):
+            d = topo(x, z, L); q = max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)) / (L / 2); cor = c(d) if d else mistura(mistura(claro, (255, 255, 255), .14), medio, q ** 2)
+            if x in (0, L - 1) and z in (0, L - 1): cor = mistura(cor, borda, .35)
+            if fase and (abs(x - round(L * .6)) < 1 and z > L * (.55 if fase == 1 else .2) or fase == 2 and z == round(L * .4) + (x % 3 == 1) and x < L * .7): cor = mistura(borda, (0, 0, 0), .65)
+            poe(32 + x, z, cor); poe(32 + x, 32 + z, mistura(escuro, borda, .5))
+    im.save(os.path.join(AQUI, "block", nome + "_egg" + (f"_{fase}" if fase else "") + ".png"))
+def modelo(nome):
+    L, H = OVOS[nome][:2]; a, b = 8 - L / 2, 8 + L / 2; uv = lambda x, y, l, h: [x / 4, y / 4, (x + l) / 4, (y + h) / 4]; escala = round(min(.95, 15 / (H * .866 + L * .707)), 3)          # cabe no quadradinho do inventário
+    json.dump({"parent": "minecraft:block/block", "textures": {"particle": "#egg", "egg": f"ucdm:block/{nome}_egg"},
+               "elements": [{"from": [a, 0, a], "to": [b, H, b], "faces": {
+                   "north": {"uv": uv(0, 0, L, H), "texture": "#egg"}, "east": {"uv": uv(16, 0, L, H), "texture": "#egg"}, "south": {"uv": uv(0, 32, L, H), "texture": "#egg"}, "west": {"uv": uv(16, 32, L, H), "texture": "#egg"},
+                   "up": {"uv": uv(32, 0, L, L), "texture": "#egg"}, "down": {"uv": uv(32, 32, L, L), "texture": "#egg", "cullface": "down"}}}],
+               "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, round((8 - H / 2) * escala * .866, 2), 0], "scale": [escala] * 3}}}, open(os.path.join(MODELOS, nome + "_egg.json"), "w"), indent=2)
+    for f in (1, 2): json.dump({"parent": f"ucdm:block/{nome}_egg", "textures": {"egg": f"ucdm:block/{nome}_egg_{f}"}}, open(os.path.join(MODELOS, f"{nome}_egg_{f}.json"), "w"), indent=2)
+if __name__ == "__main__":
+    os.makedirs(os.path.join(AQUI, "block"), exist_ok=True)
+    for n in OVOS: modelo(n); [pinta(n, f) for f in range(3)]
+    print(len(OVOS), "ovos")

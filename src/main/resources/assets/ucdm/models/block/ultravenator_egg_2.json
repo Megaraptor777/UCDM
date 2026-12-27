@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/ultravenator_egg",
+  "textures": {
+    "egg": "ucdm:block/ultravenator_egg_2"
+  }
+}

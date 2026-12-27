@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.megonha.ucdm.entity.BoongalongEntity;
 import net.megonha.ucdm.entity.IceLurkerEntity;
-import net.megonha.ucdm.entity.MegaloraptorEntity;
 import net.megonha.ucdm.entity.MoggerEntity;
 import net.megonha.ucdm.entity.MonsterUpdate7;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Renderers of Monster Update VII. The Boongalong is drawn at 1.5 times its model's size, the rest at their
- * models' size (the Berinkong, by {@link ApeRenderer}; the Mogger, by {@link MoggerRenderer}; the Fire Lurker, by {@link FireLurkerRenderer}). The Ice Lurker's eyes glow. The
+ * models' size (the Berinkong, by {@link ApeRenderer}; the Mogger, by {@link MoggerRenderer}; the Fire Lurker, by {@link FireLurkerRenderer}; the raptors, by {@link RaptorRenderer}). The Ice Lurker's eyes glow. The
  * Mogger's block of ice is a real block of ice, tumbling.
  */
 public final class Monster7Renderers {
@@ -47,14 +46,6 @@ public final class Monster7Renderers {
         @Override public ResourceLocation getTextureLocation(IceLurkerEntity entity) { return TEXTURE; }
         @Override public boolean shouldRender(IceLurkerEntity entity, Frustum frustum, double x, double y, double z) {
             return frustum.isVisible(entity.getBoundingBox().inflate(2.5, 1, 2.5)) || super.shouldRender(entity, frustum, x, y, z);
-        }
-    }
-    public static class Megaloraptor extends MobRenderer<MegaloraptorEntity, MegaloraptorModel> {
-        private static final ResourceLocation TEXTURE = texture("megaloraptor");
-        public Megaloraptor(EntityRendererProvider.Context context) { super(context, new MegaloraptorModel(context.bakeLayer(MegaloraptorModel.LAYER_LOCATION)), 0.7F); }
-        @Override public ResourceLocation getTextureLocation(MegaloraptorEntity entity) { return TEXTURE; }
-        @Override public boolean shouldRender(MegaloraptorEntity entity, Frustum frustum, double x, double y, double z) {
-            return frustum.isVisible(entity.getBoundingBox().inflate(2, 0.5, 2)) || super.shouldRender(entity, frustum, x, y, z);
         }
     }
     /** The Mogger's block of ice: a full block of ice, tumbling through the air. */
