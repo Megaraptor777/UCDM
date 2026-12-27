@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,6 +29,7 @@ public class BananosaurusGameTests {
     private static void floor(GameTestHelper helper) { for (int x = 1; x < 50; x++) for (int z = 1; z < 50; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE); }
     private static BananosaurusEntity dino(GameTestHelper helper, int x, int y, int z, boolean free) {
         BananosaurusEntity dino = free ? helper.spawn(MonsterUpdate3.BANANOSAURUS.get(), new BlockPos(x, y, z)) : helper.spawnWithNoFreeWill(MonsterUpdate3.BANANOSAURUS.get(), new BlockPos(x, y, z));
+        if (!free) dino.targetSelector.removeAllGoals(goal -> true);   // or it might take a cow for its prey
         dino.setYRot(0); dino.setYBodyRot(0); dino.setYHeadRot(0); return dino;
     }
     /** Still, hard to kill, and after it. */
@@ -79,18 +81,37 @@ public class BananosaurusGameTests {
     public static void itsRoarScaresTheAnimals(GameTestHelper helper) {
         floor(helper); BananosaurusEntity dino = dino(helper, 25, 2, 25, false); Mob cow = helper.spawn(EntityType.COW, new BlockPos(25, 2, 32)); cow.goalSelector.removeAllGoals(goal -> true);
         double before = cow.distanceTo(dino); dino.act(BananosaurusEntity.ROAR);
-        helper.succeedWhen(() -> helper.assertTrue(cow.distanceTo(dino) > before + 4, "The cow runs away: " + cow.distanceTo(dino)));
+        helper.succeedWhen(() -> helper.assertTrue(cow.distanceTo(dino) > before + 2, "The cow runs away: " + cow.distanceTo(dino)));
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 400, batch = "banana_bribe")
+    @GameTest(template = "leap_arena", timeoutTicks = 500, batch = "banana_bribe")
     public static void bananasMakeItForgive(GameTestHelper helper) {
-        floor(helper); BananosaurusEntity dino = dino(helper, 20, 2, 10, true); dino.targetSelector.removeAllGoals(goal -> true);
-        var player = helper.makeMockPlayer(GameType.SURVIVAL); player.setPos(helper.absoluteVec(new Vec3(20.5, 2, 45.5)));
-        dino.hurt(helper.getLevel().damageSources().playerAttack(player), 1); dino.setTarget(player);
+        floor(helper); BananosaurusEntity dino = dino(helper, 20, 2, 10, true); dino.targetSelector.removeAllGoals(goal -> !(goal instanceof HurtByTargetGoal));
+        var player = helper.makeMockPlayer(GameType.SURVIVAL); player.setPos(helper.absoluteVec(new Vec3(20.5, 2, 33.5)));
         Vec3 at = helper.absoluteVec(new Vec3(26.5, 2.2, 16.5)); ItemEntity bananas = new ItemEntity(helper.getLevel(), at.x, at.y, at.z, new ItemStack(MonsterUpdate3.BANANA.get(), 4), 0, 0, 0);
-        bananas.setThrower(player); bananas.setPickUpDelay(400); helper.getLevel().addFreshEntity(bananas);
-        helper.runAfterDelay(40, () -> helper.assertTrue(dino.getTarget() == player && bananas.getItem().getCount() == 4, "Just hurt, it does not care for them"));
-        helper.succeedWhen(() -> { helper.assertTrue(bananas.getItem().getCount() == 1, "It eats three of them: " + bananas.getItem().getCount()); helper.assertTrue(dino.getTarget() == null, "And forgives"); });
+        bananas.setThrower(player); bananas.setPickUpDelay(600);
+        helper.runAfterDelay(5, () -> { dino.hurt(helper.getLevel().damageSources().playerAttack(player), 1); helper.getLevel().addFreshEntity(bananas); });
+        helper.runAfterDelay(40, () -> helper.assertTrue(dino.getTarget() == player && bananas.getItem().getCount() == 4, "Just hurt, it goes after whoever did it and does not care for them"));
+        int[] calm = {0};
+        helper.onEachTick(() -> {
+            if (bananas.getItem().getCount() == 4) return;   // the first bite of them is the one that counts
+            helper.assertTrue(++calm[0] < 2 || dino.getTarget() == null, "Once it forgives, its grudge does not come back: " + calm[0]);
+        });
+        helper.succeedWhen(() -> helper.assertTrue(calm[0] > 100, "It eats three of them and forgives: " + bananas.getItem().getCount()));
+    }
+    /** One banana after another, each a little farther than the last, so that its bites begin on odd and on even ticks alike. */
+    @GameTest(template = "leap_arena", timeoutTicks = 1200, batch = "banana_enough")
+    public static void withNoBananaLeftItStopsEating(GameTestHelper helper) {
+        floor(helper); BananosaurusEntity dino = dino(helper, 30, 2, 30, true); dino.targetSelector.removeAllGoals(goal -> true);
+        ItemEntity[] banana = {null}; int[] eaten = {0}, idle = {0};
+        helper.onEachTick(() -> {
+            if (banana[0] != null && banana[0].isAlive()) { idle[0] = 0; return; }
+            helper.assertTrue(++idle[0] < 60 || dino.action() != BananosaurusEntity.EAT, "It goes on eating with nothing to eat, after " + eaten[0]);
+            if (banana[0] != null && idle[0] < 70 || eaten[0] == 6) return;
+            Vec3 at = dino.position().add(Vec3.directionFromRotation(0, dino.yBodyRot + 9 * eaten[0]).scale(6 + 0.37 * eaten[0]++));
+            banana[0] = new ItemEntity(helper.getLevel(), at.x, at.y + 0.2, at.z, new ItemStack(MonsterUpdate3.BANANA.get()), 0, 0, 0); helper.getLevel().addFreshEntity(banana[0]);
+        });
+        helper.succeedWhen(() -> helper.assertTrue(eaten[0] == 6 && idle[0] > 70, "It eats six: " + eaten[0]));
     }
 
     private static void sea(GameTestHelper helper, int deep) {

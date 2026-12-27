@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -53,6 +54,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -91,7 +93,7 @@ public class BananosaurusEntity extends PathfinderMob {
     private final BodyPart[] parts = {new BodyPart(this, 1.4F, 1.4F), new BodyPart(this, 1, 0.9F), new BodyPart(this, 1.6F, 1.6F), new BodyPart(this, 2.2F, 2.4F), new BodyPart(this, 1.7F, 1.6F), new BodyPart(this, 1.4F, 1.3F), new BodyPart(this, 1, 1)};
     private static final String[] PART_AT = {"cabeca", "boca", "pescoco", "vela", "rabo2", "rabo3", "ponta"};
 
-    private int scorched, sweepCooldown = 40, lastRoar = -1000, actionTicks, biteRest, ashore, offended, bananas;
+    private int scorched, sweepCooldown = 40, lastRoar = -1000, actionTicks, biteRest, ashore, offended, bananas, missed;
     private boolean roarDue;
     private UUID briber;
     private final Set<LivingEntity> swept = new HashSet<>();
@@ -345,8 +347,12 @@ public class BananosaurusEntity extends PathfinderMob {
     private void scare(ServerLevel server) {
         for (Animal animal : server.getEntitiesOfClass(Animal.class, getBoundingBox().inflate(SCARE, 6, SCARE), MonsterUpdate::isPrey)) {
             if (animal == getTarget() || animal.isPassenger() || animal.isVehicle() || animal.isLeashed() || animal instanceof TamableAnimal tame && tame.isInSittingPose()) continue;
-            Vec3 away = DefaultRandomPos.getPosAway(animal, 16, 6, position());
-            if (away != null) animal.getNavigation().moveTo(away.x, away.y, away.z, 1.5);
+            if (!animal.getNavigation().isDone() && animal.getNavigation().getTargetPos() != null && distanceToSqr(Vec3.atCenterOf(animal.getNavigation().getTargetPos())) > distanceToSqr(animal) + 40) continue;   // already on the run
+            for (int i = 0; i < 6; i++) {
+                Vec3 away = DefaultRandomPos.getPosAway(animal, 16, 6, position()); if (away == null || away.distanceTo(position()) < distanceTo(animal) + 4) continue;
+                Path path = animal.getNavigation().createPath(away.x, away.y, away.z, 0);
+                if (path != null && path.canReach()) { animal.getNavigation().moveTo(path, 1.5); break; }
+            }
         }
     }
 
@@ -362,10 +368,13 @@ public class BananosaurusEntity extends PathfinderMob {
                 if ((bananas += eaten) >= BRIBE && getTarget() == giver) forgive(server);
             }
             stack.shrink(eaten); if (stack.isEmpty()) item.discard(); else item.setItem(stack.copy());
+            missed = 0;
             return;
         }
+        missed++;
     }
     private void forgive(ServerLevel server) {
+        targetSelector.getAvailableGoals().forEach(WrappedGoal::stop);   // one that is still at it would bring the grudge back at once
         bananas = 0; roarDue = false; setTarget(null); setLastHurtByMob(null); setLastHurtByPlayer(null);
         Vec3 head = onWorld("cabeca"); server.sendParticles(ParticleTypes.HEART, head.x, head.y + 1, head.z, 8, 0.8, 0.5, 0.8, 0);
         playSound(UCDM.BANANOSAURUS_YAWN.get(), 1, 1.25F);
@@ -404,23 +413,24 @@ public class BananosaurusEntity extends PathfinderMob {
 
     /** Bananas on the ground nearby: whatever it was doing (unless it has just been hurt), it goes and eats them. */
     class BananaGoal extends Goal {
-        private ItemEntity banana;
+        private ItemEntity banana, spurned;
         private int patience, look;
         BananaGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
         @Override public boolean canUse() {
             if (--look > 0 || offended > 0 || swimming() || action() == SLEEP || action() == DOZE) return false;
             look = 5;
-            banana = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(SMELL, 3, SMELL), item -> item.isAlive() && item.getItem().is(MonsterUpdate3.BANANA.get()) && !item.isInWater() && getSensing().hasLineOfSight(item))
+            banana = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(SMELL, 3, SMELL), item -> item != spurned && item.isAlive() && item.getItem().is(MonsterUpdate3.BANANA.get()) && !item.isInWater() && getSensing().hasLineOfSight(item))
                     .stream().min(Comparator.comparingDouble(BananosaurusEntity.this::distanceToSqr)).orElse(null);
             return banana != null;
         }
         @Override public boolean canContinueToUse() { return action() == EAT || banana != null && banana.isAlive() && offended == 0 && patience > 0 && !swimming(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { patience = 200; }
+        @Override public void start() { patience = 200; missed = 0; }
         @Override public void stop() { banana = null; look = 20; getNavigation().stop(); }
         @Override public void tick() {
             patience--;
-            if (action() != NONE || banana == null) return;
+            if (action() != NONE || banana == null || !banana.isAlive()) return;   // eaten, or picked up by someone else
+            if (missed > 1) { spurned = banana; banana = null; return; }   // its jaws cannot get at that one
             double reach = PATHS.at("eat", "boca", GRAB).z, gap = Math.hypot(banana.getX() - getX(), banana.getZ() - getZ());
             getLookControl().setLookAt(banana, 20, 40);
             if (gap > reach + 0.8) { getMoveControl().setWantedPosition(banana.getX(), banana.getY(), banana.getZ(), 1); return; }

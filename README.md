@@ -5,12 +5,12 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.84.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.84.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.84.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.84.1**), cada atualização
+Versão atual: **0.84.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.84.2**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.85.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
@@ -2244,6 +2244,12 @@ de altura, e as caixas de acerto acompanham cabeça, pescoço, corpo e cauda.
 
 Os sons novos são sons do jogo base (camelo, hoglin, warden, devastador, raposa e sniffer) em outro tom. Modelo, texturas, animações e ícones são
 próprios. O modelo e a textura antigos continuam em `Recursos/monster3`.
+
+### Correção — versão 0.84.1
+
+- O Bananossauro perdoa de verdade depois do suborno: antes ele largava o alvo e voltava a atacar no instante seguinte.
+- Sem banana no chão, ele para de comer; antes podia repetir a mordida para sempre. Também desiste de uma banana que a boca não alcança.
+- O rugido espanta sempre os animais em volta: às vezes um deles não achava caminho e ficava parado.
 
 ## Xal'Thurion refeito — versão 0.83.0
 
