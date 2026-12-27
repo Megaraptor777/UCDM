@@ -156,9 +156,11 @@ public class XalthurionEntity extends Monster implements BloodCaster {
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_12);
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final int[] cooldowns = new int[ABILITY_COUNT];
-    private int castTicks, stunTicks, globalCooldown = 40, lastHurtSound = -100, idleTicks, threadTicks, echoTicks;
+    int globalCooldown = 40;
+    private int castTicks, stunTicks, lastHurtSound = -100, idleTicks, threadTicks, echoTicks;
     private boolean signed, found, bound;
     private long nextBreak;
+    private int clearing, clearArm, through;
     private Vec3 leapEnd;
     private final List<LivingEntity> rayVictims = new ArrayList<>(), held = new ArrayList<>();
     private final Vec3[] rayAims = new Vec3[6], cuts = new Vec3[4];
@@ -206,7 +208,9 @@ public class XalthurionEntity extends Monster implements BloodCaster {
             @Override public void tick() {
                 super.tick();
                 LivingEntity target = getTarget();
-                if (target != null) getNavigation().setSpeedModifier(flatDistance(target) < 11 ? 0.74 : 1);   // he gallops, and trots the last stretch
+                if (target == null) return;
+                getNavigation().setSpeedModifier(flatDistance(target) < 11 ? 0.74 : 1);   // he gallops, and trots the last stretch
+                if (through > 0 && !withinReach(target)) { getNavigation().stop(); getMoveControl().setWantedPosition(target.getX(), getY(), target.getZ(), 1); }   // straight through the gap he is opening, not round the wall
             }
             @Override protected void checkAndPerformAttack(LivingEntity target) {
                 if (flatDistance(target) < standoff && beside(target) && ahead(target) > 0.6 && getSensing().hasLineOfSight(target)) { getNavigation().stop(); turnTo(target, TURN); }   // near enough: he does not walk over his prey
@@ -451,6 +455,8 @@ public class XalthurionEntity extends Monster implements BloodCaster {
 
     // --- Client: what the renderer needs to keep the feet where the ground is ---
     public int castStarted = -100, attackStarted = -100;
+    /** When each arm last swiped at what stood in his way, in the order of {@link #CLEAR_CLIPS}. */
+    public final int[] clearStarted = {-100, -100, -100, -100};
     final BossFall fall = new BossFall();
     private static final float WALK_STRIDE = PATHS.stride("walk"), TROT_STRIDE = PATHS.stride("trot"), RUN_STRIDE = PATHS.stride("run");
     private float stride, strideO, gait, gaitO, pace, paceO, acting, actingO, falling, fallingO, turning, turningO, turned, turnedO;
@@ -486,7 +492,7 @@ public class XalthurionEntity extends Monster implements BloodCaster {
             if (!ground.isAir()) for (int i = 0; i < 6; i++) level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), getRandomX(1), getY() + 0.1, getRandomZ(1), 0, 0.1, 0);
         }
     }
-    @Override public void handleEntityEvent(byte id) { if (id == BossFall.EVENT) fall.announce(); else super.handleEntityEvent(id); }
+    @Override public void handleEntityEvent(byte id) { if (id == BossFall.EVENT) fall.announce(); else if (id >= CLEAR_EVENT && id < CLEAR_EVENT + 4) clearStarted[id - CLEAR_EVENT] = tickCount; else super.handleEntityEvent(id); }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (CAST.equals(key) && cast() != 0) castStarted = tickCount;
@@ -1004,7 +1010,13 @@ public class XalthurionEntity extends Monster implements BloodCaster {
     }
 
     // --- Breaking through to the target ---
+    /** A quick swipe of one arm, then of the next, without breaking his stride: what stands in the way gives as the claws go through it. */
+    static final byte CLEAR_EVENT = 91;
+    static final int CLEAR_AT = 4, CLEAR_EVERY = 7, THROUGH = 14;
+    public static final String[] CLEAR_CLIPS = {"clear_d", "clear_be", "clear_e", "clear_bd"};
     private void breakthrough(ServerLevel server, LivingEntity target) {
+        if (through > 0) through--;
+        if (clearing > 0) { if (--clearing == 0) clear(server, target); return; }
         if (withinReach(target) || server.getGameTime() < nextBreak) return;
         Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1);
         if (direction.lengthSqr() < 0.01) return;
@@ -1012,17 +1024,23 @@ public class XalthurionEntity extends Monster implements BloodCaster {
         AABB ahead = getBoundingBox().expandTowards(direction.scale(1.2));
         boolean open = server.clip(new ClipContext(getEyePosition(), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
         if (server.noCollision(this, ahead.deflate(0.00001)) && (open || getNavigation().isInProgress())) return;
-        nextBreak = server.getGameTime() + 12;
+        nextBreak = server.getGameTime() + CLEAR_EVERY; clearing = CLEAR_AT;
+        level().broadcastEntityEvent(this, (byte) (CLEAR_EVENT + clearArm)); clearArm = (clearArm + 1) % 4; playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.8F, 0.45F);
+    }
+    private void clear(ServerLevel server, LivingEntity target) {
+        Vec3 direction = target.position().subtract(position()).multiply(1, 0, 1);
+        if (direction.lengthSqr() < 0.01) return;
+        direction = direction.normalize();
         AABB cut = getBoundingBox().expandTowards(direction.scale(2)).inflate(0.3, 0, 0.3);
         if (target.getY() > getY() + 2) cut = cut.expandTowards(0, 2, 0);
         int floor = (int) Math.ceil(Math.min(getY(), target.getY()) - 0.00001), broken = 0;
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(cut.minX, cut.minY, cut.minZ), BlockPos.containing(cut.maxX, cut.maxY, cut.maxZ))) {
-            if (broken >= 120) break;
+            if (broken >= 200) break;
             if (pos.getY() < floor || !server.hasChunkAt(pos)) continue;
             BlockState state = server.getBlockState(pos);
             if (ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null && server.destroyBlock(pos, broken % 6 == 0, this)) broken++;
         }
-        if (broken > 0 && attack() == 0) startAttack(random.nextBoolean() ? HOOK : HAMMER);
+        if (broken > 0) { through = THROUGH; dust(server, position().add(direction.scale(3)), 24, 1.2); playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1.4F, 0.5F); }
     }
 
     // --- Damage, passives and sounds ---

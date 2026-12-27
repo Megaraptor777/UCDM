@@ -33,6 +33,26 @@ public class XalthurionGameTests {
         for (int x = 1; x < 63; x++) for (int z = 1; z < 63; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
     }
 
+    /** A wall three blocks thick costs him swipes of his arms on the move, never a blow that roots him to the spot. */
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "xalthurion_wall")
+    public static void opensHisWayWithoutStopping(GameTestHelper helper) {
+        floor(helper);
+        for (int x = 23; x < 42; x++) for (int y = 2; y < 14; y++) for (int z = 36; z <= 38; z++) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        var boss = helper.spawn(UCDM.XALTHURION.get(), new BlockPos(32, 2, 31)); var pig = pig(helper, new BlockPos(32, 2, 57), 5000);
+        boss.getPersistentData().putUUID("UcdmRevealedAggressor", pig.getUUID());   // it hurt him: he forgets whoever he has never seen
+        boss.globalCooldown = 1000; boss.setYRot(0); boss.setYBodyRot(0); boss.setTarget(pig); int[] through = {0};   // only the way there is under test, not the skills
+        helper.onEachTick(() -> {
+            double z = boss.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
+            if (through[0] == 0 && z < 40) helper.assertTrue(boss.attack() == 0, "He never stops to strike at the wall, but did " + boss.attack() + " at " + z);
+            if (z > 34 && z < 40) helper.assertTrue(Math.abs(boss.getX() - pig.getX()) < 2.5, "Straight through, not round the wall: " + (boss.getX() - pig.getX()));
+            if (through[0] == 0 && z > 40) through[0] = (int) helper.getTick();
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(through[0] > 0, "Still behind the wall at " + (boss.getZ() - helper.absolutePos(BlockPos.ZERO).getZ()));
+            helper.assertTrue(through[0] <= 40, "Through three blocks of stone in time, took " + through[0]);
+        });
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "xalthurion_attributes")
     public static void attributesCategorySizeAndImmunities(GameTestHelper helper) {
         floor(helper);

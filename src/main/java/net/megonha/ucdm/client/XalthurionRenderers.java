@@ -98,6 +98,11 @@ public final class XalthurionRenderers {
             for (int i = 0; i < XalthurionEntity.TELE_TARGETS; i++) ElectroniteEffects.anchor(entity.getId(), ElectroniteArcPayload.TELEKINESIS_ANCHOR + i, new Vec3(horns[i % 2]));
             for (int i = 0; i < 4; i++) { palms[i] = spot(pose, model, posed, HANDS[i], PALMS[i].x, PALMS[i].y, PALMS[i].z); ElectroniteEffects.anchor(entity.getId(), ElectroniteArcPayload.PALM + i, new Vec3(palms[i])); }
         }
+        private static final String[] ARMS = {"braco_d", "bracob_e", "braco_e", "bracob_d"};
+        /** That weight for every bone, less what the arms at work take away from it. */
+        private static float[] share(float[] arms, float weight, BbModel model) {
+            float[] all = new float[model.size()]; for (int i = 0; i < all.length; i++) all[i] = arms == null ? weight : weight * arms[i]; return all;
+        }
         static void animate(XalthurionEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
             float partial = age - entity.tickCount;
             for (int i = 0; i < 6; i++) lid(model, pose, i, entity.isDeadOrDying() ? smooth(BossDeath.progress(entity, partial, XalthurionEntity.DEATH_TICKS) * 3 - 0.3F * i) : entity.lid(i, partial));
@@ -106,13 +111,22 @@ public final class XalthurionRenderers {
             if (acting != null) model.apply(pose, acting, (entity.actingTicks() + partial) / 20F, 1);
             float air = entity.falling(partial) * calm, ground = calm * (1 - air), move = entity.pace(partial) * ground, turn = entity.turning(partial) * ground * (1 - entity.pace(partial));
             float gait = entity.gait(partial), stride = entity.stride(partial); stride -= Mth.floor(stride);   // the paws are where the distance he has covered puts them
+            // Opening his way, one arm after another leaves the stride for a swipe while the legs keep going.
+            float[] out = new float[4], arms = null;
+            for (int i = 0; i < 4; i++) {
+                float swipe = (age - entity.clearStarted[i]) / 20F, length = model.length(XalthurionEntity.CLEAR_CLIPS[i]);
+                if (swipe < 0 || swipe >= length) continue;
+                out[i] = calm * Mth.clamp(Math.min(swipe / 0.08F, (length - swipe) / 0.16F), 0, 1);
+                float[] arm = model.limb(ARMS[i], 1 - out[i], 1); if (arms == null) arms = arm; else for (int b = 0; b < arm.length; b++) arms[b] *= arm[b];
+                model.apply(pose, XalthurionEntity.CLEAR_CLIPS[i], swipe, model.limb("bacia", out[i], 0));
+            }
             if (air > 0) model.apply(pose, "fall", age / 20F, air);
-            model.apply(pose, "walk", stride * model.length("walk"), move * Math.max(0, 1 - gait));
-            model.apply(pose, "trot", stride * model.length("trot"), move * (1 - Math.abs(gait - 1)));
-            model.apply(pose, "run", stride * model.length("run"), move * Math.max(0, gait - 1));
+            model.apply(pose, "walk", stride * model.length("walk"), share(arms, move * Math.max(0, 1 - gait), model));
+            model.apply(pose, "trot", stride * model.length("trot"), share(arms, move * (1 - Math.abs(gait - 1)), model));
+            model.apply(pose, "run", stride * model.length("run"), share(arms, move * Math.max(0, gait - 1), model));
             float turned = entity.turned(partial); turned -= Mth.floor(turned);
-            model.apply(pose, "turn", turned * model.length("turn"), turn);
-            model.apply(pose, "idle", age / 20F, ground - Math.max(move, turn) * 0.8F);
+            model.apply(pose, "turn", turned * model.length("turn"), share(arms, turn, model));
+            model.apply(pose, "idle", age / 20F, share(arms, ground - Math.max(move, turn) * 0.8F, model));
             if (entity.hurtTime > 0) model.apply(pose, "flinch", (10 - entity.hurtTime + partial) / 20F, 1);
             float look = Math.max(calm, entity.cast() == XalthurionEntity.DEATH_RAY || entity.cast() == XalthurionEntity.CONTROL ? 0.8F : 0), yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * look / 2, pitch = Mth.clamp(headPitch, -35, 40) * Mth.DEG_TO_RAD * look / 2;
             for (String bone : NECK) pose.rotate(model.bone(bone), pitch, yaw, 0);

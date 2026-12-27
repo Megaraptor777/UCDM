@@ -15,6 +15,7 @@ LADOS = ("_e", "_d"); BRACOS = ("_e", "_d", "b_e", "b_d"); SOMADAS = ("flinch",)
 # quando cada golpe acerta e cada habilidade sai, em segundos
 MARTELO, GANCHO, PISAO, COICE, RABO = .7, .55, 1.2, .65, .6
 CORTES = (("_d", .7), ("b_e", 1.0), ("_e", 1.3), ("b_d", 1.6))
+TAPAS = dict(d="_d", be="b_e", e="_e", bd="b_d")
 SINAIS = tuple(1.9 + 2.0 * i for i in range(5))
 
 
@@ -158,7 +159,7 @@ class Bicho:
         self.CANTOS = {o: np.concatenate(v) for o, v in self.CANTOS.items()}
         self.AW, self.DW, self.AT, self.DT, self.AR, self.DR = 9.5, .64, 13.0, .5, 18.0, .36; self.passada = dict(walk=2 * self.AW / self.DW, trot=2 * self.AT / self.DT, run=2 * self.AR / self.DR)
         self.LISTA = dict(idle=(self.idle, 8.0, "loop"), walk=(self.walk, 1.0, "loop"), trot=(self.trot, 1.0, "loop"), run=(self.run, 1.0, "loop"), turn=(self.turn, 1.2, "loop"), fall=(self.fall, 1.2, "loop"),
-                          hammer=(self.hammer, 1.6, "once"), hook=(self.hook, 1.3, "once"), stomp=(self.stomp, 2.3, "once"), kick=(self.kick, 1.5, "once"), tail=(self.tail, 1.5, "once"),
+                          hammer=(self.hammer, 1.6, "once"), hook=(self.hook, 1.3, "once"), stomp=(self.stomp, 2.3, "once"), **{f"clear_{n}": (lambda t, k=k: self.clear(t, k), .5, "once") for n, k in TAPAS.items()}, kick=(self.kick, 1.5, "once"), tail=(self.tail, 1.5, "once"),
                           ray=(self.ray, 3.4, "once"), leap=(self.leap, 1.2, "once"), rewind=(self.rewind, 1.0, "once"), blast=(self.blast, 2.4, "once"), telekinesis=(self.telekinesis, 2.4, "once"), pentagon=(self.pentagon, 5.8, "once"), dissect=(self.dissect, 2.3, "once"),
                           palms=(self.palms, 5.0, "once"), weight=(self.weight, 4.6, "once"), control=(self.control, 1.8, "once"), laugh=(self.laugh, 2.6, "once"), vanish=(self.vanish, 1.0, "hold"), emerge=(self.emerge, 1.6, "once"),
                           stun=(self.stun, 3.0, "loop"), chained=(self.chained, 6.6, "once"), signs=(self.signs, 12.4, "once"), arrive=(self.arrive, 4.0, "once"), death=(self.death, 6.0, "hold"), flinch=(self.flinch, .5, "once"))
@@ -241,6 +242,13 @@ class Bicho:
         for k in ("b_e", "b_d"): d = 1.6 * sinal(k); p.gesto(k, t, w, (0, (22, 58, -14)), (.3, (31, 66, -10)), (.4, (32, 68, -16)), (.49, (22, 70 + d, -32)), (T, (6, 70 + d, -36)), (.68, (-4, 69 + d, -33)), (1.0, (14, 60, -22))); p.aponta(k, (-.35, -.25, -1), (-1, .1, .3), w * .85); p.fecha(k, -10 * a + 26 * b, leque=8 * a)
         for k in LADOS: p.mao(k, 8 * b, 22 * b, 8 * b); p.fecha(k, 10 * b)
         return p
+    def clear(self, t, k):
+        """Tapa que abre caminho sem parar de andar: o braço sai do passo, sobe aberto ao lado do ombro e rasga a parede na diagonal, com o tronco por trás dele. O jogo
+        só usa o tronco e esse braço, por cima do galope; o impacto é aos 0,2 s. 0,5 s."""
+        p = Pose(self); s = sinal(k); q = k[0] == "b"; a = K(t, (0, 0), (.1, 1), (.2, 0)) if t < .2 else 0; m = K(t, (.08, 0), (.22, 1), (.32, .85), (.5, 0)) if t > .08 else 0
+        p.tronco(4 * a - 8 * m, s * (-12 * a + 14 * m), s * 4 * m); p.cabeca(8 * m, s * (9 * a - 11 * m)); p.boca(9 * m); w = L(t, (0, 0), (.06, 1), (.36, 1), (.5, 0))
+        P = ((24, 66, -14), (31, 77, -7), (15, 73, -36), (-4, 60, -31), (4, 55, -25)) if q else ((30, 88, -18), (37, 109, -8), (18, 93, -41), (-6, 75, -36), (3, 67, -30))
+        p.gesto(k, t, w, *zip((0, .1, .2, .28, .4), P)); p.aponta(k, (-.2, .25, -1), (-.7, -.7, .1), .8 * w); p.fecha(k, -8 * a + 14 * m, leque=12 * a + 6 * m); return p
     def stomp(self, t):
         """Empina com um urro, as patas da frente recolhidas e os quatro braços abertos, e cai com todo o peso nas duas (1,2 s)."""
         p = self.vivo(t, .4); T = PISAO; c = K(t, (0, 0), (.22, 1), (.42, 0), (2.3, 0)); a = K(t, (.18, 0), (.62, .95), (.92, 1.0), (1.08, .62), (T, 0), (2.3, 0)) if t < T else 0; b = K(t, (T - .08, 0), (T, .8), (1.34, 1), (1.7, .6), (2.3, 0)); i = baque(t, T, 1.4)

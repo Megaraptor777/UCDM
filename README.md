@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.83.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.83.2.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.83.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.83.2**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.82.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.83.0**) e uma atualização
+importante soma 1 no segundo (próxima importante: **0.84.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2272,6 +2272,12 @@ humano usa o modelo do jogador com textura própria, e as pedras, as árvores e 
 - **Tattletoad:** o jogo travava quando dois sapos fofocavam e um deles largava a conversa no meio (ao apanhar, por exemplo). Agora o outro
   simplesmente segue a vida. O erro existia desde a 0.82.0.
 - 1 gametest novo, que interrompe a fofoca em momentos diferentes.
+
+### Correção — versão 0.83.2
+
+- **Xal'Thurion** não para mais para dar um golpe inteiro em cada parede: ele abre caminho com tapas rápidos (0,5 s), um braço de cada vez entre
+  os quatro, sem sair do galope, e segue reto pelo buraco que abriu em vez de contornar a parede.
+- 4 animações novas e 1 gametest (parede de três blocos de espessura).
 
 ## Tattletoad refeito e a vila nova — versão 0.82.0
 

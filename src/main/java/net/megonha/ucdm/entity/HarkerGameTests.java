@@ -196,10 +196,11 @@ public class HarkerGameTests {
         Mob prey = victim(helper, EntityType.COW, 12.5, 2, 24.5); owner.setYRot(0); owner.setXRot(5); owner.setYHeadRot(0);
         owner.getMainHandItem().use(helper.getLevel(), owner, InteractionHand.MAIN_HAND);
         for (HarkerEntity h : own) helper.assertTrue(h.getTarget() == prey && !h.isOrderedToSit(), "They go for who it is aimed at");
-        int[] t = {0};
+        int[] t = {0}; java.util.Set<HarkerEntity> came = new java.util.HashSet<>();
         helper.succeedWhen(() -> {
             if (t[0] == 0) { helper.assertTrue(prey.getHealth() < 1000, "and bite"); prey.discard(); owner.setYRot(180); owner.setYHeadRot(180); owner.getMainHandItem().use(helper.getLevel(), owner, InteractionHand.MAIN_HAND); for (HarkerEntity h : own) helper.assertTrue(h.getTarget() == null && h.mode() == HarkerEntity.FOLLOW, "Aimed at nobody it calls them back"); t[0] = 1; }
-            for (HarkerEntity h : own) helper.assertTrue(h.distanceTo(owner) < 4, "They come"); owner.discard();
+            for (HarkerEntity h : own) if (h.distanceTo(owner) < 4) came.add(h);   // once there, each may wander off again
+            helper.assertTrue(came.size() == 2, "They come"); owner.discard();
         });
     }
 
