@@ -118,7 +118,7 @@ tasks.named('processResources').configure {
     // Monster Update III: the improved textures (Recursos/monster3/melhorar_texturas.py) and items (gerar_itens.py)
     from('Recursos/monster3') {
         include '*.png'
-        exclude 'terrashark.png'   // the old one, kept with its model: see Recursos/terrashark
+        exclude 'terrashark.png', 'bananosaurus.png'   // the old ones, kept with their models: see Recursos/terrashark and Recursos/bananosaurus
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster3/itens') {
@@ -540,6 +540,10 @@ tasks.named('processResources').configure {
     // Terrashark: its skin (Recursos/terrashark/construir_modelo.py) and the Diamond Fragment (gerar_itens.py)
     from('Recursos/terrashark') { include 'terrashark.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/terrashark/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Bananosaurus: its skin, the spots of an overripe banana and what glows as it heals (Recursos/bananosaurus/construir_modelo.py); the spine of its sail, the shake and what it gives (gerar_itens.py)
+    from('Recursos/bananosaurus') { include 'bananosaurus.png', 'bananosaurus_ripe.png', 'bananosaurus_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/bananosaurus/itens') { include 'sail_spine.png', 'banana_shake.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/bananosaurus/itens') { include 'banana_vigor.png'; into 'assets/ucdm/textures/mob_effect' }
     // Tattletoad: its skin with the clothes of every trade (Recursos/tattletoad/construir_modelo.py) and its egg (gerar_itens.py)
     from('Recursos/tattletoad') { include 'tattletoad.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/tattletoad/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

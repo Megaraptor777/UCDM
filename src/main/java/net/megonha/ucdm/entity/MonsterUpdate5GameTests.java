@@ -41,20 +41,17 @@ public class MonsterUpdate5GameTests {
         var snake = helper.spawnWithNoFreeWill(MonsterUpdate5.SNAKARROT.get(), new BlockPos(8, 2, 8));
         var pepper = helper.spawnWithNoFreeWill(MonsterUpdate5.PIPIMENTOX.get(), new BlockPos(20, 2, 8));
         var morango = helper.spawnWithNoFreeWill(MonsterUpdate5.MORANGOCERATOPS.get(), new BlockPos(16, 2, 32));
-        var banana = helper.spawnWithNoFreeWill(MonsterUpdate3.BANANOSAURUS.get(), new BlockPos(44, 2, 32));
         helper.assertTrue(stats(snake, 60, 11, 0.4), "Snakarrot: 60 health, 11 damage, 0.4 speed, steps of 1");
         helper.assertTrue(stats(pepper, 90, 16, 0.37), "Pipimentox: 90 health, 16 damage, 0.37 speed, steps of 1");
         helper.assertTrue(stats(morango, 120, 18, 0.3), "Morangoceratops: 120 health, 18 damage, 0.3 speed, steps of 1");
-        helper.assertTrue(Math.abs(banana.getBbWidth() - 4.2F) < 1e-3 && Math.abs(banana.getBbHeight() - 7.56F) < 1e-3, "The Bananosaurus is 40% bigger: " + banana.getBbWidth() + " x " + banana.getBbHeight());
-        helper.assertTrue(Math.abs(morango.getBbWidth() - banana.getBbWidth() * 0.64F) < 1e-3 && Math.abs(morango.getBbHeight() - banana.getBbHeight() * 0.64F) < 1e-2,
-                "The Morangoceratops is 64% of the Bananosaurus (20% smaller, twice)");
+        helper.assertTrue(Math.abs(morango.getBbWidth() - 2.688F) < 1e-2 && Math.abs(morango.getBbHeight() - 4.84F) < 1e-2, "The Morangoceratops keeps its size: " + morango.getBbWidth() + " x " + morango.getBbHeight());
         helper.assertTrue(Math.abs(snake.getBbHeight() - 4.9F) < 1e-3 && pepper.getBbHeight() > 6.5F, "The Snakarrot is as tall as its head; the Pipimentox is twice its model's size");
         helper.assertTrue(!snake.canBeAffected(new MobEffectInstance(MobEffects.POISON, 100)) && snake.canBeAffected(new MobEffectInstance(MobEffects.WEAKNESS, 100)), "Poison never touches the Snakarrot");
         helper.assertTrue(pepper.fireImmune() && !pepper.hurt(helper.getLevel().damageSources().lava(), 10), "Fire never harms the Pipimentox");
         helper.assertTrue(morango.isFood(new ItemStack(Items.HAY_BLOCK)) && !morango.isFood(new ItemStack(Items.WHEAT)), "Hay bales make Morangoceratops breed");
         helper.assertTrue(!MonsterUpdate.isPrey(morango) && MonsterUpdate.hunter(snake) && MonsterUpdate.hunter(pepper) && !MonsterUpdate.hunter(morango),
                 "The Morangoceratops is never hunted; the Snakarrot and the Pipimentox hunt in packs");
-        for (var mob : new Mob[]{snake, pepper, morango, banana}) mob.discard();
+        for (var mob : new Mob[]{snake, pepper, morango}) mob.discard();
         helper.succeed();
     }
 

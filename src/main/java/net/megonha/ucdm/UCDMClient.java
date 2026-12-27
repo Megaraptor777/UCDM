@@ -182,7 +182,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arkarnis::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arvoris::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.MM.get(), net.megonha.ucdm.client.Monster3Renderers.Mm::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS.get(), net.megonha.ucdm.client.Monster3Renderers.Bananosaurus::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS.get(), net.megonha.ucdm.client.BananosaurusRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK.get(), net.megonha.ucdm.client.TerrasharkRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER.get(), net.megonha.ucdm.client.Monster3Renderers.Flighter::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE.get(), net.megonha.ucdm.client.Monster4Renderers.Applenite::new);
@@ -284,7 +284,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.ArkarnisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArkarnisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArvorisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArvorisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MmModel.LAYER_LOCATION, net.megonha.ucdm.client.MmModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.BananosaurusModel.LAYER_LOCATION, net.megonha.ucdm.client.BananosaurusModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.FlighterModel.LAYER_LOCATION, net.megonha.ucdm.client.FlighterModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AppleniteModel.LAYER_LOCATION, net.megonha.ucdm.client.AppleniteModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BeterabixModel.LAYER_LOCATION, net.megonha.ucdm.client.BeterabixModel::createBodyLayer);

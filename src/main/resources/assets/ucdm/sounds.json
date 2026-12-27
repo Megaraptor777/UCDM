@@ -2197,6 +2197,227 @@
       }
     ]
   },
+  "bananosaurus_growl": {
+    "subtitle": "subtitles.ucdm.bananosaurus_growl",
+    "sounds": [
+      {
+        "name": "minecraft:mob/camel/ambient1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/camel/ambient3",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/camel/ambient5",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/camel/ambient7",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/hoglin/idle2",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/idle5",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/idle8",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "bananosaurus_roar": {
+    "subtitle": "subtitles.ucdm.bananosaurus_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/camel/death1",
+        "pitch": 0.6,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/camel/death2",
+        "pitch": 0.6,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_1",
+        "pitch": 1.25,
+        "volume": 0.8,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "pitch": 1.25,
+        "volume": 0.8,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_5",
+        "pitch": 1.25,
+        "volume": 0.8,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "bananosaurus_bite": {
+    "subtitle": "subtitles.ucdm.bananosaurus_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "bananosaurus_yawn": {
+    "subtitle": "subtitles.ucdm.bananosaurus_yawn",
+    "sounds": [
+      {
+        "name": "minecraft:mob/camel/dash1",
+        "pitch": 0.42
+      },
+      {
+        "name": "minecraft:mob/camel/dash3",
+        "pitch": 0.42
+      },
+      {
+        "name": "minecraft:mob/camel/dash5",
+        "pitch": 0.42
+      },
+      {
+        "name": "minecraft:mob/camel/stand2",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/camel/stand4",
+        "pitch": 0.45
+      }
+    ]
+  },
+  "bananosaurus_snore": {
+    "subtitle": "subtitles.ucdm.bananosaurus_snore",
+    "sounds": [
+      {
+        "name": "minecraft:mob/fox/sleep1",
+        "pitch": 0.42
+      },
+      {
+        "name": "minecraft:mob/fox/sleep2",
+        "pitch": 0.42
+      },
+      {
+        "name": "minecraft:mob/fox/sleep3",
+        "pitch": 0.42
+      },
+      {
+        "name": "minecraft:mob/warden/sniff_1",
+        "pitch": 0.62,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/sniff_3",
+        "pitch": 0.62,
+        "volume": 0.7
+      }
+    ]
+  },
+  "bananosaurus_hurt": {
+    "subtitle": "subtitles.ucdm.bananosaurus_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/camel/hurt1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/camel/hurt2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/camel/hurt3",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/camel/hurt4",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "bananosaurus_death": {
+    "subtitle": "subtitles.ucdm.bananosaurus_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/camel/death1",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/camel/death2",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "bananosaurus_step": {
+    "subtitle": "subtitles.ucdm.bananosaurus_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/sniffer/step1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/sniffer/step2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/sniffer/step3",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/sniffer/step4",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/sniffer/step5",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/sniffer/step6",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/camel/step_sand1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/camel/step_sand3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/camel/step_sand5",
+        "pitch": 0.5
+      }
+    ]
+  },
   "terrashark_growl": {
     "subtitle": "subtitles.ucdm.terrashark_growl",
     "sounds": [

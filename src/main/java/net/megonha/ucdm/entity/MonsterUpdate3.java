@@ -54,7 +54,7 @@ public final class MonsterUpdate3 {
     public static final DeferredHolder<EntityType<?>, EntityType<MmEntity>> MM = ENTITIES.register("mm",
             () -> EntityType.Builder.of(MmEntity::new, MobCategory.MONSTER).sized(2.4F, 3.4F).eyeHeight(2.7F).clientTrackingRange(12).build("ucdm:mm"));
     public static final DeferredHolder<EntityType<?>, EntityType<BananosaurusEntity>> BANANOSAURUS = ENTITIES.register("bananosaurus",
-            () -> EntityType.Builder.of(BananosaurusEntity::new, MobCategory.CREATURE).sized(4.2F, 7.56F).eyeHeight(6.86F).clientTrackingRange(16).build("ucdm:bananosaurus"));
+            () -> EntityType.Builder.of(BananosaurusEntity::new, MobCategory.CREATURE).sized(3.4F, 4).eyeHeight(3.8F).clientTrackingRange(16).build("ucdm:bananosaurus"));
     public static final DeferredHolder<EntityType<?>, EntityType<TerrasharkEntity>> TERRASHARK = ENTITIES.register("terrashark",
             () -> EntityType.Builder.of(TerrasharkEntity::new, MobCategory.MONSTER).sized(2.2F, 2.2F).eyeHeight(1.7F).clientTrackingRange(12).build("ucdm:terrashark"));
     public static final DeferredHolder<EntityType<?>, EntityType<FlighterEntity>> FLIGHTER = ENTITIES.register("flighter",

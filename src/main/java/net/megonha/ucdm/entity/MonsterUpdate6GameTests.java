@@ -58,17 +58,16 @@ public class MonsterUpdate6GameTests {
         floor(helper);
         var anker = helper.spawnWithNoFreeWill(MonsterUpdate6.ANKER.get(), new BlockPos(12, 2, 12));
         var stone = helper.spawnWithNoFreeWill(MonsterUpdate6.STONESTAKE.get(), new BlockPos(40, 2, 12));
-        var banana = helper.spawnWithNoFreeWill(MonsterUpdate3.BANANOSAURUS.get(), new BlockPos(32, 2, 44));
         helper.assertTrue(stats(anker, 140, 21, 30, 0.3), "Anker: 140 health, 21 damage, 30 armour, 0.3 speed, steps of 1");
         helper.assertTrue(stats(stone, 110, 20, 12, 0.37), "Stonestake: 110 health, 20 damage, 12 armour, 0.37 speed, steps of 1");
-        double ratio = 84.1 * MonsterUpdate6.ANKER_SCALE / (85.4 * 2.8);   // the models' lengths, as drawn
+        double ratio = 10.41 / 2.5 * MonsterUpdate6.ANKER_SCALE / 11.77;   // their lengths, as drawn
         helper.assertTrue(ratio > 0.85 && ratio < 0.95, "The Anker is about 10% shorter than the Bananosaurus, got " + ratio);
         helper.assertTrue(anker.getParts().length == 4 && anker.getParts()[0].getId() == anker.getId() + 1, "Its head and tail have hitboxes of their own");
         var pig = pig(helper, new BlockPos(30, 2, 30));
         helper.assertTrue(!anker.hurt(helper.getLevel().damageSources().thrown(pig, null), 50) && anker.getHealth() == 140, "Projectiles glance off the Anker");
         helper.assertTrue(!stone.hurt(helper.getLevel().damageSources().thrown(pig, null), 50) && stone.getHealth() == 110, "Projectiles glance off the Stonestake");
         helper.assertTrue(anker.isFood(new ItemStack(Items.HAY_BLOCK)) && stone.isFood(new ItemStack(Items.HAY_BLOCK)), "Both breed with hay bales");
-        for (var mob : new Mob[]{anker, stone, banana, pig}) mob.discard();
+        for (var mob : new Mob[]{anker, stone, pig}) mob.discard();
         helper.succeed();
     }
 

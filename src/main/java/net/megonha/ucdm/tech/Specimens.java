@@ -59,7 +59,7 @@ public final class Specimens {
                     "chupacabra", "nexus_drone"),
             creature("snakarrot", net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT, "hostile", 4, net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT_EGG, List.of(UCDM.SNAKARROT_GREENS, () -> Items.CARROT),
                     "pipimentox", "morangoceratops", "beterabix"),
-            creature("bananosaurus", net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS, "neutral", 4, net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate3.BANANA, net.megonha.ucdm.entity.MonsterUpdate3.BANANA_SAPLING_ITEM),
+            creature("bananosaurus", net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS, "neutral", 4, net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate3.BANANA, net.megonha.ucdm.entity.MonsterUpdate3.BANANA_SAPLING_ITEM, UCDM.SAIL_SPINE),
                     "terrashark", "abacaxitos", "bogaras"),
             creature("killer_kazuo", net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO, "hostile", 4, net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO_EGG, List.of(() -> Items.LEATHER, net.megonha.ucdm.entity.MonsterUpdate3.BANANA, () -> Items.BEEF, net.megonha.ucdm.entity.MonsterUpdate4.KAZUO_TENDON),
                     "bananosaurus", "chupacabra", "mothok"),

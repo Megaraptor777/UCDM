@@ -155,6 +155,14 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_AMBIENT = electroniteSound("grim_lurker_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_GROWL = electroniteSound("bogaras_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_ROAR = electroniteSound("bogaras_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_GROWL = electroniteSound("bananosaurus_growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_ROAR = electroniteSound("bananosaurus_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_BITE = electroniteSound("bananosaurus_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_YAWN = electroniteSound("bananosaurus_yawn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_SNORE = electroniteSound("bananosaurus_snore");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_HURT = electroniteSound("bananosaurus_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_DEATH = electroniteSound("bananosaurus_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANANOSAURUS_STEP = electroniteSound("bananosaurus_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_GROWL = electroniteSound("terrashark_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_ROAR = electroniteSound("terrashark_roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERRASHARK_BITE = electroniteSound("terrashark_bite");
@@ -729,6 +737,8 @@ public class UCDM {
             net.megonha.ucdm.entity.ParalysisEffect::new);
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.AntidoteEffect> ANTIDOTE = MOB_EFFECTS.register("antidote",
             net.megonha.ucdm.entity.AntidoteEffect::new);
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.BananaVigorEffect> BANANA_VIGOR = MOB_EFFECTS.register("banana_vigor",
+            net.megonha.ucdm.entity.BananaVigorEffect::new);
     // Chemical U Update: Upscale (from four scales and fragments) + Potion of Strength II in a brewing stand = Chemical U
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.megonha.ucdm.entity.CosmicTranscendenceEffect> COSMIC_TRANSCENDENCE = MOB_EFFECTS.register("cosmic_transcendence",
             net.megonha.ucdm.entity.CosmicTranscendenceEffect::new);
@@ -745,6 +755,11 @@ public class UCDM {
                     new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 300, 1)));
     public static final DeferredItem<Item> BOGARAS_SCALE = ITEMS.registerSimpleItem("bogaras_scale");
     public static final DeferredItem<net.megonha.ucdm.item.FertilizerItem> FERTILIZER = ITEMS.register("fertilizer", () -> new net.megonha.ucdm.item.FertilizerItem(new Item.Properties()));
+    /** From the sail of a Bananosaurus, now and then: with a banana and milk it makes the shake. */
+    public static final DeferredItem<Item> SAIL_SPINE = ITEMS.registerSimpleItem("sail_spine", new Item.Properties());
+    public static final DeferredItem<net.megonha.ucdm.item.BananaShakeItem> BANANA_SHAKE = ITEMS.register("banana_shake", () -> new net.megonha.ucdm.item.BananaShakeItem(new Item.Properties()
+            .stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).alwaysEdible()
+                    .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE).effect(() -> new net.minecraft.world.effect.MobEffectInstance(BANANA_VIGOR, net.megonha.ucdm.item.BananaShakeItem.VIGOR_TICKS), 1).build())));
     public static final DeferredItem<net.megonha.ucdm.item.OrangeJuiceItem> ORANGE_JUICE = ITEMS.register("orange_juice", () -> new net.megonha.ucdm.item.OrangeJuiceItem(new Item.Properties()
             .stacksTo(16).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible()
                     .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE).build())));

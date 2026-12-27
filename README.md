@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.83.2.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.84.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.83.2**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.82.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.84.0**) e uma atualização
+Versão atual: **0.84.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.84.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.85.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,31 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Bananossauro refeito — versão 0.84.0
+
+Continuação da Operação Retcon. O Bananossauro foi refeito do zero, no Blockbench, a partir das imagens de referência do autor
+(`Recursos/bananosaurus/referencia.png` e `referencia_tres_quartos.png`): modelo, textura, 23 animações, golpes, descanso, nado, sons e um drop novo.
+Vida (150), dano (20; 14 na varrida), velocidade (0,3) e regeneração (5 por segundo) não mudaram. Mede cerca de 11,8 blocos de comprimento por 6,5
+de altura, e as caixas de acerto acompanham cabeça, pescoço, corpo e cauda.
+
+- **Mordida de verdade:** ele recua o pescoço, dá o bote, e o dano só sai quando a boca fecha.
+- **Varrida sincronizada:** a cauda acerta cada um na hora em que passa por ele, levantando areia ou água. Usa quando está cercado ou tem alguém atrás.
+- **Rugido com corpo:** firma as patas, abre a vela e ruge ao ser provocado. Os animais em até 16 blocos fogem.
+- **Vela viva:** as bananas das costas se abrem na briga e se fecham no descanso. Enquanto ele se cura, um brilho verde corre por elas.
+- **Banana passada:** com fogo, a pele ganha manchas marrons, a vela murcha e a cura para, até 5 segundos depois de o fogo apagar.
+- **Preguiça:** procura a beira do mar de verdade (não uma poça), deita virado para ele, boceja e balança a cauda. À noite, dorme e ronca.
+- **Nado de espinossauro:** corpo baixo, só a vela, o dorso e o focinho para fora. De vez em quando mergulha atrás de peixes.
+- **Suborno:** três bananas jogadas perto dele (até 12 blocos) fazem com que ele coma e perdoe quem o provocou. Nos 3 segundos depois de um golpe de
+  jogador, ele está bravo demais para olhar para elas.
+- **Voz própria:** rugido, resmungo, bocejo, ronco, dor e morte só dele.
+- **Espinho da Vela** (15% de chance, mais com Pilhagem): com uma banana, um balde de leite e um frasco de vidro, faz a **Vitamina de Banana**, que
+  regenera 1 de vida por segundo durante 1 minuto. Se quem bebeu pegar fogo, a cura para, até 5 segundos depois de o fogo apagar.
+- **Texto do Killer Kazuo** corrigido no Banco de Dados: dizia que os dois dividem a selva, mas o Bananossauro vive nas praias.
+- 9 gametests novos, em `BananosaurusGameTests`.
+
+Os sons novos são sons do jogo base (camelo, hoglin, warden, devastador, raposa e sniffer) em outro tom. Modelo, texturas, animações e ícones são
+próprios. O modelo e a textura antigos continuam em `Recursos/monster3`.
 
 ## Xal'Thurion refeito — versão 0.83.0
 
@@ -6232,6 +6257,7 @@ Todos sobem degraus de um bloco.
     for ferido.
   - Derruba açúcar, **Chiclete** (comida que dá Velocidade) e às vezes um frasco de mel.
 - **Bananossauro**: preguiçoso.
+  - Refeito na 0.84.0 (veja a seção dela).
   - Passa boa parte do tempo **sentado na beira da praia, virado para o mar**. Caça animais de vez em quando e só ataca
     jogadores se for provocado; nesse caso ruge.
   - Regenera **5 de vida por segundo**. **Pegar fogo suprime a regeneração** enquanto ele queima e por 5 s depois

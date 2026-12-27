@@ -3,7 +3,6 @@ package net.megonha.ucdm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.megonha.ucdm.entity.ArkarnisEntity;
 import net.megonha.ucdm.entity.ArvorisEntity;
-import net.megonha.ucdm.entity.BananosaurusEntity;
 import net.megonha.ucdm.entity.FlighterEntity;
 import net.megonha.ucdm.entity.MmEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -66,13 +65,6 @@ public final class Monster3Renderers {
         public Mm(EntityRendererProvider.Context context) { super(context, new MmModel(context.bakeLayer(MmModel.LAYER_LOCATION)), 1.4F); }
         @Override protected void scale(MmEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
         @Override public ResourceLocation getTextureLocation(MmEntity entity) { return entity.sleepBlend > 0.4F ? ASLEEP : TEXTURE; }   // its eyes shut as it sits down
-    }
-
-    public static class Bananosaurus extends MobRenderer<BananosaurusEntity, BananosaurusModel> {
-        private static final ResourceLocation TEXTURE = texture("bananosaurus");
-        public Bananosaurus(EntityRendererProvider.Context context) { super(context, new BananosaurusModel(context.bakeLayer(BananosaurusModel.LAYER_LOCATION)), 3.4F); }
-        @Override protected void scale(BananosaurusEntity entity, PoseStack pose, float partialTick) { pose.scale(2.8F, 2.8F, 2.8F); }
-        @Override public ResourceLocation getTextureLocation(BananosaurusEntity entity) { return TEXTURE; }
     }
 
     /**

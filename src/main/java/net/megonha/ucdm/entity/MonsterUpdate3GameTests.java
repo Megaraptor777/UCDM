@@ -52,7 +52,7 @@ public class MonsterUpdate3GameTests {
         helper.assertTrue(stats(shark, 50, 12, 0.35) && shark.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Terrashark: 50 HP, 12 damage, 0.35 speed, step 1");
         helper.assertTrue(flighter.getMaxHealth() == 50 && flighter.getAttributeValue(Attributes.ATTACK_DAMAGE) == 9, "Flighter: 50 HP, 9 damage");
         // Drawn bigger than the model (the Arvoris smaller), with hitboxes to match.
-        helper.assertTrue(arkarnis.getBbHeight() > 3.5 && arkarnis.getBbHeight() < 4.2 && dino.getBbHeight() > 5, "Arkarnis at 1.7 times its model size, Bananossauro at twice");
+        helper.assertTrue(arkarnis.getBbHeight() > 3.5 && arkarnis.getBbHeight() < 4.2 && dino.getBbHeight() == 4 && dino.getParts().length == 7, "Arkarnis at 1.7 times its model size; the Bananossauro's box is its body, its head, sail and tail have theirs");
         helper.assertTrue(mm.getBbHeight() > 3, "The MM is twice its model size");
         helper.assertTrue(arvoris.getBbHeight() < 2 && arvoris.getBbWidth() < 1, "The Arvoris is smaller than before");
         helper.assertTrue(!arkarnis.addEffect(new MobEffectInstance(MobEffects.POISON, 100)) && !arkarnis.addEffect(new MobEffectInstance(MobEffects.WITHER, 100)),
