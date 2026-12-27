@@ -55,7 +55,7 @@ public class SurfaceSitesGameTests {
     /** Those whose creatures are placed with them, instead of coming from spawners. */
     private static final java.util.Set<String> WITHOUT_SPAWNERS = java.util.Set.of("giga_lurker_pit", "anker_valley", "stegas_grove", "shogalla_craters", "strawberry_greenhouse", "saurian_sanctuary");
     /** Whose nests have the eggs of their monsters, and how many. */
-    private static final Map<String, Integer> EGGS = Map.of("megaloraptor_nest", 5, "sauronyx_nest", 3, "ice_lurker_glacier", 3, "giga_lurker_pit", 4, "fire_lurker_nest", 4, "boongalong_bridge", 7);
+    private static final Map<String, Integer> EGGS = Map.of("flighter_mill", 3, "megaloraptor_nest", 5, "sauronyx_nest", 3, "ice_lurker_glacier", 3, "giga_lurker_pit", 4, "fire_lurker_nest", 4, "boongalong_bridge", 7);
     private static final List<String> ALL = java.util.stream.Stream.concat(SurfaceSiteStructure.SITES.stream(), CaveSiteStructure.SITES.stream()).toList();
 
     private static SurfaceSiteStructure site(GameTestHelper helper, String name) {

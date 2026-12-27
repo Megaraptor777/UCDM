@@ -26,6 +26,23 @@ OVOS = dict(
 .gggggggggg.
 ...oooooo...
 ............"""),
+    # couro cor de vinho, as orelhas abertas, os olhos vermelhos, as duas presas e as asas fechadas na frente
+    flighter=("7e484d 64383c 48272a 1e0e10", dict(O="8d565c", o="3a1d20", e="ff2e26", q="8a1210", s="96585e", B="a8646a", b="6b3a3f", d="3a1c1f", c="120b0d", r="a01c22"), """
+.oo.....oo..
+.Ooo...ooO..
+.Oo......oO.
+............
+.ee......ee.
+.qek....keq.
+...ssssss...
+..sskssksss.
+..rwrrrrwr..
+B..w....w..B
+bB...cc...Bb
+dbB.dccd.Bbd
+.dbBdbbdBbd.
+..ddbddbdd..
+............"""),
     # preto-violeta, o peito largo e as presas do Berinkong
     berinkong=("7a4aa0 5d3484 432362 21102f", dict(f="b28ac8", F="8e62ac", r="ffd23c", s="2f1846"), """
 ............

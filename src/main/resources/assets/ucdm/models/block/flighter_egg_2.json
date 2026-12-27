@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/flighter_egg",
+  "textures": {
+    "egg": "ucdm:block/flighter_egg_2"
+  }
+}

@@ -185,7 +185,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.MM.get(), net.megonha.ucdm.client.Monster3Renderers.Mm::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS.get(), net.megonha.ucdm.client.BananosaurusRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.TERRASHARK.get(), net.megonha.ucdm.client.TerrasharkRenderer::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER.get(), net.megonha.ucdm.client.Monster3Renderers.Flighter::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER.get(), net.megonha.ucdm.client.FlighterRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE.get(), net.megonha.ucdm.client.Monster4Renderers.Applenite::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX.get(), net.megonha.ucdm.client.Monster4Renderers.Beterabix::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO.get(), context -> new net.megonha.ucdm.client.ApeRenderer<>(context, "killer_kazuo", 1.85F, true));
@@ -242,6 +242,7 @@ public class UCDMClient {
 
     /** The rust the Rusted Sword puts on the Iron Golem Zasworder comes out of. */
     private void golemLayer(EntityRenderersEvent.AddLayers event) {
+        net.megonha.ucdm.client.FlighterWingsLayer.add(event);
         if (event.getRenderer(net.minecraft.world.entity.EntityType.IRON_GOLEM) instanceof net.minecraft.client.renderer.entity.IronGolemRenderer golem) golem.addLayer(new net.megonha.ucdm.client.RustedGolemLayer(golem));
     }
 
@@ -285,7 +286,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.ArkarnisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArkarnisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArvorisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArvorisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MmModel.LAYER_LOCATION, net.megonha.ucdm.client.MmModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.FlighterModel.LAYER_LOCATION, net.megonha.ucdm.client.FlighterModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AppleniteModel.LAYER_LOCATION, net.megonha.ucdm.client.AppleniteModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BeterabixModel.LAYER_LOCATION, net.megonha.ucdm.client.BeterabixModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GigaLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GigaLurkerModel::createBodyLayer);

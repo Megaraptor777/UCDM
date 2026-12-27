@@ -59,6 +59,7 @@ public class MonsterEgg extends Block {
         egg("sauronyx", () -> MonsterUpdate8.SAURONYX.get(), 14, 19, MapColor.COLOR_GREEN);
         egg("giga_lurker", () -> MonsterUpdate4.GIGA_LURKER.get(), 16, 22, MapColor.QUARTZ);
         egg("grim_lurker", () -> UCDM.GRIM_LURKER.get(), 12, 16, MapColor.COLOR_GREEN);
+        egg("flighter", () -> net.megonha.ucdm.entity.MonsterUpdate3.FLIGHTER.get(), 10, 14, MapColor.TERRACOTTA_RED);
         egg("ice_lurker", () -> MonsterUpdate7.ICE_LURKER.get(), 12, 16, MapColor.ICE);
         egg("fire_lurker", () -> MonsterUpdate7.FIRE_LURKER.get(), 12, 16, MapColor.COLOR_ORANGE);
         egg("boongalong", () -> MonsterUpdate7.BOONGALONG.get(), 8, 11, MapColor.COLOR_PINK);

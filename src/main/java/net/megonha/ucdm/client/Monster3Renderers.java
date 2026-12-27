@@ -3,7 +3,6 @@ package net.megonha.ucdm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.megonha.ucdm.entity.ArkarnisEntity;
 import net.megonha.ucdm.entity.ArvorisEntity;
-import net.megonha.ucdm.entity.FlighterEntity;
 import net.megonha.ucdm.entity.MmEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -65,37 +64,5 @@ public final class Monster3Renderers {
         public Mm(EntityRendererProvider.Context context) { super(context, new MmModel(context.bakeLayer(MmModel.LAYER_LOCATION)), 1.4F); }
         @Override protected void scale(MmEntity entity, PoseStack pose, float partialTick) { pose.scale(2, 2, 2); }
         @Override public ResourceLocation getTextureLocation(MmEntity entity) { return entity.sleepBlend > 0.4F ? ASLEEP : TEXTURE; }   // its eyes shut as it sits down
-    }
-
-    /**
-     * The model's body floats a block over its feet in Blockbench; it is lowered onto the hitbox (on foot, onto its legs). Asleep on a ceiling,
-     * it rolls belly up, its belly against the rock at the top of the hitbox.
-     */
-    public static class Flighter extends MobRenderer<FlighterEntity, FlighterModel> {
-        private static final ResourceLocation TEXTURE = texture("flighter");
-        private static final RenderType EYES = RenderType.eyes(texture("flighter_glow"));
-        public Flighter(EntityRendererProvider.Context context) {
-            super(context, new FlighterModel(context.bakeLayer(FlighterModel.LAYER_LOCATION)), 0.8F);
-            addLayer(new EyesLayer<>(this) { @Override public RenderType renderType() { return EYES; } });
-        }
-        /** On foot it stands on its legs, whose feet reach a little under the belly's resting height (1.14 px). */
-        @Override protected void scale(FlighterEntity entity, PoseStack pose, float partialTick) {
-            float walk = net.minecraft.util.Mth.lerp(partialTick, entity.walkBlendO, entity.walkBlend);
-            pose.translate(0, 1.0 - walk * 1.14 / 16, 0);
-        }
-        /** Pitched nose down into the dive. */
-        @Override protected void setupRotations(FlighterEntity entity, PoseStack pose, float bob, float yBodyRot, float partialTick, float scale) {
-            super.setupRotations(entity, pose, bob, yBodyRot, partialTick, scale);
-            float dive = net.minecraft.util.Mth.lerp(partialTick, entity.diveBlendO, entity.diveBlend);
-            if (dive > 0) pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(35 * dive));
-            float roost = net.minecraft.util.Mth.lerp(partialTick, entity.roostBlendO, entity.roostBlend);
-            if (roost > 0) {   // rolled over about its middle: the belly (0.3 up, before) ends at the top of the hitbox
-                double axis = (entity.getBbHeight() + 0.3) / 2;
-                pose.translate(0, axis, 0);
-                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(180 * roost));
-                pose.translate(0, -axis, 0);
-            }
-        }
-        @Override public ResourceLocation getTextureLocation(FlighterEntity entity) { return TEXTURE; }
     }
 }

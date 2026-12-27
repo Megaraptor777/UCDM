@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FLF",
+    "FFF",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "ucdm:flighter_wing_fragment"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "ucdm:flighter_wings",
+    "count": 1
+  }
+}

@@ -58,7 +58,7 @@ public final class MonsterUpdate3 {
     public static final DeferredHolder<EntityType<?>, EntityType<TerrasharkEntity>> TERRASHARK = ENTITIES.register("terrashark",
             () -> EntityType.Builder.of(TerrasharkEntity::new, MobCategory.MONSTER).sized(2.2F, 2.2F).eyeHeight(1.7F).clientTrackingRange(12).build("ucdm:terrashark"));
     public static final DeferredHolder<EntityType<?>, EntityType<FlighterEntity>> FLIGHTER = ENTITIES.register("flighter",
-            () -> EntityType.Builder.of(FlighterEntity::new, MobCategory.MONSTER).sized(1.5F, 1.2F).eyeHeight(0.7F).clientTrackingRange(16).build("ucdm:flighter"));
+            () -> EntityType.Builder.of(FlighterEntity::new, MobCategory.MONSTER).sized(1.3F, 1.3F).eyeHeight(0.95F).clientTrackingRange(16).build("ucdm:flighter"));
 
     public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
             net.neoforged.neoforge.registries.DeferredRegister.create(Registries.FEATURE, UCDM.MODID);

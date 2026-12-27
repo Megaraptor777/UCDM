@@ -118,12 +118,12 @@ tasks.named('processResources').configure {
     // Monster Update III: the improved textures (Recursos/monster3/melhorar_texturas.py) and items (gerar_itens.py)
     from('Recursos/monster3') {
         include '*.png'
-        exclude 'terrashark.png', 'bananosaurus.png'   // the old ones, kept with their models: see Recursos/terrashark and Recursos/bananosaurus
+        exclude 'terrashark.png', 'bananosaurus.png', 'flighter.png', 'flighter_glow.png'   // the old ones, kept with their models: see Recursos/terrashark, Recursos/bananosaurus and Recursos/flighter
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster3/itens') {
         include '*_spawn_egg.png', 'arkarnis_hide.png', 'chewing_gum.png', 'banana.png'   // the wing fragment is drawn anew: see Recursos/shogalla
-        exclude 'bananosaurus_spawn_egg.png', 'terrashark_spawn_egg.png'   // see Recursos/ovos
+        exclude 'bananosaurus_spawn_egg.png', 'terrashark_spawn_egg.png', 'flighter_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     from('Recursos/monster3/itens') {
@@ -574,6 +574,9 @@ tasks.named('processResources').configure {
     from('Recursos/grim_lurker') { include 'grim_lurker.png', 'grim_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/grim_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/grim_lurker/itens') { include 'lurker_boots.png'; into 'assets/ucdm/textures/models/armor'; rename { 'lurker_boots_layer_1.png' } }
+    // Flighter: its skin and what glows on it (Recursos/flighter/construir_modelo.py), and the wings made of its wing fragments (gerar_itens.py)
+    from('Recursos/flighter') { include 'flighter.png', 'flighter_glow.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/flighter/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Turcrab: its skin (Recursos/turcrab/construir_modelo.py), its carapace, its egg, its meat and what is cooked with them (gerar_itens.py)
     from('Recursos/turcrab') { include 'turcrab.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/turcrab/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

@@ -182,6 +182,9 @@ def moinho():
     m.barril(21, g + 8, 18)
     m.bau_em(13, g + 8, 20, 'east', 'ucdm:chests/flighter_mill')
     m.bau_em(18, g + 15, 22, 'north', 'ucdm:chests/flighter_mill')
+    for x, z in ((14, 17), (15, 16), (14, 19)):          # o ninho do sótão: ovos de Flighter na palha
+        m.por(x, g + 14, z, 'hay_block[axis=y]')
+        m.por(x, g + 15, z, 'ucdm:flighter_egg[hatch=0]')
     for x, y, z in ((14, g + 13, 17), (20, g + 13, 21), (15, g + 20, 21), (19, g + 6, 15), (14, g + 6, 22), (20, g + 12, 17), (19, g + 20, 17)):
         if m.ar(x, y, z):
             m.por(x, y, z, 'cobweb')

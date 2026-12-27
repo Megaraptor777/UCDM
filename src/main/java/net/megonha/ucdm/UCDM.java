@@ -162,6 +162,18 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_SPIT = electroniteSound("grim_lurker_spit");
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_STEP = electroniteSound("grim_lurker_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> GRIM_LURKER_FALL = electroniteSound("grim_lurker_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_GROWL = electroniteSound("flighter_growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_HURT = electroniteSound("flighter_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_DEATH = electroniteSound("flighter_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_OPEN = electroniteSound("flighter_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_FLAP = electroniteSound("flighter_flap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_DIVE = electroniteSound("flighter_dive");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_BITE = electroniteSound("flighter_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_DRINK = electroniteSound("flighter_drink");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_SLAM = electroniteSound("flighter_slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_STEP = electroniteSound("flighter_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_FALL = electroniteSound("flighter_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLIGHTER_SNORE = electroniteSound("flighter_snore");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_GROWL = electroniteSound("bogaras_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOGARAS_ROAR = electroniteSound("bogaras_roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> MEGALORAPTOR_GROWL = electroniteSound("megaloraptor_growl");
@@ -877,6 +889,7 @@ public class UCDM {
         PARTICLES.register(bus);
         net.megonha.ucdm.item.FlippersItem.init();
         net.megonha.ucdm.item.LurkerBootsItem.init();
+        net.megonha.ucdm.item.FlighterWingsItem.init();
         ARMOR_MATERIALS.register(bus);
         net.megonha.ucdm.tech.TechContent.register(bus);
         net.megonha.ucdm.material.Materials.register(bus);

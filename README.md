@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.87.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.88.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.87.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.87.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.88.0**) e uma atualização
+Versão atual: **0.88.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.88.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.89.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,32 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Flighter refeito — versão 0.88.0
+
+O Flighter foi refeito do zero no Blockbench a partir das imagens de referência: 85 cubos, 31 ossos e 20 animações novas.
+Tudo está em `Recursos/flighter`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o `flighter.bbmodel`.
+O modelo e a textura originais continuam em `Recursos/monster3`.
+
+Tem 5,25 blocos de envergadura, como antes. Vida, dano, velocidades, fôlego e roubo de vida são os mesmos.
+
+- **Rasante:** para no ar, abre a boca, joga as asas para trás e mergulha em **linha reta**. Mira por 0,5 s, trava a
+  direção e mergulha 0,2 s depois: quem sai da frente escapa, e ele passa direto e sobe de novo.
+- **Mordida:** as presas se cravam quando a boca fecha, no rasante e no chão. O dano e a cura saem nessa hora, com o sangue
+  subindo para a boca. No chão, ele estica o pescoço para baixo ou para cima, conforme a altura da presa.
+- **Golpe de asas:** ergue o corpo, abre as duas asas e atinge quem está na frente quando elas se fecham.
+- **Caverna baixa:** com menos de 5 blocos livres acima da presa, pousa e luta a pé (antes voava até cansar, sem atacar).
+  Ao circular, não atravessa mais o caminho das paredes: encurta a volta ou muda de sentido.
+- **Voo:** bate as asas para subir, plana, se inclina nas curvas e tem decolagem e pouso próprios.
+- **No chão** anda como um morcego, nos pés e nos punhos das asas. **Dorme** pendurado pelos pés, embrulhado nas asas.
+- **Corpo inteiro leva dano:** cabeça, pescoço, tronco, barriga e cauda. As asas não contam.
+- Orelhas que se mexem, olhos que brilham, reação a dano e uma morte em que despenca girando e bate no chão.
+- **Voz própria**, grave e rouca. Os sons são do Minecraft (assets da Mojang) em outro tom: urso-polar, Ender Dragon,
+  phantom, devastador e hoglin.
+- **Ovo de Flighter:** três no sótão de cada Moinho Abandonado novo. O filhote tem proporções de bebê.
+- **Asas de Flighter:** um planador para usar antes do End, com 7 Fragmentos de Asa e 1 couro. Planam como o élitro, mas
+  foguetes não as empurram. Duram 3 minutos de voo (o élitro dura 7) e se consertam com Fragmentos de Asa. Aceitam os mesmos
+  encantamentos do élitro.
+
 ## Grim Lurker refeito — versão 0.87.0
 
 O Grim Lurker foi refeito do zero no Blockbench a partir das imagens de referência: 132 cubos, 50 ossos e 17 animações
@@ -3597,7 +3623,7 @@ segundo plano e leva alguns segundos. O `/locate structure` do Minecraft também
 
 | Construção | Mob | Onde | O que tem |
 |---|---|---|---|
-| **Moinho Abandonado** (`flighter_mill`) | Flighter | Planícies | Torre de três andares com pás rasgadas e uma quebrada, escada de mão até o sótão escuro e um rombo por onde eles saem voando; 2 geradores e 3 baús |
+| **Moinho Abandonado** (`flighter_mill`) | Flighter | Planícies | Torre de três andares com pás rasgadas e uma quebrada, escada de mão até o sótão escuro e um rombo por onde eles saem voando; 2 geradores, 3 baús e, desde a 0.88.0, 3 ovos de Flighter no sótão |
 | **Cabana do Caçador** (`hunter_cabin`) | Harker | Planícies e taigas | Cabana de troncos com um canto arrombado, lareira, varal de peles, jaula aberta e uma adega com baú debaixo de um alçapão; 2 geradores e 2 baús |
 | **Horta Abandonada** (`carrot_farm`) | Snakarrot | Planícies, savanas e pradarias | Canteiros, espantalho e barracão em cima; embaixo, uma câmara de terra com cenouras gigantes no teto, três tocas para o jogador e uma vala por onde as cobras sobem; 2 geradores e 4 baús |
 | **Casa de Doces** (`candy_house`) | MM | Os mesmos biomas do MM | Casa de biscoito e glacê com jardim de pirulitos e algodão-doce. Um **MM dorme na cama**, de olhos fechados desde a 0.68.0, e só acorda se for ferido; 1 gerador e 3 baús (um escondido nos fundos) |
@@ -6395,7 +6421,7 @@ Todos sobem degraus de um bloco.
   - **Bote**: salta de mandíbulas abertas, levantando areia em terra ou bolhas na água.
   - **Frenesi de Sangue**: fica mais rápido quando a presa está abaixo da metade da vida.
   - Derruba bacalhau ou salmão e, às vezes, um **diamante** (5%, mais com Pilhagem).
-- **Flighter**: voa em círculos sobre a presa e dá **rasantes** rápidos.
+- **Flighter** (refeito na 0.88.0; veja a seção dele para o modelo e o combate atuais): voa em círculos sobre a presa e dá **rasantes** rápidos.
   - Durante o rasante, inclina o corpo, recolhe as asas e deixa um rastro de vento.
   - Roubo de vida: **20%** do dano que causa vira cura, com um rastro vermelho saindo da vítima (é da família do
     Chupacabra).
@@ -6638,6 +6664,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Escama de Bogaras (antes Barbatana Elétrica) | Ingrediente de poções (abaixo) |
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Couro de Lurker (0.87.0) | Faz as Botas de Lurker |
+| Fragmento de Asa de Flighter (0.88.0) | Faz as Asas de Flighter |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
 | Bife de Shogalla (0.79.0) | Cai do Shogalla (3 a 6), já assado; 12 de fome e Resistência ao Fogo por 1 minuto |

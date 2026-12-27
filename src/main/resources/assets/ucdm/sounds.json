@@ -5395,5 +5395,308 @@
         "attenuation_distance": 48
       }
     ]
+  },
+  "flighter_growl": {
+    "subtitle": "subtitles.ucdm.flighter_growl",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/idle1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle3",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle4",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "flighter_hurt": {
+    "subtitle": "subtitles.ucdm.flighter_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/hurt1",
+        "pitch": 0.66
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt2",
+        "pitch": 0.66
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt3",
+        "pitch": 0.66
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt4",
+        "pitch": 0.66
+      }
+    ]
+  },
+  "flighter_death": {
+    "subtitle": "subtitles.ucdm.flighter_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/death1",
+        "pitch": 0.58
+      },
+      {
+        "name": "minecraft:mob/polarbear/death2",
+        "pitch": 0.58
+      },
+      {
+        "name": "minecraft:mob/polarbear/death3",
+        "pitch": 0.58
+      }
+    ]
+  },
+  "flighter_open": {
+    "subtitle": "subtitles.ucdm.flighter_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 1.3,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 1.3,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 1.3,
+        "volume": 0.45
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 1.3,
+        "volume": 0.45
+      }
+    ]
+  },
+  "flighter_flap": {
+    "subtitle": "subtitles.ucdm.flighter_flap",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 1.15,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 1.15,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 1.15,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings4",
+        "pitch": 1.15,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings5",
+        "pitch": 1.15,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings6",
+        "pitch": 1.15,
+        "volume": 0.4
+      }
+    ]
+  },
+  "flighter_dive": {
+    "subtitle": "subtitles.ucdm.flighter_dive",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "flighter_bite": {
+    "subtitle": "subtitles.ucdm.flighter_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.82
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.82
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.82
+      }
+    ]
+  },
+  "flighter_drink": {
+    "subtitle": "subtitles.ucdm.flighter_drink",
+    "sounds": [
+      {
+        "name": "minecraft:random/drink",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "flighter_slam": {
+    "subtitle": "subtitles.ucdm.flighter_slam",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings1",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings2",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/enderdragon/wings3",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "flighter_step": {
+    "subtitle": "subtitles.ucdm.flighter_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/step1",
+        "pitch": 1.15,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step2",
+        "pitch": 1.15,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step3",
+        "pitch": 1.15,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step4",
+        "pitch": 1.15,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step5",
+        "pitch": 1.15,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step6",
+        "pitch": 1.15,
+        "volume": 0.7
+      }
+    ]
+  },
+  "flighter_fall": {
+    "subtitle": "subtitles.ucdm.flighter_fall",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/step1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step4",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step5",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/step6",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "flighter_snore": {
+    "subtitle": "subtitles.ucdm.flighter_snore",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/idle1",
+        "pitch": 0.42,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle2",
+        "pitch": 0.42,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle3",
+        "pitch": 0.42,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/polarbear/idle4",
+        "pitch": 0.42,
+        "volume": 0.6
+      }
+    ]
   }
 }
