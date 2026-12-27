@@ -327,10 +327,10 @@ def ninho_de_lurkers():
         vizinhos = sum(m.ver(x + dx, y + dy, z + dz) not in (None, AR, 'cobweb') for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
         if vizinhos and acaso(x, y, z, 19) < (0.06 if vizinhos == 1 else 0.3) + 0.35 * max(0, onda(x, y, z, 8) - 0.25):
             m.por(x, y, z, 'cobweb')
-    # a ninhada: quatro ovos no chao limpo, entre os geradores de Grim Lurker
-    for x, z in ((21, 37), (23, 36), (24, 38), (22, 39)):
+    # as ninhadas, no chao limpo: quatro ovos entre os geradores de Grim Lurker e tres entre os de Jumpy Lurker
+    for x, z, bicho in ((21, 37, 'grim'), (23, 36, 'grim'), (24, 38, 'grim'), (22, 39, 'grim'), (27, 20, 'jumpy'), (29, 21, 'jumpy'), (28, 23, 'jumpy')):
         y = m.chao(x, z)
-        m.por(x, y, z, 'ucdm:grim_lurker_egg[hatch=0]')
+        m.por(x, y, z, f'ucdm:{bicho}_lurker_egg[hatch=0]')
         for dy in (1, 2):
             if m.ver(x, y + dy, z) == 'cobweb':
                 m.por(x, y + dy, z, AR)

@@ -61,6 +61,12 @@ def couro(v, y, L, H):          # embrulhado em asas de couro: os dedos da asa d
     if y == bico: return "2b1416"
     return None if y > bico else "a8646a" if d == 0 else "3a1c1f" if d == 1 else None
 def couro_topo(x, z, L): d = max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)); return "1c0e0f" if d < 1 else "a8646a" if x == z or x + z == L - 1 else None
+def mola(v, y, L, H):          # enrolado de cima a baixo por uma mola preta, com um fio de luz azul por cima dela
+    f = (y + v * 5 / (4 * L)) % 5
+    if f < 1.6: return "17131c"
+    if f >= 4.2 and v % 7 == 3: return "3fb0ff"
+def mola_topo(x, z, L):
+    a, b = x - (L - 1) / 2, z - (L - 1) / 2; d = max(abs(a), abs(b)); return "3fb0ff" if d < 1 else "17131c" if 2 < d < 3 and not (a > 2 and b > 0) else None
 #       largura, altura, casca clara/média/escura/borda, desenho dos lados, desenho do topo
 OVOS = dict(
     megaloraptor=(8, 11, "4b9a37 3c862d 2e7022 1c4a16", listras("35ff35", "b4ffa0"), topo_de("35ff35", "b4ffa0")),
@@ -68,6 +74,7 @@ OVOS = dict(
     boongalong=(8, 11, "ff3a7e ff1463 e0004e a00038", zigue, zigue_topo),
     ice_lurker=(12, 16, "9fe4ea 7ed0da 5fb8c6 3c8a9c", geada, geada_topo),
     grim_lurker=(12, 16, "4f8a5a 3a6e47 295234 13301c", teia, teia_topo),
+    jumpy_lurker=(9, 12, "8a4fa0 6c3a7d 4c2659 28122f", mola, mola_topo),
     flighter=(10, 14, "7a464b 64383c 4b282b 241113", couro, couro_topo),
     fire_lurker=(12, 16, "4a3a38 382a29 291d1d 160e0e", magma, magma_topo),
     sauronyx=(14, 19, "4f8d53 3f7a43 32663a 1f4426", neon, neon_topo),

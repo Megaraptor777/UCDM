@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/jumpy_lurker_egg",
+  "textures": {
+    "egg": "ucdm:block/jumpy_lurker_egg_2"
+  }
+}

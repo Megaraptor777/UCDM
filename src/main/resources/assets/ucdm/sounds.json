@@ -2928,6 +2928,203 @@
       "ucdm:jumpy_lurker_boing"
     ]
   },
+  "jumpy_lurker_growl": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_growl",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/angry1",
+        "pitch": 0.82,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry2",
+        "pitch": 0.82,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry3",
+        "pitch": 0.82,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry4",
+        "pitch": 0.82,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry5",
+        "pitch": 0.82,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry6",
+        "pitch": 0.82,
+        "volume": 0.8
+      }
+    ]
+  },
+  "jumpy_lurker_hurt": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/hurt1",
+        "pitch": 0.98
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt2",
+        "pitch": 0.98
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt3",
+        "pitch": 0.98
+      },
+      {
+        "name": "minecraft:mob/polarbear/hurt4",
+        "pitch": 0.98
+      }
+    ]
+  },
+  "jumpy_lurker_death": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/death1",
+        "pitch": 0.86
+      },
+      {
+        "name": "minecraft:mob/polarbear/death2",
+        "pitch": 0.86
+      },
+      {
+        "name": "minecraft:mob/polarbear/death3",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "jumpy_lurker_open": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/polarbear/warning1",
+        "pitch": 1.2,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning2",
+        "pitch": 1.2,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:mob/polarbear/warning3",
+        "pitch": 1.2,
+        "volume": 0.5
+      }
+    ]
+  },
+  "jumpy_lurker_bite": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 1.3,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 1.3,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 1.3,
+        "volume": 0.9
+      }
+    ]
+  },
+  "jumpy_lurker_gorge": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_gorge",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "jumpy_lurker_spit": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_spit",
+    "sounds": [
+      {
+        "name": "minecraft:mob/llama/spit1",
+        "pitch": 0.78
+      },
+      {
+        "name": "minecraft:mob/llama/spit2",
+        "pitch": 0.78
+      }
+    ]
+  },
+  "jumpy_lurker_step": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/spider/step1",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:mob/spider/step2",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:mob/spider/step3",
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:mob/spider/step4",
+        "pitch": 0.85
+      }
+    ]
+  },
+  "jumpy_lurker_fall": {
+    "subtitle": "subtitles.ucdm.jumpy_lurker_fall",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/step1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step4",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step5",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/hoglin/step6",
+        "pitch": 0.7
+      }
+    ]
+  },
   "king_lurker_ambient": {
     "subtitle": "subtitles.ucdm.king_lurker_ambient",
     "sounds": [

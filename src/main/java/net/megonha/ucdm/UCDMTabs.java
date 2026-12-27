@@ -80,7 +80,7 @@ public final class UCDMTabs {
         add(out, "cold_magma", "rusted_metal_block", "black_fire_rune_purple", "black_fire_rune_white", "cryo_glass", "kakareko_plush", "gingerbread_block", "icing_block", "candy_cane_block");
         add(out, "frozen_web", "ember_web", "green_crystal_block", "green_crystal_cluster", "green_crystal_shard", "fossil_armor", "grape_vine", "strawberry_block", "electric_coil");
         add(out, "venom_bucket", "neon_bucket", "molten_glass_bucket", "pepper_sauce_bucket", "wine_bucket");
-        add(out, "boongalong_egg", "megaloraptor_egg", "ultravenator_egg", "sauronyx_egg", "giga_lurker_egg", "grim_lurker_egg", "flighter_egg", "ice_lurker_egg", "fire_lurker_egg");
+        add(out, "boongalong_egg", "megaloraptor_egg", "ultravenator_egg", "sauronyx_egg", "giga_lurker_egg", "grim_lurker_egg", "jumpy_lurker_egg", "flighter_egg", "ice_lurker_egg", "fire_lurker_egg");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS_TAB = tab("items", "blocks", "meganium", (parameters, out) -> {
@@ -90,7 +90,7 @@ public final class UCDMTabs {
         add(out, "raw_uranium", "raw_adamantite", "raw_platinum", "raw_cobalt", "raw_titanium", "lightning_shard", "lightning_ingot", "carbon_ingot", "carbon_fiber_rod");
         // Creature drops, from the gentlest creature to the deadliest, then the crusher's dusts.
         add(out, "fertilizer", "gigahorn_horn", "purple_chitin", "chupacabra_fang", "alpha_fang", "turcrab_carapace", "flighter_wing_fragment", "boongalong_scale", "diamond_fragment", "speedon_plume", "arkarnis_hide", "arkarnis_claw");
-        add(out, "lurker_hide", "ice_dust", "snakarrot_greens", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "bogaras_membrane", "anker_club_fragment", "stegas_plate_fragment", "kazuo_tendon", "sail_spine", "purple_yeast", "sauronyx_scale");
+        add(out, "lurker_hide", "jumpy_lurker_tendon", "ice_dust", "snakarrot_greens", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "bogaras_membrane", "anker_club_fragment", "stegas_plate_fragment", "kazuo_tendon", "sail_spine", "purple_yeast", "sauronyx_scale");
         add(out, "sauronyx_tooth", "shogalla_scale", "fire_gland", "propulsion_gland", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
         add(out, "netherite_scrap_dust", "meganium_dust", "adamantite_dust", "platinum_dust", "cobalt_dust", "titanium_dust", "uranium_dust", "lightning_dust", "carbon_dust");
     });

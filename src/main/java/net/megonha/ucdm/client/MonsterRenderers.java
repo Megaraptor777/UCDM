@@ -33,18 +33,6 @@ public final class MonsterRenderers {
         @Override public ResourceLocation getTextureLocation(net.megonha.ucdm.entity.KokoSekoEntity entity) { return TEXTURE; }
     }
 
-    /** The Jumpy Lurker: the lurker body at half size, with glowing blue eyes. */
-    public static class JumpyLurker extends MobRenderer<net.megonha.ucdm.entity.JumpyLurkerEntity, JumpyLurkerModel> {
-        private static final ResourceLocation TEXTURE = texture("jumpy_lurker");
-        private static final net.minecraft.client.renderer.RenderType EYES = net.minecraft.client.renderer.RenderType.eyes(texture("jumpy_lurker_glow"));
-        public JumpyLurker(EntityRendererProvider.Context context) {
-            super(context, new JumpyLurkerModel(context.bakeLayer(JumpyLurkerModel.LAYER_LOCATION)), 0.8F);
-            addLayer(new net.minecraft.client.renderer.entity.layers.EyesLayer<>(this) { @Override public net.minecraft.client.renderer.RenderType renderType() { return EYES; } });
-        }
-        @Override protected void scale(net.megonha.ucdm.entity.JumpyLurkerEntity entity, PoseStack pose, float partialTick) { pose.scale(0.5F, 0.5F, 0.5F); }
-        @Override public ResourceLocation getTextureLocation(net.megonha.ucdm.entity.JumpyLurkerEntity entity) { return TEXTURE; }
-    }
-
     /** The Pancake, drawn twice the model's size. */
     public static class Pancake extends MobRenderer<net.megonha.ucdm.entity.PancakeEntity, PancakeModel> {
         private static final ResourceLocation TEXTURE = texture("pancake");

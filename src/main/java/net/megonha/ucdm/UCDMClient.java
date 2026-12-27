@@ -177,7 +177,7 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.POISON_SPIT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(UCDM.BOGARAS.get(), net.megonha.ucdm.client.BogarasRenderer::new);
         event.registerEntityRenderer(UCDM.KOKO_SEKO.get(), net.megonha.ucdm.client.MonsterRenderers.KokoSeko::new);
-        event.registerEntityRenderer(UCDM.JUMPY_LURKER.get(), net.megonha.ucdm.client.MonsterRenderers.JumpyLurker::new);
+        event.registerEntityRenderer(UCDM.JUMPY_LURKER.get(), net.megonha.ucdm.client.JumpyLurkerRenderer::new);
         event.registerEntityRenderer(UCDM.PANCAKE_MONSTER.get(), net.megonha.ucdm.client.MonsterRenderers.Pancake::new);
         event.registerEntityRenderer(UCDM.SUKITO.get(), net.megonha.ucdm.client.SukitoRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arkarnis::new);
@@ -281,7 +281,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.RepolhisoModel.LAYER_LOCATION, net.megonha.ucdm.client.RepolhisoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AbacaxitosModel.LAYER_LOCATION, net.megonha.ucdm.client.AbacaxitosModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.KokoSekoModel.LAYER_LOCATION, net.megonha.ucdm.client.KokoSekoModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.JumpyLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.JumpyLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PancakeModel.LAYER_LOCATION, net.megonha.ucdm.client.PancakeModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArkarnisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArkarnisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArvorisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArvorisModel::createBodyLayer);

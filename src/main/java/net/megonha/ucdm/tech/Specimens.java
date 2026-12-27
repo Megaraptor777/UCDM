@@ -41,7 +41,7 @@ public final class Specimens {
             creature("abacaxitos", UCDM.ABACAXITOS, "neutral", 2, UCDM.ABACAXITOS_EGG, List.of(UCDM.PINEAPPLE), "repolhiso", "koko_seko", "sukito"),
             creature("sukito", UCDM.SUKITO, "hostile", 2, UCDM.SUKITO_EGG, List.of(UCDM.ORANGE, UCDM.ORANGE_JUICE, () -> Items.SUGAR, () -> Items.ICE),
                     "abacaxitos", "pancake", "vankyu"),
-            creature("jumpy_lurker", UCDM.JUMPY_LURKER, "hostile", 3, UCDM.JUMPY_LURKER_EGG, List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH),
+            creature("jumpy_lurker", UCDM.JUMPY_LURKER, "hostile", 3, UCDM.JUMPY_LURKER_EGG, List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH, UCDM.JUMPY_LURKER_TENDON),
                     "grim_lurker", "harker"),
             creature("chupacabra", UCDM.CHUPACABRA, "hostile", 3, UCDM.CHUPACABRA_EGG, List.of(() -> Items.ROTTEN_FLESH, () -> Items.BONE, UCDM.CHUPACABRA_FANG),
                     "scathrax", "harker", "mothok"),

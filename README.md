@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.88.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.89.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.88.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.88.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.89.0**) e uma atualização
+Versão atual: **0.89.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.89.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.90.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,33 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Jumpy Lurker refeito — versão 0.89.0
+
+O Jumpy Lurker foi refeito do zero no Blockbench a partir das imagens de referência: 109 cubos, 46 ossos e 16 animações
+novas. Tudo está em `Recursos/jumpy_lurker`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o
+`jumpy_lurker.bbmodel`. O modelo e a textura originais continuam em `Recursos`.
+
+Mede 1,7 bloco de altura e 2,9 de comprimento, como antes. Vida, dano, velocidade e armadura são os mesmos.
+
+- **Bote certeiro:** agacha por meio segundo e salta de 4 a 16 blocos, caindo **onde a presa estava quando ele saiu do
+  chão**: quem dá um passo para o lado escapa. Quanto mais longe, mais alto; sob um teto, salta mais baixo. Se há uma parede
+  no caminho, não salta.
+- **O bote acerta:** cai com as garras e os dentes, com o mesmo dano (7) e o mesmo Veneno da mordida.
+- **Mordida:** o dano sai quando a boca fecha, embaixo, longe ou no alto, conforme a presa. Depois dela ele **pula para
+  trás** e prepara o próximo bote. Não pula para dentro de paredes, líquidos ou abismos.
+- **Cuspe:** o papo enche e brilha por 0,6 s, e o veneno sai de dentro da boca.
+- **Em bando, um ataca por vez.** Os outros rodeiam a presa e cospem, e só mordem quem chega muito perto.
+- **Corre aos pulos** atrás da presa; calmo, anda como uma aranha.
+- **Escala de verdade:** barriga encostada na parede e pés nos blocos. De lá, cospe e dá o bote.
+- **Corpo inteiro leva dano:** cabeça, pescoço, peito e abdômen.
+- Pisca, inclina a cabeça, o abdômen pulsa, reage a dano, amortece as quedas e tem uma morte própria: um último pulo, em que
+  cai de costas e encolhe as patas.
+- **Voz própria**, de rosnados curtos e roucos. O "boing" enviado pelo autor continua no bote e, mais baixo, no pulo para
+  trás. Os outros sons são do Minecraft (assets da Mojang) em outro tom: hoglin, urso-polar, devastador, slime, lhama e aranha.
+- **Ovo de Jumpy Lurker:** três em cada Ninho de Lurkers novo. O filhote já anda aos pulos.
+- **Tendão de Jumpy Lurker:** cai dele (0 ou 1, mais com Pilhagem) e, com uma Poção Estranha, prepara a **Poção de Salto**,
+  sem precisar de pé de coelho.
+
 ## Flighter refeito — versão 0.88.0
 
 O Flighter foi refeito do zero no Blockbench a partir das imagens de referência: 85 cubos, 31 ossos e 20 animações novas.
@@ -3665,7 +3692,7 @@ leva alguns segundos em segundo plano, sem travar o jogo. O
 | Estrutura | Onde | Tamanho | Dentro | Baús |
 |---|---|---|---|---|
 | **Toca de Chupacabra** (`ucdm:chupacabra_den`) | Florestas e planícies (uma a cada ~48 chunks) | 43×22×58 (a antiga era 20×9×25: 5× a área e 12× o volume) | Câmara em cúpula meio enterrada, com pilares, entulho, ossadas e teias; 4 geradores de Chupacabra pendurados em correntes | 4 baús: presas de Chupacabra, ossos, carne podre, pedregulho e um sorteio entre crânio de esqueleto, ferro ou a Adaga de Chupacabra |
-| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (piso entre y −40 e 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | 47×19×59 sem contar os túneis (o antigo era 28×10×35: 2,8× a área e 5× o volume) | Caverna oval cheia de teias, com montes de pedra musgosa; 2 geradores de Grim Lurker e 2 de Jumpy Lurker; 4 ovos de Grim Lurker (0.87.0) | 6 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
+| **Ninho de Lurkers** (`ucdm:lurker_nest`) | Debaixo da terra (piso entre y −40 e 16), sob planícies, pradarias, florestas, taigas, savanas, cavernas de espeleotemas e cavernas verdejantes | 47×19×59 sem contar os túneis (o antigo era 28×10×35: 2,8× a área e 5× o volume) | Caverna oval cheia de teias, com montes de pedra musgosa; 2 geradores de Grim Lurker e 2 de Jumpy Lurker; 4 ovos de Grim Lurker (0.87.0) e 3 de Jumpy Lurker (0.89.0) | 6 baús: couro de Lurker, ossos, couro, linha, teias e um sorteio entre ouro, pepitas de ferro ou pérolas do Ender |
 
 - **Toca esquecida:** o piso fica 9 blocos abaixo do gramado. Do lado de fora só
   aparecem o alto da cúpula, coberto de terra, grama e samambaias, e a boca de um
@@ -6627,7 +6654,7 @@ melhoradas a partir das originais. Todas os monstros hostis do mod agora **ataca
 |---|---|---|---|---|---|---|
 | **Bogaras** | Hostil (animais, aldeões, jogadores) | 120 | 16 | 0,35 | Rios, praias e pântanos, perto da água, no escuro | Peixes variados, alga marinha, escamas e membranas |
 | **Koko Seko** | Pacífico | 4 | — | 0,25 | Savanas, selvas, desertos, badlands e planícies | Fertilizante |
-| **Jumpy Lurker** | Hostil (animais, aldeões, jogadores) | 40 | 7 | 0,47 | Planícies e pradarias, à noite | Linha, couro, carne podre |
+| **Jumpy Lurker** | Hostil (animais, aldeões, jogadores) | 40 | 7 | 0,47 | Planícies e pradarias, à noite | Linha, couro, carne podre, Tendão de Jumpy Lurker (0.89.0) |
 | **Pancake** | Hostil (jogadores) | 50 | 9 | 0,3 | Planícies e savanas, no escuro | Panquecas, açúcar |
 | **Sukito** | Hostil (jogadores) | 40 | 7 | 0,35 | Biomas frios e planícies, no escuro | Laranja, suco de laranja, açúcar, gelo |
 
@@ -6641,7 +6668,7 @@ Os hostis sobem degraus de um bloco.
     veneno**. Dentro d'água o choque atinge **tudo a até 4 blocos** que também esteja na água.
   - Imune a veneno, paralisia e raios.
 - **Koko Seko**: anda em saltinhos, foge do perigo, segue quem segura sementes e se reproduz com elas.
-- **Jumpy Lurker**: a versão menor (metade do tamanho) e saltitante do Grim Lurker.
+- **Jumpy Lurker** (refeito na 0.89.0; veja a seção dele para o modelo e o combate atuais): a versão menor (metade do tamanho) e saltitante do Grim Lurker.
   - Escala paredes, cospe veneno e envenena na mordida.
   - Se **agacha e dá saltos enormes** (4 a 16 blocos) sobre a presa, levantando poeira na decolagem e na queda.
   - Imune a veneno e a dano de queda. Os olhos azuis brilham no escuro.
@@ -6665,6 +6692,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
 | Couro de Lurker (0.87.0) | Faz as Botas de Lurker |
 | Fragmento de Asa de Flighter (0.88.0) | Faz as Asas de Flighter |
+| Tendão de Jumpy Lurker (0.89.0) | Com uma Poção Estranha, prepara a Poção de Salto |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
 | Bife de Shogalla (0.79.0) | Cai do Shogalla (3 a 6), já assado; 12 de fome e Resistência ao Fogo por 1 minuto |

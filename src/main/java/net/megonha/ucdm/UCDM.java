@@ -292,6 +292,15 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_DEATH = electroniteSound("snakarrot_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAKARROT_SLITHER = electroniteSound("snakarrot_slither");
     public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_BOING = electroniteSound("jumpy_lurker_boing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_GROWL = electroniteSound("jumpy_lurker_growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_HURT = electroniteSound("jumpy_lurker_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_DEATH = electroniteSound("jumpy_lurker_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_OPEN = electroniteSound("jumpy_lurker_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_BITE = electroniteSound("jumpy_lurker_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_GORGE = electroniteSound("jumpy_lurker_gorge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_SPIT = electroniteSound("jumpy_lurker_spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_STEP = electroniteSound("jumpy_lurker_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> JUMPY_LURKER_FALL = electroniteSound("jumpy_lurker_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_SUMMON = electroniteSound("scathrax_summon");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_HURT = electroniteSound("scathrax_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCATHRAX_SPIKE = electroniteSound("scathrax_spike");
@@ -759,7 +768,7 @@ public class UCDM {
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.KokoSekoEntity::new, MobCategory.CREATURE).sized(0.8F, 1.3F).eyeHeight(1.1F)
                     .clientTrackingRange(10).build("ucdm:koko_seko"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.JumpyLurkerEntity>> JUMPY_LURKER = ENTITIES.register("jumpy_lurker",
-            () -> EntityType.Builder.of(net.megonha.ucdm.entity.JumpyLurkerEntity::new, MobCategory.MONSTER).sized(1.2F, 1.55F).eyeHeight(1.35F)
+            () -> EntityType.Builder.of(net.megonha.ucdm.entity.JumpyLurkerEntity::new, MobCategory.MONSTER).sized(1.2F, 1.4F).eyeHeight(1.25F)
                     .clientTrackingRange(16).build("ucdm:jumpy_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.PancakeEntity>> PANCAKE_MONSTER = ENTITIES.register("pancake",
             () -> EntityType.Builder.of(net.megonha.ucdm.entity.PancakeEntity::new, MobCategory.MONSTER).sized(2.2F, 4.2F).eyeHeight(3.6F)
@@ -782,6 +791,8 @@ public class UCDM {
     public static final DeferredItem<Item> UPSCALE = ITEMS.registerSimpleItem("upscale", new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE));
     public static final DeferredItem<net.megonha.ucdm.item.ChemicalUItem> CHEMICAL_U = ITEMS.register("chemical_u",
             () -> new net.megonha.ucdm.item.ChemicalUItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** The spring of its legs: it brews leaping, as a rabbit's foot does. */
+    public static final DeferredItem<Item> JUMPY_LURKER_TENDON = ITEMS.registerSimpleItem("jumpy_lurker_tendon");
     public static final DeferredRegister<net.minecraft.world.item.alchemy.Potion> POTIONS = DeferredRegister.create(Registries.POTION, MODID);
     public static final DeferredHolder<net.minecraft.world.item.alchemy.Potion, net.minecraft.world.item.alchemy.Potion> PARALYSIS_POTION = POTIONS.register("paralysis",
             () -> new net.minecraft.world.item.alchemy.Potion("paralysis", new net.minecraft.world.effect.MobEffectInstance(PARALYSIS, 200)));
@@ -1018,6 +1029,7 @@ public class UCDM {
         var builder = event.getBuilder();
         builder.addMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, BOGARAS_SCALE.get(), PARALYSIS_POTION);
         builder.addRecipe(new net.megonha.ucdm.item.ChemicalUBrewing());
+        builder.addMix(net.minecraft.world.item.alchemy.Potions.AWKWARD, JUMPY_LURKER_TENDON.get(), net.minecraft.world.item.alchemy.Potions.LEAPING);   // in place of the rabbit's foot
         builder.addMix(net.minecraft.world.item.alchemy.Potions.THICK, BOGARAS_SCALE.get(), net.minecraft.world.item.alchemy.Potions.POISON);
         builder.addMix(PARALYSIS_POTION, net.minecraft.world.item.Items.REDSTONE, LONG_PARALYSIS_POTION);
         builder.addMix(PARALYSIS_POTION, net.minecraft.world.item.Items.SPIDER_EYE, TOXIC_PARALYSIS_POTION);

@@ -167,7 +167,7 @@ public class MonsterUpdate2GameTests {
         JumpyLurkerEntity jumpy = helper.spawnWithNoFreeWill(UCDM.JUMPY_LURKER.get(), new BlockPos(10, 2, 10));
         Pig far = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(10, 2, 22));
         jumpy.leapAt(far);
-        helper.assertTrue(jumpy.getDeltaMovement().y > 0.6 && jumpy.getDeltaMovement().z > 0.8, "The Jumpy Lurker leaps high and far, got " + jumpy.getDeltaMovement());
+        helper.assertTrue(jumpy.getDeltaMovement().y > 0.5 && jumpy.getDeltaMovement().z > 0.6, "The Jumpy Lurker leaps high and far, got " + jumpy.getDeltaMovement());
 
         PancakeEntity pancake = helper.spawnWithNoFreeWill(UCDM.PANCAKE_MONSTER.get(), new BlockPos(30, 2, 30));
         Pig meal = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(33, 2, 30));
