@@ -516,7 +516,13 @@ def cripta():
     for x, y, z in ((12, F + 1, 31), (36, F + 1, 60), (31, F + 1, 33), (15, F + 1, 58), (20, F + 1, 31)):
         if m.ar(x, y, z):
             m.por(x, y, z, deitado('x'))
+    for x in range(28, 34):                              # o ninho, na sombra ao lado do cranio
+        for z in range(55, 63):
+            if (x - 31) ** 2 + (z - 58.5) ** 2 <= 7 and m.ver(x, F, z) is not None and m.ar(x, F + 1, z):
+                m.por(x, F, z, 'soul_soil')
     cantos_com_teia(m, 'cobweb', 0.12, 91, 3)
+    for x, z in ((30, 58), (32, 57), (31, 60), (32, 59)):
+        m.por(x, F + 1, z, ovo('arkarnis'))
     return m, 'arkarnis_crypt', (2, 4), 5
 
 

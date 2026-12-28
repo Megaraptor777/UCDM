@@ -44,9 +44,10 @@ public final class MonsterUpdate3 {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, UCDM.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(UCDM.MODID);
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, UCDM.MODID);
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
 
-    // Sizes: the Bananossauro at 2.8 times its model's size (twice, +40% since 0.18.0); the MM at twice, the Arkarnis at 1.7 times, the Arvoris at 70%.
+    // Sizes: the Bananossauro at 2.8 times its model's size (twice, +40% since 0.18.0); the MM at twice, the Arvoris at 70%.
     public static final DeferredHolder<EntityType<?>, EntityType<ArkarnisEntity>> ARKARNIS = ENTITIES.register("arkarnis",
             () -> EntityType.Builder.of(ArkarnisEntity::new, MobCategory.MONSTER).sized(1.9F, 3.9F).eyeHeight(3.55F).clientTrackingRange(16).build("ucdm:arkarnis"));
     public static final DeferredHolder<EntityType<?>, EntityType<ArvorisEntity>> ARVORIS = ENTITIES.register("arvoris",
@@ -102,14 +103,21 @@ public final class MonsterUpdate3 {
     public static final DeferredHolder<Potion, Potion> LONG_LEVITATION_POTION = POTIONS.register("long_levitation",
             () -> new Potion("levitation", new MobEffectInstance(MobEffects.LEVITATION, 600)));
 
+    /** What an Arkarnis's hide brews: its stealth. */
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, StalkEffect> STALK = MOB_EFFECTS.register("stalk", StalkEffect::new);
+    public static final DeferredHolder<Potion, Potion> STALK_POTION = POTIONS.register("stalk", () -> new Potion("stalk", new MobEffectInstance(STALK, 3600)));
+    public static final DeferredHolder<Potion, Potion> LONG_STALK_POTION = POTIONS.register("long_stalk", () -> new Potion("stalk", new MobEffectInstance(STALK, 9600)));
+
     private MonsterUpdate3() { }
 
     public static void register(IEventBus bus) {
-        ENTITIES.register(bus); BLOCKS.register(bus); ITEMS.register(bus); POTIONS.register(bus); FEATURES.register(bus);
+        ENTITIES.register(bus); BLOCKS.register(bus); ITEMS.register(bus); MOB_EFFECTS.register(bus); POTIONS.register(bus); FEATURES.register(bus);
         net.megonha.ucdm.block.BananaWood.register(bus);
         bus.addListener(MonsterUpdate3::attributes);
         bus.addListener(MonsterUpdate3::spawnPlacements);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MonsterUpdate3::brewing);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(StalkEffect::onSeen);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(StalkEffect::onDamage);
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
@@ -132,12 +140,14 @@ public final class MonsterUpdate3 {
         event.register(FLIGHTER.get(), SpawnPlacementTypes.ON_GROUND, ground, FlighterEntity::canSpawn, op);
     }
 
-    /** Wing fragments: awkward potions become levitation, thick ones slow falling; redstone makes levitation last. */
+    /** Wing fragments: awkward potions become levitation, thick ones slow falling. An Arkarnis hide: stealth. Redstone makes them last. */
     private static void brewing(RegisterBrewingRecipesEvent event) {
         var builder = event.getBuilder();
         builder.addMix(Potions.AWKWARD, WING_FRAGMENT.get(), LEVITATION_POTION);
         builder.addMix(Potions.THICK, WING_FRAGMENT.get(), Potions.SLOW_FALLING);
         builder.addMix(LEVITATION_POTION, Items.REDSTONE, LONG_LEVITATION_POTION);
+        builder.addMix(Potions.AWKWARD, ARKARNIS_HIDE.get(), STALK_POTION);
+        builder.addMix(STALK_POTION, Items.REDSTONE, LONG_STALK_POTION);
     }
 
     /** For the Monster Update creative tab, gentlest to deadliest like the rest of it. */

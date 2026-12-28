@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/arkarnis_egg",
+  "textures": {
+    "egg": "ucdm:block/arkarnis_egg_2"
+  }
+}

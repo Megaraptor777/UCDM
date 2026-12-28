@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.91.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.92.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.91.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.91.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.92.0**) e uma atualização
+Versão atual: **0.92.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.92.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.93.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,41 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Arkarnis refeito — versão 0.92.0
+
+O Arkarnis foi refeito do zero no Blockbench a partir das imagens de referência: 223 cubos, 58 ossos e 20 animações novas.
+Tudo está em `Recursos/arkarnis`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py`, `gerar_itens.py` e o
+`arkarnis.bbmodel`. O modelo e as texturas originais continuam em `Recursos/monster3`.
+
+Mede 5,5 blocos até a ponta dos chifres e 5,7 de comprimento. Vida, dano, velocidade e onde aparece são os mesmos.
+
+- **Congela quando você olha:** a mais de 9 blocos da presa ele fica translúcido e avança. Se alguém olhar para ele, para; quando
+  desviam o olhar, volta a andar. Encarado por uns 5 segundos, pode perder a paciência e investir.
+- **Postura de caça:** anda rente ao chão, devagar e sem ruído, só com os olhos acesos.
+- **Revelação:** a 7 blocos ele ergue o corpo, abre a boca vermelha e ruge. É esse rugido que espanta os animais. Ser ferido também o
+  revela.
+- **Mordida:** arma o bote e o dano sai quando a boca fecha, embaixo, longe ou no alto, conforme a presa. Continua aplicando
+  **Murchar II e Fraqueza II**.
+- **Investida sônica refeita:** entre 8 e 20 blocos ele agacha por 0,8 s, com as rachaduras do pescoço e das costelas acesas, e
+  dispara em linha reta. Fere como a mordida e empurra todos no caminho. As rachaduras só acendem nela.
+- **A investida tem consequência:** se bater numa parede, fica **tonto por 2 segundos**. E ele não se joga mais de penhascos.
+- **Garras (novas):** dois golpes rápidos, de metade do dano cada, em quem está colado nele. Não aplicam Murchar.
+- **Rabada (nova):** quem fica atrás leva 7,2 de dano e é jogado longe.
+- **Anda e corre** com passos pesados, a cauda equilibrando e os braços soltos.
+- **Corpo inteiro leva dano:** cabeça, pescoço, tronco e cauda. Os chifres e os espinhos não contam.
+- Fica de boca fechada quando está calmo. Pisca, respira, fareja, encolhe quando leva dano e tem uma morte própria, em que o vermelho
+  se apaga.
+- **Voz própria**, grave e rouca. Os sons são do Minecraft (assets da Mojang) em outro tom: warden, devastador, phantom, cabra,
+  evocador e maça.
+- **Poção da Espreita (nova):** a Pele de Arkarnis, numa Poção Estranha, dá 3 minutos (8 com redstone) de corpo **translúcido**, e os
+  monstros só notam o jogador à **metade da distância**. Ferir alguém desfaz o efeito. A armadura e o que está na mão continuam
+  visíveis.
+- **Ovos de Arkarnis (novos):** 4 na Cripta de Ossos, ao lado do crânio, que chocam como os dos outros ninhos. O resto da cripta não
+  mudou.
+- O ovo gerador foi redesenhado com as cores da imagem, e os textos do Guia e do Banco de Dados, corrigidos: a investida é de 8 a 20
+  blocos, não de 6.
+- Só vale para criptas em chunks novos. Testes: `ArkarnisGameTests`.
+
 ## Sauronyx refeito e Rusted — versão 0.91.0
 
 O Sauronyx foi refeito do zero no Blockbench a partir das imagens de referência: 165 cubos, 73 ossos e 18 animações novas. O
@@ -3544,6 +3579,7 @@ não saem em baús e nenhum monstro os põe.
 | `ultravenator_egg` | Ninho de Megaloraptor | cada um dos 5 pode ser dele (1 em 16) |
 | `sauronyx_egg` | Ninho de Sauronyx | 3 |
 | `rusted_egg` (0.91.0) | Ninho de Rusted | 3 |
+| `arkarnis_egg` (0.92.0) | Cripta de Ossos | 4 |
 | `giga_lurker_egg` | Poço de Veneno | 4 (um quinto ninho já está vazio e outro guarda um baú) |
 | `boongalong_egg` | Ponte de Basalto | 7 |
 | `ice_lurker_egg` | Geleira dos Lurkers | 3 |
@@ -6401,7 +6437,7 @@ não aparece por cima dela.
 
 ## Ajustes — versão 0.5.2
 
-- **Arkarnis** um pouco menor: agora tem 1,7 vez o tamanho do modelo (antes, o dobro), com caixa de colisão de
+- **Arkarnis** um pouco menor: passou a ter 1,7 vez o tamanho do modelo antigo (antes, o dobro), com caixa de colisão de
   1,9 × 3,9 blocos.
 - **Terrashark**:
   - A ponta da cauda (as duas nadadeiras) encostava no resto da cauda só por uma quina e parecia solta. As nadadeiras
@@ -6470,7 +6506,7 @@ Seis criaturas novas, feitas com os modelos do Blockbench enviados pelo autor (`
 foram melhoradas a partir das originais, face por face e sem mover nenhuma UV: sombreamento, bordas e um material próprio
 para cada bicho. O script é `Recursos/monster3/melhorar_texturas.py`, e as originais ficam em
 `Recursos/monster3/originais`. Cada ação e habilidade tem animação e efeitos próprios. O Arkarnis e o Bananossauro são
-desenhados com o **dobro** do tamanho do modelo, e as caixas de colisão acompanham (o Bananossauro com 2,8 vezes desde a
+desenhados com o **dobro** do tamanho do modelo, e as caixas de colisão acompanham (o Arkarnis com 1,7 vez desde a 0.5.2, o Bananossauro com 2,8 vezes desde a
 0.18.0).
 
 | Mob | Vida | Dano | Velocidade | Onde nasce |
@@ -6484,8 +6520,10 @@ desenhados com o **dobro** do tamanho do modelo, e as caixas de colisão acompan
 
 Todos sobem degraus de um bloco.
 
+> O Arkarnis foi refeito na 0.92.0: veja [Arkarnis refeito](#arkarnis-refeito--versão-0920).
+
 - **Arkarnis**: caça devagar e com calma, **translúcido** (nunca invisível), e por isso os animais não fogem dele. Visto
-  às claras, os animais por perto fogem correndo. De 6 a 20 blocos da presa ele agacha e dá uma **investida sônica**
+  às claras, os animais por perto fogem correndo. De 8 a 20 blocos da presa ele agacha e dá uma **investida sônica**
   (estrondo, rastro de nuvem), que desfaz a translucidez por alguns segundos. A mordida aplica **Murchar II e
   Fraqueza II**. É imune a veneno e murchar, e os olhos vermelhos continuam acesos quando ele está translúcido. Derruba
   carne podre, ossos e **Pele de Arkarnis** (1 pele vira 2 couros).

@@ -84,6 +84,7 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::fogColor);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.SalamanderSight::fog);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.SalamanderSight::fogColor);
+        net.megonha.ucdm.client.StalkVeil.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.LightEffects::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.LightEffects::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.MonochromeWorldEffect::tick);
@@ -182,7 +183,7 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.JUMPY_LURKER.get(), net.megonha.ucdm.client.JumpyLurkerRenderer::new);
         event.registerEntityRenderer(UCDM.PANCAKE_MONSTER.get(), net.megonha.ucdm.client.MonsterRenderers.Pancake::new);
         event.registerEntityRenderer(UCDM.SUKITO.get(), net.megonha.ucdm.client.SukitoRenderer::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arkarnis::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARKARNIS.get(), net.megonha.ucdm.client.ArkarnisRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.ARVORIS.get(), net.megonha.ucdm.client.Monster3Renderers.Arvoris::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.MM.get(), net.megonha.ucdm.client.Monster3Renderers.Mm::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate3.BANANOSAURUS.get(), net.megonha.ucdm.client.BananosaurusRenderer::new);
@@ -287,7 +288,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.AbacaxitosModel.LAYER_LOCATION, net.megonha.ucdm.client.AbacaxitosModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.KokoSekoModel.LAYER_LOCATION, net.megonha.ucdm.client.KokoSekoModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PancakeModel.LAYER_LOCATION, net.megonha.ucdm.client.PancakeModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.ArkarnisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArkarnisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.ArvorisModel.LAYER_LOCATION, net.megonha.ucdm.client.ArvorisModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MmModel.LAYER_LOCATION, net.megonha.ucdm.client.MmModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AppleniteModel.LAYER_LOCATION, net.megonha.ucdm.client.AppleniteModel::createBodyLayer);

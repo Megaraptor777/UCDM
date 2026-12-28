@@ -3,7 +3,7 @@
   "package": "net.megonha.ucdm.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["SauronLavaWalkingMixin", "SauronLavaCollisionMixin"],
-  "client": ["BossDeathCollapseMixin"],
+  "client": ["BossDeathCollapseMixin", "StalkVeilMixin"],
   "injectors": {
     "defaultRequire": 1
   },

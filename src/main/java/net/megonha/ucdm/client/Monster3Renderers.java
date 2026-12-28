@@ -1,49 +1,21 @@
 package net.megonha.ucdm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.megonha.ucdm.entity.ArkarnisEntity;
 import net.megonha.ucdm.entity.ArvorisEntity;
 import net.megonha.ucdm.entity.MmEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
  * Renderers of the Monster Update III creatures. The Bananossauro is drawn at 2.8 times its model's size (+40% since
- * 0.18.0), the MM at twice its model's size, the Arkarnis at 1.7 times, the Arvoris at 70% (its young at half that); the Arkarnis fades to translucent while it
- * stalks (its red eyes stay lit).
+ * 0.18.0), the MM at twice its model's size, the Arvoris at 70% (its young at half that).
  */
 public final class Monster3Renderers {
     private Monster3Renderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
-
-    public static class Arkarnis extends MobRenderer<ArkarnisEntity, ArkarnisModel> {
-        private static final ResourceLocation TEXTURE = texture("arkarnis");
-        private static final RenderType EYES = RenderType.eyes(texture("arkarnis_glow"));
-        public Arkarnis(EntityRendererProvider.Context context) {
-            super(context, new ArkarnisModel(context.bakeLayer(ArkarnisModel.LAYER_LOCATION)), 1.7F);
-            addLayer(new RenderLayer<>(this) {
-                @Override public void render(PoseStack pose, MultiBufferSource buffer, int light, ArkarnisEntity entity, float swing, float amount, float partialTick,
-                                             float age, float yaw, float pitch) {
-                    ArkarnisModel model = getParentModel();
-                    model.solid = true;
-                    model.renderToBuffer(pose, buffer.getBuffer(EYES), 0xF00000, OverlayTexture.NO_OVERLAY);
-                    model.solid = false;
-                }
-            });
-        }
-        @Override protected void scale(ArkarnisEntity entity, PoseStack pose, float partialTick) { pose.scale(1.7F, 1.7F, 1.7F); }
-        /** Always the translucent pass, so the stalking fade can draw (fully opaque when it is not stalking). */
-        @Override protected RenderType getRenderType(ArkarnisEntity entity, boolean bodyVisible, boolean translucent, boolean glowing) {
-            return bodyVisible ? RenderType.entityTranslucent(TEXTURE) : super.getRenderType(entity, bodyVisible, translucent, glowing);
-        }
-        @Override public ResourceLocation getTextureLocation(ArkarnisEntity entity) { return TEXTURE; }
-    }
 
     public static class Arvoris extends MobRenderer<ArvorisEntity, ArvorisModel> {
         private static final ResourceLocation TEXTURE = texture("arvoris");

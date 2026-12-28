@@ -48,6 +48,16 @@ def geada(v, y, L, H):
     if H - 1 - y < sobe: return "f4feff" if p == 2 else "d2f4fb"
     if y < desce: return "f4feff"
 def geada_topo(x, z, L): d = abs(x - (L - 1) / 2) + abs(z - (L - 1) / 2); return "f4feff" if d < 2 or min(x, z, L - 1 - x, L - 1 - z) == 0 else "d2f4fb" if abs(abs(x - (L - 1) / 2) - abs(z - (L - 1) / 2)) < .5 else None
+def ossos(v, y, L, H):
+    """O couro negro do Arkarnis: em cada lado uma fileira de espinhos de osso desce pelo meio, entre as costelas, e uma rachadura vermelha apagada."""
+    x = int(v % L); m = abs(x - 5); face = int(v // L)
+    if m == 0 and y < H - 3: return ("f0e4c0", "dccfa6", "b3a582", None)[y % 4]
+    if m == 1 and y < H - 3 and y % 4 == 1: return "a39674"
+    if y in (4, 5, 7, 8, 10, 11) and 2 <= m <= 4: return "3e3c4e" if y in (4, 7, 10) else "100f16"
+    if face % 2 == 0 and (x, y) in ((9, 1), (8, 2), (9, 3), (1, 12), (2, 13)): return "8e1a1c"
+def ossos_topo(x, z, L):
+    a, b = abs(x - 5), abs(z - 5)
+    return "f0e4c0" if a + b == 0 else "dccfa6" if min(a, b) == 0 and max(a, b) in (2, 4) else "a39674" if min(a, b) == 0 and max(a, b) == 3 else "3e3c4e" if a == b == 2 else None
 def magma(v, y, L, H):
     # a rocha preta rachada: por dentro ainda é lava
     for x0, passo in ((2, (0, 0, 1, 2, 2, 1, 0, 0)), (8, (0, 0, 1, 2, 2, 1, 0, 0))):
@@ -96,6 +106,7 @@ OVOS = dict(
     fire_lurker=(12, 16, "4a3a38 382a29 291d1d 160e0e", magma, magma_topo),
     sauronyx=(14, 19, "638050 4a603c 39492f 212c20", espinhos("a8fc3c", "88f216", "68de08", "5cb80e", "76da10", "66ba0e", "2a3726", "7f9c60"), espinhos_topo("a8fc3c", "88f216", "68de08", "76da10", "2a3726")),
     rusted=(14, 19, "835b4a 66463a 52372e 33231d", espinhos("ffab14", "fc7f0c", "fa5a04", "e2430c", "fd6313", "e54e0a", "3f2b25", "a57059"), espinhos_topo("ffab14", "fc7f0c", "fa5a04", "fd6313", "3f2b25")),
+    arkarnis=(11, 15, "2c2b3a 21202c 181720 0b0a10", ossos, ossos_topo),
     giga_lurker=(16, 22, "35684a 27553a 1c422c 0f281a", faixas, faixas_topo))
 # por onde a casca racha: primeiro um risco num canto, depois a volta toda
 def rachado(fase, v, y, L, H):

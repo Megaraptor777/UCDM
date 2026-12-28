@@ -6620,5 +6620,326 @@
         "pitch": 0.75
       }
     ]
+  },
+  "arkarnis_idle": {
+    "subtitle": "subtitles.ucdm.arkarnis_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/ambient_1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_3",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_5",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_7",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_8",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_10",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/ambient_12",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "arkarnis_hurt": {
+    "subtitle": "subtitles.ucdm.arkarnis_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/hurt_1",
+        "pitch": 0.78
+      },
+      {
+        "name": "minecraft:mob/warden/hurt_2",
+        "pitch": 0.78
+      },
+      {
+        "name": "minecraft:mob/warden/hurt_3",
+        "pitch": 0.78
+      },
+      {
+        "name": "minecraft:mob/warden/hurt_4",
+        "pitch": 0.78
+      }
+    ]
+  },
+  "arkarnis_death": {
+    "subtitle": "subtitles.ucdm.arkarnis_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/death_1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/death_2",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "arkarnis_roar": {
+    "subtitle": "subtitles.ucdm.arkarnis_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/roar_1",
+        "pitch": 0.85,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_2",
+        "pitch": 0.85,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "pitch": 0.85,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_4",
+        "pitch": 0.85,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/roar_5",
+        "pitch": 0.85,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "arkarnis_open": {
+    "subtitle": "subtitles.ucdm.arkarnis_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/agitated_1",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_2",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_3",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_4",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_5",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/warden/agitated_6",
+        "pitch": 0.85,
+        "volume": 0.7
+      }
+    ]
+  },
+  "arkarnis_bite": {
+    "subtitle": "subtitles.ucdm.arkarnis_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/fangs",
+        "pitch": 0.66
+      }
+    ]
+  },
+  "arkarnis_claw": {
+    "subtitle": "subtitles.ucdm.arkarnis_claw",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 0.86
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 0.86
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop3",
+        "pitch": 0.86
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "arkarnis_tail": {
+    "subtitle": "subtitles.ucdm.arkarnis_tail",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "arkarnis_charge": {
+    "subtitle": "subtitles.ucdm.arkarnis_charge",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "arkarnis_dash": {
+    "subtitle": "subtitles.ucdm.arkarnis_dash",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_boom1",
+        "pitch": 0.9,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom2",
+        "pitch": 0.9,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom3",
+        "pitch": 0.9,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom4",
+        "pitch": 0.9,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "arkarnis_crash": {
+    "subtitle": "subtitles.ucdm.arkarnis_crash",
+    "sounds": [
+      {
+        "name": "minecraft:mob/goat/impact1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/goat/impact2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/goat/impact3",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "arkarnis_step": {
+    "subtitle": "subtitles.ucdm.arkarnis_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/step_1",
+        "pitch": 1.12
+      },
+      {
+        "name": "minecraft:mob/warden/step_2",
+        "pitch": 1.12
+      },
+      {
+        "name": "minecraft:mob/warden/step_3",
+        "pitch": 1.12
+      },
+      {
+        "name": "minecraft:mob/warden/step_4",
+        "pitch": 1.12
+      }
+    ]
+  },
+  "arkarnis_fall": {
+    "subtitle": "subtitles.ucdm.arkarnis_fall",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground3",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground4",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "arkarnis_unveil": {
+    "subtitle": "subtitles.ucdm.arkarnis_unveil",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_3",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_4",
+        "pitch": 0.8
+      }
+    ]
   }
 }

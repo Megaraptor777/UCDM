@@ -502,6 +502,23 @@ hhkk....kkhh
 ..LlmLLmlL..
 ...mlLLlm...
 ............"""),
+    # quase preto, os chifres de osso abertos em V, os olhos vermelhos, os dentes de fora, a goela acesa e as costelas
+    arkarnis=("33324a 242333 191823 0a0910", dict(o="efe3bf", O="c9bb92", q="a08f69", e="ff3a26", E="8c0f12", N="0a0910", r="e02a24", R="7a1216", c="42405a", x="100f17"), """
+.oo......oo.
+.oo......oo.
+..OO....OO..
+...Oq..qO...
+............
+o.xx....xx.o
+OqEe....eEqO
+..xx....xx..
+o..N....N..o
+OqxxxxxxxxqO
+.owowowowow.
+.rRrrRRrrRr.
+.wowowowowo.
+..cxxccxxc..
+............"""),
     # o mesmo bicho, marrom-ferrugem e laranja, de olhos vermelhos
     rusted=("835b4a 66463a 52372e 33231d", dict({"9": "a57059"}, L="ffab14", l="fc7f0c", m="fa5a04", q="fd6313", s="c43c08", x="33231d", e="ff2a1c", N="1d1310", v="5a1f18", k="14121a"), """
 ....qLLq....
