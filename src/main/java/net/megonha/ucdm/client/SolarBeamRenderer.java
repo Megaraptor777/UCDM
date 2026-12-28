@@ -56,7 +56,8 @@ public final class SolarBeamRenderer {
     public static void receive(GoldBeamPayload payload) {
         var level = Minecraft.getInstance().level; if (level == null) return;
         if (GOLD.size() >= 64 && !GOLD.containsKey(payload.entityId())) GOLD.remove(GOLD.keySet().iterator().next());
-        GOLD.put(payload.entityId(), new GoldBeam(payload, level, level.getGameTime()));
+        GoldBeam old = GOLD.get(payload.entityId());
+        GOLD.put(payload.entityId(), new GoldBeam(old != null && old.level == level ? old.payload : payload, payload, level, level.getGameTime()));
     }
     public static void receive(NightmareBeamPayload payload) {
         var level = Minecraft.getInstance().level; if (level == null) return;
@@ -130,16 +131,17 @@ public final class SolarBeamRenderer {
         for (GoldBeam beam : GOLD.values()) {
             if (beam.level != minecraft.level) continue;
             var caster = minecraft.level.getEntity(beam.payload.entityId());
-            var target = minecraft.level.getEntity(beam.payload.targetId());
+            // where the server has them: four that meet on the way and go on as one, slower than whoever runs from them
+            float since = minecraft.level.getGameTime() - beam.started + partialTick, moved = Math.min(1, since), fade = Math.max(0, Math.min(1, (6 - since) / 3)), beat = 1 + 0.12F * Mth.sin((minecraft.level.getGameTime() % 24000 + partialTick) * 1.7F);
+            Vec3 meet = transform(worldPose, beam.before.meet().lerp(beam.payload.meet(), moved).subtract(camera)), last = transform(worldPose, beam.before.end().lerp(beam.payload.end(), moved).subtract(camera));
+            if (meet.distanceToSqr(last) > 0.01) { tube(vertices, meet, last, 0.42 * beat, 255, 180, 25, (int) (70 * fade)); tube(vertices, meet, last, 0.17 * beat, 255, 235, 115, (int) (255 * fade)); }
+            ElectroniteEffects.sphere(vertices, meet, worldPose, 0.5 * beat, 255, 200, 60, (int) (90 * fade)); ElectroniteEffects.sphere(vertices, last, worldPose, 0.55 * beat, 255, 200, 60, (int) (90 * fade)); ElectroniteEffects.sphere(vertices, last, worldPose, 0.28 * beat, 255, 245, 180, (int) (200 * fade));
             for (int arm = 0; arm < 4; arm++) {
                 Vec3 startWorld = caster instanceof PenasydEntity penasyd ? penasyd.armEmitter(arm, partialTick) : beam.payload.origins().get(arm);
                 Vec3 startVertex = transform(worldPose, startWorld.subtract(camera));
-                Vec3 endWorld = beam.payload.ends().get(arm);
-                if (target instanceof LivingEntity living && living.isAlive()) endWorld = SolarBeamGeometry.visualEnd(minecraft.level, startWorld, living.getEyePosition(partialTick));
-                Vec3 endVertex = transform(worldPose, endWorld.subtract(camera)); if (startVertex.distanceToSqr(endVertex) < 0.000001) continue;
-                float fade = Math.max(0, Math.min(1, (6 - (minecraft.level.getGameTime() - beam.started + partialTick)) / 3));
-                tube(vertices, startVertex, endVertex, 0.3, 255, 180, 25, (int) (70 * fade));
-                tube(vertices, startVertex, endVertex, 0.09, 255, 235, 115, (int) (255 * fade));
+                if (startVertex.distanceToSqr(meet) < 0.000001) continue;
+                tube(vertices, startVertex, meet, 0.26, 255, 180, 25, (int) (70 * fade));
+                tube(vertices, startVertex, meet, 0.08, 255, 235, 115, (int) (255 * fade));
             }
         }
         // Kakareko's eye laser: a wide, faint crimson haze around a narrow dark-red core.
@@ -185,6 +187,6 @@ public final class SolarBeamRenderer {
     private record Beam(SolarBeamPayload payload, ClientLevel level, long started) { }
     private record HeadAnchor(Vec3 vertexPosition, ClientLevel level) { }
     private record ChromaticBeam(ChromaticBeamPayload before, ChromaticBeamPayload payload, ClientLevel level, long started) { }
-    private record GoldBeam(GoldBeamPayload payload, ClientLevel level, long started) { }
+    private record GoldBeam(GoldBeamPayload before, GoldBeamPayload payload, ClientLevel level, long started) { }
     private record NightmareBeam(NightmareBeamPayload payload, Vec3 before, ClientLevel level, long started) { }
 }

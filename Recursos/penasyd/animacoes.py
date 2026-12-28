@@ -245,20 +245,20 @@ def tempestade(t):
 ORDEM = ("1_e", "1_d", "2_e", "2_d")
 def lancas(t):
     """Lanças douradas: ergue as mãos e elas surgem em 0,5 s; depois um braço por lança, uma a cada 0,4 s a partir de 1,25 s."""
-    p = base(t, t / 4.65, .5); s = linha(t, (0, 0), (.42, 1), (.56, 1.06), (.75, 1)) * linha(t, (4.35, 1), (4.65, 0)); abre = linha(t, (.32, 0), (.52, 1), (.95, 0)); p.soma("corpo", 0, 0, 0, 0, -3 * linha(t, (0, 0), (.24, 1), (.5, 0)) - 1.6 * s, 0)
+    p = base(t, t / 3.85, .5); s = linha(t, (0, 0), (.42, 1), (.56, 1.06), (.75, 1)) * linha(t, (3.55, 1), (3.85, 0)); abre = linha(t, (.32, 0), (.52, 1), (.95, 0)); p.soma("corpo", 0, 0, 0, 0, -3 * linha(t, (0, 0), (.24, 1), (.5, 0)) - 1.6 * s, 0)
     p.coluna(4 * s + 4 * abre, 6 * s + 6 * abre, 3 * abre, 2 * abre, -9 * s - 8 * abre); p.soma("mandibula", -5 * s - 24 * abre)
     alto = {"1": (30, 86, -3), "2": (29, 55, -10)}
     for i, k in enumerate(MAOS):
-        r = MAO[k]["repouso"]; p.mao(k, curva(t, (0, r), (.22, (r[0] - 5, r[1] - 8, r[2] - 2)), (.50, alto[k[0]])) if t < .5 else alto[k[0]]); p.alvo[k] = r * (1 - min(1, s)) + p.alvo[k] * min(1, s) if t > 4.3 else p.alvo[k]
+        r = MAO[k]["repouso"]; p.mao(k, curva(t, (0, r), (.22, (r[0] - 5, r[1] - 8, r[2] - 2)), (.50, alto[k[0]])) if t < .5 else alto[k[0]]); p.alvo[k] = r * (1 - min(1, s)) + p.alvo[k] * min(1, s) if t > 3.5 else p.alvo[k]
         p.move(k, 1.2 * s * onda(t / 1.6, i * 1.5), 1.6 * s * onda(t / 1.6, i * 1.5 + 1), 0); p.punho[k][0] -= 30 * s; p.fecha[k] += -24 * s + 16 * s * (1 - abre)
-    for n in range(8):
+    for n in range(6):
         h = 1.25 + .4 * n; u = t - h
         if not -.34 < u < .46: continue
         k = ORDEM[n % 4]; q = 1 if k.endswith("e") else -1; A = np.array(alto[k[0]], float); C = lambda *v: float(curva(u, (-.34, 0), (-.10, v[0]), (0, v[1]), (.12, v[2]), (.46, 0)))
         frente = (7, 66, -39) if k[0] == "1" else (6, 50, -35); fim = (-2, 50, -34) if k[0] == "1" else (0, 38, -29)
         p.alvo[k] = curva(u, (-.34, p.alvo[k]), (-.10, A + ((2, 1, 13) if k[0] == "1" else (4, 4, 12))), (0, frente), (.12, fim), (.46, p.alvo[k])); p.punho[k][0] += C(-22, 30, 44); p.fecha[k] += C(34, -14, -20)
         p.soma("cintura", C(3, -5, -6), q * C(8, -9, -10)); p.soma("torax", C(4, -7, -8), q * C(16, -17, -18)); p.soma("cabeca", C(-3, 8, 8), q * C(-15, 16, 17)); p.soma("mandibula", C(0, -14, -8)); p.soma("corpo", 0, 0, 0, 0, C(0, -1, -1.4), C(.8, -1.4, -1.4))
-    m = linha(t, (.1, 0), (.4, 1), (4.3, 1), (4.6, 0)); h = morro(t, .1, .4) + morro(t, 4.3, 4.6); p.pe("_e", -2 * m, 2.6 * h, 3.4 * m); p.pe("_d", 2 * m, 0, -1.5 * m)
+    m = linha(t, (.1, 0), (.4, 1), (3.5, 1), (3.8, 0)); h = morro(t, .1, .4) + morro(t, 3.5, 3.8); p.pe("_e", -2 * m, 2.6 * h, 3.4 * m); p.pe("_d", 2 * m, 0, -1.5 * m)
     return p.cauda(t / 2.3, -9 * s, 1, 3)
 
 
@@ -301,14 +301,154 @@ def teia(t):
 
 
 def ganancia(t):
-    """Ganância: chama o ouro com as mãos e o engole, um bocado a cada meio segundo, por até 6 s."""
-    p = base(t, t / 3, .5); s = linha(t, (0, 0), (.45, 1), (5.6, 1), (6, 0)); u = (t % .5) / .5; g = s * (math.sin(math.pi * u ** .7) if t > .45 else 0); q = s * onda(t / 2)
+    """Ganância: chama o ouro com as mãos e o engole, um bocado a cada meio segundo, por 3 s."""
+    p = base(t, t / 3, .5); s = linha(t, (0, 0), (.45, 1), (2.65, 1), (3, 0)); u = (t % .5) / .5; g = s * (math.sin(math.pi * u ** .7) if t > .45 else 0); q = s * onda(t / 2)
     p.soma("corpo", 0, 0, 1.5 * q, 0, -3 * s - .8 * g, 0); p.coluna(6 * s + 1.5 * g, 9 * s + 2 * g, 5 * s, 4 * s, 2 * s + 5 * g, 5 * q, 4 * q); p.soma("mandibula", linha(u, (0, -30), (.35, -34), (.62, -6), (.75, -8), (1, -30)) * s)
     for i, k in enumerate(MAOS):
         r = MAO[k]["repouso"]; f = (t / 1.0 + (0, .5, .5, 0)[i]) % 1; c = k[0] == "1"; longe, perto = ((29, 70, -26), (12, 72, -27)) if c else ((27, 42, -24), (9, 60, -29)); w = .5 - .5 * math.cos(2 * math.pi * f)
         a = np.array(longe) * (1 - w) + np.array(perto) * w + np.array((0, 5 if c else -3, 0)) * math.sin(2 * math.pi * f); p.alvo[k] = r * (1 - s) + a * s; p.punho[k][0] += s * (-26 + 54 * w); p.fecha[k] += s * (-26 + 58 * w)
-    p.pe("_e", -1.8 * s, 2 * (morro(t, .05, .4) + morro(t, 5.6, 5.95)), 0); p.pe("_d", 1.8 * s, 0, 0)
+    p.pe("_e", -1.8 * s, 2 * (morro(t, .05, .4) + morro(t, 2.65, 2.95)), 0); p.pe("_d", 1.8 * s, 0, 0)
     return p.cauda(t / 3, -8 * s, 1.5, 5)
+
+
+def irromper(t):
+    """A saída do verme da areia: sobe de gancho duplo (acerta nos primeiros instantes) e abre os braços ao pousar, em 0,9 s."""
+    return verme(1.24 + .76 * min(1, t / .9))
+
+
+def segura(p, k, w, forca=1.0):
+    """Fecha a mão `k` em volta de um cabo que passa pela palma."""
+    p.fecha[k] = p.fecha[k] * (1 - w) + 46 * forca * w; return p
+
+
+GOLPES_LANCA = (1.10, 2.10, 3.10)      # quando cada estocada chega
+def lanca_rei(t):
+    """Lança do Rei: empunha a lança do lado direito com as mãos de cima e dá três estocadas longas, cada uma recolhida e mirada antes."""
+    p = base(t, t / 3.9, .35); e = linha(t, (0, 0), (.45, 1), (3.5, 1), (3.9, 0))
+    r = f = 0.0      # recolhe, finca
+    for h in GOLPES_LANCA:
+        r = max(r, linha(t, (h - .72, 0), (h - .30, 1), (h - .09, 1), (h, 0))); f = max(f, linha(t, (h - .10, 0), (h, 1), (h + .20, 1), (h + .48, 0)))
+    p.soma("corpo", -2 * r - 4 * f, 0, 0, 0, -3.5 * e - 2 * r - 3 * f, 4 * r - 9 * f); p.coluna(4 * r - 5 * f, 5 * r - 5 * f, 2 * r - 2 * f, 0, -5 * r + 8 * f); p.soma("cintura", 0, -5 * r + 8 * f); p.soma("torax", 0, -9 * r + 16 * f); p.soma("cabeca", 0, 11 * r - 19 * f); p.soma("mandibula", -5 * r - 30 * f)
+    frente = np.array((-5, 44, -24.0)) + np.array((2, 0, 6)) * r + np.array((-3, -7, -22)) * f; tras = np.array((15, 52, 1.0)) + np.array((4, 2, 7)) * r + np.array((-4, 1, -18)) * f
+    p.apoia("1_e", frente, e); p.apoia("1_d", tras, e); p.cotovelo["1_d"] += 26 * e * (1 - f) - 34 * f; p.cotovelo["1_e"] += 10 * e
+    for k in ("1_e", "1_d"): segura(p, k, e)
+    # as de baixo ficam em guarda e abrem para trás na estocada, de contrapeso
+    for k in ("2_e", "2_d"): g = MAO[k]["repouso"]; p.mao(k, g * (1 - e) + (np.array((20, 40, -20)) * (1 - f) + np.array((27, 40, 8)) * f) * e); p.fecha[k] += e * (14 - 34 * f)
+    a = linha(t, (.12, 0), (.42, 1), (3.5, 1), (3.86, 0)); p.pe("_e", -2 * a, 3 * morro(t, .1, .42) + 3 * morro(t, 3.5, 3.86), -9 * a); p.pe("_d", 2.4 * a, 2.4 * morro(t, .25, .55) + 2 * morro(t, 3.6, 3.9), 8 * linha(t, (.25, 0), (.55, 1), (3.6, 1), (3.9, 0)))
+    return p.cauda(t / 2, -9 * e - 12 * f + 6 * r, 1.2, 3)
+
+
+def roubo(t):
+    """Mão Leve: agacha esfregando os dedos, dá o bote com a mão direita de cima (chega em 1 s) e ergue o que pegou diante dos olhos."""
+    p = base(t, t / 2.4, .4); c = linha(t, (0, 0), (.45, 1), (.82, 1), (.98, 0)); b = linha(t, (.84, 0), (1.0, 1), (1.12, 1), (1.42, 0)); v = linha(t, (1.2, 0), (1.55, 1), (2.05, 1), (2.4, 0)); tr = treme(t, 6)
+    p.soma("corpo", -5 * c - 14 * b, 0, 0, 0, -8 * c - 8 * b - 1.5 * v, 4 * c - 9 * b); p.coluna(-5 * c - 12 * b + 4 * v, -4 * c - 12 * b + 6 * v, -4 * c + 3 * v, 2 * v, 13 * c + 26 * b - 6 * v); p.soma("torax", 0, -14 * c + 24 * b); p.soma("cabeca", 0, 12 * c - 18 * b - 9 * v, 9 * c - 12 * v); p.soma("mandibula", -8 * c - 20 * b - 13 * v - 2 * tr * v)
+    r = MAO["1_d"]["repouso"]; z = max(0.0, 1 - c - b - v); s = z + c + b + v
+    p.alvo["1_d"] = (r * z + np.array((20, 62, 5)) * c + np.array((2, 58, -41)) * b + np.array((21, 68, -29)) * v) / s; p.fecha["1_d"] += 20 * c + 12 * c * tr + linha(t, (.84, 0), (.94, -34), (1.02, 44), (2.05, 44), (2.4, 0)); p.punho["1_d"][0] += -26 * c + 20 * b - 18 * v
+    q = MAO["1_e"]["repouso"]; p.alvo["1_e"] = (q * z + np.array((16, 58, -18)) * c + np.array((36, 58, 12)) * b + np.array((16, 62, -30)) * v) / s; p.fecha["1_e"] += 18 * c - 14 * c * tr - 22 * b - 16 * v
+    for i, k in enumerate(("2_e", "2_d")): g = MAO[k]["repouso"]; p.alvo[k] = (g * z + np.array((6, 44, -26)) * c + np.array((27, 42, 6)) * b + np.array((5, 46 + 1.6 * tr * (1 - 2 * i), -27)) * v) / s; p.fecha[k] += 10 * c + 12 * v      # esfrega as de baixo, satisfeito
+    a = linha(t, (.8, 0), (.98, 1), (1.45, 1), (1.8, 0)); p.pe("_d", 0, 3.4 * morro(t, .8, .98) + 2.6 * morro(t, 1.45, 1.8), -13 * a); p.pe("_e", 0, .5 * a, 5 * a, -8 * a)
+    return p.cauda(t / 2.4, -8 * c - 14 * b - 6 * v, 1.4, 4)
+
+
+def sopro(t):
+    """Estátua de Ouro: inspira de braços abertos por 1 s e sopra para a frente até 1,7 s."""
+    p = base(t, t / 2.3, .4); i = linha(t, (0, 0), (.62, 1), (.84, 1.06), (.99, 0)); s = linha(t, (.86, 0), (1.0, 1), (1.72, 1), (2.2, 0)); tr = treme(t, 6) * s
+    p.soma("corpo", 6 * i - 8 * s, 0, 0, 0, 1.0 * i - 5 * s, 4 * i - 4 * s); p.coluna(10 * i - 11 * s, 14 * i - 12 * s, 9 * i - 7 * s, 8 * i - 8 * s, 10 * i + 27 * s + .7 * tr); p.soma("mandibula", -8 * i - 40 * s - 1.6 * tr)
+    for k in MAOS:
+        c = k[0] == "1"; r = MAO[k]["repouso"]; z = max(0.0, 1 - i - s); p.alvo[k] = (r * z + np.array((39, 66, 2) if c else (29, 50, -2)) * i + np.array((33, 44, 17) if c else (24, 33, 11)) * s) / (z + i + s); p.fecha[k] += -26 * i + 30 * s; p.punho[k][0] += -20 * i + 16 * s
+    a = linha(t, (.1, 0), (.4, 1), (1.8, 1), (2.15, 0)); h = morro(t, .1, .4) + morro(t, 1.8, 2.15); p.pe("_e", -2.4 * a, 2.6 * h, -5 * a); p.pe("_d", 2.4 * a, 0, 4 * a, -8 * a)
+    return p.cauda(t / 1.2, -11 * i - 20 * s, 1.2 + s, 3.5)
+
+
+def voz(t):
+    """Voz da Ganância: estende as mãos de palmas para cima e chama com os dedos, a cabeça balançando ao falar; 3,25 s."""
+    p = base(t, t / 3.25, .5); s = linha(t, (0, 0), (.55, 1), (2.9, 1), (3.25, 0)); o = s * onda(t / 1.7); fala = s * (.5 + .5 * onda(t * 2.1)) * (.6 + .4 * onda(t * .9))
+    p.soma("corpo", 0, 0, 1.6 * o, .8 * o, -2.5 * s, -1 * s); p.coluna(-4 * s, -5 * s, 3 * s, 3 * s, 6 * s, 7 * o, 5 * o); p.soma("cabeca", 3 * s * onda(t * 1.05), 0, 7 * s * onda(t / 1.7, .8)); p.soma("mandibula", -5 * s - 22 * fala)
+    for n, k in enumerate(MAOS):
+        c = k[0] == "1"; f = (t * 1.15 + (0, .5, .25, .75)[n]) % 1; w = .5 - .5 * math.cos(2 * math.pi * f); r = MAO[k]["repouso"]
+        a = np.array((17, 60, -37) if c else (13, 43, -34)) * (1 - w) + np.array((16, 66, -29) if c else (12, 48, -27)) * w; p.alvo[k] = r * (1 - s) + a * s; p.aponta(k, (-.1, .1 + .3 * w, -1), (0, 1, .15), .85 * s); p.fecha[k] += s * (-16 + 66 * w)
+    a = linha(t, (.1, 0), (.45, 1), (2.9, 1), (3.2, 0)); h = morro(t, .1, .45) + morro(t, 2.9, 3.2); p.pe("_e", -1.6 * a, 2.4 * h, -3 * a); p.pe("_d", 1.6 * a, 0, 2 * a)
+    return p.cauda(t / 3.25 * 2, -7 * s, 1, 6)
+
+
+def funil(t):
+    """Funil de Areia: mexe o ar rente ao chão em dois círculos cada vez mais largos e empurra a areia para baixo em 1 s."""
+    p = base(t, t / 1.75, .4); s = linha(t, (0, 0), (.30, 1), (1.36, 1), (1.75, 0)); f = linha(t, (.84, 0), (1.0, 1), (1.32, 1), (1.7, 0)); a = 2 * math.pi * 2 * suave(min(1, t / .92)); g = s * (1 - f)
+    p.soma("corpo", -9 * s - 7 * f, 0, 0, 2.2 * g * math.cos(a), -6 * s - 5 * f, 1.6 * g * math.sin(a)); p.coluna(-10 * s - 5 * f, -10 * s - 5 * f, -2 * s, 0, 20 * s + 7 * f, 8 * g * math.cos(a), 5 * g * math.sin(a)); p.soma("mandibula", -8 * s - 24 * f)
+    for n, k in enumerate(MAOS):
+        c = k[0] == "1"; q = -1 if k.endswith("e") else 1; r = MAO[k]["repouso"]; b = a + (0, math.pi, math.pi / 2, 3 * math.pi / 2)[n]; raio = 7 + 5 * suave(t / .9)
+        x = np.array(((17 if c else 9) + q * raio * .8 * math.cos(b), (37 if c else 29) + 2 * math.sin(b), (-31 if c else -28) + raio * .6 * math.sin(b))); no = np.array((25, 28.5, -31) if c else (10, 22.5, -35)); p.alvo[k] = r * (1 - s) + (x * (1 - f) + no * f) * s
+        p.aponta(k, (.2, -.25, -.95), (0, -1, -.1), .8 * s, True); p.fecha[k] += s * (4 - 30 * f)
+    b = linha(t, (.08, 0), (.32, 1), (1.4, 1), (1.72, 0)); h = morro(t, .08, .32) + morro(t, 1.4, 1.72); p.pe("_e", -3 * b, 2.4 * h, -1 * b); p.pe("_d", 3 * b, 1.6 * morro(t, .2, .42) + 1.6 * morro(t, 1.45, 1.75), 1 * b)
+    return p.cauda(t / 1.75 * 2, -14 * s - 6 * f, 1.2, 4)
+
+
+def tolo(t):
+    """Ouro de Tolo: junta as moedas ao peito com as quatro mãos e as espalha para os dois lados em 0,7 s."""
+    p = base(t, t / 1.5, .4); j = linha(t, (0, 0), (.38, 1), (.54, 1), (.68, 0)); l = linha(t, (.54, 0), (.70, 1), (.98, 1), (1.5, 0))
+    p.soma("corpo", 2 * j - 4 * l, 0, 0, 0, -4 * j - 2 * l, 2 * j - 3 * l); p.coluna(-6 * j + 5 * l, -8 * j + 8 * l, -4 * j + 3 * l, 0, -4 * j + 2 * l); p.soma("mandibula", -6 * j - 30 * l)
+    for k in MAOS:
+        c = k[0] == "1"; r = MAO[k]["repouso"]; z = max(0.0, 1 - j - l); w = suave((t - .54) / .16) if t < .7 else 1
+        junto = np.array((5, 52, -23) if c else (5, 43, -22)); arco = np.array((6 + (32 if c else 24) * w, (52 if c else 40) + 16 * math.sin(math.pi * w * .75), -24 - 13 * math.sin(math.pi * w)))
+        p.alvo[k] = (r * z + junto * j + arco * l) / (z + j + l); p.aponta(k, (.35 + .6 * w, .1, -.9 + .5 * w), (-.1, 1, 0), .8 * max(j, l * (1 - suave((t - .9) / .3)))); p.fecha[k] += 30 * j - 26 * l
+    a = linha(t, (.1, 0), (.36, 1), (1.1, 1), (1.45, 0)); h = morro(t, .1, .36) + morro(t, 1.1, 1.45); p.pe("_e", -2.2 * a, 2.4 * h, -2 * a); p.pe("_d", 2.2 * a, 0, 2 * a)
+    return p.cauda(t / 1.5, -5 * j - 10 * l, 1.2, 4)
+
+
+def chuva(t):
+    """Chuva de Lanças: ergue as quatro mãos ao céu e as puxa para baixo de punhos fechados em 1,25 s."""
+    p = base(t, t / 2.2, .4); s = linha(t, (0, 0), (.48, 1), (1.06, 1.04), (1.25, 0)); b = linha(t, (1.08, 0), (1.25, 1), (1.62, 1), (2.2, 0)); tr = treme(t, 5) * s
+    p.soma("corpo", 4 * s - 9 * b, 0, 0, 0, 1.4 * s - 7 * b, 2 * s - 2 * b); p.coluna(8 * s - 11 * b, 11 * s - 12 * b, 7 * s - 2 * b, 6 * s, 9 * s + 21 * b); p.soma("mandibula", -26 * morro(t, .3, 1.0) - 30 * b)
+    for n, k in enumerate(MAOS):
+        c = k[0] == "1"; r = MAO[k]["repouso"]; z = max(0.0, 1 - s - b); alto = np.array((23, 97, -6) if c else (30, 74, -9)) + np.array((.5, .7, 0)) * tr; baixo = np.array((23, 38, -22) if c else (17, 28, -22)); p.alvo[k] = (r * z + alto * s + baixo * b) / (z + s + b)
+        p.fecha[k] += -30 * s * (1 - suave((t - .8) / .25)) + 44 * max(b, s * suave((t - .8) / .25)); p.punho[k][0] += -16 * s + 14 * b
+    a = linha(t, (.1, 0), (.4, 1), (1.7, 1), (2.1, 0)); h = morro(t, .1, .4) + morro(t, 1.7, 2.1); p.pe("_e", -2.6 * a, 2.6 * h, -2 * a); p.pe("_d", 2.6 * a, 1.6 * morro(t, .25, .5), 2 * a)
+    return p.cauda(t / 2.2 * 1.5, -5 * s - 16 * b, 1.2, 3.5)
+
+
+def runas(t):
+    """Runas Acesas: cruza os braços de cima, põe os de baixo na cintura e se exibe de queixo erguido, chamando o golpe; 4 s."""
+    p = base(t, t / 4, .7); s = linha(t, (0, 0), (.55, 1), (3.55, 1), (4.0, 0)); o = s * onda(t / 2.0, .6); ri = s * (morro(t, 1.0, 1.9) + morro(t, 2.4, 3.3)) * (.5 + .5 * onda(t * 4))
+    p.soma("corpo", 1 * s, 0, 1.4 * o, 1.2 * o, .6 * s, 1.5 * s); p.soma("bacia", 0, 4 * o, 2 * o); p.coluna(6 * s, 8 * s + 1.6 * ri, 5 * s, 4 * s, 4 * s + 4 * ri, 5 * o, 3 * o); p.soma("cabeca", 0, 12 * s * onda(t / 4, .9), 4 * o); p.soma("mandibula", -6 * s - 18 * ri)
+    for k in MAOS:
+        d = k.endswith("d"); r = MAO[k]["repouso"]
+        if k[0] == "1": p.alvo[k] = r * (1 - s) + np.array((-8, 56 + 2.4 * d + .8 * ri, -19 - 4.2 * d)) * s; p.fecha[k] += 26 * s
+        else: p.alvo[k] = r * (1 - s) + np.array((14.5, 41, 0)) * s; p.cotovelo[k] += 26 * s; p.fecha[k] += 34 * s
+    a = linha(t, (.12, 0), (.45, 1), (3.55, 1), (3.9, 0)); h = morro(t, .12, .45) + morro(t, 3.55, 3.9); p.pe("_e", -2.4 * a, 2.6 * h, 0); p.pe("_d", 2 * a, 0, -4 * a, 0)
+    return p.cauda(t / 2, -10 * s, 1, 7)
+
+
+def olho(t):
+    """Olho da Tempestade: varre o ar em volta com as quatro mãos, cada vez mais alto, e ergue a tempestade em 1,6 s."""
+    p = base(t, t / 2.4, .4); s = linha(t, (0, 0), (.4, 1), (1.95, 1), (2.4, 0)); b = linha(t, (1.36, 0), (1.6, 1), (1.98, 1), (2.4, 0)); u = suave(t / 1.45); a = 2 * math.pi * 1.5 * u; tr = treme(t, 5) * b; g = s * (1 - b)
+    p.soma("corpo", -3 * g + 3 * b, 0, 0, 1.6 * g * math.sin(a), -5 * g - 1 * b, 0); p.coluna(-5 * g + 8 * b, -6 * g + 12 * b, 6 * b, 5 * b, 8 * g + 9 * b + tr, 26 * g * math.sin(a), 5 * g * math.cos(a)); p.soma("cabeca", 0, -14 * g * math.sin(a)); p.soma("mandibula", -10 * g - 42 * b)
+    for n, k in enumerate(MAOS):
+        c = k[0] == "1"; q = -1 if k.endswith("e") else 1; r = MAO[k]["repouso"]; v = math.sin(a) * q
+        x = np.array(((27 if c else 20) + 6 * abs(v), (42 if c else 32) + 30 * u, (-15 if c else -17) - 17 * v)); alto = np.array((32, 92, -2) if c else (34, 66, -8)) + np.array((.4, .8, 0)) * tr; p.alvo[k] = r * (1 - s) + (x * (1 - b) + alto * b) * s; p.fecha[k] += -8 * g - 32 * b; p.punho[k][0] += -14 * b - 10 * g
+    w = linha(t, (.1, 0), (.4, 1), (2.0, 1), (2.35, 0)); h = morro(t, .1, .4) + morro(t, 2.0, 2.35); p.pe("_e", -3 * w, 2.6 * h, 0); p.pe("_d", 3 * w, 1.8 * morro(t, .22, .5) + 1.8 * morro(t, 2.05, 2.38), 0)
+    return p.cauda(t / 1.6, -9 * g - 16 * b, 1.4, 6)
+
+
+def descanso(t):
+    """Ofega curvado, com as mãos de cima nos joelhos e as de baixo soltas; 3 s."""
+    p = base(t, t / 3, .3); s = linha(t, (0, 0), (.5, 1), (2.5, 1), (3.0, 0)); o = s * onda(t / .9, .3)
+    p.soma("corpo", -8 * s, 0, 0, 0, -9 * s + .9 * o, 3 * s); p.coluna(-12 * s + 2 * o, -16 * s + 3 * o, -4 * s + 1.5 * o, -2 * s, 13 * s - 3 * o, 0, 0); p.soma("mandibula", -20 * s - 6 * o)
+    for k in MAOS:
+        r = MAO[k]["repouso"]
+        if k[0] == "1": p.apoia(k, (17.5, 25, -11), s); p.aponta(k, (-.35, -.6, -.7), (-.15, -.7, .7), .8 * s, True); p.fecha[k] += 12 * s; p.cotovelo[k] += 22 * s
+        else: p.apoia(k, (11, 13.5 - .5 * o, -23), s); p.fecha[k] += 14 * s
+    a = linha(t, (.1, 0), (.45, 1), (2.55, 1), (2.95, 0)); h = morro(t, .1, .45) + morro(t, 2.55, 2.95); p.pe("_e", -3.5 * a, 2.2 * h, -2 * a); p.pe("_d", 3.5 * a, 1.6 * morro(t, .25, .6) + 1.6 * morro(t, 2.6, 2.98), 1 * a)
+    return p.cauda(t / 3, -7 * s, 1.2, 2.5)
+
+
+def engasgo(t):
+    """Interrompido na Ganância: leva as mãos à garganta, engasga três vezes e cospe o ouro; 1,5 s."""
+    p = base(t, t / 1.5, .2); s = linha(t, (0, 0), (.14, 1), (1.1, 1), (1.5, 0)); g = s * (morro(t, .12, .40) + morro(t, .42, .70) + 1.35 * morro(t, .74, 1.12)); tr = treme(t, 7) * s
+    p.soma("corpo", 5 * s - 12 * g, 0, 2 * tr, 0, -4 * s - 3 * g, 5 * s - 3 * g); p.coluna(8 * s - 14 * g, 9 * s - 16 * g, 5 * s - 8 * g, 4 * s - 7 * g, 2 * s + 8 * g, 0, 4 * tr); p.soma("mandibula", -14 * s - 28 * g)
+    for k in MAOS:
+        c = k[0] == "1"; r = MAO[k]["repouso"]; a = np.array((4.5, 65, -23) if c else (6, 45, -21)); p.alvo[k] = r * (1 - s) + a * s; p.move(k, .5 * tr, .6 * tr, 0); p.fecha[k] += 34 * s; p.cotovelo[k] += 16 * s if c else 0
+    p.pe("_d", 1 * s, 3 * morro(t, .02, .22) + 2.4 * morro(t, 1.1, 1.45), 9 * linha(t, (.02, 0), (.22, 1), (1.1, 1), (1.45, 0)), 0)
+    return p.cauda(t / .8, -14 * s + 8 * g, 2, 4)
 
 
 def emergir(t):
@@ -337,7 +477,9 @@ def morte(t):
 
 
 LISTA = [("parada", 4, "loop", parada), ("andar", 1.5, "loop", andar), ("correr", 1.0, "loop", correr), ("garra", .9, "once", garra), ("mordida", .8, "once", mordida), ("tesoura", 1.0, "once", tesoura), ("rabada", 1.5, "once", rabada),
-         ("tempestade", 2, "once", tempestade), ("lancas", 4.65, "once", lancas), ("feixe", 5.5, "once", feixe), ("verme", 2, "once", verme), ("teia", 2, "once", teia), ("ganancia", 6, "once", ganancia), ("emergir", 3, "once", emergir), ("morte", 3, "hold", morte)]
+         ("tempestade", 2, "once", tempestade), ("lancas", 3.85, "once", lancas), ("feixe", 5.5, "once", feixe), ("verme", 2, "once", verme), ("irromper", .9, "once", irromper), ("teia", 2, "once", teia), ("ganancia", 3, "once", ganancia), ("lanca_rei", 3.9, "once", lanca_rei),
+         ("roubo", 2.4, "once", roubo), ("sopro", 2.3, "once", sopro), ("voz", 3.25, "once", voz), ("funil", 1.75, "once", funil), ("tolo", 1.5, "once", tolo), ("chuva", 2.2, "once", chuva), ("runas", 4, "once", runas), ("olho", 2.4, "once", olho),
+         ("descanso", 3, "once", descanso), ("engasgo", 1.5, "once", engasgo), ("emergir", 3, "once", emergir), ("morte", 3, "hold", morte)]
 SEM_PERNAS = {"garra", "mordida", "tesoura"}      # somam-se à corrida: não mexem nas pernas
 
 

@@ -25,8 +25,11 @@ public final class Config {
             new Object[]{"chromatic_beam", 100, "solar_explosion", 1500, "stellar_meteor", 2000, "prism_beam", 60, "prism_ricochet", 650, "mirror_health", 60,
                     "colorless_flash", 600, "light_spear", 350, "crown_health", 800, "shield_reflect_percent", 25},
             "solar_regeneration", "beam_absorption", "supremacy");
-    public static final BossSettings PENASYD = boss("penasyd", 1000, 80, 8, 2,
-            new Object[]{"sandstorm", 50, "gold_spear", 30, "gold_beam", 8, "greed_web", 100},
+    /** Its claws are the base damage. The beam counts per pulse (ten of them) and the spears one by one; on the sand of a desert everything is multiplied. */
+    public static final BossSettings PENASYD = boss("penasyd", 1000, 22, 8, 2,
+            new Object[]{"scissors", 24, "bite", 26, "tail", 30, "sandstorm", 18, "gold_spear", 10, "gold_beam", 4, "greed_web", 15, "sand_worm", 24, "greed_heal", 80, "kings_lance", 22,
+                    "golden_breath", 10, "statue_seconds", 1.5, "sand_funnel", 16, "fools_gold", 14, "spear_rain", 14, "burning_runes", 8, "eye_of_the_storm", 4, "theft_seconds", 15,
+                    "rest_seconds", 3, "sand_bonus", 1.2},
             "gold_absorption", "desert_bonus", "midas_touch");
     /** Its claws are the base damage. The laser counts per pulse (ten of them) and the dagger per pass; inside the nightmare every skill is multiplied. */
     public static final BossSettings KAKAREKO = boss("kakareko", 950, 22, 6, 2,
@@ -93,7 +96,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Which revision of Made In Sauron's numbers the file has: 0 in one written before 0.58.0 (and in a new one, until it is read). */
-    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION, KAKAREKO_REVISION;
+    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION, KAKAREKO_REVISION, PENASYD_REVISION;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
     public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[7];
     public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
@@ -137,6 +140,7 @@ public final class Config {
         BUILDER.pop();
         ROCKET_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Rocket Tyrant. Nao altere.").defineInRange("rocket_tyrant_revision", 0, 0, 1000);
         KAKAREKO_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Kakareko. Nao altere.").defineInRange("kakareko_revision", 0, 0, 1000);
+        PENASYD_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Penasyd. Nao altere.").defineInRange("penasyd_revision", 0, 0, 1000);
         SPEC = BUILDER.build();
     }
     private Config() { }
@@ -220,6 +224,10 @@ public final class Config {
         if (KAKAREKO_REVISION.get() < 1) {   // 0.98.0: a planned fight, with blows and skills that a well armoured player survives
             raise(KAKAREKO.baseDamage, 75); raise(KAKAREKO.skills.get("eye_laser"), 15); raise(KAKAREKO.skills.get("terror_storm"), 100);
             KAKAREKO_REVISION.set(1); SPEC.save();
+        }
+        if (PENASYD_REVISION.get() < 1) {   // 0.99.0: the same for Penasyd
+            raise(PENASYD.baseDamage, 80); raise(PENASYD.skills.get("sandstorm"), 50); raise(PENASYD.skills.get("gold_spear"), 30); raise(PENASYD.skills.get("gold_beam"), 8); raise(PENASYD.skills.get("greed_web"), 100);
+            PENASYD_REVISION.set(1); SPEC.save();
         }
         if (SAURON_REVISION.get() >= 1) return;
         raise(SAURON.baseDamage, 300); raise(SAURON.skills.get("flamethrower"), 15); raise(SAURON.skills.get("fireball_hit"), 6);

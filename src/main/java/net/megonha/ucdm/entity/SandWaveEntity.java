@@ -1,49 +1,54 @@
 package net.megonha.ucdm.entity;
 
-import java.util.UUID;
 import java.util.HashSet;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class SandWaveEntity extends Entity {
-    private UUID owner;
-    private float damage = 50;
-    private final HashSet<UUID> struck = new HashSet<>();
-    public SandWaveEntity(EntityType<? extends SandWaveEntity> type, Level level) { super(type, level); setNoGravity(true); noPhysics = true; }
-    public void setOwner(PenasydEntity penasyd) { owner = penasyd.getUUID(); damage = penasyd.scaledDamage(net.megonha.ucdm.Config.PENASYD.skill("sandstorm")); }
-    public boolean hasPenasydOwner() { return owner != null; }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { }
-    @Override public void tick() {
-        super.tick(); Vec3 motion = getDeltaMovement(), previous = position();
-        if (!(level() instanceof ServerLevel server)) { setPos(position().add(motion)); return; }
-        var hit = server.clip(new ClipContext(previous.add(0, 4.5, 0), previous.add(motion).add(0, 4.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        setPos(position().add(motion));
-        Entity caster = owner == null ? null : server.getEntity(owner);
-        Vec3 forward = motion.multiply(1, 0, 1).normalize(), side = new Vec3(-forward.z, 0, forward.x);
-        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2), entity -> entity.isAlive()
-                && !(entity instanceof PenasydEntity) && (!(entity instanceof Player p) || !p.isCreative() && !p.isSpectator()))) {
-            Vec3 offset = victim.getBoundingBox().getCenter().subtract(position());
-            if (Math.abs(offset.dot(forward)) > 1.5 + victim.getBbWidth() / 2 || Math.abs(offset.dot(side)) > 6.5 + victim.getBbWidth() / 2
-                    || offset.y < -victim.getBbHeight() / 2 || offset.y > 9 + victim.getBbHeight() / 2 || !struck.add(victim.getUUID())) continue;
-            victim.invulnerableTime = 0;
-            if (victim.hurt(damageSources().thrown(this, caster), damage)) victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100));
+/**
+ * Sandstorm: a wave of sand seven blocks wide, in seven columns, that follows the ground. A wall two blocks high stops the columns
+ * that meet it, and whoever stands behind it is safe.
+ */
+public class SandWaveEntity extends PenasydSpellEntity {
+    /** One bit for each column that is still running, from its right to its left. */
+    private static final EntityDataAccessor<Integer> COLUMNS = SynchedEntityData.defineId(SandWaveEntity.class, EntityDataSerializers.INT);
+    public static final int WIDE = 7, HIGH = 5, LASTS = 32; private static final double SPEED = 1.2; private static final int ALL = (1 << WIDE) - 1;
+    private final HashSet<LivingEntity> struck = new HashSet<>();
+    public SandWaveEntity(EntityType<? extends SandWaveEntity> type, Level level) { super(type, level); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(COLUMNS, ALL); }
+    public boolean runs(int column) { return (entityData.get(COLUMNS) >> column & 1) != 0; }
+    void aim(Vec3 way) { setDeltaMovement(way.multiply(1, 0, 1).normalize().scale(SPEED)); setYRot((float) Math.toDegrees(Math.atan2(way.z, way.x)) - 90); yRotO = getYRot(); }
+
+    private boolean solid(double x, double y, double z) { BlockPos pos = BlockPos.containing(x, y, z); return !level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty(); }
+    @Override protected void act(ServerLevel server) {
+        Vec3 motion = getDeltaMovement(), forward = motion.multiply(1, 0, 1).normalize(), side = new Vec3(-forward.z, 0, forward.x), before = position();
+        int columns = entityData.get(COLUMNS);
+        for (int i = 0; i < WIDE; i++) for (int k = 1; k <= 2 && (columns >> i & 1) != 0; k++) {
+            Vec3 at = before.add(side.scale(i - WIDE / 2)).add(motion.scale(k / 2.0));
+            if (!solid(at.x, at.y + 0.5, at.z) || !solid(at.x, at.y + 1.5, at.z)) continue;
+            columns &= ~(1 << i); sand(server, before.x + side.x * (i - WIDE / 2), before.y + 1.5, before.z + side.z * (i - WIDE / 2), 14, 0.3, 0.8, 0.1);
         }
-        server.sendParticles(LightAreaEffects.GOLD, getX(), getY() + 4.5, getZ(), 35, 6.5, 4.5, 0.6, 0.04);
-        server.sendParticles(ParticleTypes.POOF, getX(), getY() + 4, getZ(), 12, 6, 4, 0.5, 0.03);
-        if (tickCount > 32 || hit.getType() != HitResult.Type.MISS) discard();
+        if (columns != entityData.get(COLUMNS)) { entityData.set(COLUMNS, columns); server.playSound(null, getX(), getY(), getZ(), SoundEvents.SAND_BREAK, getSoundSource(), 2, 0.7F); }
+        if (columns == 0) { discard(); return; }
+        Vec3 now = before.add(motion); double floor = ground(now.x, now.z);
+        setPos(now.x, before.y + Mth.clamp(floor, -1, 1), now.z);
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3), this::prey)) {
+            Vec3 offset = victim.position().subtract(position()); double across = offset.dot(side), half = victim.getBbWidth() / 2;
+            if (Math.abs(offset.dot(forward)) > 1 + half || offset.y < -victim.getBbHeight() - 0.5 || offset.y > HIGH) continue;
+            boolean met = false; for (int i = 0; i < WIDE; i++) met |= (columns >> i & 1) != 0 && Math.abs(across - (i - WIDE / 2)) <= 0.5 + half * 0.6;
+            if (met && struck.add(victim) && caster.wound(victim, "sandstorm")) victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30));
+        }
+        sand(server, getX(), getY() + 0.3, getZ(), 10, 2, 0.2, 0.1);
+        server.sendParticles(LightAreaEffects.GOLD, getX(), getY() + 2, getZ(), 4, 2, 1.5, 2, 0.02);
     }
-    @Override protected void addAdditionalSaveData(CompoundTag tag) { if (owner != null) tag.putUUID("Owner", owner); tag.putFloat("Damage", damage); tag.putInt("Age", tickCount); }
-    @Override protected void readAdditionalSaveData(CompoundTag tag) { if (tag.hasUUID("Owner")) owner = tag.getUUID("Owner"); damage = tag.getFloat("Damage"); tickCount = tag.getInt("Age"); }
 }

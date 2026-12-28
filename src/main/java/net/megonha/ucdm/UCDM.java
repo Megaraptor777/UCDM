@@ -476,11 +476,20 @@ public class UCDM {
             () -> EntityType.Builder.<GoldSpearEntity>of(GoldSpearEntity::new, MobCategory.MISC).sized(0.5F, 0.5F)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:gold_spear"));
     public static final DeferredHolder<EntityType<?>, EntityType<SandWaveEntity>> SAND_WAVE = ENTITIES.register("sand_wave",
-            () -> EntityType.Builder.<SandWaveEntity>of(SandWaveEntity::new, MobCategory.MISC).sized(13, 9)
-                    .clientTrackingRange(16).updateInterval(1).build("ucdm:sand_wave"));
+            () -> EntityType.Builder.<SandWaveEntity>of(SandWaveEntity::new, MobCategory.MISC).sized(SandWaveEntity.WIDE, SandWaveEntity.HIGH)
+                    .clientTrackingRange(16).updateInterval(1).fireImmune().noSave().noSummon().build("ucdm:sand_wave"));
     public static final DeferredHolder<EntityType<?>, EntityType<GreedWebEntity>> GREED_WEB = ENTITIES.register("greed_web",
-            () -> EntityType.Builder.<GreedWebEntity>of(GreedWebEntity::new, MobCategory.MISC).sized(30, 5)
-                    .clientTrackingRange(16).updateInterval(1).build("ucdm:greed_web"));
+            () -> EntityType.Builder.<GreedWebEntity>of(GreedWebEntity::new, MobCategory.MISC).sized(16, 0.5F)
+                    .clientTrackingRange(16).updateInterval(1).fireImmune().noSave().noSummon().build("ucdm:greed_web"));
+    /** What else Penasyd's skills leave in the world for a while; none of it is ever saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SandMoundEntity>> SAND_MOUND = greed("sand_mound", net.megonha.ucdm.entity.SandMoundEntity::new, 5, 0.5F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.SandFunnelEntity>> SAND_FUNNEL = greed("sand_funnel", net.megonha.ucdm.entity.SandFunnelEntity::new, 12, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.FoolsGoldEntity>> FOOLS_GOLD = greed("fools_gold", net.megonha.ucdm.entity.FoolsGoldEntity::new, 1.1F, 0.5F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.GoldRainEntity>> GOLD_RAIN = greed("gold_rain", net.megonha.ucdm.entity.GoldRainEntity::new, 3, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.StormEyeEntity>> STORM_EYE = greed("storm_eye", net.megonha.ucdm.entity.StormEyeEntity::new, 1, 1);
+    private static <T extends net.megonha.ucdm.entity.PenasydSpellEntity> DeferredHolder<EntityType<?>, EntityType<T>> greed(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC).sized(width, height).clientTrackingRange(10).updateInterval(1).fireImmune().noSave().noSummon().build("ucdm:" + name));
+    }
     public static final DeferredItem<DeferredSpawnEggItem> PENASYD_EGG = ITEMS.register("penasyd_spawn_egg",
             () -> new DeferredSpawnEggItem(PENASYD, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<KakarekoEntity>> KAKAREKO = ENTITIES.register("kakareko",
@@ -1030,6 +1039,9 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(MonochromaticSupremacy::rejectTargetChange);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PenasydGold::onDeath);
         NeoForge.EVENT_BUS.addListener(PenasydGold::onDrops);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PenasydTheft::tick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.PenasydTheft::died);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.Gilding::strike);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, KakarekoEntity::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, KakarekoEntity::onDrops);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, KakarekoEntity::onExperience);
@@ -1128,7 +1140,7 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("21");
+        var registrar = event.registrar("22");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,

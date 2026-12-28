@@ -27,9 +27,9 @@ sourceSets.main.resources {
 }
 
 tasks.named('processResources').configure {
-    // Penasyd: the model's texture and its glowing eyes (Recursos/penasyd/exportar_modelo.py)
+    // Penasyd: the model's texture and its glowing eyes (Recursos/penasyd/exportar_modelo.py), and the coins of its Fool's Gold
     from('Recursos/penasyd') {
-        include 'penasyd.png', 'penasyd_glow.png'
+        include 'penasyd.png', 'penasyd_glow.png', 'penasyd_spells.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {

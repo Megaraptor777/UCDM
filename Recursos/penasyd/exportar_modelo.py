@@ -9,7 +9,7 @@ Saem daqui também:
 - `parada_bracos`, `andar_bracos` e `correr_bracos`: a parte dos braços de cada andadura, à parte, para um golpe tomar os braços sem
   parar as pernas;
 - assets/ucdm/bbmodel/penasyd_paths.json (lido por entity/ModelPaths.java): em blocos à direita, acima e à frente dos pés, onde
-  estão as quatro palmas e as partes do corpo a cada tick de cada animação, para feixes e lanças saírem mesmo das mãos e as caixas
+  estão as quatro palmas, a boca e as partes do corpo a cada tick de cada animação, para feixes, lanças e sopro saírem mesmo das mãos e da boca e as caixas
   de acerto acompanharem o modelo; e quantos blocos ele anda em cada volta de `andar` e `correr`.
 
 Rode com:  python Recursos/penasyd/exportar_modelo.py [confere]
@@ -27,6 +27,7 @@ from modelo import M as MEDIDAS
 ESCALA = 1.1 / 16        # PenasydEntity.SCALE
 # palma: um pouco à frente do centro de cada mão, na ordem de PenasydEntity.armEmitter
 PALMAS = {"palma" + k: ("mao" + k, np.array((MEDIDAS["mao" + k[0]] if MAO[k]["s"] < 0 else MEDIDAS["mao" + k[0]]["d"])["c"]) + MAO[k]["palma"] * 1.4 + MAO[k]["dedos"]) for k in MAOS}
+PALMAS["boca"] = ("cabeca", np.array((0, 69.5, -35.0)))       # de onde sai o sopro dourado
 # parte: osso, centro no modelo parado (y do Blockbench) e altura da caixa em blocos (ela é posta pela base)
 PARTES = {"cabeca": ("cabeca", (0, 74, -26), 1.3), "cauda": ("cauda4", (-1.2, 14.2, 33.5), .8), "clava": ("clava", (-12.3, 9.2, 62.5), .8)}
 

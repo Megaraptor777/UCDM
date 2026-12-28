@@ -23,6 +23,13 @@ final class SlashRenderType extends RenderType {
                 .createCompositeState(false));
     }
 
+    /** Gold laid over a body, exactly on it. */
+    static RenderType gilded(net.minecraft.resources.ResourceLocation texture) {
+        return create("ucdm_gilded", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(texture, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(true));
+    }
+
     private SlashRenderType() {
         super("ucdm_slash", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, false, () -> { }, () -> { });
     }

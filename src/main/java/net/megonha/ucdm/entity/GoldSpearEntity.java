@@ -33,9 +33,9 @@ public class GoldSpearEntity extends Entity implements Owned {
     /** Ticks since a hand called it. */
     private int held;
     private UUID owner;
-    private float damage = 30;
+    private float damage = 10;
     public GoldSpearEntity(EntityType<? extends GoldSpearEntity> type, Level level) { super(type, level); setNoGravity(true); }
-    public void setOwner(PenasydEntity penasyd) { owner = penasyd.getUUID(); damage = penasyd.scaledDamage(net.megonha.ucdm.Config.PENASYD.skill("gold_spear")); }
+    public void setOwner(PenasydEntity penasyd) { owner = penasyd.getUUID(); damage = penasyd.scaledDamage(PenasydEntity.skill("gold_spear")); }
     public boolean hasPenasydOwner() { return owner != null; }
     public boolean isStaged() { return entityData.get(STAGED); }
     public void setStaged(boolean value) { entityData.set(STAGED, value); }
@@ -81,13 +81,13 @@ public class GoldSpearEntity extends Entity implements Owned {
             return;
         }
         Entity caster = owner == null ? null : server.getEntity(owner);
-        if (isStaged()) { if ((caster == null || !caster.isAlive()) && tickCount > 100) discard(); return; }
+        if (isStaged()) { if (tickCount > 10 && (!(caster instanceof PenasydEntity penasyd) || !penasyd.isAlive() || penasyd.cast() != PenasydEntity.SPEARS)) discard(); return; }
         Vec3 start = position(), end = start.add(getDeltaMovement());
         var blockHit = server.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (blockHit.getType() != HitResult.Type.MISS) end = blockHit.getLocation();
         LivingEntity nearest = null; double distance = Double.MAX_VALUE;
-        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(1), entity -> entity.isAlive()
-                && !(entity instanceof PenasydEntity) && (!(entity instanceof Player p) || !p.isCreative() && !p.isSpectator()))) {
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(1), entity -> caster instanceof PenasydEntity penasyd ? penasyd.prey(entity)
+                : entity.isAlive() && !(entity instanceof PenasydEntity) && (!(entity instanceof Player p) || !p.isCreative() && !p.isSpectator()))) {
             var body = victim.getBoundingBox().inflate(0.25);
             var contact = body.contains(start) ? java.util.Optional.of(start) : body.clip(start, end);
             if (contact.isPresent() && contact.get().distanceToSqr(start) < distance) { nearest = victim; distance = contact.get().distanceToSqr(start); }

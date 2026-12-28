@@ -5,11 +5,11 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.98.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.99.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.98.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.99.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.98.1**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.99.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
@@ -47,7 +47,7 @@ armadura têm seus tetos globais ampliados para suportar os limites configuráve
 | Zasworder | `rust_slash`, `jump_impact`, `jump_slash`, `primordial_slash`, `rising_cut`, `dread_cut`, `rust_harvest`, `counter_slash`, `cleave_rush` |
 | Gaia | `solar_beam`, `floral_bomb`, `song_contact` |
 | Monochromatic | `chromatic_beam`, `solar_explosion`, `stellar_meteor`, `prism_beam`, `prism_ricochet`, `colorless_flash`, `light_spear`; e, sem ser dano: `mirror_health` e `crown_health` (vida dos espelhos e da coroa) e `shield_reflect_percent` (quanto o Escudo Térmico devolve) |
-| Penasyd | `sandstorm`, `gold_spear`, `gold_beam`, `greed_web` |
+| Penasyd | `scissors`, `bite`, `tail`, `sandstorm`, `gold_spear`, `gold_beam`, `greed_web`, `sand_worm`, `kings_lance`, `golden_breath`, `sand_funnel`, `fools_gold`, `spear_rain`, `burning_runes`, `eye_of_the_storm`; e, sem ser dano: `greed_heal`, `statue_seconds`, `theft_seconds`, `rest_seconds` e `sand_bonus` |
 
 Os feixes mantêm suas frequências originais; o dano é **por pulso**, e os quatro
 feixes de Penasyd compartilham um único acerto. O bônus de deserto é aplicado
@@ -91,15 +91,15 @@ Exemplo de trecho do arquivo:
 ```toml
 [penasyd]
 health = 1500.0
-base_damage = 100.0
+base_damage = 30.0
 armor = 12.0
 regeneration_per_second = 2.0
 
 [penasyd.skill_damage]
-sandstorm = 70.0
-gold_spear = 40.0
-gold_beam = 10.0
-greed_web = 120.0
+sandstorm = 25.0
+gold_spear = 12.0
+gold_beam = 5.0
+greed_web = 20.0
 
 [penasyd.passives]
 regeneration = true
@@ -936,7 +936,9 @@ folgas que a imagem escondia foram fechadas (chifres laterais, mandíbula, pesco
 | `medidas.json`, `modelo.py`, `camera.py`, `pintura.py` | Medidas ajustadas à imagem, ossos e caixas, a câmera calibrada por ela e a leitura das cores |
 | `animacoes.py` | As animações; braços e pernas são resolvidos por cinemática inversa, então os pés não escorregam |
 | `construir_modelo.py` | Monta tudo num projeto novo do Blockbench (MCP, porta 3000) e salva `penasyd.bbmodel` |
-| `exportar_modelo.py` | Leva o modelo ao jogo, com a posição das quatro palmas e das caixas de acerto em cada tique |
+| `gravar_animacoes.py` | Troca só as animações do `penasyd.bbmodel`, sem precisar do Blockbench aberto |
+| `exportar_modelo.py` | Leva o modelo ao jogo, com a posição das quatro palmas, da boca e das caixas de acerto em cada tique |
+| `gerar_textura_das_habilidades.py` | As moedas do Ouro de Tolo |
 
 Nenhuma animação antiga foi aproveitada:
 
@@ -949,9 +951,16 @@ Nenhuma animação antiga foi aproveitada:
 | Tempestade de Areia | Junta a areia de um lado com as quatro mãos e a varre para a frente. |
 | Lanças Douradas | Ergue as mãos para elas surgirem; depois, um braço por lança, cada uma agarrada antes do arremesso. |
 | Feixes Dourados | Recolhe as mãos ao peito carregando por 1 s e as empurra para a frente, de palmas abertas. |
-| Verme da Areia | Mergulha de garras juntas e irrompe perto do alvo com um gancho duplo. |
+| Verme da Areia | Mergulha de garras juntas; a areia estufa e ele irrompe com um gancho duplo. |
 | Teia da Ganância | Sobe as quatro mãos e as crava no chão, de onde a teia se espalha. |
-| Ganância | Chama o ouro com as mãos e o engole, um bocado a cada meio segundo. |
+| Ganância | Chama o ouro com as mãos e o engole, um bocado a cada meio segundo; se leva um golpe, engasga. |
+| Mão Leve | Dá um bote com a mão direita e ergue o que roubou para admirar. |
+| Lança do Rei | Gira a lança, firma as duas mãos nela e dá três estocadas. |
+| Estátua de Ouro | Enche o peito, recua a cabeça e sopra. |
+| Voz da Ganância | Abre os braços e chama com os dedos. |
+| Funil de Areia, Ouro de Tolo e Chuva de Lanças | Empurra o chão com as mãos abertas; joga moedas para o alto; aponta para o céu e puxa para baixo. |
+| Runas Acesas e Olho da Tempestade | Encolhe-se e abre o peito; gira as mãos sobre a cabeça e as ergue. |
+| Descanso | Curva-se, ofegante, com as mãos nos joelhos. |
 | Surgimento | No ritual, sobe do ouro de braços cruzados (2 s) e os abre com um rugido (mais 1 s). |
 | Morte | Vacila, cai de joelhos e desaba para a frente sobre as mãos. |
 
@@ -984,7 +993,7 @@ Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
 padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
-e os botões legíveis. O protocolo de rede atual é **19** (desde 0.36.0); use o mesmo JAR no
+e os botões legíveis. O protocolo de rede atual é **22** (desde a 0.99.0); use o mesmo JAR no
 cliente e no servidor.
 
 Disponível pelo ovo na aba criativa e pelos comandos:
@@ -999,9 +1008,9 @@ Disponível pelo ovo na aba criativa e pelos comandos:
 | Atributo | Valor |
 | --- | --- |
 | Vida | 1.000 |
-| Dano corpo a corpo | 80 (120 no deserto) |
+| Dano corpo a corpo | Garras 22, tesoura 24, mordida 26, rabada 30 (80 em todos antes da 0.99.0); 1,2× na areia do deserto |
 | Armadura | 8 |
-| Velocidade | 0,45 |
+| Velocidade | 8 blocos por segundo |
 | Resistência à repulsão | 1 |
 | Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
@@ -1009,7 +1018,7 @@ Disponível pelo ovo na aba criativa e pelos comandos:
 | Caixa de colisão | 2,2 × 5,7 blocos, no tronco |
 | Partes do corpo | Cabeça, meio da cauda e clava têm caixas de acerto próprias, que seguem a animação |
 
-**Golpes:** em sequência, garras esquerdas, garras direitas, tesoura, mordida e rabada, todos com o dano do atributo. O dano sai
+**Golpes:** em sequência, garras esquerdas, garras direitas, tesoura, mordida e rabada, sempre cinco por vez. O dano sai
 no tique em que o golpe chega (0,35 s nas garras e na mordida, 0,4 s na tesoura, 0,7 s na rabada) e só se o alvo ainda estiver ao
 alcance: dá para esquivar. A rabada para o chefe no lugar, atinge todos num raio de 5 blocos, inclusive atrás dele, e os joga
 para fora.
@@ -1029,40 +1038,22 @@ indestrutíveis, inventários e o piso abaixo do plano entre ele e o alvo.
 ### Passivas
 
 - **Regeneração lenta:** cura 2 de vida por segundo.
-- **Ganância:** com vida abaixo de 85% e ouro próximo, tem 45% de chance por
-  avaliação de parar por até 6 segundos para absorver um objeto a cada 0,5 segundo;
-  recarga de 8 segundos. Prioriza itens no chão em torno do corpo (margem de 8
-  blocos), depois inventários de jogadores a até 12 blocos e blocos de ouro a até
-  8 blocos, com busca vertical de ±4. Ignora jogadores Criativo/Espectador.
-  Consome um item da pilha por pulso; equipamentos de ouro também podem ser consumidos.
-  Cada pepita cura 4; lingotes e outros objetos comuns, 40; ferramentas/armaduras,
-  80; maçã dourada, 120; maçã dourada encantada, 320; bloco de ouro/ouro bruto, 360.
-  A cura é limitada à vida máxima. A tag `ucdm:absorbable_gold` é extensível por datapacks.
-- **Deserto:** todos os ataques causam 50% mais dano enquanto Penasyd está num
-  bioma da tag `ucdm:deserts`, que inclui `minecraft:desert` e a tag opcional `c:is_desert`.
-- **Toque de Midas:** mortes causadas por Penasyd ou suas habilidades substituem
-  os drops normais por uma pilha de lingotes de ouro absorvível. A quantidade é
-  `4 + arredondamento para cima(vida máxima da vítima / 100)`, limitada a 64.
-  O ouro produzido é preservado pela própria teia.
+- **Ganância:** aos 70% e aos 35% da vida, para por 3 s e dá cinco mordidas no ouro caído no chão ou em blocos de ouro a até
+  8 blocos. Cada mordida cura no máximo 16, ou 80 ao todo. Sem ouro por perto, mas sobre areia, ele suga o pó de ouro dela e
+  cura metade. Um golpe o faz engasgar por 1,5 s. Nunca mexe no inventário de ninguém. A tag `ucdm:absorbable_gold` é
+  extensível por datapacks.
+- **Deserto:** com os pés na areia de um bioma da tag `ucdm:deserts` (que inclui `minecraft:desert` e a tag opcional
+  `c:is_desert`), tudo o que ele faz causa 1,2× mais dano. Fora da areia, mesmo no deserto, não.
+- **Toque de Midas:** as criaturas que ele mata viram uma pilha de lingotes de ouro no lugar dos drops: `4 + arredondamento para
+  cima(vida máxima da vítima / 100)`, limitada a 64. Esse ouro não o cura. Os itens dos jogadores caem normalmente no chão.
 
 ### Habilidades e condições
 
-As decisões são avaliadas a cada 0,5 segundo, com espera inicial de 3 segundos
-e pausa global de 1,25 segundo após cada conjuração. As recargas começam no
-início. Ganância tem prioridade sobre os ataques abaixo. Penasyd permanece parado
-durante as conjurações, exceto no movimento de submersão/emergência.
+Desde a 0.99.0 nada é sorteado: ele segue uma ordem fixa. A ordem, os números e o jeito de escapar de cada habilidade estão na
+seção da versão 0.99.0. Tudo se configura em `ucdm-bosses.toml`, seção `penasyd`.
 
-| Prioridade / habilidade | Condição e chance por avaliação elegível | Recarga | Efeito |
-| --- | --- | --- | --- |
-| 1. Verme da Areia | Sobre areia/areia vermelha; alvo a mais de 18 blocos ou sem linha de visão; 65% | 8 s | Após 0,5 s, submerge e emerge, já virado para o alvo, em areia a cerca de 6 blocos à frente ou atrás do alvo, terminando em 2 s. Preserva a areia e restaura colisão e gravidade. |
-| 2. Teia da Ganância | Alvo a até 15 blocos; 25% | 15 s | Após 1 s, crava as quatro mãos no chão e cria uma teia dourada orbicular (raios e espiral) num raio de 15 por 10 s. Contato causa 100 de dano (150 no deserto), uma vez por entrada; sair e retornar permite novo acerto. Poupa Penasyd. |
-| 3. Lanças Douradas | Alvo a até 48 blocos; 35% | 9 s | Manifesta 5–8 lanças após 0,5 s; começa a lançá-las em 1,25 s, com intervalo de 0,4 s. Cada lança causa 30 de dano (45 no deserto). |
-| 4. Tempestade de Areia | Alvo a até 32 blocos; 30% | 6 s | Após 1 s, lança uma onda de 13 blocos de largura e 9 de altura. Causa 50 de dano (75 no deserto) uma vez por vítima e cegueira por 5 s. |
-| 5. Feixes Dourados | Alvo a até 64 blocos; 40% | 8 s | Após 1 s, dispara quatro feixes, um de cada palma, durante cerca de 4 s. Causam **8 de dano combinado por tick** (12 no deserto), ignorando quadros de invulnerabilidade. |
-
-Os feixes têm quatro origens distintas, acompanham os olhos do alvo e são
-interrompidos por obstáculos. Monochromatic absorve sua energia como cura.
-Recargas, conjuração, lanças e trajetória de submersão são salvas com a entidade.
+Os feixes saem das quatro palmas, juntam-se num só e param em qualquer obstáculo.
+Monochromatic absorve sua energia como cura. O passo da luta é salvo com a entidade.
 
 Desde **0.0.25**, as Lanças Douradas **orbitam Penasyd** enquanto aguardam o
 arremesso: giram num raio de 3,2 blocos (uma volta a cada ~1,4 s), em duas
@@ -1080,9 +1071,8 @@ estendida sobre o chão: moldura externa irregular, 18 fios radiais com
 espaçamento levemente irregular, um centro trançado ligeiramente erguido, uma
 zona livre ao redor dele e uma única **espiral contínua** de captura, feita de
 segmentos retos entre os raios. Moldura e raios são mais grossos e de ouro mais
-escuro; a espiral é fina e clara. A forma usa semente fixa, idêntica no cliente
-e no servidor. O contato continua valendo até 4,5 blocos de altura acima dos
-fios, como na versão anterior em camadas.
+escuro; a espiral é fina e clara. Desde a **0.99.0** ela tem raio 8, espalha-se
+pelo chão acompanhando o terreno e só pega quem está de pé nela.
 
 ## Kakareko — Demônio dos Pesadelos Enigmáticos (versão 0.0.26)
 
@@ -2216,6 +2206,56 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Penasyd: luta planejada e nove habilidades novas — versão 0.99.0
+
+Menos dano, nada de sorteio e nove habilidades novas, todas com aviso e um jeito claro de escapar. O visual é o mesmo.
+
+**A ordem, sempre a mesma:**
+- **Acima de 70% da vida:** Golpes → Lanças → Lança do Rei → descanso → Golpes → Tempestade → Teia → descanso → Golpes → Verme →
+  Mão Leve → Feixes → descanso.
+- **Abaixo de 70%:** Golpes → Lança do Rei → Estátua → descanso → Golpes → Tempestade → Ouro de Tolo → Lanças → descanso →
+  Golpes → Verme → Mão Leve → Funil → descanso → Golpes → Voz → Runas → Chuva → descanso → Golpes → Teia → Feixes → descanso.
+- **Aos 70% e aos 35%:** Ganância. **Aos 40%:** Olho da Tempestade, uma vez só.
+- O descanso dura 3 s: é a hora de bater. Fora da ordem, o Verme da Areia só entra se a presa está a mais de 20 blocos ou se
+  esconde. Sem areia, o Verme é pulado.
+
+**Habilidades novas:**
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| **Mão Leve** | Rouba o item da mão de um jogador e o segura à vista | Ficar longe do bote. Três golpes nele, ou 15 s, e o item volta para o mesmo lugar |
+| **Lança do Rei** | Três estocadas de 8 blocos, 22 cada, com a mira travada 0,3 s antes | Desviar para o lado |
+| **Estátua de Ouro** | Sopro em cone de 9 blocos: 10 de dano e 1,5 s transformado em ouro, sem andar nem atacar | Sair da frente, ou escudo |
+| **Voz da Ganância** | Por 2,5 s as pernas da presa andam até ele, e no fim vem a tesoura (24) | Andar para trás |
+| **Funil de Areia** | O chão gira e puxa para o centro por 5 s: 16 de dano no meio | Correr para fora |
+| **Ouro de Tolo** | Cinco pilhas de moedas que explodem se pisadas, 14 cada, por 12 s | Desviar, ou estourar de longe com flecha |
+| **Chuva de Lanças** | Oito círculos no chão e uma lança em cada: 14 de dano | Sair dos círculos |
+| **Runas Acesas** | Runas brilham em volta dele por 3 s, e cada golpe que ele leva devolve 8 | Parar de bater |
+| **Olho da Tempestade** | A areia cerca a luta por 10 s; fora do olho, 4 de dano a cada meio segundo | Andar junto com a área segura |
+
+**O que mudou no que já existia:**
+
+| | Antes | Agora |
+|---|---|---|
+| Golpes | 80 todos | garras 22, tesoura 24, mordida 26, rabada 30 |
+| Bônus do deserto | 1,5× em todo o bioma | 1,2×, só com os pés na areia |
+| Feixes | 8 por tick, sempre no alvo | 10 pulsos de 4 (40); seguem a presa a 0,17 bloco por tick, param nas paredes e nos escudos e não empurram |
+| Lanças | 5 a 8, de 30 | sempre 6, de 10; a mira trava 0,3 s antes de cada arremesso |
+| Tempestade | 50, 13 blocos de largura, cegueira por 5 s | 18, 7 blocos de largura, cegueira por 1,5 s; uma parede de 2 blocos de altura a detém |
+| Teia | 100 a cada entrada, raio 15 | avisa por 1,5 s, causa 15 uma vez e depois só deixa lento; raio 8; não destrói itens |
+| Verme da Areia | saía sem aviso | a areia estufa por 1 s onde ele vai sair; o gancho causa 24 |
+| Toque de Midas | também nos jogadores | só nas criaturas, e esse ouro não o cura mais |
+| Ganância | sorteio, até 6 s, comia o inventário | aos 70% e aos 35%, por 3 s, até 80 de cura; um golpe o faz engasgar |
+| Velocidade | 9,5 blocos por segundo | 8 |
+
+- **O item roubado nunca se perde:** ele fica guardado nos dados do próprio jogador, salvo junto com o inventário. Se o
+  Penasyd morre, some ou fica para trás, o item volta na hora; se o dono morre, ele cai junto com o resto.
+- **Configuração** (`ucdm-bosses.toml`, `penasyd`): `scissors`, `bite`, `tail`, `sand_worm`, `greed_heal`, `kings_lance`,
+  `golden_breath`, `statue_seconds`, `sand_funnel`, `fools_gold`, `spear_rain`, `burning_runes`, `eye_of_the_storm`,
+  `theft_seconds`, `rest_seconds` e `sand_bonus`. Configurações antigas com os números padrão são atualizadas sozinhas.
+- **Texturas:** as moedas são de `Recursos/penasyd/gerar_textura_das_habilidades.py`; a areia é a do Minecraft (asset da
+  Mojang, lido do próprio jogo). Os sons são os do jogo, em outros tons.
 
 ## Kakareko: luta planejada e dez habilidades de pesadelo — versão 0.98.0
 

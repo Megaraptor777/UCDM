@@ -3,20 +3,19 @@ package net.megonha.ucdm.entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * An orb web laid on the ground: an irregular outer frame, radial threads from the hub to the frame,
  * a small meshed hub, an empty ring around it and one continuous capture spiral. Fixed seed, so every
- * client and the server agree on the shape.
+ * client sees the same one.
  */
 public final class GreedWebGeometry {
     public enum Kind { FRAME, RADIAL, HUB, SPIRAL }
     public record Strand(Vec3 start, Vec3 end, Kind kind) { }
-    public static final double MAX_RADIUS = 15, BASE_Y = 0.5, HUB_LIFT = 0.8, HIT_TOP = 4.5;
+    public static final double MAX_RADIUS = 8, BASE_Y = 0.08, HUB_LIFT = 0.25;
     private static final int RADIALS = 18;
-    private static final double SPIRAL_START = 2.6, SPIRAL_GAP = 0.7;
+    private static final double SPIRAL_START = 1.9, SPIRAL_GAP = 0.6;
     public static final List<Strand> STRANDS = build();
     private GreedWebGeometry() { }
 
@@ -27,13 +26,13 @@ public final class GreedWebGeometry {
         for (int i = 0; i < RADIALS; i++) {
             // Real radials are never evenly spaced; the first stays on +X so its position is predictable.
             angles[i] = i * Math.PI * 2 / RADIALS + (i == 0 ? 0 : (random.nextDouble() - 0.5) * 0.22);
-            lengths[i] = MAX_RADIUS - random.nextDouble() * 1.6;
+            lengths[i] = MAX_RADIUS - random.nextDouble() * 0.9;
         }
         for (int i = 0; i < RADIALS; i++) {
             int next = (i + 1) % RADIALS;
             strands.add(new Strand(point(angles[i], 0, lengths[i]), point(angles[i], lengths[i], lengths[i]), Kind.RADIAL));
             strands.add(new Strand(point(angles[i], lengths[i], lengths[i]), point(angles[next], lengths[next], lengths[next]), Kind.FRAME));
-            for (double radius : new double[]{0.45, 0.9, 1.4})
+            for (double radius : new double[]{0.4, 0.8, 1.2})
                 strands.add(new Strand(point(angles[i], radius, lengths[i]), point(angles[next], radius, lengths[next]), Kind.HUB));
         }
         // The spiral advances one radial per segment, so each thread is a straight chord between neighbouring radials.
@@ -55,14 +54,5 @@ public final class GreedWebGeometry {
     private static Vec3 point(double angle, double radius, double radialLength) {
         double sag = 1 - radius / radialLength;
         return new Vec3(Math.cos(angle) * radius, BASE_Y + HUB_LIFT * sag * sag, Math.sin(angle) * radius);
-    }
-
-    /** Hits anything standing over a thread, up to {@link #HIT_TOP} blocks high, as the old stacked layers did. */
-    public static boolean touches(AABB worldBox, Vec3 origin) {
-        AABB local = worldBox.move(origin.scale(-1)).inflate(0.15);
-        if (local.maxY < 0 || local.minY > HIT_TOP + 0.15) return false;
-        AABB column = new AABB(local.minX, -1, local.minZ, local.maxX, BASE_Y + HUB_LIFT + 1, local.maxZ);
-        for (Strand strand : STRANDS) if (column.contains(strand.start) || column.clip(strand.start, strand.end).isPresent()) return true;
-        return false;
     }
 }
