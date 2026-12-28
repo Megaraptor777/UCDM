@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.95.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.97.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.95.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.94.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.95.0**) e uma atualização
+Versão atual: **0.97.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.97.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.98.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -167,8 +167,8 @@ própria espécie. Made In Sauron e Zasworder podem lutar um contra o outro.
 - **Outras criaturas:** são esquecidas depois de 10 s fora de vista, para o boss não ficar preso atrás de um animal numa caverna.
 - **Quem o feriu** é sempre lembrado, mesmo sem nunca ter sido visto. King Lurker, Lord Golem, Saurophaganax, Xalthurion,
   Pyrotitan e Aerocolossus não tinham essa regra.
-- Vale para os 20 bosses que usam `BossTargeting`. O Rocket Tyrant já tinha regra própria: mantém o alvo sem precisar vê-lo,
-  até 128 blocos.
+- Vale para os 20 bosses que usam `BossTargeting`. O Rocket Tyrant tem regra própria: mantém o alvo sem precisar vê-lo
+  e, desde a 0.96.0, só até 48 blocos do totem dele.
 
 ### Alcance e limite de distância — versão 0.57.1
 
@@ -2220,6 +2220,93 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Rocket Tyrant: necromancia e energia negativa, e metais mais fracos — versão 0.97.0
+
+**Cinco habilidades novas**, todas com aviso, dano baixo e um jeito claro de escapar:
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| **Pulso Negativo** | Encolhe-se por 1 s e solta um anel rente ao chão, até 10 blocos: 8 de dano e empurrão | Pular |
+| **Mãos da Cova** | O chão escurece sob o alvo por 1 s e mãos de mortos saem dali: 6 de dano e preso por 1,5 s | Sair do círculo |
+| **Muralha de Ossos** | Um arco de costelas de 3 blocos sobe à frente dele por 6 s, antes da Necromancia | Contornar, ou quebrar (12 de dano por bloco) |
+| **Oferenda** | Puxa a alma de um dos mortos por 2 s, que some, e se cura 25 | Matar esse morto antes: a cura falha e ele cansa |
+| **Orbe Negativo** | Esfera lenta que persegue por 5 s: 10 de dano | Um golpe a devolve, e ela causa 25 nele |
+
+**A ordem, sempre a mesma:**
+- **Acima de metade da vida:** golpes → Pulso → Raio → Muralha → Necromancia → descanso.
+- **Abaixo de metade:** golpes → Pulso → Mãos → Raio → Muralha → Necromancia → Oferenda → Orbe → descanso.
+- A Muralha e a Necromancia são puladas enquanto restar algum morto de pé; a Oferenda, quando não há nenhum.
+- **Raio da Absorção:** além do giro máximo de 1° por tick, ele agora acompanha o alvo a no máximo 0,17 bloco por tick. De
+  longe, 1° ainda alcançava quem corria para o lado.
+- **Configuração** (`ucdm-bosses.toml`, `rocket_tyrant`): `negative_pulse`, `grave_hands`, `grave_hands_hold`,
+  `bone_wall_health`, `bone_wall_seconds`, `offering_heal`, `negative_orb` e `orb_return`.
+- A textura das mãos e dos ossos é própria: `Recursos/boss_update/gerar_textura_das_habilidades.py`.
+
+**Metais mais fracos**, para combinarem com os dois primeiros degraus da hierarquia (Bosses Comuns e Pentágono). O megânio e
+a Lâmina da Extinção não mudaram.
+
+| Metal | Espada / pá / picareta / machado | Usos | Eficiência | Encantabilidade |
+|---|---|---|---|---|
+| Adamantita | 15 → **12** / 10,5 / 10 / 14 | 5000 → **2800** | 25 → **16** | 18 → **16** |
+| Platina e cobalto | 20 → **14** / 12,5 / 12 / 16 | 8000 → **3200** | 40 → **18** | 20 → **17** |
+| Titânio | 30 → **16** / 13,5 / 13 / 18 | 12500 → **3600** | 80 → **20** | 22 → **18** |
+| Tungstênio | 40 → **18** / 16,5 / 16 / 20 | 20000 → **4000** | 180 → **22** | 25 → **19** |
+| Califórnio | 50 → **20** / 18,5 / 18 / 22 | 35000 → **4500** | 250 → **24** | 28 → **20** |
+| Ultracarbono | 60 → **23** / 21,5 / 21 / 25 | 50000 → **5000** | 400 → **27** | 30 → **21** |
+| Nióbio | 80 → **26** / 24,5 / 24 / 28 | 80000 → **6000** | 600 → **30** | 32 → **22** |
+
+| Metal | Capacete / peitoral / calças / botas | Total | Resistência por peça | Repulsão por peça | Durabilidade |
+|---|---|---|---|---|---|
+| Adamantita | 4 / 10 / 8 / 4 | 34 → **26** | 5 → **3,5** | 0,15 → **0,1** | 50 → **42** |
+| Platina e cobalto | 5 / 10 / 8 / 5 | 46 → **28** | 8 → **4** | 0,2 → **0,1** | 65 → **45** |
+| Titânio | 5 / 11 / 8 / 5 | 69 → **29** | 10 → **4,5** | 0,25 → **0,1** | 75 → **48** |
+| Tungstênio | 5 / 11 / 9 / 5 | 107 → **30** | 20 → **5** | 0,3 → **0,15** | 100 → **52** |
+| Califórnio | 5 / 11 / 10 / 5 | 155 → **31** | 25 → **5** | 0,4 → **0,15** | 130 → **56** |
+| Ultracarbono | 5 / 12 / 10 / 5 | 212 → **32** | 30 → **5,5** | 0,5 → **0,2** | 200 → **60** |
+| Nióbio | 6 / 12 / 10 / 6 | 330 → **34** | 40 → **6** | 0,6 → **0,25** | 300 → **66** |
+
+- **Arcos:** titânio 21 → **11**, tungstênio 28 → **13**, califórnio 35 → **14**, ultracarbono 42 → **16**, nióbio 56 → **18**
+  (a descarga dele, que é metade, caiu de 28 para **9**). A encantabilidade acompanha a do metal; os usos ficaram.
+- **Sabres:** Sauronyx 26 → **16** e Arkarnis 20 → **14**.
+- **Peças já usadas não quebram:** o que estava mais gasto do que a durabilidade nova permite tem o desgaste convertido na mesma
+  proporção (uma picareta de nióbio com 40.000 de 80.000 usos gastos fica com 3.000 de 6.000).
+
+## Rocket Tyrant: luta planejada — versão 0.96.0
+
+Menos dano, nada de sorteio: a luta segue sempre a mesma ordem e tudo o que ele faz é avisado antes.
+
+**A ordem:** três golpes → Raio da Absorção → Necromancia → 3 s de descanso (a hora de bater) → de novo. O Portal de
+Sombra só entra se o alvo foge ou se esconde. Abaixo de metade da vida a ordem é a mesma, com avisos 20% mais curtos.
+
+| | Antes | Agora |
+|---|---|---|
+| Golpe | 25, sem aviso | 14, 14 e 18, com 0,6 s, 0,6 s e 0,9 s de preparo |
+| Raio da Absorção | 3 por tick (cerca de 183), sempre no alvo | 9 pulsos de 2 (18), 1 s de aviso e giro de 1° por tick |
+| Cura do raio | tudo o que drena | metade |
+| Escolha das habilidades | sorteio | ordem fixa |
+| Portal | a partir de 14 blocos, sem aviso | a partir de 20; a saída abre 1 s antes e ele espera 1 s para atacar |
+| Mortos | 4 a 8 de 17 tipos, +50% de dano, até 11 juntos | sempre 4 (zumbi, esqueleto, zumbi do deserto e aranha), sem bônus, só quando não resta nenhum |
+| Doppelganger | até 8, com o dano inteiro da arma | 1 por luta, no máximo 10 de dano |
+
+- **Cabeça torta:** o jogo nunca desfaz a inclinação lateral da cabeça de um modelo de jogador, e o tranco de cada golpe
+  se somava para sempre. Agora toda articulação volta ao repouso antes de cada quadro.
+- **Animações novas:** os três golpes, o raio carregado no quadril, a Necromancia puxada do chão, o descanso, a magia
+  interrompida, a saída da rocha e a morte (cai de joelhos, estende os braços e é puxado para o próprio portal). Uma
+  passa para a outra sem saltos.
+- **Necromancia interrompida:** um golpe enquanto ele ergue os braços desfaz a magia e o deixa cansado na hora. Dano sem
+  autor (veneno, fogo) não interrompe.
+- **Mortos:** saem do chão em 1,5 s sem poder agir e não deixam itens nem experiência. Os que morreram perto dele
+  continuam vindo primeiro.
+- **Portal:** nada o atinge enquanto está afundado.
+- **Saída da rocha:** ao romper o selo ele leva 2 s para sair, intocável e sem atacar.
+- **Volta ao totem:** quem passa 5 s a mais de 48 blocos do totem, ou troca de dimensão, é deixado para trás. Ele dispensa
+  os mortos, volta pelo portal e se cura 10% por segundo.
+- **Hierarquia:** ele é o **Boss Comum**, o primeiro degrau. As regras universais passam a valer para ele: 0,5% da vida
+  máxima do alvo a mais por acerto, e o teto de 3% por golpe contra armas que não são do UCDM.
+- **Configuração** (`ucdm-bosses.toml`, `rocket_tyrant`): `heavy_blow`, `absorption_ray`, `absorption_heal_percent`,
+  `raised_count`, `raised_health_percent`, `doppelganger_damage_cap`, `portal_distance`, `leash` e `rest_seconds`.
+  Arquivos antigos passam sozinhos do golpe 25 para 14 e do raio 3 para 2; números que você mudou ficam.
+
 ## Escudos contra jatos, Bogaras mais justo e ícones dos ovos — versão 0.95.0
 
 **Escudos param jatos e feixes por completo.** Antes o escudo segurava o dano, mas perdia tanta durabilidade quanto o golpe causaria (um laser de
@@ -3934,6 +4021,8 @@ limite de dano dos chefes.
   `ucdm:arkarnis_claw`), também com a textura da Legacy; as presas que já existem nos
   mundos viram garras sozinhas.
 
+> Números da época. Os atuais estão na seção da versão 0.97.0.
+
 **Arcos de metal** (3 lingotes + 3 linhas, no formato do arco). A flecha
 totalmente puxada tira cerca de 70% da espada do mesmo metal; os arcos aceitam os
 encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
@@ -3945,6 +4034,8 @@ encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
 | Califórnio | 35 | Radiação: nuvem de veneno e fraqueza por 4 s onde a flecha cai (uma a cada 3 s; poupa o atirador) |
 | Ultracarbono | 42 | Perfuração: puxa 25% mais rápido; flechas atravessam até 3 criaturas |
 | Nióbio | 56 | Sobrecarga: segurado puxado por mais 1 s, a flecha solta uma descarga de 28 de dano num raio de 3 blocos (recarga de 2 s e 5 de durabilidade) |
+
+> Números da época. Os atuais estão na seção da versão 0.97.0.
 
 **Sabres de drops de monstros comuns:**
 
@@ -4137,7 +4228,7 @@ comprimento) e hitbox de 4 × 5 blocos.
     faíscas. Se os resíduos não forem retirados em **10 s**, os 8 blocos se despedaçam numa explosão forte
     (potência 10) que deixa uma **nuvem radioativa** (veneno e wither) por 30 s. Tirar resíduo a tempo cancela tudo.
 - **Resíduo Nuclear** (item): carregar no inventário envenena e enfraquece a cada 2 s (não no criativo). Jogue fora.
-- **Equipamento de nióbio**, todo resistente a fogo e épico:
+- **Equipamento de nióbio**, todo resistente a fogo e épico (números da época; os atuais estão na seção da versão 0.97.0):
   - ferramentas com **80.000 de durabilidade** e **eficiência 600**: espada **80** de dano, pá **78,5**,
     picareta **78**, machado **82** e enxada **1**;
   - armadura: capacete **50**, peitoral **120**, calças **110** e botas **50** de armadura, todas com **40** de
@@ -4844,7 +4935,7 @@ Refeito na 0.72.0; veja a seção dela para o comportamento e os drops atuais.
 
 ## Boss Update — versão 0.23.0
 
-Um chefe novo fora da hierarquia, a caverna onde ele dorme e o metal que só ela ensina a fazer.
+O Boss Comum, primeiro degrau da hierarquia, a caverna onde ele dorme e o metal que só ela ensina a fazer.
 
 ### Caverna da Rocha do Fogo Negro
 
@@ -4878,39 +4969,44 @@ inimigos, para que seu poder não arrasasse o continente.
 - o braço apontado para o Raio;
 - afundando no portal e subindo do outro.
 
-**Fora da hierarquia:** não pertence à hierarquia cósmica do UCDM (Demônios, Anciãos, Anomalias, Guardiões e
-Sentinelas), e as regras universais (dano percentual e teto de dano) não valem para ele.
+**Boss Comum:** é o primeiro degrau da hierarquia cósmica do UCDM, e as regras universais (dano percentual e teto de
+dano) valem para ele desde a 0.96.0.
 
 | Atributo | Valor |
 | --- | --- |
 | Vida | 500 |
-| Dano | 25 |
+| Dano | 14 (o terceiro golpe causa 18) |
 | Armadura | 6 |
 | Velocidade | 0,42 |
 | Resistência a repulsão | 1 |
-| Rastreio de jogadores | 128 blocos |
+| Distância máxima do totem | 48 blocos |
 | Alcance corpo a corpo | 1,5 bloco |
 | Regeneração | 1 por segundo |
 
 É imune a efeitos de poção, queda, cactos e às próprias habilidades.
 
-**Habilidades:**
-- **Necromancia:** ergue de 4 a 8 monstros ou animais vanilla de tipos diferentes (nunca chefes).
-  - Primeiro vêm os que **morreram perto dele** (até 32 blocos, nos últimos 3 minutos); o resto são tipos aleatórios.
-  - Os erguidos têm metade da vida, causam 50% mais dano e ficam 20% mais lentos. Até animais como vacas e ovelhas
-    atacam.
-  - Aparecem **translúcidos e em preto e branco**, desenhados por um shader próprio.
-  - Seguem o alvo dele, não se ferem entre si e somem depois de **10 s sem alvo**. Se ele morrer, definham.
-- **Raio da Absorção:** um feixe preto e roxo sai da mão dele por 3 s.
-  - Causa 3 por tick, ignorando a invulnerabilidade, e o cura pelo que drena.
-  - É um feixe de energia: a armadura reduz o dano, e Electronite, Monochromatic e Nexus Drake o absorvem.
+**A luta segue sempre esta ordem** (refeita na 0.96.0, veja a seção dela):
+1. **Três golpes:** direita, esquerda e as duas mãos.
+2. **Raio da Absorção:** 1 s juntando a energia, depois 2 s de um feixe preto e roxo que gira devagar.
+   - São 9 pulsos de 2, ignorando a invulnerabilidade; ele se cura com metade do que drena.
+   - É um feixe de energia: a armadura reduz o dano, um escudo o para, e Electronite, Monochromatic e Nexus Drake o
+     absorvem.
+3. **Necromancia:** sem nenhum morto de pé, ergue 4. Um golpe durante a invocação a interrompe.
+   - Primeiro vêm os que **morreram perto dele** (até 32 blocos, nos últimos 3 minutos); o resto é sempre zumbi,
+     esqueleto, zumbi do deserto e aranha.
+   - Têm metade da vida e são 20% mais lentos. Até animais como vacas e ovelhas atacam.
+   - Aparecem **translúcidos e em preto e branco**, desenhados por um shader próprio.
+   - Seguem o alvo dele, não se ferem entre si e somem depois de **10 s sem alvo**. Se ele morrer, definham.
+4. **Descanso:** 3 s curvado, sem atacar.
+
+**Fora da ordem:**
+- **Portal de Sombra:** quando o alvo está a mais de 20 blocos ou escondido, ele afunda num portal no chão e surge de
+  outro **atrás do alvo**, que se abre 1 s antes.
 - **Doppelganger:** todo jogador que ele mata é lembrado com a armadura e os itens nas mãos que tinha ao morrer.
-  - Na luta seguinte, a **sombra** desse jogador volta ao lado dele, com a skin do jogador, translúcida e em preto e
-    branco, e cópias desse equipamento, que nunca caem.
-  - Volta a sombra do jogador que ele está enfrentando, ou a de jogadores que não estão por perto, uma de cada vez.
+  - No começo da luta seguinte, a **sombra** de um deles volta ao lado dele, com a skin do jogador, translúcida e em
+    preto e branco, e cópias desse equipamento, que nunca caem. O golpe dela causa no máximo 10.
+  - Volta a sombra do jogador que ele está enfrentando ou, na falta dela, a do último que não está por perto.
   - Luta como o jogador: corpo a corpo, ou com o arco se era o que ele segurava.
-- **Portal de Sombra:** quando o alvo está longe (mais de 14 blocos) ou escondido, ele afunda num portal no chão e surge
-  de outro **atrás do alvo**.
 
 **Drops:**
 - **Fragmento do Selo** (troféu);
@@ -4919,7 +5015,7 @@ Sentinelas), e as regras universais (dano percentual e teto de dano) não valem 
 - obsidiana.
 
 **Também ganhou:** ovo gerador, conquista "Selo Quebrado", barra de chefe própria (pedra negra com runas e um capuz de
-olhos vermelhos), página no Banco de Dados (família "Fora da Hierarquia"; agora 53 espécimes) e página e rabisco no
+olhos vermelhos), página no Banco de Dados (família "Bosses Comuns"; agora 53 espécimes) e página e rabisco no
 Bestiário Torto. Os sons são os do evocador, bem mais graves (assets da Mojang).
 
 ### Ultracarbono
@@ -4934,6 +5030,8 @@ Uma liga de califórnio, carbono, netherita e diamante.
   - Usa 1200 FE/t por 20 s e armazena 4.000.000 FE.
   - Só pode ser construída com a **Planta** (consumida na receita), junto com califórnio, blocos de califórnio, o
     Combinador Nuclear, um lingote de netherita e blocos de diamante.
+
+> Números da época. Os atuais estão na seção da versão 0.97.0.
 
 **Equipamento:** é feito na bancada **por cima do equipamento de califórnio**, mantendo encantamentos, nome e
 desgaste.
@@ -5624,6 +5722,8 @@ Os **itens de califórnio** são feitos **por cima dos de tungstênio** na mesa 
 lingotes de califórnio na mesma quantidade que a própria peça leva), **mantendo os encantamentos**, o nome, o
 acabamento e o desgaste:
 
+> Números da época. Os atuais estão na seção da versão 0.97.0.
+
 | | Califórnio |
 | --- | --- |
 | Ferramentas | 35000 usos, eficiência 250 |
@@ -5687,7 +5787,7 @@ Um metal do **Nether**, azul-profundo: o minério fica na **netherrack**, de y 3
 detritos ancestrais** da netherita, e só sai com picareta de **adamantita ou melhor**. Dá cobalto bruto (Fortuna e
 Toque Suave funcionam), que vira lingote na fornalha; o triturador também o transforma em pó. Os itens de cobalto têm
 **os mesmos números dos de platina** (8000 usos, eficiência 40; dano 20 / 18,5 / 18 / 22 / 1; armadura 9 / 15 / 13 / 9,
-resistência 8 e 0,2 de resistência a repulsão por peça), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
+resistência 8 e 0,2 de resistência a repulsão por peça; números da época, os atuais estão na seção da versão 0.97.0), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
 é feito na mesa de trabalho com **varas de fibra de carbono**.
 
 ### Tungstênio
@@ -5704,6 +5804,8 @@ Não é minerado: é **fabricado** no **Compressor de Tungstênio**, uma prensa 
 - **Os itens de tungstênio** são feitos **por cima dos de titânio** na mesa de trabalho: a peça de titânio mais tantos
   lingotes de tungstênio quantos a própria peça leva (espada 2, pá 1, picareta 3, machado 3, enxada 2, capacete 5,
   peitoral 8, calças 7, botas 4). A peça **mantém os encantamentos**, o nome, o acabamento da armadura e o desgaste.
+
+> Números da época. Os atuais estão na seção da versão 0.97.0.
 
 | | Tungstênio |
 | --- | --- |
@@ -5773,6 +5875,8 @@ trabalho usando **varas de fibra de carbono** no lugar de gravetos (como a adama
 das da **netherita**, recoloridas pelo brilho de cada pixel (sem os detalhes da netherita), com os **cabos pretos**:
 a platina em **verde-água** e o titânio em **rosa-choque**, inclusive o lingote. O script é
 `Recursos/update2/gerar_texturas.py`.
+
+> Números da época. Os atuais estão na seção da versão 0.97.0.
 
 | | Platina | Titânio |
 | --- | --- | --- |
@@ -6463,7 +6567,7 @@ nova **UCDM — Materiais**.
   - É mais raro que o megânio: 3 veios bem pequenos por chunk.
   - Precisa de picareta de netherita, de megânio ou de adamantita.
   - Dropa **Adamantita Bruta**, que vira **Lingote de Adamantita** na fornalha ou no alto-forno.
-- Ferramentas com 5000 de durabilidade e eficiência 25. Armadura com resistência 5 e 0,15 de resistência a repulsão.
+- Números da época (os atuais estão na seção da versão 0.97.0): ferramentas com 5000 de durabilidade e eficiência 25. Armadura com resistência 5 e 0,15 de resistência a repulsão.
   Os itens não queimam na lava.
 
   | Item | Dano | | Peça | Armadura |
@@ -6960,13 +7064,14 @@ somem ao carregar o mundo, e os dados de RPG guardados nos jogadores e nas criat
 
 ## Regras universais dos chefes — versão 0.0.58
 
-Os chefes seguem uma **hierarquia**, do mais baixo ao mais alto: **Demônios do Pentágono** (Kakareko,
+Os chefes seguem uma **hierarquia**, do mais baixo ao mais alto: **Bosses Comuns** (Rocket Tyrant, desde a 0.96.0) →
+**Demônios do Pentágono** (Kakareko,
 Penasyd, Vankyu, Scathrax, Dryoskel) → **Demônios Primordiais** (Zasworder) → **Anciãos** (Mothok, Lushfiend) →
 **Anomalias** (Made In Sauron, Nexus Drake) → **Guardiões Elementares** (Gaia, Electronite, Monochromatic)
 → **Sentinelas Defensores** (nenhum ainda).
 
 - **Dano percentual:** todo acerto de um chefe (corpo a corpo, habilidades e projéteis delas) causa, além do
-  dano base, uma **% da vida máxima do alvo**: 1% (Pentágono), 1,5% (Primordiais), 2% (Anciãos), 3%
+  dano base, uma **% da vida máxima do alvo**: 0,5% (Bosses Comuns), 1% (Pentágono), 1,5% (Primordiais), 2% (Anciãos), 3%
   (Anomalias), 4% (Guardiões) e 5% (Sentinelas). O extra entra **antes da armadura**, então armadura,
   encantamentos e resistência continuam reduzindo o golpe inteiro.
 - **Teto de dano (anti-oneshot):** um chefe nunca perde mais de **3% da própria vida máxima por golpe**

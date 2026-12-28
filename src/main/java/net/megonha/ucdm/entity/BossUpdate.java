@@ -42,6 +42,14 @@ public final class BossUpdate {
             () -> EntityType.Builder.of(DoppelgangerEntity::new, MobCategory.MONSTER).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(16).build("ucdm:doppelganger"));
     public static final DeferredHolder<EntityType<?>, EntityType<ShadowPortalEntity>> SHADOW_PORTAL = ENTITIES.register("shadow_portal",
             () -> EntityType.Builder.<ShadowPortalEntity>of(ShadowPortalEntity::new, MobCategory.MISC).sized(2.4F, 0.2F).clientTrackingRange(10).updateInterval(5).build("ucdm:shadow_portal"));
+    /** What his skills leave in the world for a while; none of it is ever saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<GraveHandsEntity>> GRAVE_HANDS = spell("grave_hands", GraveHandsEntity::new, 3.2F, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<BoneRibEntity>> BONE_RIB = spell("bone_rib", BoneRibEntity::new, 1, 2.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<NegativeOrbEntity>> NEGATIVE_ORB = spell("negative_orb", NegativeOrbEntity::new, 0.8F, 0.8F);
+    public static final DeferredHolder<EntityType<?>, EntityType<NegativePulseEntity>> NEGATIVE_PULSE = spell("negative_pulse", NegativePulseEntity::new, 1, 0.3F);
+    private static <T extends RocketSpellEntity> DeferredHolder<EntityType<?>, EntityType<T>> spell(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC).sized(width, height).clientTrackingRange(10).updateInterval(1).fireImmune().noSave().noSummon().build("ucdm:" + name));
+    }
 
     public static final DeferredHolder<MobEffect, NecromancyEffect> NECROMANCY = MOB_EFFECTS.register("necromancy", NecromancyEffect::new);
 
@@ -76,6 +84,9 @@ public final class BossUpdate {
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::onDeath);
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::minionTick);
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::startTracking);
+        NeoForge.EVENT_BUS.addListener(RocketNecromancy::drops);
+        NeoForge.EVENT_BUS.addListener(RocketNecromancy::experience);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RocketNecromancy::shadowBlow);
     }
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(ROCKET_TYRANT.get(), RocketTyrantEntity.createAttributes().build());

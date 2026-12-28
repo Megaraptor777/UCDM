@@ -4,7 +4,7 @@ import net.minecraft.world.entity.Entity;
 
 /** Boss families. Bosses of the same family never pick each other as targets unless one provoked the other. */
 public enum BossCategory {
-    SENTINEL_DEFENDERS, ELEMENTAL_GUARDIANS, ANOMALIES, ELDERS, PRIMORDIAL_DEMONS, PENTAGON_DEMONS;
+    SENTINEL_DEFENDERS, ELEMENTAL_GUARDIANS, ANOMALIES, ELDERS, PRIMORDIAL_DEMONS, PENTAGON_DEMONS, COMMON_BOSSES;
 
     public static BossCategory of(Entity entity) {
         if (entity instanceof MaterNaturaGaiaEntity || entity instanceof MonochromaticEntity || entity instanceof ElectroniteEntity
@@ -15,6 +15,7 @@ public enum BossCategory {
                 || entity instanceof XalthurionEntity || entity instanceof LordGolemEntity) return ELDERS;
         if (entity instanceof KakarekoEntity || entity instanceof PenasydEntity || entity instanceof VankyuEntity || entity instanceof ScathraxEntity
                 || entity instanceof DryoskelEntity) return PENTAGON_DEMONS;
+        if (entity instanceof RocketTyrantEntity) return COMMON_BOSSES;
         return null;
     }
 

@@ -33,7 +33,7 @@ import net.minecraft.world.level.Level;
  * Doppelganger: the dark copy of a player Rocket Tyrant killed, raised by his necromancy for the next fight. It has the
  * player's face (drawn by the client from their skin, translucent and in black and white like everything he raises),
  * a player's 20 health and copies of the armour and the items in hand they died with, which it never drops. It fights
- * like them: with the sword (or whatever they held) in melee, or with the bow from afar.
+ * like them: with the sword (or whatever they held) in melee, or with the bow from afar, but its blows are capped.
  */
 public class DoppelgangerEntity extends Monster implements RangedAttackMob {
     private static final EntityDataAccessor<Optional<UUID>> ORIGINAL = SynchedEntityData.defineId(DoppelgangerEntity.class, EntityDataSerializers.OPTIONAL_UUID);

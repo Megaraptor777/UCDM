@@ -82,15 +82,18 @@ public final class Config {
                     "bone_spikes", 500, "domain_spikes", 300, "amalgam_mortar", 60, "pool_absorption", 60, "hematophagy_percent", 10,
                     "domain_bonus_percent", 30, "puddle_speed", 1.65, "bone_max_health", 100, "transfigure_max_health", 50},
             "blood_absorption", "hematophagy", "supersonic_flight", "chupacabra_court", "perfect_defense");
-    /** Rocket Tyrant stands outside the hierarchy (no universal rules); his numbers are configured like any boss's. */
-    public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1, new Object[]{"absorption_ray", 3});
+    /** The Common Boss. The ray counts per pulse (nine of them); the rest are what his dead, his portal and his leash go by. */
+    public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 14, 6, 1,
+            new Object[]{"heavy_blow", 18, "absorption_ray", 2, "absorption_heal_percent", 50, "raised_count", 4, "raised_health_percent", 50,
+                    "doppelganger_damage_cap", 10, "portal_distance", 20, "leash", 48, "rest_seconds", 3, "negative_pulse", 8, "grave_hands", 6, "grave_hands_hold", 1.5,
+                    "bone_wall_health", 12, "bone_wall_seconds", 6, "offering_heal", 25, "negative_orb", 10, "orb_return", 25});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Which revision of Made In Sauron's numbers the file has: 0 in one written before 0.58.0 (and in a new one, until it is read). */
-    public static final ModConfigSpec.IntValue SAURON_REVISION;
+    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
-    public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[6];
+    public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[7];
     public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
     public static final ModConfigSpec.BooleanValue PROGRESSION;
     public static final ModConfigSpec.BooleanValue UNIVERSAL_RULES;
@@ -113,12 +116,12 @@ public final class Config {
         AEROCOLOSSUS_KITE_HEIGHT = BUILDER.comment("Altura (Y) a partir da qual a Pipa da Tempestade, empinada durante uma tempestade de raios, chama Aerocolossus.")
                 .defineInRange("kite_height", 110.0, -64.0, 319.0);
         BUILDER.pop(2);
-        BUILDER.comment("Regras universais dos chefes. Hierarquia: Demonios do Pentagono -> Demonios Primordiais -> Ancioes -> Anomalias",
+        BUILDER.comment("Regras universais dos chefes. Hierarquia: Bosses Comuns -> Demonios do Pentagono -> Demonios Primordiais -> Ancioes -> Anomalias",
                 "-> Guardioes Elementares -> Sentinelas Defensores. Um chefe nao aplica o dano percentual a um chefe de nivel acima",
                 "do seu, e o teto de dano nao protege um chefe de golpes de um chefe de nivel acima do seu.").push("universal_rules");
         UNIVERSAL_RULES = BUILDER.comment("true ativa o dano percentual e o teto de dano.").define("enabled", true);
-        String[] tiers = {"pentagon_demons", "primordial_demons", "elders", "anomalies", "elemental_guardians", "sentinel_defenders"};
-        double[] percents = {1, 1.5, 2, 3, 4, 5};
+        String[] tiers = {"common_bosses", "pentagon_demons", "primordial_demons", "elders", "anomalies", "elemental_guardians", "sentinel_defenders"};
+        double[] percents = {0.5, 1, 1.5, 2, 3, 4, 5};
         BUILDER.comment("Dano extra, em % da vida maxima do alvo, somado a cada acerto do chefe antes da armadura (a armadura ainda reduz).").push("percent_damage");
         for (int i = 0; i < tiers.length; i++) PERCENT_DAMAGE[i] = BUILDER.defineInRange(tiers[i], percents[i], 0.0, 100.0);
         BUILDER.pop();
@@ -129,7 +132,9 @@ public final class Config {
                 "-> Guardioes Elementares -> Sentinelas Defensores. Para invocar ou ferir um chefe de um degrau e preciso ter derrotado",
                 "pelo menos um chefe do degrau anterior (o Criativo e livre).").push("progression");
         PROGRESSION = BUILDER.comment("true ativa a progressao por degraus.").define("enabled", true);
-        BUILDER.pop(); SPEC = BUILDER.build();
+        BUILDER.pop();
+        ROCKET_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Rocket Tyrant. Nao altere.").defineInRange("rocket_tyrant_revision", 0, 0, 1000);
+        SPEC = BUILDER.build();
     }
     private Config() { }
     private static BossSettings boss(String name, double health, double damage, double armor, double regeneration,
@@ -203,7 +208,12 @@ public final class Config {
      * the old default move to the new one, once. Numbers the user chose stay.
      */
     public static void upgrade(ModConfigEvent.Loading event) {
-        if (event.getConfig().getSpec() != SPEC || !SPEC.isLoaded() || SAURON_REVISION.get() >= 1) return;
+        if (event.getConfig().getSpec() != SPEC || !SPEC.isLoaded()) return;
+        if (ROCKET_REVISION.get() < 1) {   // 0.96.0 lowered his blow, and his ray went from every tick to nine pulses
+            raise(ROCKET_TYRANT.baseDamage, 25); raise(ROCKET_TYRANT.skills.get("absorption_ray"), 3);
+            ROCKET_REVISION.set(1); SPEC.save();
+        }
+        if (SAURON_REVISION.get() >= 1) return;
         raise(SAURON.baseDamage, 300); raise(SAURON.skills.get("flamethrower"), 15); raise(SAURON.skills.get("fireball_hit"), 6);
         SAURON_REVISION.set(1);
         SPEC.save();

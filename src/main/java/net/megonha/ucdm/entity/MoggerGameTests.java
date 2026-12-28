@@ -154,7 +154,7 @@ public class MoggerGameTests {
             });
         });
     }
-    @GameTest(template = "leap_arena", timeoutTicks = 700, batch = "mogger_den_night")
+    @GameTest(template = "leap_arena", timeoutTicks = 1400, batch = "mogger_den_night")
     public static void theyLeaveTheDenByNight(GameTestHelper helper) {
         floor(helper); helper.setDayTime(3000);
         BlockPos at = new BlockPos(24, 2, 32);
@@ -167,8 +167,8 @@ public class MoggerGameTests {
             helper.setDayTime(15000);
         });
         boolean[] out = new boolean[3];
-        for (int t = 60; t < 690; t += 10) helper.runAfterDelay(t, () -> { for (int i = 0; i < 3; i++) if (!helper.absolutePos(at).closerToCenterThan(moggers.get(i).position(), 7.5)) out[i] = true; });
-        helper.runAfterDelay(692, () -> {
+        for (int t = 60; t < 1380; t += 10) helper.runAfterDelay(t, () -> { for (int i = 0; i < 3; i++) if (!helper.absolutePos(at).closerToCenterThan(moggers.get(i).position(), 7.5)) out[i] = true; });
+        helper.runAfterDelay(1385, () -> {   // each leaves when chance tells it to: half a minute was not always enough
             helper.setDayTime(1000);
             for (var mogger : moggers) mogger.discard();
             helper.assertTrue(out[0] && out[1] && out[2], "By night they all go out: " + java.util.Arrays.toString(out));

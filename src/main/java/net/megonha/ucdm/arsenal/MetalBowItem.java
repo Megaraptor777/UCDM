@@ -22,18 +22,18 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Arsenal Update: a bow made of one of the mod's metals. A fully drawn shot hits for about 70% of the sword of the same
- * metal (titanium 21, tungsten 28, californium 35, ultracarbon 42, niobium 56), scaled the vanilla way for weaker draws
+ * metal (titanium 11, tungsten 13, californium 14, ultracarbon 16, niobium 18), scaled the vanilla way for weaker draws
  * and other arrows, and each metal adds one effect: titanium shoots faster and straighter, tungsten throws its target
  * back and stuns it, californium leaves a radioactive cloud, ultracarbon pierces three creatures and niobium, held
  * drawn for one more second, overcharges the arrow into an electric discharge.
  */
 public class MetalBowItem extends BowItem {
     public enum Kind {
-        TITANIUM(21, 1.15F, 1.35F, 1500, 22, Rarity.UNCOMMON, () -> Materials.TITANIUM_INGOT.get()),
-        TUNGSTEN(28, 1.0F, 1.0F, 2000, 25, Rarity.UNCOMMON, () -> Materials.TUNGSTEN_INGOT.get()),
-        CALIFORNIUM(35, 1.0F, 1.0F, 2600, 28, Rarity.RARE, () -> Materials.CALIFORNIUM_INGOT.get()),
-        ULTRACARBON(42, 1.25F, 1.0F, 3200, 30, Rarity.EPIC, () -> Materials.ULTRACARBON_INGOT.get()),
-        NIOBIUM(56, 1.0F, 1.0F, 4000, 32, Rarity.EPIC, () -> Materials.NIOBIUM_INGOT.get());
+        TITANIUM(11, 1.15F, 1.35F, 1500, 18, Rarity.UNCOMMON, () -> Materials.TITANIUM_INGOT.get()),
+        TUNGSTEN(13, 1.0F, 1.0F, 2000, 19, Rarity.UNCOMMON, () -> Materials.TUNGSTEN_INGOT.get()),
+        CALIFORNIUM(14, 1.0F, 1.0F, 2600, 20, Rarity.RARE, () -> Materials.CALIFORNIUM_INGOT.get()),
+        ULTRACARBON(16, 1.25F, 1.0F, 3200, 21, Rarity.EPIC, () -> Materials.ULTRACARBON_INGOT.get()),
+        NIOBIUM(18, 1.0F, 1.0F, 4000, 22, Rarity.EPIC, () -> Materials.NIOBIUM_INGOT.get());
 
         /** Damage of a fully drawn arrow; how much faster than a vanilla bow it draws; how much faster its arrows fly. */
         public final float damage, drawSpeed, velocity;

@@ -35,14 +35,27 @@ public final class NecromancyRender {
     /** The creatures the server said carry the mark, by id, for the level they were seen in. */
     private static final java.util.Set<Integer> MARKED = new java.util.HashSet<>();
     private static Object markedLevel;
+    /** When, in that level's time, each of those climbing out of the ground will be out. */
+    private static final Map<Integer, Long> RISING = new HashMap<>();
     public static void receive(net.megonha.ucdm.network.NecromancyMarkPayload payload) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
-        if (level != markedLevel) { MARKED.clear(); markedLevel = level; }
+        if (level != markedLevel) { MARKED.clear(); RISING.clear(); markedLevel = level; }
         MARKED.add(payload.entityId());
+        if (payload.rising() > 0 && level != null) RISING.put(payload.entityId(), level.getGameTime() + payload.rising()); else RISING.remove(payload.entityId());
     }
     static boolean marked(LivingEntity entity) {
-        if (entity.level() != markedLevel) { MARKED.clear(); markedLevel = entity.level(); }
+        if (entity.level() != markedLevel) { MARKED.clear(); RISING.clear(); markedLevel = entity.level(); }
         return MARKED.contains(entity.getId()) || entity.hasEffect(BossUpdate.NECROMANCY);
+    }
+
+    /** How much of it is still under the ground, 1 to 0. */
+    private static float buried(LivingEntity entity, float partial) {
+        Long out = RISING.get(entity.getId());
+        if (out == null) return 0;
+        float left = (out - entity.level().getGameTime() - partial) / net.megonha.ucdm.entity.RocketNecromancy.RISE;
+        if (left <= 0) { RISING.remove(entity.getId()); return 0; }
+        left = Math.min(1, left);
+        return left * left * (3 - 2 * left);
     }
 
     public static void registerShaders(RegisterShadersEvent event) {
@@ -74,8 +87,10 @@ public final class NecromancyRender {
             return texture.isPresent() && !type.toString().contains("glint") ? source.getBuffer(Types.NECROMANCY.apply(texture.get())) : NOTHING;
         };
         drawing = true;
+        event.getPoseStack().pushPose();
+        event.getPoseStack().translate(0, -buried(entity, event.getPartialTick()) * (entity.getBbHeight() + 0.1F), 0);
         try { renderer.render(entity, entity.getYRot(), event.getPartialTick(), event.getPoseStack(), necromancy, event.getPackedLight()); }
-        finally { drawing = false; }
+        finally { drawing = false; event.getPoseStack().popPose(); }
     }
 
     /** The texture a render type draws with (read from its state), if it has one. */

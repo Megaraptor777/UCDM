@@ -96,7 +96,7 @@ public final class SagekiRules {
 
     /** Mobs (never players, never bosses, never the court) that Sageki's telekinesis and touch can work on. */
     public static boolean plainMob(SagekiEntity sageki, LivingEntity entity) {
-        return entity instanceof Mob && !(entity instanceof Player) && entity.isAlive() && BossCategory.of(entity) == null && !(entity instanceof RocketTyrantEntity)
+        return entity instanceof Mob && !(entity instanceof Player) && entity.isAlive() && BossCategory.of(entity) == null
                 && !allied(sageki, entity) && !(entity instanceof AmalgamEntity);
     }
 }

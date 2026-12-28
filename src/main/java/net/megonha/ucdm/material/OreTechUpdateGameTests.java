@@ -52,10 +52,10 @@ public class OreTechUpdateGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update3_gear")
     public static void cobaltAndTungstenGearHaveTheirNumbers(GameTestHelper helper) {
-        double[][] damage = {{20, 18.5, 18, 22, 1}, {40, 38.5, 38, 42, 1}};
-        int[][] defense = {{9, 15, 13, 9}, {23, 32, 29, 23}};
-        int[] uses = {8000, 20000};
-        float[] speed = {40, 180}, toughness = {8, 20}, knockback = {0.2F, 0.3F};
+        double[][] damage = {{14, 12.5, 12, 16, 1}, {18, 16.5, 16, 20, 1}};
+        int[][] defense = {{5, 10, 8, 5}, {5, 11, 9, 5}};
+        int[] uses = {3200, 4000};
+        float[] speed = {18, 22}, toughness = {4, 5}, knockback = {0.1F, 0.15F};
         String[] metals = {"cobalt", "tungsten"};
         for (int set = 0; set < 2; set++) {
             List<Item> tools = tools(metals[set]), armor = armor(metals[set]);
@@ -75,9 +75,9 @@ public class OreTechUpdateGameTests {
         helper.assertTrue(Math.abs(damage(Materials.COBALT_SWORD.get()) - damage(Materials.PLATINUM_SWORD.get())) < 1e-4
                 && !new ItemStack(Materials.PLATINUM_SWORD.get()).has(DataComponents.FIRE_RESISTANT) && new ItemStack(Materials.COBALT_INGOT.get()).has(DataComponents.FIRE_RESISTANT),
                 "Cobalt matches platinum and does not burn");
-        // The titanium patch: tools 12500 uses and efficiency 80, armour lasting longer than platinum's.
-        helper.assertTrue(new ItemStack(Materials.TITANIUM_PICKAXE.get()).getMaxDamage() == 12500
-                && new ItemStack(Materials.TITANIUM_PICKAXE.get()).getDestroySpeed(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()) == 80, "Titanium tools: 12500 uses, efficiency 80");
+        // The titanium patch: tools 3600 uses and efficiency 20, armour lasting longer than platinum's.
+        helper.assertTrue(new ItemStack(Materials.TITANIUM_PICKAXE.get()).getMaxDamage() == 3600
+                && new ItemStack(Materials.TITANIUM_PICKAXE.get()).getDestroySpeed(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()) == 20, "Titanium tools: 3600 uses, efficiency 20");
         helper.assertTrue(new ItemStack(Materials.TITANIUM_CHESTPLATE.get()).getMaxDamage() > new ItemStack(Materials.PLATINUM_CHESTPLATE.get()).getMaxDamage(), "Titanium armour outlasts platinum's");
         helper.succeed();
     }

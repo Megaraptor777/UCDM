@@ -172,6 +172,10 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.ROCKET_TYRANT.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Boss::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.DOPPELGANGER.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Doppelganger::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.SHADOW_PORTAL.get(), net.megonha.ucdm.client.RocketTyrantRenderers.Portal::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.GRAVE_HANDS.get(), net.megonha.ucdm.client.RocketSpellRenderers.Hands::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.BONE_RIB.get(), net.megonha.ucdm.client.RocketSpellRenderers.Rib::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.NEGATIVE_ORB.get(), net.megonha.ucdm.client.RocketSpellRenderers.Orb::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.BossUpdate.NEGATIVE_PULSE.get(), net.megonha.ucdm.client.RocketSpellRenderers.Pulse::new);
         event.registerEntityRenderer(UCDM.REPOLHISO.get(), net.megonha.ucdm.client.MonsterRenderers.Repolhiso::new);
         event.registerEntityRenderer(UCDM.ABACAXITOS.get(), net.megonha.ucdm.client.MonsterRenderers.Abacaxitos::new);
         event.registerEntityRenderer(UCDM.CHUPACABRA.get(), net.megonha.ucdm.client.ChupacabraRenderer::new);

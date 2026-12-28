@@ -40,18 +40,18 @@ public class UpdateOneGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update1_gear")
     public static void meganiumAndAdamantiteGearHaveTheirNumbers(GameTestHelper helper) {
-        double[] meganium = {10, 8.5, 8, 12, 1}, adamantite = {15, 13.5, 13, 17, 1};
+        double[] meganium = {10, 8.5, 8, 12, 1}, adamantite = {12, 10.5, 10, 14, 1};
         List<Item> meganiumTools = List.of(Materials.MEGANIUM_SWORD.get(), Materials.MEGANIUM_SHOVEL.get(), Materials.MEGANIUM_PICKAXE.get(), Materials.MEGANIUM_AXE.get(), Materials.MEGANIUM_HOE.get());
         List<Item> adamantiteTools = List.of(Materials.ADAMANTITE_SWORD.get(), Materials.ADAMANTITE_SHOVEL.get(), Materials.ADAMANTITE_PICKAXE.get(), Materials.ADAMANTITE_AXE.get(), Materials.ADAMANTITE_HOE.get());
         for (int i = 0; i < 5; i++) {
             Item m = meganiumTools.get(i), a = adamantiteTools.get(i);
             helper.assertTrue(Math.abs(damage(m) - meganium[i]) < 1e-4, m + " deals " + meganium[i] + ", got " + damage(m));
             helper.assertTrue(Math.abs(damage(a) - adamantite[i]) < 1e-4, a + " deals " + adamantite[i] + ", got " + damage(a));
-            helper.assertTrue(new ItemStack(m).getMaxDamage() == 2500 && new ItemStack(a).getMaxDamage() == 5000, "2500 and 5000 uses");
+            helper.assertTrue(new ItemStack(m).getMaxDamage() == 2500 && new ItemStack(a).getMaxDamage() == 2800, "2500 and 2800 uses");
         }
         helper.assertTrue(new ItemStack(Materials.MEGANIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 15
-                && new ItemStack(Materials.ADAMANTITE_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 25, "Efficiency 15 and 25");
-        int[][] defense = {{4, 9, 7, 4}, {6, 12, 10, 6}};
+                && new ItemStack(Materials.ADAMANTITE_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 16, "Efficiency 15 and 16");
+        int[][] defense = {{4, 9, 7, 4}, {4, 10, 8, 4}};
         List<List<Item>> armor = List.of(
                 List.of(Materials.MEGANIUM_HELMET.get(), Materials.MEGANIUM_CHESTPLATE.get(), Materials.MEGANIUM_LEGGINGS.get(), Materials.MEGANIUM_BOOTS.get()),
                 List.of(Materials.ADAMANTITE_HELMET.get(), Materials.ADAMANTITE_CHESTPLATE.get(), Materials.ADAMANTITE_LEGGINGS.get(), Materials.ADAMANTITE_BOOTS.get()));
@@ -59,8 +59,8 @@ public class UpdateOneGameTests {
             for (int piece = 0; piece < 4; piece++) {
                 ArmorItem item = (ArmorItem) armor.get(set).get(piece);
                 helper.assertTrue(item.getDefense() == defense[set][piece], item + " gives " + defense[set][piece] + " armor, got " + item.getDefense());
-                helper.assertTrue(item.getToughness() == (set == 0 ? 3 : 5), item + " toughness");
-                helper.assertTrue(item.getMaterial().value().knockbackResistance() == (set == 0 ? 0 : 0.15F), item + " knockback resistance");
+                helper.assertTrue(item.getToughness() == (set == 0 ? 3 : 3.5F), item + " toughness");
+                helper.assertTrue(item.getMaterial().value().knockbackResistance() == (set == 0 ? 0 : 0.1F), item + " knockback resistance");
             }
         helper.succeed();
     }

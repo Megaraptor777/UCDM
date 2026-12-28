@@ -65,7 +65,7 @@ public final class DropWeapons {
     public static class SauronyxSaber extends DropWeapon {
         public static final int VENOM_TICKS = 100;
         private static final DustParticleOptions VENOM = new DustParticleOptions(new Vector3f(0.88F, 0.39F, 0.12F), 1.0F);
-        public SauronyxSaber(Tier tier) { super(tier, 26, 1.6F, Rarity.RARE); }
+        public SauronyxSaber(Tier tier) { super(tier, 16, 1.6F, Rarity.RARE); }
         @Override public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
             target.addEffect(new MobEffectInstance(MonsterUpdate8.THERMOJURASSIC_VENOM, VENOM_TICKS, 0), attacker);
             if (target.level() instanceof ServerLevel server) {
@@ -83,7 +83,7 @@ public final class DropWeapons {
     public static class ArkarnisSaber extends DropWeapon {
         public static final float DARK_BONUS = 1.3F;
         public static final int BLIND_TICKS = 30;
-        public ArkarnisSaber(Tier tier) { super(tier, 20, 1.6F, Rarity.RARE); }
+        public ArkarnisSaber(Tier tier) { super(tier, 14, 1.6F, Rarity.RARE); }
         /** Night (where the world has a day) or a dark spot: block and sky light of 7 or less where the target stands. */
         public static boolean dark(LivingEntity target) {
             Level level = target.level();

@@ -977,6 +977,7 @@ public class UCDM {
         ARMOR_MATERIALS.register(bus);
         net.megonha.ucdm.tech.TechContent.register(bus);
         net.megonha.ucdm.material.Materials.register(bus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.material.WornGear::tick);
         net.megonha.ucdm.entity.MonsterUpdate3.register(bus);
         net.megonha.ucdm.entity.MonsterUpdate4.register(bus);
         net.megonha.ucdm.entity.MonsterUpdate5.register(bus);
@@ -1213,7 +1214,7 @@ public class UCDM {
             health.maxValue = Math.max(health.maxValue, 1000000);
             armor.maxValue = Math.max(armor.maxValue, 1000);
             RangedAttribute toughness = (RangedAttribute) Attributes.ARMOR_TOUGHNESS.value();
-            toughness.maxValue = Math.max(toughness.maxValue, 1000);   // a full set of ultracarbon is 120 toughness
+            toughness.maxValue = Math.max(toughness.maxValue, 1000);   // room for the materials that come above niobium
         });
     }
 

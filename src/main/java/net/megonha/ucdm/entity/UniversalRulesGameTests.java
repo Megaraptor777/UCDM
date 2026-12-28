@@ -26,7 +26,7 @@ public class UniversalRulesGameTests {
         var kakareko = helper.spawn(UCDM.KAKAREKO.get(), new BlockPos(10, 2, 10)); kakareko.setNoAi(true);
         var mothok = helper.spawn(UCDM.MOTHOK.get(), new BlockPos(40, 2, 40)); mothok.setNoAi(true);
         var sources = helper.getLevel().damageSources();
-        helper.assertTrue(UniversalRules.tier(kakareko) == 0 && UniversalRules.tier(mothok) == 2, "Pentagon Demons rank 0, Elders 2");
+        helper.assertTrue(UniversalRules.tier(kakareko) == 1 && UniversalRules.tier(mothok) == 3, "Pentagon Demons rank 1, Elders 3");
         var pig = pig(helper, new BlockPos(20, 2, 20), 100, 0);
         helper.assertTrue(Math.abs(UniversalRules.bonus(kakareko, pig) - 1) < 1e-4, "A Pentagon Demon adds 1% of its victim's max health");
         helper.assertTrue(Math.abs(UniversalRules.bonus(mothok, kakareko) - kakareko.getMaxHealth() * 0.02F) < 1e-3, "An Elder adds 2% against a demon");

@@ -43,7 +43,7 @@ public class SealedRockBlock extends Block {
     @Override protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
         if (state.getValue(SEALED) && level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) unseal(server, pos, serverPlayer);
     }
-    /** Breaks the seal: the runes go dark, the rock cracks and Rocket Tyrant steps out to face the one who touched it. */
+    /** Breaks the seal: the runes go dark, the rock cracks and Rocket Tyrant pushes his way out to face the one who touched it. */
     public static RocketTyrantEntity unseal(ServerLevel server, BlockPos pos, ServerPlayer player) {
         BlockState state = server.getBlockState(pos);
         if (!(state.getBlock() instanceof SealedRockBlock) || !state.getValue(SEALED) || player.isSpectator()) return null;
@@ -63,6 +63,7 @@ public class SealedRockBlock extends Block {
         rocket.moveTo(landing.x, landing.y, landing.z, Mth.wrapDegrees(yaw), 0);
         rocket.setYHeadRot(rocket.getYRot()); rocket.setYBodyRot(rocket.getYRot());
         rocket.getPersistentData().putUUID("UcdmRevealedAggressor", player.getUUID());
+        rocket.emerge(Vec3.atBottomCenterOf(pos));
         server.addFreshEntity(rocket); rocket.setTarget(player);
         Vec3 c = Vec3.atCenterOf(pos);
         server.sendParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);

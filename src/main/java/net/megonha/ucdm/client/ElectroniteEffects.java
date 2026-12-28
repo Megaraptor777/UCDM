@@ -64,7 +64,7 @@ public final class ElectroniteEffects {
         ARCS.add(new Arc(payload, level, level.getGameTime(), level.random.nextLong()));
     }
     /** The beams whose end glides from where it was a tick ago to where it is. */
-    private static boolean sweeps(int kind) { return kind == ElectroniteArcPayload.BLOOD_JET || kind == ElectroniteArcPayload.DEATH_RAY || kind == ElectroniteArcPayload.GOLD_RAY; }
+    private static boolean sweeps(int kind) { return kind == ElectroniteArcPayload.BLOOD_JET || kind == ElectroniteArcPayload.DEATH_RAY || kind == ElectroniteArcPayload.GOLD_RAY || kind == ElectroniteArcPayload.ABSORB_BEAM; }
     public static void receive(EnergySpherePayload payload) {
         var level = Minecraft.getInstance().level; if (level != null) PULSES.add(new Pulse(payload, level, level.getGameTime()));
     }

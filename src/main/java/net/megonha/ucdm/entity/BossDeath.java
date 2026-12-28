@@ -57,7 +57,10 @@ public final class BossDeath {
         double h = boss.getBbHeight(), w = boss.getBbWidth();
         Vec3 core = boss.position().add(0, h * 0.5, 0);
         int amount = 2 + t * TICKS / length / 6;   // the bleeding of its element grows as it dies
-        for (ParticleOptions particle : particles(style, server, boss))
+        if (style == Style.ROCKET_TYRANT) {   // the souls he held leave him, few enough to see him go
+            if (t % 2 == 0) server.sendParticles(ParticleTypes.SOUL, core.x, core.y, core.z, 1 + t / 25, 0.5, 0.5, 0.5, 0.05);
+            server.sendParticles(ParticleTypes.REVERSE_PORTAL, core.x, boss.getY() + 0.2, core.z, 2, 0.7, 0.1, 0.7, 0.03);
+        } else for (ParticleOptions particle : particles(style, server, boss))
             server.sendParticles(particle, core.x, core.y, core.z, amount, w * 0.45, h * 0.35, w * 0.45, 0.04);
         if (t == 2) boss.playSound(SoundEvents.WARDEN_HEARTBEAT, 3, 0.5F);
         if (t >= length - 1) finish(boss, style, server, core);

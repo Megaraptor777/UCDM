@@ -13,8 +13,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
- * Rules shared by every boss, ranked in a hierarchy (weakest to strongest): Pentagon Demons, Primordial Demons,
- * Elders, Anomalies, Elemental Guardians and Sentinel Defenders.
+ * Rules shared by every boss, ranked in a hierarchy (weakest to strongest): Common Bosses, Pentagon Demons, Primordial
+ * Demons, Elders, Anomalies, Elemental Guardians and Sentinel Defenders.
  * <ul>
  *   <li><b>Percentage damage:</b> every hit a boss lands (melee, skills and their projectiles) also deals a share of
  *   the victim's maximum health, added before armour so armour, enchantments and resistance still reduce it.</li>
@@ -27,12 +27,12 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public final class UniversalRules {
     private UniversalRules() { }
 
-    /** 0 for the Pentagon Demons up to 5 for the Sentinel Defenders; -1 for anything that is not a boss. */
+    /** 0 for the Common Bosses up to 6 for the Sentinel Defenders; -1 for anything that is not a boss. */
     public static int tier(Entity entity) {
         BossCategory category = BossCategory.of(entity);
         return category == null ? -1 : switch (category) {
-            case PENTAGON_DEMONS -> 0; case PRIMORDIAL_DEMONS -> 1; case ELDERS -> 2;
-            case ANOMALIES -> 3; case ELEMENTAL_GUARDIANS -> 4; case SENTINEL_DEFENDERS -> 5;
+            case COMMON_BOSSES -> 0; case PENTAGON_DEMONS -> 1; case PRIMORDIAL_DEMONS -> 2; case ELDERS -> 3;
+            case ANOMALIES -> 4; case ELEMENTAL_GUARDIANS -> 5; case SENTINEL_DEFENDERS -> 6;
         };
     }
     /**
