@@ -61,7 +61,8 @@ public final class SolarBeamRenderer {
     public static void receive(NightmareBeamPayload payload) {
         var level = Minecraft.getInstance().level; if (level == null) return;
         if (NIGHTMARE.size() >= 64 && !NIGHTMARE.containsKey(payload.entityId())) NIGHTMARE.remove(NIGHTMARE.keySet().iterator().next());
-        NIGHTMARE.put(payload.entityId(), new NightmareBeam(payload, level, level.getGameTime()));
+        NightmareBeam old = NIGHTMARE.get(payload.entityId());
+        NIGHTMARE.put(payload.entityId(), new NightmareBeam(payload, old != null && old.level == level ? old.payload.end() : payload.end(), level, level.getGameTime()));
     }
 
     /** vertexPosition already includes the actual entity translation, yaw, scale, and animated head transforms. */
@@ -144,10 +145,9 @@ public final class SolarBeamRenderer {
         // Kakareko's eye laser: a wide, faint crimson haze around a narrow dark-red core.
         for (NightmareBeam beam : NIGHTMARE.values()) {
             if (beam.level != minecraft.level) continue;
-            var caster = minecraft.level.getEntity(beam.payload.entityId()); var target = minecraft.level.getEntity(beam.payload.targetId());
-            Vec3 startWorld = caster instanceof KakarekoEntity kakareko ? kakareko.eyeEmitter(partialTick) : beam.payload.origin();
-            Vec3 endWorld = target instanceof LivingEntity living && living.isAlive()
-                    ? SolarBeamGeometry.visualEnd(minecraft.level, startWorld, living.getEyePosition(partialTick)) : beam.payload.end();
+            // it ends where the server has it: it lags behind whoever runs from it, and stops at the walls
+            Vec3 startWorld = minecraft.level.getEntity(beam.payload.entityId()) instanceof KakarekoEntity kakareko ? kakareko.eyeEmitter(partialTick) : beam.payload.origin();
+            Vec3 endWorld = beam.before.lerp(beam.payload.end(), Math.min(1, minecraft.level.getGameTime() - beam.started + partialTick));
             Vec3 startVertex = transform(worldPose, startWorld.subtract(camera)), endVertex = transform(worldPose, endWorld.subtract(camera));
             if (startVertex.distanceToSqr(endVertex) < 0.000001) continue;
             float fade = Math.max(0, Math.min(1, (6 - (minecraft.level.getGameTime() - beam.started + partialTick)) / 3));
@@ -186,5 +186,5 @@ public final class SolarBeamRenderer {
     private record HeadAnchor(Vec3 vertexPosition, ClientLevel level) { }
     private record ChromaticBeam(ChromaticBeamPayload before, ChromaticBeamPayload payload, ClientLevel level, long started) { }
     private record GoldBeam(GoldBeamPayload payload, ClientLevel level, long started) { }
-    private record NightmareBeam(NightmareBeamPayload payload, ClientLevel level, long started) { }
+    private record NightmareBeam(NightmareBeamPayload payload, Vec3 before, ClientLevel level, long started) { }
 }

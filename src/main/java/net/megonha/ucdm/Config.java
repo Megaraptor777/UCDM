@@ -28,8 +28,10 @@ public final class Config {
     public static final BossSettings PENASYD = boss("penasyd", 1000, 80, 8, 2,
             new Object[]{"sandstorm", 50, "gold_spear", 30, "gold_beam", 8, "greed_web", 100},
             "gold_absorption", "desert_bonus", "midas_touch");
-    public static final BossSettings KAKAREKO = boss("kakareko", 950, 75, 6, 2,
-            new Object[]{"eye_laser", 15, "terror_storm", 100}, "nightmare_fuel");
+    /** Its claws are the base damage. The laser counts per pulse (ten of them) and the dagger per pass; inside the nightmare every skill is multiplied. */
+    public static final BossSettings KAKAREKO = boss("kakareko", 950, 22, 6, 2,
+            new Object[]{"bite", 26, "slam", 30, "eye_laser", 4, "terror_storm", 30, "clone_blow", 11, "charge", 28, "curved_dagger", 16, "hypnosis", 10, "hypnosis_hold", 1.5,
+                    "endless_fall", 14, "lights_out", 20, "night_eye", 8, "tar_seconds", 5, "ambush", 30, "rest_seconds", 3, "nightmare_multiplier", 1.5}, "nightmare_fuel");
     public static final BossSettings VANKYU = boss("vankyu", 1350, 95, 12, 2,
             new Object[]{"cryo_blade", 100, "mystic_blizzard", 85, "weakness_crush", 60, "frozen_ninja", 75, "glacial_slam", 150}, "temperature_blessing", "temperature_absorption", "frost_walk");
     public static final BossSettings DRYOSKEL = boss("dryoskel", 1250, 90, 10, 4,
@@ -91,7 +93,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Which revision of Made In Sauron's numbers the file has: 0 in one written before 0.58.0 (and in a new one, until it is read). */
-    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION;
+    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION, KAKAREKO_REVISION;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
     public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[7];
     public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
@@ -134,6 +136,7 @@ public final class Config {
         PROGRESSION = BUILDER.comment("true ativa a progressao por degraus.").define("enabled", true);
         BUILDER.pop();
         ROCKET_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Rocket Tyrant. Nao altere.").defineInRange("rocket_tyrant_revision", 0, 0, 1000);
+        KAKAREKO_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Kakareko. Nao altere.").defineInRange("kakareko_revision", 0, 0, 1000);
         SPEC = BUILDER.build();
     }
     private Config() { }
@@ -160,6 +163,7 @@ public final class Config {
         public ModConfigSpec.DoubleValue health, baseDamage, armor, regeneration;
         public final Map<String, ModConfigSpec.DoubleValue> skills = new LinkedHashMap<>();
         public final Map<String, ModConfigSpec.BooleanValue> passives = new LinkedHashMap<>();
+        public float damage() { return number(baseDamage); }
         public float skill(String name) { return number(skills.get(name)); }
         public boolean passive(String name) {
             var value = passives.get(name); return SPEC.isLoaded() ? value.get() : value.getDefault();
@@ -212,6 +216,10 @@ public final class Config {
         if (ROCKET_REVISION.get() < 1) {   // 0.96.0 lowered his blow, and his ray went from every tick to nine pulses
             raise(ROCKET_TYRANT.baseDamage, 25); raise(ROCKET_TYRANT.skills.get("absorption_ray"), 3);
             ROCKET_REVISION.set(1); SPEC.save();
+        }
+        if (KAKAREKO_REVISION.get() < 1) {   // 0.98.0: a planned fight, with blows and skills that a well armoured player survives
+            raise(KAKAREKO.baseDamage, 75); raise(KAKAREKO.skills.get("eye_laser"), 15); raise(KAKAREKO.skills.get("terror_storm"), 100);
+            KAKAREKO_REVISION.set(1); SPEC.save();
         }
         if (SAURON_REVISION.get() >= 1) return;
         raise(SAURON.baseDamage, 300); raise(SAURON.skills.get("flamethrower"), 15); raise(SAURON.skills.get("fireball_hit"), 6);

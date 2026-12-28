@@ -63,6 +63,10 @@ import org.joml.Vector3f;
  *
  * Everything it does follows its animations (Recursos/kakareko/animacoes.py): a blow lands on the tick the claws or the jaws
  * get there, the laser leaves the eye where the model has it, and the gait advances with the ground it covers.
+ *
+ * It fights in a fixed order (see ORDER), so that the fight can be learnt: every skill is announced, has a way out, and it rests
+ * for three seconds now and then. What a skill leaves in the world is a {@link KakarekoSpellEntity}; what it does to the minds of
+ * its prey is {@link NightmareFear}.
  */
 public class KakarekoEntity extends Monster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
@@ -74,13 +78,34 @@ public class KakarekoEntity extends Monster {
     private static final EntityDataAccessor<Boolean> DREAM = SynchedEntityData.defineId(KakarekoEntity.class, EntityDataSerializers.BOOLEAN);
     /** The melee blow under way: 0 none, else one of the blows below, negative when mirrored. */
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(KakarekoEntity.class, EntityDataSerializers.INT);
+    /** Which part of a skill of several parts it is in. */
+    private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(KakarekoEntity.class, EntityDataSerializers.INT);
     static final int CLAW = 1, BITE = 2, SLAM = 3;
     /** Closer than this (blocks, from its centre) it stops walking and just fights. */
     private static final double ARMS_LENGTH = 2.8;
     /** By blow: the tick it lands and the ticks its animation takes. */
     private static final int[] BLOW_HIT = {0, 7, 7, 16}, BLOW_TICKS = {0, 17, 16, 30};
-    static final int LASER = 1, TORNADO = 2, CLONING = 3, STEP = 4, NIGHTMARE = 5;
-    static final int LASER_START = 20, LASER_END = 100, CLONE_LIFETIME = 600, NIGHTMARE_DURATION = 600;
+    public static final int LASER = 1, TORNADO = 2, CLONING = 3, STEP = 4, NIGHTMARE = 5, CHARGE = 6, HYPNOSIS = 7, FALL = 8, DARK = 9, EYES = 10, DAGGER = 11,
+            TAR = 12, FEIGN = 13, REST = 14, BROKEN = 15, DIZZY = 16, AMBUSH = 17;
+    /** Steps of the order that are not skills: four blows, and a while hidden among its clones. */
+    static final int BLOWS = -1, AMONG = -2;
+    /** The order it fights in while above 60% of its health, and the one after that. */
+    static final int[][] ORDER = {{BLOWS, CHARGE, DAGGER, REST, BLOWS, TORNADO, LASER, CLONING, AMONG, REST},
+            {BLOWS, CHARGE, HYPNOSIS, DAGGER, REST, BLOWS, TAR, TORNADO, FALL, LASER, REST, BLOWS, DARK, EYES, CLONING, AMONG, REST}};
+    /** It breathes this long between two moves; a step it cannot carry out (its prey is out of reach) is skipped after this long. */
+    private static final int BREATH = 12, STEP_LIMIT = 160;
+    static final int LASER_START = 20, LASER_END = 100, CLONES = 4, CLONE_LIFETIME = 600, NIGHTMARE_DURATION = 600;
+    /** Its eye hurts once every so many ticks, ten times in all, and follows its prey no faster than so many blocks per tick where they are. */
+    static final int LASER_PULSE = 8, LASER_PULSES = 10; static final double LASER_SWEEP = 0.17, LASER_RANGE = 40;
+    /** Charge: scraping the ground, and skidding to a halt, in ticks; how fast it runs, in blocks per tick; how many times. */
+    static final int SCRAPE = 20, BRAKE = 10, CHARGES = 3; static final double CHARGE_SPEED = 0.8;
+    static final int HYPNOSIS_HIT = 30, HYPNOSIS_END = 46, FALL_END = 35, EYES_OPEN = 12, EYES_END = 160, DAGGER_THROW = 15, DAGGER_CATCH = 12, TAR_SLAM = 16, TAR_END = 30;
+    /** Within so many degrees of the eye counts as looking at it. */
+    static final double HYPNOSIS_CONE = 35;
+    /** Lights Out: they fade, and then three lunges, each crouching, leaping and landing. */
+    static final int DARK_FADE = 15, LUNGES = 3, LUNGE = 35, LUNGE_GO = 18, LUNGE_LAND = 26;
+    static final int FEIGN_TICKS = 80, AMBUSH_HIT = 14, AMBUSH_END = 28, BROKEN_TICKS = 40, DIZZY_TICKS = 60, NIGHTMARE_GO = 40;
+    private static final float[] NIGHTMARE_AT = {0.6F, 0.25F}; private static final float FEIGN_AT = 0.4F;
     /** Cloning: the tick it splits and the ticks the whole gesture takes, of which the copies are born at the split. */
     static final int SPLIT = 20, CLONING_TICKS = 35, UNFOLD_TICKS = CLONING_TICKS - SPLIT;
     /** Nightmare Step, in cast ticks: it shudders and shrinks, is gone, is seen again beside its prey, and has done screaming at it. */
@@ -95,7 +120,18 @@ public class KakarekoEntity extends Monster {
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final int[] cooldowns = new int[6];
-    private int castTicks, globalCooldown = 60, attackTicks, blows, blockedTicks, lastHurtSound = -100;
+    private int castTicks, phaseTicks, globalCooldown = 60, attackTicks, blows, blockedTicks, lastHurtSound = -100;
+    // The order of the fight: which step it is in, for how long, how many blows it has struck in it, for how long its prey has been out of sight
+    private int step, stepTicks, combo, hiddenTicks, nightmares;
+    private boolean wounded, feigned;
+    // Of the skill under way
+    private Vec3 way = Vec3.ZERO, beam;
+    private int runTicks, turns;
+    private double lunge;
+    private final java.util.Set<LivingEntity> struck = new java.util.HashSet<>();
+    private CurvedDaggerEntity dagger;
+    /** Whom its eye has paralysed, and for how many ticks more. */
+    private final Map<LivingEntity, Integer> held = new java.util.HashMap<>();
     private long obstacleCheck = Long.MIN_VALUE, nextBreak;
     private double progress = Double.NaN;
     // Clone
@@ -105,7 +141,7 @@ public class KakarekoEntity extends Monster {
     private final Map<BlockPos, BlockState> portalBlocks = new LinkedHashMap<>();
     // Enigmatic Nightmare session (this boss took a target into the nightmare dimension)
     private UUID nightmareTarget;
-    private int nightmareTicks;
+    private int nightmareTicks, fragments;
     private ResourceKey<Level> returnLevel;
     private Vec3 returnPos;
     // Dream (first nightmare after sleeping)
@@ -138,9 +174,9 @@ public class KakarekoEntity extends Monster {
     }
 
     // --- What it is doing, on both sides, for the renderer, the eye and the hitboxes ---
-    private int castStarted = -200, attackStarted = -200, laughStarted = -200, lastAnimationStarted;
-    private String lastAnimation;
-    private float acting, actingO, moving, movingO, galloping, gallopingO, stride, strideO, gallop, gallopO;
+    private int castStarted = -200, phaseStarted = -200, attackStarted = -200, laughStarted = -200, lastAnimationStarted, formerAnimationStarted;
+    private String lastAnimation, formerAnimation;
+    private float mix = 1, mixO = 1, acting, actingO, moving, movingO, galloping, gallopingO, stride, strideO, gallop, gallopO;
     /** 0..1: how much of it a blow or skill moves, how much it is on the move, and how much of that is a gallop. */
     public float acting(float partial) { return Mth.lerp(partial, actingO, acting); }
     public float moving(float partial) { return smooth(Mth.lerp(partial, movingO, moving)); }
@@ -155,38 +191,57 @@ public class KakarekoEntity extends Monster {
     public String animation() {
         int attack = entityData.get(ATTACK), cast = tickCount - castStarted;
         if (attack != 0) return switch (Math.abs(attack)) { case CLAW -> attack > 0 ? "garra" : "garra_m"; case BITE -> "mordida"; default -> "esmagar"; };
-        return switch (entityData.get(CAST)) {
+        int phase = phase();
+        return switch (cast()) {
             case LASER -> "olhar_laser"; case TORNADO -> "tempestade"; case CLONING -> "clones"; case NIGHTMARE -> "pesadelo";
             case STEP -> cast < STEP_BACK - 1 ? "sumir" : "surgir";
-            default -> isClone() && tickCount < UNFOLD_TICKS ? "desdobrar" : null;
+            case CHARGE -> phase % 3 == 0 ? "raspar" : phase % 3 == 1 ? "investida" : "frear";
+            case HYPNOSIS -> "hipnose"; case FALL -> "queda"; case EYES -> "olhos"; case TAR -> "piche"; case FEIGN -> "morte_falsa"; case AMBUSH -> "emboscada";
+            case DARK -> phase == 0 ? "sumir" : "bote";
+            case DAGGER -> phase == 0 ? "adaga" : "apanhar";
+            case REST -> "descanso"; case BROKEN -> "quebrado"; case DIZZY -> "tonto";
+            default -> isClone() && !phantom && tickCount < UNFOLD_TICKS ? "desdobrar" : null;
         };
     }
     private int animationStarted() {
-        return entityData.get(ATTACK) != 0 ? attackStarted : entityData.get(CAST) == 0 ? 0 : castStarted + (entityData.get(CAST) == STEP && tickCount - castStarted >= STEP_BACK - 1 ? STEP_BACK - 1 : 0);
+        if (entityData.get(ATTACK) != 0) return attackStarted;
+        return cast() == 0 ? 0 : cast() == STEP ? castStarted + (tickCount - castStarted >= STEP_BACK - 1 ? STEP_BACK - 1 : 0) : Math.max(castStarted, phaseStarted);
     }
     /** The same, but remembering the one that has just ended, which fades out from its last frame. */
     public String lastAnimation() { return lastAnimation; }
     public float lastAnimationTicks(float partial) { return tickCount - lastAnimationStarted + partial; }
-    /** Blows from the waist up are added to the gait; the rest take over the whole body. */
-    public boolean overGait() { return lastAnimation != null && switch (lastAnimation) { case "garra", "garra_m", "mordida" -> true; default -> false; }; }
+    /** The one before that, while one melts into the other (`mix`, 0 to 1). */
+    public String formerAnimation() { return formerAnimation; }
+    public float formerAnimationTicks(float partial) { return tickCount - formerAnimationStarted + partial; }
+    public float mix(float partial) { return formerAnimation == null ? 1 : smooth(Mth.lerp(partial, mixO, mix)); }
+    /** Blows from the waist up are added to the gait, and so is the charge; the rest take over the whole body. */
+    public static boolean overGait(String animation) { return switch (animation) { case "garra", "garra_m", "mordida", "investida" -> true; default -> false; }; }
     /** How much of the head's pitch the head itself takes: all of it while the laser is out. */
     public float headAim(float partial) { return lastAnimation == null ? 1 : Mth.lerp(acting(partial), 1, "olhar_laser".equals(lastAnimation) ? 1 : 0.4F); }
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (CAST.equals(key) && entityData.get(CAST) != 0) castStarted = tickCount;
+        if (PHASE.equals(key)) phaseStarted = tickCount;
         if (ATTACK.equals(key) && entityData.get(ATTACK) != 0) attackStarted = tickCount;
     }
     private void updateMotion() {
-        actingO = acting; movingO = moving; gallopingO = galloping; strideO = stride; gallopO = gallop;
+        actingO = acting; movingO = moving; gallopingO = galloping; strideO = stride; gallopO = gallop; mixO = mix;
         String animation = animation();
-        if (animation != null) { lastAnimation = animation; lastAnimationStarted = animationStarted(); }
+        if (animation != null) {
+            int started = animationStarted();
+            if (acting > 0.05F && lastAnimation != null && (!animation.equals(lastAnimation) || started > lastAnimationStarted + 1)) { formerAnimation = lastAnimation; formerAnimationStarted = lastAnimationStarted; mix = mixO = 0; }
+            lastAnimation = animation; lastAnimationStarted = started;
+        }
+        mix = Mth.approach(mix, 1, 0.25F);
         acting = Mth.approach(acting, animation != null ? 1 : 0, animation != null ? 0.34F : 0.2F);
-        if ("desdobrar".equals(animation) || "surgir".equals(animation)) acting = actingO = 1;   // a copy is born in the very pose of the original; it comes out of a step already crouching
+        // a copy is born in the very pose of the original; it comes out of a step, or of the dark, already crouching
+        if ("desdobrar".equals(animation) || "surgir".equals(animation) || "emboscada".equals(animation) || "bote".equals(animation) && tickCount - lastAnimationStarted < 2) { acting = actingO = 1; mix = mixO = 1; }
+        boolean running = cast() == CHARGE && phase() % 3 != 0;
         double dx = getX() - xo, dz = getZ() - zo, moved = Math.sqrt(dx * dx + dz * dz);
         if (moved > 1.5) moved = 0;   // a teleport, not a step
-        moving = Mth.approach(moving, moved > 0.02 ? 1 : 0, 0.15F);
-        galloping = Mth.approach(galloping, moved > 0.2 ? 1 : 0, 0.12F);
+        moving = Mth.approach(moving, moved > 0.02 && cast() != DARK ? 1 : 0, running ? 0.4F : 0.15F);
+        galloping = Mth.approach(galloping, moved > 0.2 ? 1 : 0, running ? 0.4F : 0.12F);
         stride += (float) (moved / PATHS.stride(isDream() ? "espreitar" : "andar"));
         gallop += (float) (moved / PATHS.stride("galope"));
         if (level().isClientSide && isAlive() && onGround() && !isInvisible()) hooves();
@@ -202,13 +257,15 @@ public class KakarekoEntity extends Monster {
         }
     }
     @Override protected void playStepSound(BlockPos pos, BlockState state) { }   // see hooves()
+    /** Eight blocks a second. */
+    static final double SPEED = 0.4305;
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 950).add(Attributes.ATTACK_DAMAGE, 75)
-                .add(Attributes.ARMOR, 6).add(Attributes.MOVEMENT_SPEED, 0.47).add(Attributes.KNOCKBACK_RESISTANCE, 1)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 950).add(Attributes.ATTACK_DAMAGE, 22)
+                .add(Attributes.ARMOR, 6).add(Attributes.MOVEMENT_SPEED, SPEED).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.FOLLOW_RANGE, BossTargeting.TRACKING_RANGE).add(Attributes.STEP_HEIGHT, 2);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(ATTACK, 0); builder.define(CLONE, false); builder.define(DREAM, false);
+        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(PHASE, 0); builder.define(ATTACK, 0); builder.define(CLONE, false); builder.define(DREAM, false);
     }
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
@@ -228,22 +285,37 @@ public class KakarekoEntity extends Monster {
 
     public boolean isClone() { return entityData.get(CLONE); }
     public boolean isDream() { return entityData.get(DREAM); }
-    public boolean isChanneling() { return entityData.get(CAST) != 0; }
+    public int cast() { return entityData.get(CAST); }
+    public int phase() { return entityData.get(PHASE); }
+    /** How far it is into the skill, and into the present part of it, on either side. */
+    public float castAge(float partial) { return tickCount - castStarted + partial; }
+    public float phaseAge(float partial) { return tickCount - Math.max(castStarted, phaseStarted) + partial; }
+    public boolean isChanneling() { return cast() != 0; }
     /** Neither walks nor is pushed around: a skill, or the slam, which it does with all four legs. */
     private boolean rooted() { return isChanneling() || entityData.get(ATTACK) == SLAM; }
-    public boolean isFiringLaser() { return entityData.get(CAST) == LASER && castTicks >= LASER_START; }
-    /** Skills are five times stronger inside the nightmare dimension. */
-    public float power() { return level().dimension() == NightmareRealm.LEVEL ? 5 : 1; }
+    /** The parts of its skills in which it does move, by itself. */
+    private boolean rushing() { return cast() == CHARGE && phase() % 3 != 0 || cast() == DARK && phase() > 0; }
+    public boolean isFiringLaser() { return cast() == LASER && castTicks >= LASER_START; }
+    /** Skills are stronger inside the nightmare dimension. */
+    public float power() { return level().dimension() == NightmareRealm.LEVEL ? skill("nightmare_multiplier") : 1; }
+    static float skill(String name) { return Config.KAKAREKO.skill(name); }
+    /** Whom its skills may touch. */
+    boolean prey(LivingEntity victim) { return victim != this && !(victim instanceof KakarekoEntity) && victim.isAlive() && BossTargeting.validVictim(this, victim); }
+    private boolean wound(LivingEntity victim, float damage) { return victim.hurt(damageSources().mobAttack(this), damage); }
 
+    /** What a mind gone mad sees: a copy that is only on one client, does nothing and cannot be touched. */
+    private boolean phantom;
+    public void makePhantom(int id) { phantom = true; setId(id); entityData.set(CLONE, true); }
+    public boolean isPhantom() { return phantom; }
     void makeClone(KakarekoEntity owner) {
-        entityData.set(CLONE, true); cloneOwner = owner.getUUID(); cloneLife = CLONE_LIFETIME; xpReward = 0;
-        Arrays.fill(cooldowns, 0); cooldowns[CLONING] = Integer.MAX_VALUE; cooldowns[NIGHTMARE] = Integer.MAX_VALUE; globalCooldown = 20 + random.nextInt(40);
+        entityData.set(CLONE, true); cloneOwner = owner.getUUID(); cloneLife = CLONE_LIFETIME; xpReward = 0; globalCooldown = 20;
     }
     void makeDream(ServerPlayer player) {
-        entityData.set(DREAM, true); dreamer = player.getUUID(); dreamTicks = DREAM_DURATION; dreamApproach = DREAM_APPROACH; xpReward = 0;
-        cooldowns[NIGHTMARE] = Integer.MAX_VALUE; setTarget(player);
+        entityData.set(DREAM, true); dreamer = player.getUUID(); dreamTicks = DREAM_DURATION; dreamApproach = DREAM_APPROACH; xpReward = 0; setTarget(player);
     }
 
+    /** Where the claws of its right hand close. */
+    public Vec3 palm(float partial) { Vec3 at = modelPoint("palma", partial); return getPosition(partial).add(BodyPart.offset(Mth.rotLerp(partial, yBodyRotO, yBodyRot), at.x, at.y, at.z)); }
     /** World position of the red eye: where the animation has it, with the head turned to {@link #headAim aim} about its base. */
     public Vec3 eyeEmitter(float partial) {
         Vec3 neck = modelPoint("nuca", partial), eye = modelPoint("olho", partial).subtract(neck);
@@ -261,12 +333,14 @@ public class KakarekoEntity extends Monster {
     @Override public boolean isPushable() { return !rooted() && super.isPushable(); }
     /** Starts a blow; it lands on the tick its animation gets there, on whoever is still within reach. */
     @Override public boolean doHurtTarget(Entity target) {
-        if (dreamApproach > 0 || rooted() || entityData.get(ATTACK) != 0 || isClone() && tickCount < UNFOLD_TICKS
+        if (dreamApproach > 0 || !isClone() && !striking() || rooted() || entityData.get(ATTACK) != 0 || isClone() && tickCount < UNFOLD_TICKS
                 || !(target instanceof LivingEntity victim) || !BossTargeting.validVictim(this, victim)) return false;
         // left claw, right claw, and then the jaws or the whole weight of it
         attack(switch (blows++ % 4) { case 0 -> CLAW; case 1 -> -CLAW; case 2 -> BITE; default -> SLAM; });
         return true;
     }
+    /** Whether this is the time for blows. */
+    private boolean striking() { int now = ORDER[wounded ? 1 : 0][step]; return now == BLOWS && combo < 4 || now == AMONG; }
     void attack(int blow) { attackTicks = 0; entityData.set(ATTACK, blow); }
     private void tickAttack(ServerLevel server, LivingEntity target) {
         int attack = entityData.get(ATTACK), blow = Math.abs(attack), t = ++attackTicks;
@@ -276,9 +350,14 @@ public class KakarekoEntity extends Monster {
             if (blow == SLAM) slam(server);
             else if (target != null && target.isAlive() && withinReach(target) && clearAttackPath(target) && BossTargeting.validVictim(this, target)) strike(target);
         }
-        if (t >= BLOW_TICKS[blow]) entityData.set(ATTACK, 0);
+        if (t >= BLOW_TICKS[blow]) { entityData.set(ATTACK, 0); if (++combo >= 4 && !isClone()) globalCooldown = BREATH; }
     }
-    private boolean strike(LivingEntity victim) { return victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE)); }
+    /** The claws hurt as much as its attribute says; the jaws and the slam, that much more than them. */
+    private boolean strike(LivingEntity victim) {
+        if (isClone()) return wound(victim, skill("clone_blow"));
+        float claw = (float) getAttributeValue(Attributes.ATTACK_DAMAGE), base = (float) Config.KAKAREKO.damage();
+        return wound(victim, switch (Math.abs(entityData.get(ATTACK))) { case BITE -> claw + skill("bite") - base; case SLAM -> claw + skill("slam") - base; default -> claw; });
+    }
     /** It reared up and comes down on the ground ahead: everyone there is struck and thrown up. */
     private void slam(ServerLevel server) {
         Vec3 ground = position().add(BodyPart.offset(yBodyRot, 0, 0, 2.6));
@@ -293,23 +372,33 @@ public class KakarekoEntity extends Monster {
         if (event == 4) laughStarted = tickCount; else super.handleEntityEvent(event);
     }
     @Override public void playAmbientSound() { super.playAmbientSound(); if (getAmbientSound() != null) laugh(); }
+    /** They come from every side: none of them stands inside another. */
+    private void spread(ServerLevel server) {
+        for (KakarekoEntity other : server.getEntitiesOfClass(KakarekoEntity.class, getBoundingBox().inflate(3), other -> other != this && other.isAlive())) {
+            Vec3 away = position().subtract(other.position()).multiply(1, 0, 1); double apart = away.length();
+            if (apart < 0.01) away = Vec3.directionFromRotation(0, getId() * 77);
+            if (apart < 5) setDeltaMovement(getDeltaMovement().add(away.normalize().scale(0.09 * (1 - apart / 5))));
+        }
+    }
     private void laugh() { level().broadcastEntityEvent(this, (byte) 4); }
 
     @Override public void tick() {
+        if (phantom) { super.tick(); updateMotion(); placeParts(); return; }
         if (rooted()) {
             getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-            setDeltaMovement(0, getDeltaMovement().y, 0);
+            if (!rushing()) setDeltaMovement(0, getDeltaMovement().y, 0);
         }
         super.tick();
         updateMotion(); placeParts();
         if (level().isClientSide) return;
-        if (!isAlive()) { pursuit.clear(); return; }
+        if (!isAlive()) { pursuit.clear(); letGo(); return; }
+        if (!held.isEmpty()) tickHeld();
         ServerLevel server = (ServerLevel) level();
         if (!portalBlocks.isEmpty()) restorePortals();
         if (isClone() && tickClone(server)) return;
         if (isDream() && tickDream(server)) return;
         if (nightmareTarget != null && tickNightmare(server)) return;
-        if (!isClone()) { bossBar.setName(getDisplayName()); bossBar.setProgress(getHealth() / getMaxHealth()); }
+        if (!isClone()) { bossBar.setName(getDisplayName()); bossBar.setProgress(getHealth() / getMaxHealth() * (cast() == FEIGN ? Math.max(0, 1 - castTicks / 25F) : 1)); }
         if (tickCount % 20 == 0) { heal(Config.KAKAREKO.regeneration()); if (!isDream() && nightmareTarget == null) BossTargeting.acquire(this, server); }
         if (!isDream() && nightmareTarget == null) BossTargeting.validateCurrent(this);
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0 && cooldowns[i] != Integer.MAX_VALUE) cooldowns[i]--;
@@ -317,41 +406,69 @@ public class KakarekoEntity extends Monster {
         LivingEntity target = getTarget(); pursuit.update(this, target);
         if (BossTargeting.afraid(this)) { entityData.set(ATTACK, 0); endCast(); return; }
         if (dreamApproach > 0) { approachDreamer(target); return; }
+        if (!rooted() && (isClone() || now() == AMONG)) spread(server);
         if (!isNoAi() && target != null && !isChanneling()) recoverObstacle(server, target);
         if (isChanneling()) { tickCast(server, target); return; }
         if (entityData.get(ATTACK) != 0) { tickAttack(server, target); return; }
-        if (isNoAi() || globalCooldown > 0 || tickCount % 10 != 0) return;
-        if (target != null && BossTargeting.validVictim(this, target)) chooseAbility(target);
+        if (isNoAi() || isClone() || globalCooldown > 0 || target == null || !BossTargeting.validVictim(this, target)) return;
+        fight(server, target);
     }
 
-    private void chooseAbility(LivingEntity target) {
+    // --- The order of the fight ---
+    private int[] order() { return ORDER[wounded ? 1 : 0]; }
+    void next() { step = (step + 1) % order().length; stepTicks = 0; combo = 0; }
+    /** What this step of the order is. */
+    int now() { return order()[step]; }
+    /** Goes straight to that step of the present order. */
+    void goTo(int what) { for (int i = 0; i < order().length && now() != what; i++) next(); }
+    boolean wounded() { return wounded; }
+    int nightmares() { return nightmares; }
+    private boolean inNightmare() { return level().dimension() == NightmareRealm.LEVEL; }
+    private boolean nightmareDue(LivingEntity target) {   // only players are dragged into the nightmare
+        return nightmares < NIGHTMARE_AT.length && getHealth() <= getMaxHealth() * NIGHTMARE_AT[nightmares] && target instanceof Player && !isDream() && !inNightmare() && distanceTo(target) <= 32;
+    }
+    private void fight(ServerLevel server, LivingEntity target) {
         double distance = distanceTo(target);
-        boolean realBoss = !isClone(), canTravel = realBoss && !isDream() && level().dimension() != NightmareRealm.LEVEL;
-        if ((distance > 20 || !super.hasLineOfSight(target)) && ready(STEP) && random.nextFloat() < 0.6) begin(STEP, 160);
-        else if (canTravel && target instanceof Player && distance <= 32 && ready(NIGHTMARE) && random.nextFloat() < 0.1) begin(NIGHTMARE, 900);   // only players are dragged into the nightmare
-        else if (realBoss && distance <= 40 && ready(CLONING) && random.nextFloat() < 0.2) begin(CLONING, 700);
-        else if (distance <= 40 && ready(TORNADO) && random.nextFloat() < 0.3) begin(TORNADO, 200);
-        else if (distance <= 64 && ready(LASER) && random.nextFloat() < 0.4) begin(LASER, 180);
+        hiddenTicks = super.hasLineOfSight(target) ? 0 : hiddenTicks + 1; stepTicks++;
+        if (!wounded && !isDream() && getHealth() <= getMaxHealth() * NIGHTMARE_AT[0]) { wounded = true; step = 0; stepTicks = 0; combo = 0; }
+        if (nightmareDue(target)) { begin(NIGHTMARE); return; }
+        if (!feigned && !isDream() && getHealth() <= getMaxHealth() * FEIGN_AT) { feigned = true; begin(FEIGN); return; }
+        if (cooldowns[STEP] == 0 && (distance > 20 || hiddenTicks > 60)) { begin(STEP); return; }
+        int now = order()[step];
+        switch (now) {
+            case BLOWS -> { if (combo >= 4 || stepTicks > STEP_LIMIT) next(); }
+            case AMONG -> { if (clones(server).isEmpty()) next(); }
+            case REST -> begin(REST);
+            default -> { if (hiddenTicks == 0 && distance <= switch (now) { case LASER -> LASER_RANGE; case DAGGER -> CurvedDaggerEntity.REACH; default -> 24; }) begin(now); else if (stepTicks > STEP_LIMIT) next(); }
+        }
     }
-    private boolean ready(int ability) { return cooldowns[ability] == 0; }
-    void begin(int ability, int cooldown) {
-        entityData.set(ATTACK, 0); entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = cooldown;
+    void begin(int ability) {
+        entityData.set(ATTACK, 0); entityData.set(PHASE, 0); entityData.set(CAST, ability); castTicks = 0; phaseTicks = 0; beam = null; turns = 0; struck.clear();
+        castStarted = tickCount;
         getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); setDeltaMovement(0, getDeltaMovement().y, 0);
-    }
-    private void tickCast(ServerLevel server, LivingEntity target) {
-        castTicks++;
-        int ability = entityData.get(CAST);
-        if (target == null || !target.isAlive()) { endCast(); return; }
-        faceTarget(target);
-        if (castTicks % 4 == 0 && ability != LASER) server.sendParticles(RED_MOTE, getX(), getY() + getBbHeight() * 0.6, getZ(), 5, 1.1, 1, 1.1, 0);
         switch (ability) {
-            case LASER -> {
-                if (castTicks == 1) playSound(SoundEvents.WARDEN_SONIC_CHARGE, 2, 1.7F);
-                if (castTicks < LASER_START) { Vec3 eye = eyeEmitter(1); server.sendParticles(RED_MOTE, eye.x, eye.y, eye.z, 2, 0.35, 0.35, 0.35, 0); }   // it gathers in the eye
-                if (castTicks == LASER_START) EnergyBeams.startSound(this, 0.6F);
-                if (castTicks >= LASER_START && castTicks <= LASER_END) eyeLaser(server, target);
-                if (castTicks >= LASER_END + 10) endCast();
-            }
+            case STEP -> cooldowns[STEP] = 160;
+            case REST -> playSound(SoundEvents.RAVAGER_AMBIENT, 1.8F, 0.55F);
+            case BROKEN -> { playSound(UCDM.KAKAREKO_HURT.get(), 3, 0.85F); playSound(SoundEvents.SOUL_ESCAPE.value(), 3, 0.5F); }
+            case DIZZY -> { playSound(SoundEvents.RAVAGER_STUNNED, 2.5F, 0.7F); playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.6F); }
+            case FEIGN -> playSound(getDeathSound(), 3, 1);
+            case HYPNOSIS -> playSound(SoundEvents.PORTAL_TRIGGER, 1.4F, 0.5F);
+            case FALL -> playSound(SoundEvents.PORTAL_TRIGGER, 1.6F, 0.7F);
+            case EYES -> playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 2.5F, 0.5F);
+            case TAR -> playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.5F);
+            default -> { }
+        }
+    }
+    private void phase(int phase) { entityData.set(PHASE, phase); phaseTicks = 0; phaseStarted = tickCount; }
+    private void tickCast(ServerLevel server, LivingEntity target) {
+        castTicks++; phaseTicks++;
+        int ability = cast();
+        if (ability == REST || ability == BROKEN || ability == DIZZY) { recover(server, ability); return; }
+        if (target == null || !target.isAlive()) { endCast(); return; }
+        if (ability != LASER && ability != CHARGE && ability != DARK && ability != FEIGN && ability != DAGGER && ability != AMBUSH) faceTarget(target);
+        if (castTicks % 4 == 0 && ability != LASER && ability != FEIGN && ability != DARK) server.sendParticles(RED_MOTE, getX(), getY() + getBbHeight() * 0.6, getZ(), 5, 1.1, 1, 1.1, 0);
+        switch (ability) {
+            case LASER -> tickLaser(server, target);
             case TORNADO -> {
                 // each claw drags its tornado out of the ground, right and then left, before throwing it
                 if (castTicks > 6 && castTicks < 40 && castTicks % 20 > 6) {
@@ -367,13 +484,7 @@ public class KakarekoEntity extends Monster {
             }
             case STEP -> {
                 if (castTicks == 1) playSound(SoundEvents.ENDERMAN_STARE, 1.2F, 1.4F);
-                if (castTicks < STEP_GO) {   // the dark closes in on it
-                    double r = 2.4 * (1 - castTicks / (double) STEP_GO) + 0.6;
-                    for (int i = 0; i < 6; i++) {
-                        double a = castTicks * 0.7 + i * Math.PI / 3;
-                        server.sendParticles(i % 2 == 0 ? ParticleTypes.PORTAL : ParticleTypes.SQUID_INK, getX() + Math.cos(a) * r, getY() + 0.8 + i * 0.8, getZ() + Math.sin(a) * r, 2, 0.1, 0.2, 0.1, 0.02);
-                    }
-                }
+                if (castTicks < STEP_GO) closeIn(server, castTicks / (double) STEP_GO);
                 if (castTicks == STEP_GO && !step(server, target)) { endCast(); return; }
                 if (castTicks == STEP_BACK) { setInvisible(false); blink(server, position()); }
                 if (castTicks == STEP_BACK + 7) playSound(UCDM.KAKAREKO_HURT.get(), 3, 0.7F);   // the scream in its prey's ear
@@ -381,15 +492,204 @@ public class KakarekoEntity extends Monster {
             }
             case NIGHTMARE -> {
                 if (castTicks % 2 == 0) server.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + 1, target.getZ(), 8, 0.6, 1, 0.6, 0.02);
-                if (castTicks == 30) { endCast(); if (target instanceof Player) startNightmare(server, target); }
+                if (castTicks % 10 == 1) playSound(SoundEvents.WARDEN_HEARTBEAT, 3, 0.6F + castTicks * 0.01F);
+                if (castTicks == NIGHTMARE_GO) { nightmares++; endCast(); if (target instanceof Player) startNightmare(server, target); }
+            }
+            case CHARGE -> tickCharge(server, target);
+            case HYPNOSIS -> {
+                if (castTicks == 4 || castTicks == 12 || castTicks == 18 || castTicks == 23 || castTicks == 27) playSound(SoundEvents.WARDEN_HEARTBEAT, 3, 0.8F + castTicks * 0.02F);
+                if (castTicks == HYPNOSIS_HIT) hypnotise(server);
+                if (castTicks >= HYPNOSIS_END) endCast();
+            }
+            case FALL -> {
+                if (castTicks == 1) spell(server, UCDM.NIGHTMARE_HOLE.get(), ground(server, target), NightmareHoleEntity.WARNING + NightmareHoleEntity.OPEN + 60);
+                if (castTicks >= FALL_END) endCast();
+            }
+            case TAR -> {
+                if (castTicks == TAR_SLAM) {
+                    spell(server, UCDM.TAR_POOL.get(), ground(server, target), Math.round(skill("tar_seconds") * 20) + TarPoolEntity.SINK);
+                    playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.6F); playSound(SoundEvents.MUD_BREAK, 3, 0.5F);
+                    Vec3 claws = position().add(BodyPart.offset(yBodyRot, 0, 0.1, 2.6)); server.sendParticles(ParticleTypes.SQUID_INK, claws.x, claws.y, claws.z, 24, 0.9, 0.05, 0.6, 0.08);
+                }
+                if (castTicks >= TAR_END) endCast();
+            }
+            case EYES -> {
+                if (castTicks == EYES_OPEN) NightmareEyeEntity.open(this, server, target);
+                if (castTicks > EYES_OPEN + 5 && server.getEntitiesOfClass(NightmareEyeEntity.class, getBoundingBox().inflate(48), eye -> eye.caster == this).isEmpty() || castTicks >= EYES_END) endCast();
+            }
+            case DAGGER -> tickDagger(server, target);
+            case DARK -> tickDark(server, target);
+            case FEIGN -> {
+                if (castTicks < 60 && castTicks % 3 == 0) server.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1.5, getZ(), 4, 1, 1, 1, 0.03);
+                if (castTicks == 32) playSound(SoundEvents.HORSE_LAND, 2, 0.5F);
+                if (castTicks == 45) playSound(SoundEvents.HORSE_LAND, 2, 0.4F);
+                if (castTicks >= FEIGN_TICKS) { if (step(server, target)) { setInvisible(false); blink(server, position()); begin(AMBUSH); } else endCast(); }
+            }
+            case AMBUSH -> {
+                if (castTicks < AMBUSH_HIT - 4) turnTo(target, 20);
+                if (castTicks == 2) { playSound(UCDM.KAKAREKO_LAUGH.get(), 3, 1.15F); }
+                if (castTicks == AMBUSH_HIT - 3) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2, 0.4F);
+                if (castTicks == AMBUSH_HIT) {
+                    Vec3 ahead = position().add(BodyPart.offset(yBodyRot, 0, 1.5, 3));
+                    for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(ahead, 6, 5, 6), this::prey)) if (clearAttackPath(victim)) wound(victim, skill("ambush") * power());
+                    playSound(SoundEvents.MACE_SMASH_GROUND, 2, 0.6F);
+                }
+                if (castTicks >= AMBUSH_END) endCast();
             }
             default -> endCast();
         }
     }
+    /** Spent, broken or dizzy: it only pants, and nothing it had planned happens. */
+    private void recover(ServerLevel server, int ability) {
+        Vec3 snout = position().add(BodyPart.offset(yBodyRot, 0, ability == REST ? 3.8 : 4.8, 3));
+        if (ability == REST && castTicks % 15 == 5) { server.sendParticles(ParticleTypes.WHITE_SMOKE, snout.x, snout.y, snout.z, 4, 0.15, 0.1, 0.15, 0.02); playSound(SoundEvents.HORSE_BREATHE, 1.6F, 0.5F); }
+        if (ability == DIZZY && castTicks % 3 == 0) {
+            double a = castTicks * 0.45; Vec3 head = eyeEmitter(1);
+            for (int i = 0; i < 3; i++) server.sendParticles(ParticleTypes.CRIT, head.x + Math.cos(a + i * 2.1) * 1.3, head.y + 0.9, head.z + Math.sin(a + i * 2.1) * 1.3, 1, 0.02, 0.02, 0.02, 0);
+        }
+        if (ability == BROKEN && castTicks < 20) server.sendParticles(ParticleTypes.SQUID_INK, snout.x, snout.y, snout.z, 3, 0.4, 0.4, 0.4, 0.05);
+        if (castTicks >= switch (ability) { case REST -> Math.round(skill("rest_seconds") * 20); case BROKEN -> BROKEN_TICKS; default -> DIZZY_TICKS; }) endCast();
+    }
+    /** The dark closes in on it, more the nearer to 1. */
+    private void closeIn(ServerLevel server, double k) {
+        double r = 2.4 * (1 - k) + 0.6;
+        for (int i = 0; i < 6; i++) {
+            double a = castTicks * 0.7 + i * Math.PI / 3;
+            server.sendParticles(i % 2 == 0 ? ParticleTypes.PORTAL : ParticleTypes.SQUID_INK, getX() + Math.cos(a) * r, getY() + 0.8 + i * 0.8, getZ() + Math.sin(a) * r, 2, 0.1, 0.2, 0.1, 0.02);
+        }
+    }
+    private <T extends KakarekoSpellEntity> T spell(ServerLevel server, EntityType<T> type, Vec3 at, int life) {
+        T spell = KakarekoSpellEntity.cast(type, this, at, 0, life); if (spell != null) server.addFreshEntity(spell); return spell;
+    }
+    /** The ground under its prey. */
+    private static Vec3 ground(ServerLevel server, LivingEntity target) {
+        Vec3 from = target.position().add(0, 0.5, 0);
+        return server.clip(new ClipContext(from, from.subtract(0, 12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target)).getLocation();
+    }
+
+    // --- Charge: it scrapes the ground, and gallops straight through where its prey was ---
+    private void tickCharge(ServerLevel server, LivingEntity target) {
+        Vec3 hoof = position().add(BodyPart.offset(yBodyRot, 0.6, 0.1, 0.6));
+        switch (phase() % 3) {
+            case 0 -> {
+                if (phaseTicks < SCRAPE - 5) turnTo(target, 14);
+                if (phaseTicks == 5 || phaseTicks == 12) { dust(server, hoof, 14, 0.12); playSound(SoundEvents.HORSE_ANGRY, 1.4F, 0.45F); playSound(SoundEvents.GRAVEL_BREAK, 1.6F, 0.6F); }
+                if (phaseTicks < SCRAPE) return;
+                way = Vec3.directionFromRotation(0, yBodyRot); struck.clear();
+                runTicks = Mth.ceil(Math.min(26, target.position().subtract(position()).horizontalDistance() + 6) / CHARGE_SPEED);
+                rush(CHARGE_SPEED); phase(phase() + 1); playSound(SoundEvents.RAVAGER_ROAR, 1.8F, 0.75F);
+            }
+            case 1 -> {
+                for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.35).expandTowards(way.scale(1.2)), this::prey)) {
+                    if (!struck.add(victim) || !wound(victim, skill("charge") * power())) continue;
+                    Vec3 side = new Vec3(-way.z, 0, way.x); if (victim.position().subtract(position()).dot(side) < 0) side = side.scale(-1);   // thrown aside, not carried along
+                    victim.push(side.x * 0.9 + way.x * 0.3, 0.45, side.z * 0.9 + way.z * 0.3); victim.hurtMarked = true;
+                }
+                if (phaseTicks % 2 == 0) dust(server, position().subtract(way.scale(1.5)), 5, 0.06);
+                if (phaseTicks > 2 && position().subtract(xo, yo, zo).horizontalDistance() < CHARGE_SPEED * 0.4) {   // into a wall, horns first
+                    Vec3 wall = position().add(way.scale(2)).add(0, 2.5, 0); BlockState stone = server.getBlockState(BlockPos.containing(wall));
+                    if (!stone.isAir()) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, stone), wall.x, wall.y, wall.z, 60, 0.6, 1, 0.6, 0.2);
+                    if (order()[step] == CHARGE) next();
+                    begin(DIZZY); return;
+                }
+                if (phaseTicks >= runTicks) { phase(phase() + 1); playSound(SoundEvents.GRAVEL_BREAK, 2, 0.5F); }
+                rush(CHARGE_SPEED);
+            }
+            default -> {
+                double left = Math.max(0, 1 - phaseTicks / (BRAKE - 2.0)); rush(CHARGE_SPEED * left * left);
+                if (left > 0) dust(server, hoof, 6, 0.08);
+                if (phaseTicks < BRAKE) return;
+                if (++turns < CHARGES) phase(phase() + 1); else endCast();
+            }
+        }
+    }
+    private void rush(double speed) { setDeltaMovement(way.x * speed, getDeltaMovement().y, way.z * speed); }
+    private void dust(ServerLevel server, Vec3 at, int count, double speed) {
+        BlockState floor = server.getBlockState(BlockPos.containing(at.x, getY() - 0.2, at.z));
+        if (!floor.isAir()) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, floor), at.x, getY() + 0.1, at.z, count, 0.3, 0.05, 0.3, speed);
+    }
+
+    // --- Hypnotic Gaze: whoever is looking at the eye when it blinks falls into sleep paralysis ---
+    private static final ResourceLocation HELD = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "sleep_paralysis");
+    boolean looksAtTheEye(LivingEntity victim) {
+        Vec3 eye = eyeEmitter(1), from = victim.getEyePosition(), to = eye.subtract(from);
+        return victim.getViewVector(1).dot(to.normalize()) >= Math.cos(Math.toRadians(HYPNOSIS_CONE))
+                && level().clip(new ClipContext(from, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, victim)).getType() == HitResult.Type.MISS;
+    }
+    private void hypnotise(ServerLevel server) {
+        playSound(SoundEvents.ELDER_GUARDIAN_CURSE, 1.2F, 0.6F);
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(32), this::prey)) {
+            if (!looksAtTheEye(victim) || !wound(victim, skill("hypnosis") * power())) continue;
+            victim.stopRiding(); held.put(victim, Math.round(skill("hypnosis_hold") * 20));
+            for (var attribute : legs(victim)) if (attribute != null) attribute.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(HELD, -1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            victim.setDeltaMovement(0, Math.min(0, victim.getDeltaMovement().y), 0); victim.hurtMarked = true;
+            server.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY() + 1, victim.getZ(), 16, 0.4, 0.6, 0.4, 0.02);
+        }
+    }
+    private static net.minecraft.world.entity.ai.attributes.AttributeInstance[] legs(LivingEntity victim) {
+        return new net.minecraft.world.entity.ai.attributes.AttributeInstance[]{victim.getAttribute(Attributes.MOVEMENT_SPEED), victim.getAttribute(Attributes.JUMP_STRENGTH), victim.getAttribute(Attributes.FLYING_SPEED)};
+    }
+    private static void release(LivingEntity victim) { for (var attribute : legs(victim)) if (attribute != null) attribute.removeModifier(HELD); }
+    /** Whether they lie in sleep paralysis: they neither walk, jump nor strike (known on their client too). */
+    public static boolean holds(LivingEntity victim) { var speed = victim.getAttribute(Attributes.MOVEMENT_SPEED); return speed != null && speed.hasModifier(HELD); }
+    private void tickHeld() { held.entrySet().removeIf(entry -> { entry.setValue(entry.getValue() - 1); if (entry.getValue() > 0 && entry.getKey().isAlive() && entry.getKey().level() == level()) return false; release(entry.getKey()); return true; }); }
+    private void letGo() { held.keySet().forEach(KakarekoEntity::release); held.clear(); }
+    public static void strikeInParalysis(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) { if (holds(event.getEntity())) event.setCanceled(true); }
+
+    // --- Curved Dagger: torn from between its ribs, thrown, and caught again ---
+    private void tickDagger(ServerLevel server, LivingEntity target) {
+        if (phase() == 0) {
+            if (castTicks < DAGGER_THROW - 3) turnTo(target, 14);
+            if (castTicks == 4) { dagger = spell(server, UCDM.CURVED_DAGGER.get(), palm(1), 200); playSound(SoundEvents.TRIDENT_RETURN, 2, 0.5F); }
+            if (castTicks == DAGGER_THROW - 3) way = target.getBoundingBox().getCenter();   // where they stand now is where it will go
+            if (castTicks == DAGGER_THROW && dagger != null) { dagger.fly(way); playSound(SoundEvents.TRIDENT_THROW.value(), 2.5F, 0.6F); }
+            if (castTicks > DAGGER_THROW && (dagger == null || !dagger.isAlive() || dagger.back())) { dagger = null; phase(1); playSound(SoundEvents.TRIDENT_HIT, 1.6F, 0.7F); }
+        } else if (phaseTicks >= DAGGER_CATCH) endCast();
+    }
+
+    // --- Lights Out: nothing to be seen but its eye, before each of three lunges ---
+    private void tickDark(ServerLevel server, LivingEntity target) {
+        if (phase() == 0) {
+            if (castTicks == 1) { playSound(SoundEvents.CONDUIT_DEACTIVATE, 4, 0.5F); playSound(SoundEvents.CANDLE_EXTINGUISH, 4, 0.5F); }
+            if (castTicks < 10) closeIn(server, castTicks / 10.0);
+            if (castTicks == 11) setInvisible(true);
+            if (castTicks >= DARK_FADE) lurk(server, target, 1);
+            return;
+        }
+        if (phaseTicks < LUNGE_GO - 3) turnTo(target, 20);
+        if (phaseTicks == LUNGE_GO - 1) {
+            way = Vec3.directionFromRotation(0, yBodyRot); struck.clear();
+            lunge = Math.min(1.6, (target.position().subtract(position()).horizontalDistance() + 2) / (LUNGE_LAND - LUNGE_GO)); playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 2, 0.6F);
+        }
+        if (phaseTicks >= LUNGE_GO - 1 && phaseTicks < LUNGE_LAND) {
+            if (phaseTicks == LUNGE_GO - 1 && onGround()) setDeltaMovement(0, 0.28, 0);
+            rush(lunge);
+            for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4), this::prey)) if (struck.add(victim)) wound(victim, skill("lights_out") * power());
+        } else setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (phaseTicks < LUNGE) return;
+        if (phase() < LUNGES) lurk(server, target, phase() + 1); else endCast();
+    }
+    /** Without a sound but its laugh, it is somewhere else in the dark: to one side of its prey or behind them. */
+    private void lurk(ServerLevel server, LivingEntity target, int phase) {
+        float side = (random.nextBoolean() ? 1 : -1) * (50 + random.nextInt(110)); Vec3 there = null;
+        for (int i = 0; i < 6 && there == null; i++) {
+            Vec3 at = target.position().add(Vec3.directionFromRotation(0, target.getYRot() + side + i * 60).scale(9)), found = BossMovement.nearbyLanding(server, this, at);
+            if (found != null && server.clip(new ClipContext(found.add(0, 2, 0), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) there = found;
+        }
+        if (there != null) teleportTo(there.x, there.y, there.z);
+        setDeltaMovement(Vec3.ZERO); setInvisible(false); turnTo(target, 180); setXRot(0); phase(phase);
+        playSound(UCDM.KAKAREKO_LAUGH.get(), 2.5F, 1 + phase * 0.12F);
+    }
+
     private void endCast() {
-        if (entityData.get(CAST) == LASER && castTicks >= LASER_START && castTicks < LASER_END) EnergyBeams.stopSound(this);
-        if (entityData.get(CAST) == STEP) setInvisible(false);
-        entityData.set(CAST, 0); globalCooldown = 25;
+        int ended = cast();
+        if (ended == LASER && castTicks >= LASER_START && castTicks < LASER_END) EnergyBeams.stopSound(this);
+        if (ended == STEP || ended == DARK) setInvisible(false);
+        if (ended == DAGGER && dagger != null) { dagger.discard(); dagger = null; }
+        if (rushing()) setDeltaMovement(0, getDeltaMovement().y, 0);
+        entityData.set(CAST, 0); entityData.set(PHASE, 0); globalCooldown = BREATH; beam = null; setXRot(0);
+        if (ended == STEP) hiddenTicks = 0;
+        if (ended != 0 && ended == order()[step]) next();
     }
     private void turnTo(LivingEntity target, float most) {
         float yaw = Mth.approachDegrees(yBodyRot, (float) Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90, most);
@@ -403,14 +703,35 @@ public class KakarekoEntity extends Monster {
     }
 
     // --- Eye laser ---
-    void eyeLaser(ServerLevel server, LivingEntity target) {
-        Vec3 origin = eyeEmitter(1), end = SolarBeamGeometry.visualEnd(server, origin, target.getEyePosition());
-        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(1),
-                entity -> BossTargeting.validVictim(this, entity) || entity instanceof MonochromaticEntity)) {
-            var body = victim.getBoundingBox().inflate(0.35);
-            if (body.contains(origin) || body.clip(origin, end).isPresent()) EnergyBeams.hit(this, victim, origin, Config.KAKAREKO.skill("eye_laser") * power(), 0);
+    private void tickLaser(ServerLevel server, LivingEntity target) {
+        if (castTicks == 1) playSound(SoundEvents.WARDEN_SONIC_CHARGE, 2, 1.7F);
+        if (castTicks < LASER_START - 5) faceTarget(target);
+        if (castTicks < LASER_START) { Vec3 eye = eyeEmitter(1); server.sendParticles(RED_MOTE, eye.x, eye.y, eye.z, 2, 0.35, 0.35, 0.35, 0); return; }   // it gathers in the eye
+        if (castTicks == LASER_START) EnergyBeams.startSound(this, 0.6F);
+        if (castTicks <= LASER_END) { int since = castTicks - LASER_START; beam(server, target, since % LASER_PULSE == 0 && since / LASER_PULSE < LASER_PULSES); }
+        if (castTicks >= LASER_END + 10) endCast();
+    }
+    void eyeLaser(ServerLevel server, LivingEntity target) { beam(server, target, true); }
+    /** The beam is always there, stopped by any wall, and turns after its prey more slowly than they run; it only hurts at each pulse. */
+    private void beam(ServerLevel server, LivingEntity target, boolean pulse) {
+        Vec3 origin = eyeEmitter(1), to = target.getBoundingBox().getCenter().subtract(origin), aim = to.normalize();
+        if (beam == null) beam = aim;
+        else {
+            double apart = Math.acos(Mth.clamp(beam.dot(aim), -1, 1)), most = LASER_SWEEP / Math.max(2, to.length());
+            beam = apart <= most ? aim : beam.scale(Math.sin(apart - most)).add(aim.scale(Math.sin(most))).normalize();
         }
-        PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 160, new NightmareBeamPayload(getId(), target.getId(), origin, end));
+        float yaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(beam.z, beam.x)) - 90);
+        setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw); setXRot(Mth.clamp((float) -Math.toDegrees(Math.atan2(beam.y, beam.horizontalDistance())), -30, 30));
+        Vec3 end = server.clip(new ClipContext(origin, origin.add(beam.scale(LASER_RANGE + 8)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
+        PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 160, new NightmareBeamPayload(getId(), -1, origin, end));
+        if (!pulse) return;
+        for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(1), entity -> prey(entity) || entity instanceof MonochromaticEntity)) {
+            var body = victim.getBoundingBox().inflate(0.25);
+            if (!body.contains(origin) && body.clip(origin, end).isEmpty()) continue;
+            Vec3 motion = victim.getDeltaMovement(); boolean marked = victim.hurtMarked;
+            EnergyBeams.hit(this, victim, origin, skill("eye_laser") * power(), 0);
+            victim.setDeltaMovement(motion); victim.hurtMarked = marked;   // it burns, but it does not shove: whoever runs keeps running
+        }
     }
 
     // --- Terror Storm ---
@@ -421,7 +742,7 @@ public class KakarekoEntity extends Monster {
         // Deliberately imprecise: each tornado veers up to ±18 degrees from the target.
         double spread = Math.toRadians((random.nextDouble() * 2 - 1) * 18), cos = Math.cos(spread), sin = Math.sin(spread);
         aim = aim.normalize(); Vec3 heading = new Vec3(aim.x * cos - aim.z * sin, 0, aim.x * sin + aim.z * cos);
-        tornado.setup(this, heading, Config.KAKAREKO.skill("terror_storm") * power());
+        tornado.setup(this, heading, skill("terror_storm") * power());
         tornado.setPos(position().add(heading.scale(getBbWidth() / 2 + 3)));
         server.addFreshEntity(tornado);
         playSound(SoundEvents.ELYTRA_FLYING, 2.5F, 0.5F);
@@ -429,7 +750,7 @@ public class KakarekoEntity extends Monster {
 
     // --- Evil Cloning ---
     void clone(ServerLevel server) {
-        int count = 4 + random.nextInt(4);
+        int count = CLONES;
         List<Vec3> slots = new ArrayList<>();
         double phase = random.nextDouble() * Math.PI * 2;
         for (int i = 0; i <= count; i++) {
@@ -451,6 +772,10 @@ public class KakarekoEntity extends Monster {
             server.addFreshEntity(copy);
         }
         playSound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 3, 0.5F);
+    }
+    /** The copies it has out there. */
+    private List<KakarekoEntity> clones(ServerLevel server) {
+        return server.getEntitiesOfClass(KakarekoEntity.class, getBoundingBox().inflate(96), copy -> copy.isClone() && copy.isAlive() && getUUID().equals(copy.cloneOwner));
     }
     private boolean tickClone(ServerLevel server) {
         if (--cloneLife <= 0) { vanish(server); return true; }
@@ -523,9 +848,17 @@ public class KakarekoEntity extends Monster {
         if (moved == null) return;
         nightmareTarget = moved.getUUID(); nightmareTicks = NIGHTMARE_DURATION;
         returnLevel = server.dimension(); returnPos = position();
-        playSound(UCDM.KAKAREKO_LAUGH.get(), 4, 0.8F);
-        NightmareRealm.send(this, nightmare, Vec3.atBottomCenterOf(center.offset(0, 0, 9)), 180);
+        playSound(UCDM.KAKAREKO_LAUGH.get(), 4, 0.8F); fragments = 0;
+        if (NightmareRealm.send(this, nightmare, Vec3.atBottomCenterOf(center.offset(0, 0, 9)), 180) instanceof KakarekoEntity there) DreamFragmentEntity.scatter(there, nightmare, center, moved.getUUID());
     }
+    /** Its prey found one of the three lights of the nightmare; with the last of them, they wake up. */
+    void fragmentFound(ServerPlayer player) {
+        fragments++;
+        player.displayClientMessage(Component.translatable("message.ucdm.kakareko.fragment", fragments, DreamFragmentEntity.COUNT).withStyle(net.minecraft.ChatFormatting.WHITE), true);
+        if (fragments >= DreamFragmentEntity.COUNT) nightmareTicks = 0;
+    }
+    int fragments() { return fragments; }
+    void nightmareOf(LivingEntity prey) { nightmareTarget = prey.getUUID(); nightmareTicks = NIGHTMARE_DURATION; }
     /** @return true when this tick was consumed by the session ending. */
     private boolean tickNightmare(ServerLevel server) {
         if (server.dimension() != NightmareRealm.LEVEL) { releaseNightmareTarget(); return false; }   // never made it in
@@ -608,12 +941,20 @@ public class KakarekoEntity extends Monster {
         if (isClone() && !level().isClientSide && !isInvulnerableTo(source) && !source.is(DamageTypes.GENERIC_KILL)) {
             vanish((ServerLevel) level()); return true;   // clones break at the first hit
         }
-        boolean hit = super.hurt(source, damage); if (hit) BossTargeting.revealAggressor(this, source); return hit;
+        boolean down = cast() == FEIGN && castTicks > 10;   // caught playing dead
+        boolean hit = super.hurt(source, down ? damage * 2 : damage); if (!hit) return false;
+        BossTargeting.revealAggressor(this, source);
+        if (!(level() instanceof ServerLevel server) || !isAlive() || !(source.getEntity() instanceof LivingEntity)) return true;
+        if (cast() == NIGHTMARE) { nightmares++; server.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 4, getZ(), 60, 0.8, 0.8, 0.8, 0.2); begin(BROKEN); }
+        else if (order()[step] == AMONG && cast() != REST && !clones(server).isEmpty()) {   // found among its clones
+            clones(server).forEach(copy -> copy.vanish(server)); next(); begin(REST);
+        }
+        return true;
     }
-    /** Nightmare Fuel: killing a target restores 8% of the maximum health; kills by clones feed the original. */
+    /** Nightmare Fuel: the death of a player restores 8% of the maximum health; kills by clones feed the original. */
     public static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity().level() instanceof ServerLevel server) || !(event.getSource().getEntity() instanceof KakarekoEntity killer)) return;
-        if (!Config.KAKAREKO.passive("nightmare_fuel") || event.getEntity() instanceof KakarekoEntity) return;
+        if (!Config.KAKAREKO.passive("nightmare_fuel") || !(event.getEntity() instanceof Player)) return;
         KakarekoEntity fed = killer;
         if (killer.isClone() && killer.cloneOwner != null && server.getEntity(killer.cloneOwner) instanceof KakarekoEntity owner) fed = owner;
         if (!fed.isAlive() || fed.isClone()) return;
@@ -624,16 +965,25 @@ public class KakarekoEntity extends Monster {
     /** Killed inside the nightmare: the loot goes straight into the player's inventory, so it is not left behind there. */
     public static void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
         if (!(event.getEntity() instanceof KakarekoEntity kakareko) || !(kakareko.level() instanceof ServerLevel server) || server.dimension() != NightmareRealm.LEVEL) return;
-        ServerPlayer receiver = event.getSource().getEntity() instanceof ServerPlayer killer ? killer
-                : kakareko.nightmareTarget != null && server.getEntity(kakareko.nightmareTarget) instanceof ServerPlayer target ? target : null;
+        ServerPlayer receiver = kakareko.heir(server, event.getSource().getEntity());
         if (receiver == null) return;
         for (var drop : event.getDrops()) NightmareRealm.deliver(receiver, drop.getItem().copy());
         event.setCanceled(true);
     }
+    private ServerPlayer heir(ServerLevel server, Entity killer) {
+        return killer instanceof ServerPlayer player ? player : nightmareTarget != null && server.getEntity(nightmareTarget) instanceof ServerPlayer target ? target : null;
+    }
+    /** ...and so does the experience: the orbs would stay behind. */
+    public static void onExperience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (!(event.getEntity() instanceof KakarekoEntity kakareko) || !(kakareko.level() instanceof ServerLevel server) || server.dimension() != NightmareRealm.LEVEL) return;
+        ServerPlayer receiver = kakareko.heir(server, event.getAttackingPlayer());
+        if (receiver == null) return;
+        receiver.giveExperiencePoints(event.getDroppedExperience()); event.setCanceled(true);
+    }
     @Override public boolean hasLineOfSight(Entity target) { return BossTargeting.canSee(this, target); }
     @Override public boolean canBeAffected(MobEffectInstance effect) { return !Config.KAKAREKO.passive("immunities") && super.canBeAffected(effect); }
     @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return !Config.KAKAREKO.passive("immunities") && super.causeFallDamage(distance, multiplier, source); }
-    @Override protected SoundEvent getAmbientSound() { return isClone() ? null : UCDM.KAKAREKO_LAUGH.get(); }
+    @Override protected SoundEvent getAmbientSound() { return isClone() || cast() == FEIGN || cast() == REST ? null : UCDM.KAKAREKO_LAUGH.get(); }
     @Override public int getAmbientSoundInterval() { return 220; }
     @Override protected float getSoundVolume() { return 2.5F; }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return UCDM.KAKAREKO_HURT.get(); }
@@ -649,7 +999,7 @@ public class KakarekoEntity extends Monster {
     @Override public void startSeenByPlayer(ServerPlayer player) { super.startSeenByPlayer(player); if (!isClone()) net.megonha.ucdm.network.BossBarStylePayload.show(player, bossBar, "kakareko"); }
     @Override public void stopSeenByPlayer(ServerPlayer player) { super.stopSeenByPlayer(player); bossBar.removePlayer(player); }
     @Override public void remove(RemovalReason reason) {
-        pursuit.clear();
+        pursuit.clear(); letGo();
         if (reason.shouldDestroy()) { restorePortals(); releaseNightmareTarget(); }
         bossBar.removeAllPlayers(); super.remove(reason);
     }
@@ -659,11 +1009,11 @@ public class KakarekoEntity extends Monster {
         super.addAdditionalSaveData(tag);
         tag.putIntArray("AbilityCooldowns", cooldowns); tag.putInt("GlobalCooldown", globalCooldown);
         if (!isClone() && !isDream()) tag.putBoolean("UcdmTrueForm", true);   // only the real one counts for the advancement
-        tag.putInt("Ability", entityData.get(CAST)); tag.putInt("CastTicks", castTicks);
+        tag.putInt("FightStep", step); tag.putInt("FightTicks", stepTicks); tag.putBoolean("Wounded", wounded); tag.putBoolean("Feigned", feigned); tag.putInt("Nightmares", nightmares);
         if (isClone()) { tag.putBoolean("Clone", true); tag.putInt("CloneLife", cloneLife); if (cloneOwner != null) tag.putUUID("CloneOwner", cloneOwner); }
         if (isDream() && dreamer != null) { tag.putUUID("Dreamer", dreamer); tag.putInt("DreamTicks", dreamTicks); tag.putInt("DreamApproach", dreamApproach); }
         if (nightmareTarget != null) {
-            tag.putUUID("NightmareTarget", nightmareTarget); tag.putInt("NightmareTicks", nightmareTicks);
+            tag.putUUID("NightmareTarget", nightmareTarget); tag.putInt("NightmareTicks", nightmareTicks); tag.putInt("Fragments", fragments);
             if (returnLevel != null) tag.putString("ReturnLevel", returnLevel.location().toString());
             if (returnPos != null) { tag.putDouble("ReturnX", returnPos.x); tag.putDouble("ReturnY", returnPos.y); tag.putDouble("ReturnZ", returnPos.z); }
         }
@@ -675,17 +1025,20 @@ public class KakarekoEntity extends Monster {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         int[] saved = tag.getIntArray("AbilityCooldowns"); System.arraycopy(saved, 0, cooldowns, 0, Math.min(saved.length, cooldowns.length));
-        globalCooldown = tag.getInt("GlobalCooldown"); castTicks = tag.getInt("CastTicks");
-        int ability = tag.getInt("Ability"); if (ability >= 0 && ability <= NIGHTMARE) entityData.set(CAST, ability);
+        globalCooldown = tag.getInt("GlobalCooldown");
+        // a skill cut short by leaving the world is not taken up again: it goes on from that step of the order
+        wounded = tag.getBoolean("Wounded"); feigned = tag.getBoolean("Feigned"); nightmares = tag.getInt("Nightmares");
+        step = Mth.clamp(tag.getInt("FightStep"), 0, order().length - 1); stepTicks = tag.getInt("FightTicks");
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(SPEED);   // slower than before 0.98.0
         if (tag.getBoolean("Clone")) { entityData.set(CLONE, true); cloneLife = tag.getInt("CloneLife"); cloneOwner = tag.hasUUID("CloneOwner") ? tag.getUUID("CloneOwner") : null; xpReward = 0; }
         if (tag.hasUUID("Dreamer")) { entityData.set(DREAM, true); dreamer = tag.getUUID("Dreamer"); dreamTicks = tag.getInt("DreamTicks"); dreamApproach = tag.getInt("DreamApproach"); xpReward = 0; }
         if (tag.hasUUID("NightmareTarget")) {
-            nightmareTarget = tag.getUUID("NightmareTarget"); nightmareTicks = tag.getInt("NightmareTicks");
+            nightmareTarget = tag.getUUID("NightmareTarget"); nightmareTicks = tag.getInt("NightmareTicks"); fragments = tag.getInt("Fragments");
             if (tag.contains("ReturnLevel")) returnLevel = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("ReturnLevel")));
             if (tag.contains("ReturnX")) returnPos = new Vec3(tag.getDouble("ReturnX"), tag.getDouble("ReturnY"), tag.getDouble("ReturnZ"));
         }
         if (tag.contains("WallPath")) {   // saved inside the old False Wall: it is already out the other side
-            setPos(vector(tag.getList("WallPath", Tag.TAG_LIST).getList(3))); setNoGravity(tag.getBoolean("WallGravity")); entityData.set(CAST, 0);
+            setPos(vector(tag.getList("WallPath", Tag.TAG_LIST).getList(3))); setNoGravity(tag.getBoolean("WallGravity"));
         }
         portalBlocks.clear();
         var blocks = level().holderLookup(Registries.BLOCK);

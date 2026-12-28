@@ -489,6 +489,15 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<TerrorTornadoEntity>> TERROR_TORNADO = ENTITIES.register("terror_tornado",
             () -> EntityType.Builder.<TerrorTornadoEntity>of(TerrorTornadoEntity::new, MobCategory.MISC).sized(5, 10)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:terror_tornado"));
+    /** What Kakareko's skills leave in the world for a while; none of it is ever saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.NightmareHoleEntity>> NIGHTMARE_HOLE = nightmare("nightmare_hole", net.megonha.ucdm.entity.NightmareHoleEntity::new, 4, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.TarPoolEntity>> TAR_POOL = nightmare("tar_pool", net.megonha.ucdm.entity.TarPoolEntity::new, 7, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.NightmareEyeEntity>> NIGHTMARE_EYE = nightmare("nightmare_eye", net.megonha.ucdm.entity.NightmareEyeEntity::new, 0.9F, 0.9F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.CurvedDaggerEntity>> CURVED_DAGGER = nightmare("curved_dagger", net.megonha.ucdm.entity.CurvedDaggerEntity::new, 1, 1);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DreamFragmentEntity>> DREAM_FRAGMENT = nightmare("dream_fragment", net.megonha.ucdm.entity.DreamFragmentEntity::new, 0.8F, 0.9F);
+    private static <T extends net.megonha.ucdm.entity.KakarekoSpellEntity> DeferredHolder<EntityType<?>, EntityType<T>> nightmare(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC).sized(width, height).clientTrackingRange(10).updateInterval(1).fireImmune().noSave().noSummon().build("ucdm:" + name));
+    }
     public static final DeferredItem<DeferredSpawnEggItem> KAKAREKO_EGG = ITEMS.register("kakareko_spawn_egg",
             () -> new DeferredSpawnEggItem(KAKAREKO, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<net.megonha.ucdm.item.BossGuideItem> BOSS_GUIDE = ITEMS.register("boss_guide",
@@ -1023,6 +1032,15 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(PenasydGold::onDrops);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, KakarekoEntity::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, KakarekoEntity::onDrops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, KakarekoEntity::onExperience);
+        NeoForge.EVENT_BUS.addListener(KakarekoEntity::strikeInParalysis);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.NightmareFear::wounded);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.NightmareFear::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.NightmareFear::left);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, NightmareRealm::diedDreaming);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, NightmareRealm::keepsDrops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, NightmareRealm::keepsExperience);
+        NeoForge.EVENT_BUS.addListener(NightmareRealm::wakesWithEverything);
         NeoForge.EVENT_BUS.addListener(NightmareRealm::wakeUp);
         NeoForge.EVENT_BUS.addListener(NightmareRealm::playerTick);
         NeoForge.EVENT_BUS.addListener(VankyuAura::rejectTargetChange);
@@ -1185,6 +1203,8 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.MonochromeWorldEffect.receive(payload)));
         registrar.playToClient(GoldBeamPayload.TYPE, GoldBeamPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.FearPayload.TYPE, net.megonha.ucdm.network.FearPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.NightmareVision.receive(payload)));
         registrar.playToClient(NightmareBeamPayload.TYPE, NightmareBeamPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.SolarBeamRenderer.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.BossProgressPayload.TYPE, net.megonha.ucdm.network.BossProgressPayload.STREAM_CODEC,

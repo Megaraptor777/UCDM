@@ -38,7 +38,7 @@ tasks.named('processResources').configure {
     }
     // Kakareko: the model's texture and its glowing eye and flesh (Recursos/kakareko/exportar_modelo.py)
     from('Recursos/kakareko') {
-        include 'kakareko.png', 'kakareko_glow.png'
+        include 'kakareko.png', 'kakareko_glow.png', 'kakareko_clone.png', 'kakareko_spells.png', 'kakareko_spells_glow.png'
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos') {

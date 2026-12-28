@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.97.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.98.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.97.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.97.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.98.0**) e uma atualização
+Versão atual: **0.98.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.98.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.99.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -1107,6 +1107,11 @@ Nenhuma animação antiga foi aproveitada:
 | Espreita | A aproximação lenta do pesadelo após dormir: corpo baixo, pescoço esticado e garras abertas. |
 | Garra (esquerda e direita) e Mordida | Só da cintura para cima: ele golpeia sem parar de correr. |
 | Esmagar | Empina com as garras no alto e desaba no chão à frente. |
+| Investida | Raspa o chão com o casco, galopa de cabeça baixa e freia; numa parede, cambaleia tonto. |
+| Adaga | Puxa a adaga para trás, arremessa de um giro e a apanha na volta. |
+| Hipnose, Queda, Olhos e Piche | Cada uma tem a sua pose: o pescoço balança como uma cobra, o braço aponta para baixo, os braços se abrem, as garras batem no chão. |
+| Bote, Morte Falsa e Emboscada | Agacha e salta no escuro; tomba devagar e fica imóvel; ergue-se nas costas da presa. |
+| Descanso e Pesadelo quebrado | Ofega com o tronco caído; recua sacudindo a cabeça. |
 | Olhar do laser | Recolhe a cabeça carregando o olho por 1 s, leva o tranco do disparo e treme segurando o feixe. |
 | Tempestade | Arranca um tornado do chão com cada garra e o arremessa. |
 | Clonagem | Encolhe-se tremendo e se abre de uma vez; os clones nascem já nessa pose, iguais ao original. |
@@ -1126,9 +1131,9 @@ Nenhuma animação antiga foi aproveitada:
 | Atributo | Valor |
 | --- | --- |
 | Vida | 950 |
-| Dano corpo a corpo | 75 |
+| Dano corpo a corpo | Garras 22, mordida 26, esmagar 30 (75 em todos antes da 0.98.0) |
 | Armadura | 6 |
-| Velocidade | 0,47 |
+| Velocidade | 0,4305 (8 blocos por segundo) |
 | Resistência à repulsão | 1 |
 | Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
@@ -1136,7 +1141,7 @@ Nenhuma animação antiga foi aproveitada:
 | Caixa de colisão | 2,4 × 6 blocos, na metade de pé |
 | Partes do corpo | Cabeça e garupa têm caixas de acerto próprias, que seguem a animação |
 
-**Golpes:** em sequência, garra esquerda, garra direita, mordida e esmagar, todos com o dano do atributo. O dano sai no tique
+**Golpes:** em sequência, garra esquerda, garra direita, mordida e esmagar. O dano sai no tique
 em que o golpe chega (0,35 s nas garras e na mordida, 0,8 s no esmagar) e só se o alvo ainda estiver ao alcance: dá para
 esquivar. O esmagar para o chefe no lugar, atinge todos num raio de 3,5 blocos à frente e os joga para cima.
 
@@ -1157,22 +1162,14 @@ reverberação. O gemido toca no máximo uma vez a cada 1,5 s.
 
 - **Regeneração Contínua:** 2 de vida por segundo.
 - **Imunidade às próprias habilidades.**
-- **Combustível de Pesadelo:** ao matar um alvo, recupera **8% da vida máxima** (50% antes da 0.61.0).
-  Mortes causadas por clones alimentam o Kakareko original.
+- **Combustível de Pesadelo:** a morte de um **jogador** devolve **8% da vida máxima** (50% antes da 0.61.0; de qualquer
+  criatura antes da 0.98.0). Mortes causadas por clones alimentam o Kakareko original.
+- **Loucura:** ver a seção da versão 0.98.0.
 
 ### Habilidades
 
-Decisões a cada 0,5 s, com 3 s iniciais de espera e 1,25 s de pausa global.
-
-| Prioridade / habilidade | Condição e chance | Recarga | Efeito |
-| --- | --- | --- | --- |
-| 1. Passo do Pesadelo | Alvo a mais de 20 blocos ou fora da linha de visão; 60% | 8 s | Treme por 0,45 s, some num instante, como um Enderman, e surge a uns 5 blocos do alvo, de preferência às costas dele. Depois berra, até 1,7 s após começar. Não coloca nem quebra nenhum bloco. |
-| 2. Pesadelo Enigmático | Só contra **jogadores**, a até 32 blocos; 10% | 45 s | Após 1,5 s, leva o alvo e a si mesmo para a dimensão `ucdm:nightmare` por **30 s**. Lá, todas as habilidades causam **5× mais dano**. Depois, ambos voltam às posições de origem; se o alvo morrer ou sair, Kakareko volta mais cedo, sozinho. |
-| 3. Clonagem Maligna | Alvo a até 40 blocos; 20% | 35 s | Após 1 s, divide-se em **4 a 7 clones** num anel de 6 blocos, ocupando ele mesmo uma posição aleatória do anel. Os clones causam dano e usam Raio Laser, Tempestade e Passo do Pesadelo, mas somem ao receber qualquer dano, após 30 s ou quando o original deixa de existir. Não deixam drops nem experiência. |
-| 4. Tempestade do Terror | Alvo a até 40 blocos; 30% | 10 s | Arremessa dois tornados negros (5 × 10 blocos), um com cada garra, com 1 s de intervalo e desvio de até ±18°. Seguem o relevo por 4,5 s; cada um causa **100 de dano** uma vez por vítima e a arremessa para cima numa direção aleatória. |
-| 5. Raio Laser Ocular | Alvo a até 64 blocos; 40% | 9 s | Após 1 s carregando, dispara um feixe vermelho-escuro por 4 s, que sai do olho do modelo mesmo com a cabeça em movimento, causando **15 de dano por tick** e ignorando quadros de invulnerabilidade. Toca o som de feixe com pitch 0,6. |
-
-Os danos ficam em `ucdm-bosses.toml`, seção `kakareko` (`eye_laser`, `terror_storm`).
+Desde a 0.98.0 nada é sorteado: ele segue uma ordem fixa. A ordem, os números e o jeito de escapar de cada habilidade estão na
+seção da versão 0.98.0. Tudo se configura em `ucdm-bosses.toml`, seção `kakareko`.
 
 ### A dimensão do pesadelo
 
@@ -1189,7 +1186,7 @@ Desde a **0.33.0** o pesadelo nunca vem por acaso (antes havia 5% de chance a ca
 até o amanhecer com uma **Pelúcia de Kakareko** a até 4 blocos da cama (2 para cima ou para baixo) **e** um
 **Apanhador de Pesadelos** no inventário é sempre levado, ao acordar, à dimensão do
 pesadelo, onde o Kakareko aparece a 18 blocos. Nos primeiros **8 s** ele apenas
-se aproxima devagar, sem atacar; depois luta de verdade (com o bônus de 5× da
+se aproxima devagar, sem atacar; depois luta de verdade (com o bônus de 1,5× da
 dimensão). O pesadelo dura **45 s**:
 
 - **Clique com o botão direito no Kakareko segurando o Apanhador de Pesadelos:**
@@ -1211,8 +1208,8 @@ G G G
 - L: linha.
 
 Os GameTests cobrem atributos, tamanho, imunidades e posição do olho; clones
-(4–7, somem ao primeiro dano e junto com o original); Combustível de Pesadelo;
-tornado (100 de dano uma vez e arremesso para cima); Passo do Pesadelo (some, surge
+(quatro, somem ao primeiro dano e junto com o original); Combustível de Pesadelo;
+tornado (30 de dano uma vez e arremesso para cima); Passo do Pesadelo (some, surge
 perto do alvo e não mexe em nenhum bloco); e a arena e o
 retorno à posição salva. O servidor de GameTest não carrega dimensões de
 datapack, então a viagem para `ucdm:nightmare` e o pesadelo após dormir precisam
@@ -2219,6 +2216,58 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Kakareko: luta planejada e dez habilidades de pesadelo — versão 0.98.0
+
+Menos dano, nada de sorteio e dez habilidades novas, todas com aviso e um jeito claro de escapar. Este nível de dano é a base
+para os outros demônios do Pentágono.
+
+**A ordem, sempre a mesma:**
+- **Acima de 60% da vida:** Golpes → Perseguição → Adaga → descanso → Golpes → Tempestade → Laser → Clones (e os golpes entre
+  eles) → descanso.
+- **Abaixo de 60%:** Golpes → Perseguição → Olhar → Adaga → descanso → Golpes → Pés Presos → Tempestade → Queda → Laser →
+  descanso → Golpes → Luzes Apagadas → Olhos → Clones (e os golpes entre eles) → descanso.
+- **Aos 60% e aos 25%:** Pesadelo Enigmático. **Aos 40%:** Morte Falsa, uma vez só.
+- O descanso dura 3 s: é a hora de bater. O Passo do Pesadelo só entra se a presa está a mais de 20 blocos ou se esconde.
+
+**Habilidades novas:**
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| **Olhar Hipnótico** | O olho abre por 1,5 s; quem estiver olhando no fim leva 10 e fica paralisado por 1,5 s, sem andar nem atacar | Desviar o olhar |
+| **Queda sem Fim** | Um buraco negro se abre sob a presa em 1 s e ela cai do céu: 14 de dano | Sair do círculo |
+| **Perseguição** | Três investidas em linha reta, 28 cada | Sair da linha; se ele bate numa parede, fica tonto por 3 s |
+| **Luzes Apagadas** | Tudo escurece por 6 s e só o olho dele aparece; três botes de 20 | Seguir o olho e desviar do salto |
+| **Olhos na Escuridão** | Seis olhos ao redor da presa disparam um de cada vez, 8 cada | Sair da mira, ou estourar o olho com um golpe |
+| **Adaga Curvada** | Vai em linha reta até 18 blocos e volta para a mão: 16 em cada passagem | Desviar duas vezes |
+| **Pés Presos** | O chão vira piche por 5 s: quem corre não sai do lugar | Pular para fora |
+| **Morte Falsa** | Finge que morreu e surge às costas da presa com um golpe de 30 | O olho continua aceso; no chão ele leva o dobro do dano |
+| **Loucura** | Cada ferimento que ele causa aumenta o medo; com muito medo, a presa ouve cascos e vê Kakarekos que não existem e não machucam | Acertar golpes nele acalma, e o medo passa com o tempo |
+| **Fragmentos de Sonho** | No Pesadelo Enigmático há três luzes brancas | Tocar as três acorda antes dos 30 s |
+
+**O que mudou no que já existia:**
+
+| | Antes | Agora |
+|---|---|---|
+| Golpes | 75 todos | garras 22, mordida 26, esmagar 30 |
+| Laser | 15 por tick, sempre no alvo, até 1200 | 10 pulsos de 4 (40); segue a presa a 0,17 bloco por tick, para nas paredes e nos escudos e não empurra |
+| Tornados | 100 cada | 30 cada |
+| Dano no pesadelo | 5× | 1,5× |
+| Clones | 4 a 7, com as habilidades dele | sempre 4, só golpes de 11 |
+| Escolha das habilidades | sorteio | ordem fixa |
+| Pesadelo | 10% de chance, 1,5 s de preparo | aos 60% e aos 25%, 2 s de preparo; um golpe nesse tempo o interrompe |
+| Velocidade | 9,5 blocos por segundo | 8 |
+| Combustível de Pesadelo | qualquer morte | só a de jogadores |
+
+- **Clones com pista:** só o verdadeiro tem o olho aceso. Um golpe nele desfaz todos e o deixa descansando.
+- **Morrer no pesadelo não custa nada:** os itens e a experiência voltam com quem acorda. Vale para o Pesadelo Enigmático e
+  para o pesadelo após dormir.
+- **Matar o Kakareko dentro do pesadelo:** a animação de morte toca inteira e a experiência vai para o jogador antes de ele voltar.
+- **Configuração** (`ucdm-bosses.toml`, `kakareko`): `bite`, `slam`, `eye_laser`, `terror_storm`, `clone_blow`, `charge`,
+  `curved_dagger`, `hypnosis`, `hypnosis_hold`, `endless_fall`, `lights_out`, `night_eye`, `tar_seconds`, `ambush`,
+  `rest_seconds` e `nightmare_multiplier`. Configurações antigas com os números padrão são atualizadas sozinhas.
+- **Texturas** do olho, da adaga, das luzes e dos clones: `Recursos/kakareko/gerar_textura_das_habilidades.py`. Os sons são os
+  do próprio jogo, desacelerados, e a risada, o gemido e a morte dele.
 
 ## Rocket Tyrant: necromancia e energia negativa, e metais mais fracos — versão 0.97.0
 

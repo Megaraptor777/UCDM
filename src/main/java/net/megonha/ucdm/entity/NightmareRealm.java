@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -144,11 +145,41 @@ public final class NightmareRealm {
         if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) return;
         var data = player.getPersistentData();
         if (data.getBoolean(PENDING)) { data.remove(PENDING); startDream(player); return; }
-        // Safety net: nobody stays in the nightmare once the Kakareko that brought them is gone.
+        // Safety net: nobody stays in the nightmare once the Kakareko that brought them is gone (while it is dying, they watch).
         if (level.dimension() != LEVEL || player.tickCount % 40 != 0) return;
         CompoundTag back = data.getCompound(RETURN);
         Entity boss = back.hasUUID("Boss") ? level.getEntity(back.getUUID("Boss")) : null;
-        if (!(boss instanceof KakarekoEntity) || !boss.isAlive()) returnFromNightmare(player);
+        if (!(boss instanceof KakarekoEntity) || boss.isRemoved()) returnFromNightmare(player);
+    }
+
+    // --- Dying in a dream is only waking up: whoever dies in the nightmare keeps everything they had ---
+    private static final String KEPT = "UcdmNightmareKept";
+    static void remember(Player player) {
+        CompoundTag kept = new CompoundTag();
+        kept.put("Items", player.getInventory().save(new net.minecraft.nbt.ListTag())); kept.putInt("Selected", player.getInventory().selected);
+        kept.putInt("Level", player.experienceLevel); kept.putFloat("Progress", player.experienceProgress); kept.putInt("Total", player.totalExperience);
+        player.getPersistentData().put(KEPT, kept);
+    }
+    public static void diedDreaming(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        player.getPersistentData().remove(KEPT);
+        if (player.level().dimension() == LEVEL) remember(player);
+    }
+    /** What they had falls out of them on the way out of life: it is not left in the nightmare, since they wake up with it. */
+    public static void keepsDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !player.getPersistentData().contains(KEPT)) return;
+        player.getPersistentData().getCompound(KEPT).putBoolean("Sure", true); event.setCanceled(true);
+    }
+    public static void keepsExperience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
+        if (event.getEntity() instanceof Player player && player.getPersistentData().contains(KEPT)) event.setCanceled(true);
+    }
+    public static void wakesWithEverything(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
+        CompoundTag kept = event.getOriginal().getPersistentData().getCompound(KEPT);
+        if (!event.isWasDeath() || !kept.getBoolean("Sure")) return;
+        Player player = event.getEntity();
+        player.getInventory().load(kept.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND)); player.getInventory().selected = kept.getInt("Selected");
+        player.experienceLevel = kept.getInt("Level"); player.experienceProgress = kept.getFloat("Progress"); player.totalExperience = kept.getInt("Total");
+        event.getOriginal().getPersistentData().remove(KEPT);
     }
 
     static void startDream(ServerPlayer player) {

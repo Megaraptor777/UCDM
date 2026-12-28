@@ -82,6 +82,11 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::fog);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PyrotitanEffects::fogColor);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NightmareVision::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NightmareVision::render);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NightmareVision::fog);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NightmareVision::fogColor);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NightmareVision::fov);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.SalamanderSight::fog);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.SalamanderSight::fogColor);
         net.megonha.ucdm.client.StalkVeil.register(NeoForge.EVENT_BUS);
@@ -117,6 +122,11 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.GREED_WEB.get(), GreedWebRenderer::new);
         event.registerEntityRenderer(UCDM.KAKAREKO.get(), KakarekoRenderer::new);
         event.registerEntityRenderer(UCDM.TERROR_TORNADO.get(), TerrorTornadoRenderer::new);
+        event.registerEntityRenderer(UCDM.NIGHTMARE_HOLE.get(), net.megonha.ucdm.client.KakarekoSpellRenderers.Hole::new);
+        event.registerEntityRenderer(UCDM.TAR_POOL.get(), net.megonha.ucdm.client.KakarekoSpellRenderers.Tar::new);
+        event.registerEntityRenderer(UCDM.NIGHTMARE_EYE.get(), net.megonha.ucdm.client.KakarekoSpellRenderers.Eye::new);
+        event.registerEntityRenderer(UCDM.CURVED_DAGGER.get(), net.megonha.ucdm.client.KakarekoSpellRenderers.Dagger::new);
+        event.registerEntityRenderer(UCDM.DREAM_FRAGMENT.get(), net.megonha.ucdm.client.KakarekoSpellRenderers.Fragment::new);
         event.registerEntityRenderer(UCDM.VANKYU.get(), VankyuRenderer::new);
         event.registerEntityRenderer(UCDM.MOTHOK.get(), net.megonha.ucdm.client.MothokRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.LUSHFIEND.get(), net.megonha.ucdm.client.LushfiendRenderers.Boss::new);
@@ -240,6 +250,7 @@ public class UCDMClient {
     private void guiLayers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "terminal_analysis"), net.megonha.ucdm.client.TerminalHud::render);
+        event.registerBelowAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "nightmare_vision"), net.megonha.ucdm.client.NightmareVision::overlay);
         event.registerAboveAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "camera_flash"), net.megonha.ucdm.client.TerminalHud::renderFlash);
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "computer_gps"), net.megonha.ucdm.client.computer.GpsHud::render);
