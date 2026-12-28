@@ -62,20 +62,15 @@ public class MonsterUpdate7GameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster7_breath")
-    public static void breathsBurnAndFreezeButSpareKin(GameTestHelper helper) {
+    public static void theFreezingBreathFreezes(GameTestHelper helper) {
         floor(helper);
-        // Facing +x (yaw -90): prey right ahead of the mouths. (The Fire Lurker's: FireLurkerGameTests.)
+        // Facing +x (yaw -90): prey right ahead of the mouths. (The Fire Lurker's: FireLurkerGameTests; the Boongalong's: BoongalongGameTests.)
         var ice = facing(helper, MonsterUpdate7.ICE_LURKER.get(), new BlockPos(10, 2, 40), -90);
         var frozen = pig(helper, new BlockPos(15, 2, 40));
         ice.breathe(1);
         ice.puff(frozen);
         helper.assertTrue(frozen.getHealth() < 5000 && frozen.getTicksFrozen() > 0 && frozen.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The freezing breath hurts, slows and freezes");
-        var newt = facing(helper, MonsterUpdate7.BOONGALONG.get(), new BlockPos(40, 2, 16), -90);
-        var lit = pig(helper, new BlockPos(43, 2, 16));
-        var other = facing(helper, MonsterUpdate7.BOONGALONG.get(), new BlockPos(43, 2, 18), 0);
-        newt.spit(lit);
-        helper.assertTrue(5000 - lit.getHealth() >= BoongalongEntity.FLAME_DAMAGE - 0.01 && lit.isOnFire() && other.getHealth() == other.getMaxHealth(), "The Boongalong's flame burns its prey, never another Boongalong");
-        for (var mob : new Mob[]{ice, frozen, newt, lit, other}) mob.discard();
+        for (var mob : new Mob[]{ice, frozen}) mob.discard();
         helper.succeed();
     }
 

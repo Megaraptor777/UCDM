@@ -426,7 +426,7 @@ public class TattletoadEntity extends PathfinderMob implements Merchant, RangedA
             if (loop() != FISHING) {
                 if (action() != NONE) return;
                 if (spot.closerToCenterThan(position(), 0.9) || getNavigation().isDone() && spot.closerToCenterThan(position(), 1.8)) { getNavigation().stop(); loop(FISHING); begin(CAST); }
-                else if (++late > 200) left = 0;
+                else if (++late > 600) left = 0;   // it walks slowly, and the spot may be across the pond
                 else if (getNavigation().isDone() && late % 10 == 0) getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.7);
                 return;
             }

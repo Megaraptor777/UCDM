@@ -95,17 +95,17 @@ public class FireLurkerGameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "fire_lurker_other_breaths")
-    public static void wallsStopTheOtherBreathsToo(GameTestHelper helper) {
+    public static void wallsStopTheOtherBreathToo(GameTestHelper helper) {
         floor(helper);
         for (int x = 1; x < 63; x++) for (int y = 2; y < 8; y++) helper.setBlock(new BlockPos(x, y, 14), Blocks.OBSIDIAN);
-        IceLurkerEntity ice = helper.spawnWithNoFreeWill(MonsterUpdate7.ICE_LURKER.get(), new Vec3(12.5, 2, 9.5)); BoongalongEntity newt = helper.spawnWithNoFreeWill(MonsterUpdate7.BOONGALONG.get(), new Vec3(40.5, 2, 12.2));
-        for (Mob mob : new Mob[]{ice, newt}) { mob.setYRot(0); mob.setYBodyRot(0); mob.setYHeadRot(0); }
-        Mob one = victim(helper, EntityType.VILLAGER, 12.5, 2, 15.5), other = victim(helper, EntityType.VILLAGER, 40.5, 2, 15.5);
-        ice.breathe(1); ice.puff(one); newt.spit(other);
-        helper.assertTrue(one.getHealth() == 1000 && other.getHealth() == 1000, "Neither the Ice Lurker's nor the Boongalong's goes through a wall: " + one.getHealth() + " " + other.getHealth());
+        IceLurkerEntity ice = helper.spawnWithNoFreeWill(MonsterUpdate7.ICE_LURKER.get(), new Vec3(12.5, 2, 9.5));   // (the Boongalong's: BoongalongGameTests)
+        ice.setYRot(0); ice.setYBodyRot(0); ice.setYHeadRot(0);
+        Mob one = victim(helper, EntityType.VILLAGER, 12.5, 2, 15.5);
+        ice.breathe(1); ice.puff(one);
+        helper.assertTrue(one.getHealth() == 1000, "The Ice Lurker's does not go through a wall: " + one.getHealth());
         for (int x = 1; x < 63; x++) for (int y = 2; y < 8; y++) helper.setBlock(new BlockPos(x, y, 14), Blocks.AIR);
-        ice.puff(one); newt.spit(other);
-        helper.assertTrue(one.getHealth() < 1000 && other.getHealth() < 1000, "Without the wall, they do"); helper.succeed();
+        ice.puff(one);
+        helper.assertTrue(one.getHealth() < 1000, "Without the wall, it does"); helper.succeed();
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "fire_lurker_climb")

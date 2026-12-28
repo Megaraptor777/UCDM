@@ -51,11 +51,14 @@ def teia(v, y, L, H):
 def teia_topo(x, z, L):
     d = int(max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)))
     return "8fdc3c" if d < 1 else "4c8c2a" if d == 1 and abs(x - z) != 0 and x + z != L - 1 else "1a1920" if d > 1 and (x == z or x + z == L - 1) else None
-def zigue(v, y, L, H):
-    p = (v % 4 if v % 4 < 3 else 1); f = (y + p) % 5
-    if f == 0: return "ffd9e8"
-    if f == 1: return "c40046"
-def zigue_topo(x, z, L): d = int(max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2))); return "ffd9e8" if d == 2 else "ffd9e8" if d == 0 else None
+def vela(v, y, L, H):          # em cada lado, a vela dele aberta em leque, laranja entre as nervuras escuras; embaixo, a barriga rosa
+    x = v % L; m = min(x, L - 1 - x); ponta = (3, 1, 2, 0)[m]
+    if y == H - 4: return "8a1136"
+    if y > H - 4: return "f3a9bc" if (v * 3 + y * 5) % 7 == 0 else "e07f9b"
+    if y < ponta: return None
+    if m == 1: return "7d0f30"
+    return "c81c4e" if y == ponta else "d2464e" if y < ponta + 3 else "f0805c" if y < H - 5 or m == 3 else "f7a578"
+def vela_topo(x, z, L): d = int(max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2))); return "7d0f30" if x in (3, 4) and d < 3 else "f0805c" if x in (2, 5) and d < 3 else None
 def couro(v, y, L, H):          # embrulhado em asas de couro: os dedos da asa descem em diagonal e a pele acaba em bicos
     d = (v + y // 3) % 10; bico = H - 4 + (0, 1, 2, 1, 0)[v % 5]
     if y == bico: return "2b1416"
@@ -71,7 +74,7 @@ def mola_topo(x, z, L):
 OVOS = dict(
     megaloraptor=(8, 11, "4b9a37 3c862d 2e7022 1c4a16", listras("35ff35", "b4ffa0"), topo_de("35ff35", "b4ffa0")),
     ultravenator=(10, 14, "c92f2c b22323 981a1b 5a0f11", listras("ffb41e", "ffee8a"), topo_de("ffb41e", "ffee8a")),
-    boongalong=(8, 11, "ff3a7e ff1463 e0004e a00038", zigue, zigue_topo),
+    boongalong=(8, 11, "ee3164 d22356 a01640 5c0a26", vela, vela_topo),
     ice_lurker=(12, 16, "9fe4ea 7ed0da 5fb8c6 3c8a9c", geada, geada_topo),
     grim_lurker=(12, 16, "4f8a5a 3a6e47 295234 13301c", teia, teia_topo),
     jumpy_lurker=(9, 12, "8a4fa0 6c3a7d 4c2659 28122f", mola, mola_topo),

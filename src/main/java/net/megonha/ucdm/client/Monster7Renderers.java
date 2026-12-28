@@ -19,8 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Renderers of Monster Update VII. The Boongalong is drawn at 1.5 times its model's size, the rest at their
- * models' size (the Berinkong, by {@link ApeRenderer}; the Mogger, by {@link MoggerRenderer}; the Fire Lurker, by {@link FireLurkerRenderer}; the raptors, by {@link RaptorRenderer}). The Ice Lurker's eyes glow. The
+ * Renderers of Monster Update VII. All of them are drawn at their
+ * models' size (the Berinkong, by {@link ApeRenderer}; the Mogger, by {@link MoggerRenderer}; the Boongalong, by {@link BoongalongRenderer}; the Fire Lurker, by {@link FireLurkerRenderer}; the raptors, by {@link RaptorRenderer}). The Ice Lurker's eyes glow. The
  * Mogger's block of ice is a real block of ice, tumbling.
  */
 public final class Monster7Renderers {
@@ -31,15 +31,6 @@ public final class Monster7Renderers {
         renderer.addLayer(new EyesLayer<>(renderer) { @Override public RenderType renderType() { return type; } });
     }
 
-    public static class Boongalong extends MobRenderer<BoongalongEntity, BoongalongModel> {
-        private static final ResourceLocation TEXTURE = texture("boongalong");
-        public Boongalong(EntityRendererProvider.Context context) { super(context, new BoongalongModel(context.bakeLayer(BoongalongModel.LAYER_LOCATION)), 0.8F); }
-        @Override protected void scale(BoongalongEntity entity, PoseStack pose, float partial) { float s = MonsterUpdate7.BOONGALONG_SIZE; pose.scale(s, s, s); }
-        @Override public ResourceLocation getTextureLocation(BoongalongEntity entity) { return TEXTURE; }
-        @Override public boolean shouldRender(BoongalongEntity entity, Frustum frustum, double x, double y, double z) {
-            return frustum.isVisible(entity.getBoundingBox().inflate(2, 1, 2)) || super.shouldRender(entity, frustum, x, y, z);
-        }
-    }
     public static class IceLurker extends MobRenderer<IceLurkerEntity, IceLurkerModel> {
         private static final ResourceLocation TEXTURE = texture("ice_lurker");
         public IceLurker(EntityRendererProvider.Context context) { super(context, new IceLurkerModel(context.bakeLayer(IceLurkerModel.LAYER_LOCATION)), 1.6F); eyes(this, "ice_lurker_glow"); }

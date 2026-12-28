@@ -247,6 +247,23 @@ L.xlx..xlx.L
 ...QQQQQQ...
 ..aAaaaAaa..
 ............"""),
+    # a vela aberta em leque, laranja entre as nervuras escuras, os olhos magenta, as presas de marfim dos lados e a barriga rosa
+    boongalong=("ee3164 d22356 a01640 5c0a26", dict(x="7d0f30", O="d2464e", o="f0805c", e="ff3cc0", q="4a0820", s="7d0f30", T="f2e8cc", t="cbb88e", p="e07f9b", P="f3a9bc"), """
+....xOOx....
+...OxooxO...
+..xOxooxOx..
+..OoxooxoO..
+.xOoxooxoOx.
+.OxoxooxoxO.
+............
+..qe....eq..
+..qw....wq..
+....s..s....
+tT........Tt
+.Tt......tT.
+.pTpPppPpTp.
+..pPppppPp..
+....pppp...."""),
     # a bola de gelo voadora, com a cara de traquinas
     mogger=("a6ecff 6fd0f4 3ea4d8 175a8c", dict(i="e8fcff", I="c4f4ff", b="0f3f68", e="ffffff", r="2a78b4", m="124a74"), """
 .....i.i....

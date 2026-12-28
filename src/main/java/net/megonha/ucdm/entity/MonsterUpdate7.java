@@ -39,9 +39,8 @@ public final class MonsterUpdate7 {
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, UCDM.MODID);
 
-    // Sizes: the Berinkong is 6 blocks tall on its knuckles and its hitbox takes in the body, not the arms at its sides. The Boongalong is
-    // drawn at 1.5 times its model's size, the others at their models' own size (the Lurkers as big as a Grim Lurker).
-    public static final float BOONGALONG_SIZE = 1.5F;
+    // Sizes: the Berinkong is 6 blocks tall on its knuckles and its hitbox takes in the body, not the arms at its sides; the
+    // Boongalong's, its trunk, and its head, neck and tail are parts of their own. The Lurkers are as big as a Grim Lurker.
     public static final DeferredHolder<EntityType<?>, EntityType<BerinkongEntity>> BERINKONG = ENTITIES.register("berinkong",
             () -> EntityType.Builder.of(BerinkongEntity::new, MobCategory.MONSTER).sized(2.9F, 5.9F).eyeHeight(5.0F).clientTrackingRange(12).build("ucdm:berinkong"));
     public static final DeferredHolder<EntityType<?>, EntityType<BoongalongEntity>> BOONGALONG = ENTITIES.register("boongalong",
@@ -80,6 +79,11 @@ public final class MonsterUpdate7 {
     public static final DeferredHolder<Potion, Potion> COLD_BLOOD_POTION = POTIONS.register("cold_blood", () -> new Potion("cold_blood", new MobEffectInstance(COLD_BLOOD, 3600)));
     public static final DeferredHolder<Potion, Potion> LONG_COLD_BLOOD_POTION = POTIONS.register("long_cold_blood", () -> new Potion("cold_blood", new MobEffectInstance(COLD_BLOOD, 9600)));
 
+    /** What a Boongalong's pink scale brews: the salamander's gift, to swim in lava and see through it. */
+    public static final DeferredHolder<MobEffect, SalamanderEffect> SALAMANDER = MOB_EFFECTS.register("salamander", SalamanderEffect::new);
+    public static final DeferredHolder<Potion, Potion> SALAMANDER_POTION = POTIONS.register("salamander", () -> new Potion("salamander", new MobEffectInstance(SALAMANDER, 3600)));
+    public static final DeferredHolder<Potion, Potion> LONG_SALAMANDER_POTION = POTIONS.register("long_salamander", () -> new Potion("salamander", new MobEffectInstance(SALAMANDER, 9600)));
+
     /** The yeast that grows in a Berinkong's fur, and the wine it ages: strength and resistance, and a head that turns for a while. */
     public static final DeferredItem<Item> PURPLE_YEAST = ITEMS.register("purple_yeast", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<OrangeJuiceItem> AGED_WINE = ITEMS.register("aged_wine", () -> new OrangeJuiceItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)
@@ -95,16 +99,19 @@ public final class MonsterUpdate7 {
         ENTITIES.register(bus); ITEMS.register(bus); FEATURES.register(bus); MOB_EFFECTS.register(bus); POTIONS.register(bus);
         NeoForge.EVENT_BUS.addListener(MonsterUpdate7::brewing);
         NeoForge.EVENT_BUS.addListener(ColdBloodEffect::onApplicable);
+        NeoForge.EVENT_BUS.addListener(SalamanderEffect::swim);
         NeoForge.EVENT_BUS.addListener(MoggerEntity::onBreak);
         NeoForge.EVENT_BUS.addListener(MoggerEntity::onExplosion);
         bus.addListener(MonsterUpdate7::attributes);
         bus.addListener(MonsterUpdate7::spawnPlacements);
     }
 
-    /** Ice dust makes awkward potions into cold blood; redstone makes it last. */
+    /** Ice dust makes awkward potions into cold blood, and a pink scale into the salamander's gift; redstone makes them last. */
     private static void brewing(RegisterBrewingRecipesEvent event) {
         event.getBuilder().addMix(Potions.AWKWARD, ICE_DUST.get(), COLD_BLOOD_POTION);
         event.getBuilder().addMix(COLD_BLOOD_POTION, Items.REDSTONE, LONG_COLD_BLOOD_POTION);
+        event.getBuilder().addMix(Potions.AWKWARD, BOONGALONG_SCALE.get(), SALAMANDER_POTION);
+        event.getBuilder().addMix(SALAMANDER_POTION, Items.REDSTONE, LONG_SALAMANDER_POTION);
     }
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(BERINKONG.get(), BerinkongEntity.createAttributes().build());

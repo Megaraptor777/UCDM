@@ -204,14 +204,14 @@ tasks.named('processResources').configure {
     // Monster Update VII (Ice, Wind and Fire): the improved textures, eggs and scales (Recursos/monster7/melhorar_texturas.py)
     from('Recursos/monster7') {
         include '*.png'
-        exclude 'fire_lurker.png', 'fire_lurker_glow.png', 'megaloraptor.png'   // the old ones, kept with their models: see Recursos/fire_lurker and Recursos/megaloraptor
+        exclude 'fire_lurker.png', 'fire_lurker_glow.png', 'megaloraptor.png', 'boongalong.png'   // the old ones, kept with their models: see Recursos/fire_lurker, Recursos/megaloraptor and Recursos/boongalong
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster7/itens') {
         include '*.png'
         exclude 'boongalong_scale.png', 'frozen_scale.png'   // see Recursos/shogalla
         exclude 'fire_lurker_*.png'   // see Recursos/fire_lurker
-        exclude 'berinkong_spawn_egg.png', 'megaloraptor_spawn_egg.png', 'mogger_spawn_egg.png'   // see Recursos/ovos
+        exclude 'berinkong_spawn_egg.png', 'boongalong_spawn_egg.png', 'megaloraptor_spawn_egg.png', 'mogger_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     // Monster Update VI (Heavy Impact): the generated models' textures (Recursos/monster6/gerar_modelos.py) and the items (gerar_itens.py)
@@ -577,6 +577,9 @@ tasks.named('processResources').configure {
     // Jumpy Lurker: its skin and what glows on it (Recursos/jumpy_lurker/construir_modelo.py), and its tendon (gerar_itens.py)
     from('Recursos/jumpy_lurker') { include 'jumpy_lurker.png', 'jumpy_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/jumpy_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    // Boongalong: its skin and what glows on it, its sail storey by storey (Recursos/boongalong/construir_modelo.py), and the salamander's gift (gerar_itens.py)
+    from('Recursos/boongalong') { include 'boongalong.png', 'boongalong_olho.png', 'boongalong_boca.png', 'boongalong_vela*.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/boongalong/itens') { include 'salamander.png'; into 'assets/ucdm/textures/mob_effect' }
     // Flighter: its skin and what glows on it (Recursos/flighter/construir_modelo.py), and the wings made of its wing fragments (gerar_itens.py)
     from('Recursos/flighter') { include 'flighter.png', 'flighter_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/flighter/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

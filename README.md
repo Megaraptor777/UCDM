@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.89.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.90.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.89.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.89.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.90.0**) e uma atualização
+Versão atual: **0.90.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.90.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.91.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2219,6 +2219,36 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Boongalong refeito — versão 0.90.0
+
+O Boongalong foi refeito do zero no Blockbench a partir das imagens de referência: 87 cubos, 36 ossos e 18 animações novas.
+Tudo está em `Recursos/boongalong`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o `boongalong.bbmodel`.
+O modelo e a textura originais continuam em `Recursos/monster7`.
+
+Mede 2,6 blocos até a ponta da vela e 4,6 de comprimento, como antes. Vida, dano, velocidade e onde aparece são os mesmos.
+
+- **Mordida:** o dano sai quando a boca fecha, embaixo, longe ou no alto, conforme a presa.
+- **Jato de fogo com aviso:** a vela acende da base às pontas por 0,8 s. O fogo sai de **dentro da boca** e **gira devagar**: quem
+  corre em volta dele escapa. O dano por acerto é o de antes, paredes barram o jato e **Resistência ao Fogo corta o dano pela
+  metade**.
+- **Investida (nova):** raspa o chão, baixa as presas e corre em linha reta, de 4,5 a 12 blocos. Quem ele pega leva 10 de dano e é
+  jogado para o alto; quem sai da frente o vê passar.
+- **Emboscada na lava (nova):** com a presa em terra, ele nada **só com a vela de fora** e salta até 9 blocos em quem está na
+  margem, com o mesmo dano da mordida.
+- **Em grupo, só um cospe por vez.** Os outros cercam a presa, cada um por um lado.
+- **Nada de verdade na lava**, remando com as patas e a cauda, e sai sozinho pela borda. Em terra, anda ondulando como um lagarto.
+- **Corpo inteiro leva dano:** cabeça, pescoço, tronco e cauda. A vela não conta.
+- Fica de boca fechada quando está calmo. Pisca, respira, abre a vela ao ver a presa, encolhe quando leva dano e tem uma morte
+  própria, em que a vela se apaga. Os olhos brilham no escuro.
+- **Voz própria**, de resmungos graves e roucos. Os sons são do Minecraft (assets da Mojang) em outro tom: camelo, urso-polar,
+  sniffer, devastador, hoglin, blaze, sapo e cabra.
+- **Poção de Salamandra (nova):** a Escama Rosa, numa Poção Estranha, dá 3 minutos (8 com redstone) de **nado rápido na lava, na
+  direção em que se olha, e visão através dela**. Sozinha **não protege do fogo**: combine com Resistência ao Fogo. A escama
+  continua servindo para a Upscale.
+- O ovo gerador e o ovo da Ponte de Basalto foram redesenhados, e os textos do Guia e do Banco de Dados, corrigidos: Resistência
+  ao Fogo ajuda, mas não é obrigatória.
+- **Correção no Tattletoad pescador:** em lagos grandes ele desistia no meio do caminho até o lugar de pescar. Agora chega lá.
 
 ## Jumpy Lurker refeito — versão 0.89.0
 
@@ -5004,7 +5034,7 @@ Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando qu
   - Ao avistar uma presa, ruge batendo no peito.
   - Cada golpe dos braços **atordoa** a vítima: fica paralisada por 1,5 s (a paralisia do mod).
   - Quedas pequenas não o ferem. Derruba couro, bananas e carne crua.
-- **Boongalong:** uma salamandra rosa com barbatana nas costas, que nunca nasce sozinha.
+- **Boongalong** (refeito na 0.90.0; veja a seção dele para o modelo e o combate atuais): uma salamandra rosa com barbatana nas costas, que nunca nasce sozinha.
   - Morde e, às vezes, **cospe um jato de fogo** por 1,5 s: 3 de dano a cada 2 ticks, ignorando a imunidade de dano.
     Põe fogo na vítima e no chão onde as chamas caem.
   - O fogo nunca acerta outro Boongalong. É imune a fogo.
@@ -5042,7 +5072,7 @@ Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando qu
 
 **Sons:** todos do Minecraft (assets da Mojang), com tom ajustado:
 - Berinkong: urso-polar e ravager;
-- Boongalong: axolote, blaze e evocador;
+- Boongalong: axolote, blaze e evocador (trocados na 0.90.0);
 - Lurkers: o rosnado do Grim Lurker, aranha, blaze e neve em pó;
 - Megaloraptor: hoglin, papagaio e farol;
 - Mogger: golem de neve.
@@ -6693,6 +6723,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Couro de Lurker (0.87.0) | Faz as Botas de Lurker |
 | Fragmento de Asa de Flighter (0.88.0) | Faz as Asas de Flighter |
 | Tendão de Jumpy Lurker (0.89.0) | Com uma Poção Estranha, prepara a Poção de Salto |
+| Escama Rosa de Boongalong (0.90.0) | Com uma Poção Estranha, prepara a Poção de Salamandra; também entra na Upscale |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |
 | Bife de Shogalla (0.79.0) | Cai do Shogalla (3 a 6), já assado; 12 de fome e Resistência ao Fogo por 1 minuto |
