@@ -58,6 +58,16 @@ def ossos(v, y, L, H):
 def ossos_topo(x, z, L):
     a, b = abs(x - 5), abs(z - 5)
     return "f0e4c0" if a + b == 0 else "dccfa6" if min(a, b) == 0 and max(a, b) in (2, 4) else "a39674" if min(a, b) == 0 and max(a, b) == 3 else "3e3c4e" if a == b == 2 else None
+def folhagem(v, y, L, H):
+    """O Arvoris: folhas sobrepostas, cada fileira cobrindo o talo da de baixo, e um cipo marrom que da a volta."""
+    x = int(v % L); face = int(v // L)
+    if y == (6, 6, 5, 5, 6, 7, 7, 6)[x]: return "7a5e3e"
+    if y == (7, 7, 6, 6, 7, 8, 8, 7)[x]: return "5a422c"
+    fila = y // 3; p = (x + 2 * (fila % 2) + 2 * (face % 2)) % 4; q = y % 3
+    return (("487430", "528038", "487430", "2a4520"), ("365a26", "778a52", "3e6629", "2a4520"), ("2a4520", "365a26", "2a4520", "22371a"))[q][p]
+def folhagem_topo(x, z, L):
+    a, b = abs(x - 3.5), abs(z - 3.5)
+    return "8c6e4a" if max(a, b) < 1 else "778a52" if abs(a - b) < .5 and a < 3 else "528038" if min(a, b) < 1 else "22371a" if max(a, b) > 3 and (x + z) % 3 == 0 else None
 def magma(v, y, L, H):
     # a rocha preta rachada: por dentro ainda é lava
     for x0, passo in ((2, (0, 0, 1, 2, 2, 1, 0, 0)), (8, (0, 0, 1, 2, 2, 1, 0, 0))):
@@ -107,6 +117,7 @@ OVOS = dict(
     sauronyx=(14, 19, "638050 4a603c 39492f 212c20", espinhos("a8fc3c", "88f216", "68de08", "5cb80e", "76da10", "66ba0e", "2a3726", "7f9c60"), espinhos_topo("a8fc3c", "88f216", "68de08", "76da10", "2a3726")),
     rusted=(14, 19, "835b4a 66463a 52372e 33231d", espinhos("ffab14", "fc7f0c", "fa5a04", "e2430c", "fd6313", "e54e0a", "3f2b25", "a57059"), espinhos_topo("ffab14", "fc7f0c", "fa5a04", "fd6313", "3f2b25")),
     arkarnis=(11, 15, "2c2b3a 21202c 181720 0b0a10", ossos, ossos_topo),
+    arvoris=(8, 10, "5a7a3a 3e6629 2a4520 16260f", folhagem, folhagem_topo),
     giga_lurker=(16, 22, "35684a 27553a 1c422c 0f281a", faixas, faixas_topo))
 # por onde a casca racha: primeiro um risco num canto, depois a volta toda
 def rachado(fase, v, y, L, H):

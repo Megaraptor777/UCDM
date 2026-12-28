@@ -2,17 +2,19 @@
 
 - megaloraptor_nest (Ninho de Megaloraptor)              - stegas_grove     (Bosque de Samambaias Gigantes, Stegas)
 - sauronyx_nest e rusted_nest (de Sauronyx)                - shogalla_craters (Campo de Crateras, Shogalla)
+- arvoris_nest      (Ninho de Arvoris)
 - anker_valley      (Vale das Couracas, Anker)           - terrashark_pool  (Piscina dos Ossos, Terrashark)
 
-Os ninhos e a piscina tem geradores; os outros tres tem os donos ja la, em numero fixo, e eles nao voltam depois de
+Os ninhos e a piscina tem geradores; os outros quatro (o do Arvoris entre eles) tem os donos ja la, em numero fixo, e eles nao voltam depois de
 mortos. As regras sao as de gerar_construcoes.py: sem sorteio, frente em z = 0, e este script escreve o json de cada uma.
 
 Rode da raiz do projeto: python Recursos/estruturas/gerar_ninhos.py
 """
 import math
+import sys
 from collections import deque
 
-from gerar_estruturas import AR, BYTE, FLOAT, INT, LIST, STRING, escolher, onda
+from gerar_estruturas import AR, BYTE, FLOAT, INT, INTS, LIST, STRING, escolher, onda
 from gerar_construcoes import Obra, conferir, elipse
 from gerar_subterraneos import acaso, bola, cada, deitado, escrever
 
@@ -99,12 +101,13 @@ def costelas(m, x0, z0, dx, dz, quantas, raio, base, passo=2, abre=100):
                     m.por(*p, deitado('y' if 35 < graus else 'z' if dx else 'x'))
 
 
-def bicho(m, nome, x, y, z, rumo, filhote=False, dormindo=False):
+def bicho(m, nome, x, y, z, rumo, filhote=False, dormindo=False, mais=None):
     nbt = {'id': (STRING, 'ucdm:' + nome), 'PersistenceRequired': (BYTE, 1), 'Rotation': (LIST, (FLOAT, [float(rumo), 0.0]))}
     if filhote:
         nbt['Age'] = (INT, -24000)
     if dormindo:
         nbt['Sleeping'] = (BYTE, 1)
+    nbt.update(mais or {})
     m.entidades.append((x + 0.5, float(y), z + 0.5, nbt))
 
 
@@ -458,6 +461,200 @@ def vale():
     return m, 'anker_valley', (1, 2), 5
 
 
+# ------------------------------------------------------------------------------------------------ Ninho de Arvoris
+def ninho_de_arvoris():
+    """Uma clareira: uma arvore enorme tombou, e ao pe das raizes arrancadas o bando trancou um ninho de galhos e folhas."""
+    g = 4
+    m = Obra(43, 18, 43, g, (20, 2))
+    cx, cz = 20, 19
+    FOLHA, FLOR, CARVALHO = ('%s[distance=7,persistent=true,waterlogged=false]' % n for n in ('azalea_leaves', 'flowering_azalea_leaves', 'oak_leaves'))
+
+    def longe(x, z):
+        return math.hypot(x - cx, z - cz) + 0.8 * onda(x * 1.5, 0, z * 1.5, 311)
+
+    def trilha(x, z):
+        """O caminho batido, da borda ate o ninho."""
+        return z < cz - 3 and abs(x - cx - 1.6 * math.sin(z * 0.32)) <= 1.3
+
+    def altura(x, z):
+        d = longe(x, z)
+        if d < 3.2:
+            return g - 1
+        return g + round(max(0, 1.4 * onda(x * 0.9, 0, z * 0.9, 312)) * max(0, min(1, (d - 13) / 3)) * max(0, min(1, (21 - math.hypot(x - 21, z - 21)) / 5)))
+
+    def solo(x, y, z, fundo):
+        d = longe(x, z)
+        if d < 3.6 and fundo == 0:
+            return 'packed_mud'
+        if fundo:
+            return 'dirt'
+        if trilha(x, z):
+            return 'packed_mud' if acaso(x, y, z, 313) < 0.7 else 'coarse_dirt'
+        return escolher(mancha(x, z, 314), (0.34, 'moss_block'), (0.3, 'podzol[snowy=false]'), (1, CESPEDE))
+
+    relevo(m, elipse(21, 21, 20, 20, 315, 1.8), altura, solo, g + 9)
+
+    # o tronco caido, oco, deitado atras do ninho; as raizes arrancadas ficam a leste
+    tz, ty, r = 28, g + 3, 2.75
+    for x in range(6, 32):
+        for dy in range(-3, 4):
+            for dz in range(-3, 4):
+                d = math.hypot(dy, dz)
+                if d > r or x < 8 and acaso(x, dy, dz, 316) < 0.5:
+                    continue
+                if d < 1.5:
+                    m.por(x, ty + dy, tz + dz, AR)
+                else:
+                    m.por(x, ty + dy, tz + dz, 'dark_oak_log[axis=x]')
+        for dz in (-1, 0, 1):                            # o fundo do oco, de musgo e madeira podre
+            if m.ver(x, ty - 1, tz + dz) == AR or dz == 0:
+                m.por(x, ty - 1, tz + dz, 'moss_block' if mancha(x, tz + dz, 317) < 0.5 else 'rooted_dirt')
+    # uma parte da casca cedeu: por ali se entra no tronco, de frente para o ninho
+    for x in range(15, 19):
+        for y in range(g + 1, ty + 2):
+            for z in range(tz - 3, tz - 1):
+                m.por(x, y, z, AR)
+        m.por(x, g + 1, tz - 2, 'moss_block')
+        m.por(x, g + 1, tz - 3, 'dark_oak_slab[type=bottom,waterlogged=false]')
+    # musgo por cima do tronco
+    for x in range(6, 32):
+        for dz in range(-2, 3):
+            y = topo(m, x, tz + dz)
+            if (m.ver(x, y - 1, tz + dz) or '').startswith('dark_oak_log') and mancha(x, tz + dz, 318) < 0.45:
+                m.por(x, y - 1, tz + dz, 'moss_block')
+                if acaso(x, 2, dz, 318) < 0.6:
+                    m.por(x, y, tz + dz, 'moss_carpet')
+    # os tocos dos galhos quebrados, com folhas ainda na ponta
+    for x, sobe, lado in ((9, 3, 1), (12, 4, -1), (24, 2, 1)):
+        for k in range(sobe):
+            m.por(x, ty + 3 + k, tz + lado * (k // 2), 'dark_oak_wood[axis=y]')
+        if sobe > 2:
+            for dx in range(-2, 3):
+                for dy in range(-1, 2):
+                    for dz in range(-2, 3):
+                        p = (x + dx, ty + 2 + sobe + dy, tz + lado * ((sobe - 1) // 2) + dz)
+                        if math.hypot(dx, dy * 1.5, dz) <= 2.3 and m.ar(*p):
+                            m.por(*p, 'dark_oak_leaves[distance=7,persistent=true,waterlogged=false]')
+    # o torrao das raizes, de pe, com raizes que saem para os lados
+    for dy in range(-3, 6):
+        for dz in range(-5, 6):
+            d = math.hypot(dy - 0.5, dz) + 0.5 * onda(dy * 3, 0, dz * 3, 319)
+            for x in range(31, 34):
+                if d <= 4.7 - 0.7 * (x - 31):
+                    m.por(x, ty + dy, tz + dz, 'dark_oak_wood[axis=x]' if d < 1.6 else escolher(acaso(x, dy, dz, 320), (0.42, 'rooted_dirt'), (0.3, 'coarse_dirt'), (1, 'mangrove_roots[waterlogged=false]')))
+    for graus in range(0, 360, 40):
+        a = math.radians(graus + 12)
+        antes = None
+        for k in range(12, 27):                          # de face em face, para nenhum pedaco ficar solto no ar
+            p = (32, round(ty + 0.5 + math.sin(a) * k / 4), round(tz + math.cos(a) * k / 4))
+            for q in ((p[0], antes[1], p[2]), p) if antes else (p,):
+                if m.dentro(q) and q[1] > g:
+                    m.por(*q, 'dark_oak_wood[axis=%s]' % ('y' if abs(math.sin(a)) > 0.7 else 'z'))
+            antes = p
+    for z in range(tz - 4, tz + 5):                      # raizes finas penduradas
+        for x in (30, 34):
+            for y in range(g + 2, ty + 6):
+                if m.ar(x, y, z) and m.ver(x, y + 1, z) in ('rooted_dirt', 'mangrove_roots[waterlogged=false]', 'dark_oak_wood[axis=z]') and acaso(x, y, z, 321) < 0.5:
+                    m.por(x, y, z, 'hanging_roots[waterlogged=false]')
+
+    # o ninho: uma tigela funda, tres voltas de galhos trancados e folhas espetadas; a frente fica aberta
+    def frente(x, z):
+        return z < cz - 1 and abs(x - cx) <= 1
+
+    for volta, (raio, quantos, y) in enumerate(((3.9, 14, g), (4.7, 16, g + 1), (4.2, 12, g + 1))):
+        for i in range(quantos):
+            a = 2 * math.pi * (i + 0.5 * volta) / quantos
+            x, z = round(cx + math.cos(a) * raio), round(cz + math.sin(a) * raio)
+            if frente(x, z) or volta == 2 and i % 3 == 0:
+                continue
+            m.por(x, y + (1 if volta == 2 else 0), z, '%s[axis=%s]' % (('oak_log', 'stripped_dark_oak_log', 'dark_oak_log')[(i + volta) % 3], 'x' if abs(math.sin(a)) > 0.7 else 'z'))
+    for i in range(22):
+        a = 2 * math.pi * i / 22
+        x, z = round(cx + math.cos(a) * 5.4), round(cz + math.sin(a) * 5.4)
+        if frente(x, z) or trilha(x, z):
+            continue
+        for y in range(g + 1, g + 2 + (i % 3 == 0)):
+            if m.ar(x, y, z):
+                m.por(x, y, z, (FOLHA, CARVALHO, FOLHA, FLOR)[i % 4])
+    for x in range(cx - 3, cx + 4):
+        for z in range(cz - 3, cz + 4):
+            if m.ver(x, g - 1, z) == 'packed_mud' and m.ar(x, g, z):
+                m.por(x, g - 1, z, 'moss_block' if math.hypot(x - cx, z - cz) < 1.9 else 'packed_mud')
+                if math.hypot(x - cx, z - cz) >= 1.9 and acaso(x, 0, z, 322) < 0.6:
+                    m.por(x, g, z, 'moss_carpet')
+    for dx, dz in ((-1, 1), (1, 1), (0, 0)):
+        m.por(cx + dx, g, cz + dz, ovo('arvoris'))
+
+    # os baus: um no fundo do tronco oco, outro no toco velho do lado
+    m.bau_em(27, ty, tz, 'west', 'ucdm:chests/arvoris_nest')
+    sx, sz = 7, 15
+    for x in range(sx - 2, sx + 3):
+        for z in range(sz - 2, sz + 3):
+            d = math.hypot(x - sx, z - sz)
+            if d <= 2.4:
+                for y in range(g + 1, g + 3 + (acaso(x, 0, z, 323) < 0.5)):
+                    m.por(x, y, z, AR if d < 1.2 or x > sx and z == sz else 'dark_oak_log[axis=y]')
+                m.por(x, g, z, 'moss_block' if d < 1.2 else 'dirt')
+    m.bau_em(sx, g + 1, sz, 'east', 'ucdm:chests/arvoris_nest')
+
+    # as moitas em volta da clareira, com lugar entre elas para quem espreita
+    def moita(x0, z0, raio, folha):
+        y0 = altura(x0, z0) + 1
+        for dx in range(-3, 4):
+            for dy in range(0, 4):
+                for dz in range(-3, 4):
+                    if math.hypot(dx, dy * 1.25, dz) <= raio + 0.35 * onda(dx * 4 + x0, dy * 3, dz * 4 + z0, 324):
+                        p = (x0 + dx, y0 + dy, z0 + dz)
+                        if m.dentro(p) and m.ar(*p) and not trilha(p[0], p[2]):
+                            m.por(*p, FLOR if folha == FOLHA and acaso(*p, 325) < 0.22 else folha)
+
+    for x, z, raio, folha in ((9, 8, 2.1, FOLHA), (13, 5, 1.6, CARVALHO), (29, 6, 2.0, CARVALHO), (34, 9, 2.4, FOLHA), (37, 16, 1.8, CARVALHO), (33, 19, 1.5, FOLHA), (4, 21, 1.8, CARVALHO), (10, 22, 1.4, FOLHA),
+                              (13, 36, 2.2, FOLHA), (21, 35, 1.7, CARVALHO), (27, 37, 2.0, FOLHA), (36, 34, 2.1, CARVALHO), (6, 32, 1.7, FOLHA)):
+        moita(x, z, raio, folha)
+    # duas pedras com musgo
+    for x0, z0, raio in ((31, 13, 1.7), (15, 33, 1.4)):
+        for dx in range(-2, 3):
+            for dy in range(-1, 2):
+                for dz in range(-2, 3):
+                    if math.hypot(dx, dy * 1.3, dz) <= raio:
+                        m.por(x0 + dx, altura(x0, z0) + 1 + dy, z0 + dz, 'mossy_cobblestone' if acaso(dx, dy, dz, 326) < 0.7 else 'moss_block')
+    # os restos da caca
+    costelas(m, 27, 12, 1, 0, 3, 2.3, g + 1, abre=70)
+    m.por(25, g + 1, 12, 'skeleton_skull[powered=false,rotation=4]')
+    for x, z, eixo in ((14, 15, 'x'), (24, 9, 'z')):
+        m.solto(x, z, deitado(eixo))
+    # cogumelos junto do tronco
+    for x, z in ((12, 25), (13, 24), (21, 25), (23, 32), (10, 32), (28, 24)):
+        m.solto(x, z, 'brown_mushroom' if x % 2 else 'red_mushroom', altura(x, z) + 1)
+
+    donos = ((12, 11, 330, False), (28, 9, 40, False), (30, 22, 90, False), (22, 17, 160, True))
+    # A clareira continua aberta: as arvores do bioma nao nascem em cima de tapete de musgo, flor ou barro
+    for x in range(m.tam[0]):
+        for z in range(m.tam[2]):
+            y = topo(m, x, z)
+            if longe(x, z) < 14.5 and m.ver(x, y - 1, z) in (CESPEDE, 'podzol[snowy=false]', 'moss_block', 'coarse_dirt', 'dirt') and m.ar(x, y, z) and y <= g + 3:
+                v = acaso(x, 3, z, 327)
+                if m.ver(x, y - 1, z) == CESPEDE:
+                    m.por(x, y, z, escolher(v, (0.3, 'moss_carpet'), (0.2, 'dandelion'), (0.16, 'oxeye_daisy'), (0.2, 'azalea') if longe(x, z) > 9 else (0.2, 'moss_carpet'), (1, 'lily_of_the_valley')))
+                else:
+                    m.por(x, y, z, 'moss_carpet')
+    mato(m, 328, 0.6, lambda x, z: longe(x, z) >= 14.5, ((0.4, 'short_grass'), (0.36, 'fern'), (1, 'large_fern')))
+    # quem guarda: tres adultos virados moita e um filhote no ninho, todos do mesmo bando
+    bando = (INTS, [0x41525630, 0x4E494E48, -0x5EED0001, 0x0093])
+    for x0, z0, *_ in donos:
+        y = altura(x0, z0) + 1
+        for x in range(x0 - 1, x0 + 2):
+            for z in range(z0 - 1, z0 + 2):
+                for k in range(3):
+                    if (x0, z0) != (22, 17) and m.ver(x, y + k, z) not in (None, AR):
+                        m.por(x, y + k, z, 'moss_carpet' if k == 0 and m.ver(x, y - 1, z) != 'packed_mud' else AR)
+    for x, z, rumo, filhote in donos:
+        y = g if filhote else altura(x, z) + 1
+        caberia(m, 'arvoris_nest', x, y, z, 0.4 if filhote else 0.8, 0.8 if filhote else 1.5)
+        bicho(m, 'arvoris', x, y, z, rumo, filhote, mais={'Pack': bando} if filhote else {'Pack': bando, 'Hiding': (INT, 2400)})
+    return m, 'arvoris_nest', (1, 2), 3
+
+
 def limpar(m, donos, raio):
     """Onde os donos ficam nao ha mato nem entulho."""
     for x0, z0, *_ in donos:
@@ -795,11 +992,14 @@ def conferir_piscina(m, nome):
     print(nome, m.tam, 'blocos', len(m.b), 'agua', len(agua), 'baus', sum(e.startswith('chest') for e in m.b.values()))
 
 
-OBRAS = (ninho_de_raptor, ninho_de_sauronyx, ninho_de_rusted, vale, bosque, crateras, piscina)
+OBRAS = (ninho_de_raptor, ninho_de_sauronyx, ninho_de_rusted, ninho_de_arvoris, vale, bosque, crateras, piscina)
 
 
 def main():
+    pedidas = sys.argv[1:]                               # so estas, pelo nome da funcao; nenhuma: todas
     for obra in OBRAS:
+        if pedidas and obra.__name__ not in pedidas:
+            continue
         m, nome, corpo, degrau = obra()
         if obra is piscina:
             conferir_piscina(m, nome)

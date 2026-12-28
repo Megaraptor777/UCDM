@@ -519,6 +519,23 @@ OqxxxxxxxxqO
 .wowowowowo.
 ..cxxccxxc..
 ............"""),
+    # verde-mata, os chifres de galho em V, a crista de folhas, os olhos amarelos, os dentes de fora e a barriga clara com listras de casca
+    arvoris=("4c7a35 365a26 2a4520 14240e", dict(o="8c6e4a", O="6a4f34", q="4a3524", l="748236", L="566226", e="fdf03a", N="14240e", r="8c3f48", g="687a48", G="5a6a3e", b="5a422c"), """
+.oo......oo.
+..Oo....oO..
+..qO....Oq..
+.lqOllllOql.
+.LllLllLllL.
+lLbb....bbLl
+L.ee....ee.L
+l..........l
+L..N....N..L
+.wNwrwwrwNw.
+.rwrwrrwrwr.
+.gggggggggg.
+bGGggggggGGb
+.bbGGGGGGbb.
+............"""),
     # o mesmo bicho, marrom-ferrugem e laranja, de olhos vermelhos
     rusted=("835b4a 66463a 52372e 33231d", dict({"9": "a57059"}, L="ffab14", l="fc7f0c", m="fa5a04", q="fd6313", s="c43c08", x="33231d", e="ff2a1c", N="1d1310", v="5a1f18", k="14121a"), """
 ....qLLq....

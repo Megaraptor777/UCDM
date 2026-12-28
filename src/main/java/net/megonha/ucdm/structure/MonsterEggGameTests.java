@@ -46,6 +46,7 @@ public class MonsterEggGameTests {
     @GameTest(template = "large", timeoutTicks = 40, batch = "monster_eggs")
     public static void everyEggHatchesASmallMonster(GameTestHelper helper) {
         for (String monster : MonsterEgg.EGGS.keySet()) {
+            if (monster.equals("arvoris")) continue;   // it has young of its own: see ArvorisGameTests
             Mob mob = hatched(helper, monster);
             var size = mob.getType().getDimensions();
             helper.assertTrue(mob instanceof Enemy && !(mob instanceof Animal) && mob.getType().getCategory() == MobCategory.MONSTER, monster + " is a monster, not an animal");

@@ -241,6 +241,6 @@ public final class SurfaceSiteStructure extends Structure {
     /** The buildings this mod has, in the order /ucdm locate offers them. */
     public static final List<String> SITES = List.of("flighter_mill", "hunter_cabin", "carrot_farm", "candy_house", "roadside_diner", "explorer_camp",
             "ice_lurker_glacier", "giga_lurker_pit", "terrachio_mud_cave", "arkarnis_crypt",
-            "megaloraptor_nest", "sauronyx_nest", "rusted_nest", "anker_valley", "stegas_grove", "shogalla_craters", "terrashark_pool",
+            "megaloraptor_nest", "sauronyx_nest", "rusted_nest", "arvoris_nest", "anker_valley", "stegas_grove", "shogalla_craters", "terrashark_pool",
             "pepper_factory", "strawberry_greenhouse", "jungle_winery", "beach_resort", "flooded_power_plant", "stone_arena", "saurian_sanctuary");
 }

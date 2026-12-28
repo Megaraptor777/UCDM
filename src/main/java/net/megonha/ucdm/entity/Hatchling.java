@@ -39,7 +39,7 @@ public final class Hatchling {
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.random.nextFloat() * 360, 0);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.BREEDING, null);
         mob.setPersistenceRequired();
-        setAge(mob, 0);
+        if (mob instanceof ArvorisEntity arvoris) arvoris.setAge(-GROWTH); else setAge(mob, 0);   // that one has young of its own, and they can be tamed
         mob.setHealth(mob.getMaxHealth());
         level.addFreshEntity(mob);
         return mob;

@@ -118,12 +118,12 @@ tasks.named('processResources').configure {
     // Monster Update III: the improved textures (Recursos/monster3/melhorar_texturas.py) and items (gerar_itens.py)
     from('Recursos/monster3') {
         include '*.png'
-        exclude 'terrashark.png', 'bananosaurus.png', 'flighter.png', 'flighter_glow.png', 'arkarnis.png', 'arkarnis_glow.png'   // the old ones, kept with their models: see Recursos/terrashark, Recursos/bananosaurus, Recursos/flighter and Recursos/arkarnis
+        exclude 'terrashark.png', 'bananosaurus.png', 'flighter.png', 'flighter_glow.png', 'arkarnis.png', 'arkarnis_glow.png', 'arvoris.png', 'arvoris_glow.png'   // the old ones, kept with their models: see Recursos/terrashark, Recursos/bananosaurus, Recursos/flighter, Recursos/arkarnis and Recursos/arvoris
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster3/itens') {
         include '*_spawn_egg.png', 'arkarnis_hide.png', 'chewing_gum.png', 'banana.png'   // the wing fragment is drawn anew: see Recursos/shogalla
-        exclude 'bananosaurus_spawn_egg.png', 'terrashark_spawn_egg.png', 'flighter_spawn_egg.png', 'arkarnis_spawn_egg.png'   // see Recursos/ovos
+        exclude 'bananosaurus_spawn_egg.png', 'terrashark_spawn_egg.png', 'flighter_spawn_egg.png', 'arkarnis_spawn_egg.png', 'arvoris_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     from('Recursos/monster3/itens') {
@@ -582,6 +582,8 @@ tasks.named('processResources').configure {
     from('Recursos/boongalong/itens') { include 'salamander.png'; into 'assets/ucdm/textures/mob_effect' }
     // Sauronyx and Rusted: their skins, what glows on them (Recursos/sauronyx/construir_modelo.py) and the neon they spit (gerar_neon.py)
     from('Recursos/sauronyx') { include 'sauronyx*.png', 'rusted*.png'; into 'assets/ucdm/textures/entity' }
+    // Arvoris: its skin and its eyes (Recursos/arvoris/construir_modelo.py)
+    from('Recursos/arvoris') { include 'arvoris.png', 'arvoris_olhos.png'; into 'assets/ucdm/textures/entity' }
     // Arkarnis: its skin and what glows on it (Recursos/arkarnis/construir_modelo.py), and its stealth (gerar_itens.py)
     from('Recursos/arkarnis') { include 'arkarnis*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/arkarnis/itens') { include 'stalk.png'; into 'assets/ucdm/textures/mob_effect' }

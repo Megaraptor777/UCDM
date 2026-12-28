@@ -53,6 +53,10 @@
       "weight": 12
     },
     {
+      "structure": "ucdm:arvoris_nest",
+      "weight": 12
+    },
+    {
       "structure": "ucdm:anker_valley",
       "weight": 12
     },

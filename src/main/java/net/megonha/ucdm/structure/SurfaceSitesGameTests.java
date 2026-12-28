@@ -46,16 +46,17 @@ public class SurfaceSitesGameTests {
             Map.entry("terrachio_mud_cave", List.of("terrachio", "minecraft:clay_ball")), Map.entry("arkarnis_crypt", List.of("arkarnis", "ucdm:arkarnis_claw")),
             Map.entry("fire_lurker_nest", List.of("fire_lurker", "minecraft:blaze_powder")), Map.entry("boongalong_bridge", List.of("boongalong", "ucdm:boongalong_scale")),
             Map.entry("megaloraptor_nest", List.of("megaloraptor", "minecraft:beef")), Map.entry("sauronyx_nest", List.of("sauronyx", "ucdm:sauronyx_scale")), Map.entry("rusted_nest", List.of("rusted", "ucdm:sauronyx_scale")),
-            Map.entry("anker_valley", List.of("anker", "ucdm:anker_club_fragment")), Map.entry("stegas_grove", List.of("stegas", "ucdm:stegas_plate_fragment")),
+            Map.entry("arvoris_nest", List.of("arvoris", "minecraft:chicken")), Map.entry("anker_valley", List.of("anker", "ucdm:anker_club_fragment")), Map.entry("stegas_grove", List.of("stegas", "ucdm:stegas_plate_fragment")),
             Map.entry("shogalla_craters", List.of("shogalla", "ucdm:shogalla_scale")), Map.entry("terrashark_pool", List.of("terrashark", "minecraft:cod")),
             Map.entry("pepper_factory", List.of("pipimentox", "ucdm:pepper")), Map.entry("strawberry_greenhouse", List.of("morangoceratops", "ucdm:strawberry")),
             Map.entry("jungle_winery", List.of("berinkong", "ucdm:banana")), Map.entry("beach_resort", List.of("bananosaurus", "ucdm:banana")),
             Map.entry("flooded_power_plant", List.of("bogaras", "ucdm:bogaras_scale")), Map.entry("stone_arena", List.of("stonestake", "ucdm:stonestake_horn_shard")),
             Map.entry("saurian_sanctuary", List.of("ulliemurus", "ucdm:ulliemurus_scale")));
     /** Those whose creatures are placed with them, instead of coming from spawners. */
-    private static final java.util.Set<String> WITHOUT_SPAWNERS = java.util.Set.of("giga_lurker_pit", "anker_valley", "stegas_grove", "shogalla_craters", "strawberry_greenhouse", "saurian_sanctuary");
+    private static final java.util.Set<String> WITHOUT_SPAWNERS = java.util.Set.of("giga_lurker_pit", "arvoris_nest", "anker_valley", "stegas_grove", "shogalla_craters", "strawberry_greenhouse", "saurian_sanctuary");
     /** Whose nests have the eggs of their monsters, and how many. */
-    private static final Map<String, Integer> EGGS = Map.of("flighter_mill", 3, "megaloraptor_nest", 5, "sauronyx_nest", 3, "rusted_nest", 3, "arkarnis_crypt", 4, "ice_lurker_glacier", 3, "giga_lurker_pit", 4, "fire_lurker_nest", 4, "boongalong_bridge", 7);
+    private static final Map<String, Integer> EGGS = Map.ofEntries(Map.entry("flighter_mill", 3), Map.entry("megaloraptor_nest", 5), Map.entry("sauronyx_nest", 3), Map.entry("rusted_nest", 3), Map.entry("arkarnis_crypt", 4), Map.entry("arvoris_nest", 3),
+            Map.entry("ice_lurker_glacier", 3), Map.entry("giga_lurker_pit", 4), Map.entry("fire_lurker_nest", 4), Map.entry("boongalong_bridge", 7));
     private static final List<String> ALL = java.util.stream.Stream.concat(SurfaceSiteStructure.SITES.stream(), CaveSiteStructure.SITES.stream()).toList();
 
     private static SurfaceSiteStructure site(GameTestHelper helper, String name) {
@@ -296,6 +297,8 @@ public class SurfaceSitesGameTests {
     }
     @GameTest(template = "hall", timeoutTicks = 100, batch = "site_anker_valley")
     public static void aHerdOfAnkersLivesInTheValley(GameTestHelper helper) { residents(helper, "anker_valley", 2, 1); }
+    @GameTest(template = "hall", timeoutTicks = 100, batch = "site_arvoris_nest")
+    public static void aPackOfArvorisGuardsItsNest(GameTestHelper helper) { residents(helper, "arvoris_nest", 3, 1); }
     @GameTest(template = "hall", timeoutTicks = 100, batch = "site_stegas_grove")
     public static void aHerdOfStegasLivesInTheGrove(GameTestHelper helper) { residents(helper, "stegas_grove", 2, 1); }
     @GameTest(template = "hall", timeoutTicks = 100, batch = "site_shogalla_craters")

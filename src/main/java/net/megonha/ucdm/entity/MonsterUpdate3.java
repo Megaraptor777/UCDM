@@ -47,11 +47,11 @@ public final class MonsterUpdate3 {
     public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, UCDM.MODID);
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
 
-    // Sizes: the Bananossauro at 2.8 times its model's size (twice, +40% since 0.18.0); the MM at twice, the Arvoris at 70%.
+    // Sizes: the Bananossauro at 2.8 times its model's size (twice, +40% since 0.18.0); the MM at twice.
     public static final DeferredHolder<EntityType<?>, EntityType<ArkarnisEntity>> ARKARNIS = ENTITIES.register("arkarnis",
             () -> EntityType.Builder.of(ArkarnisEntity::new, MobCategory.MONSTER).sized(1.9F, 3.9F).eyeHeight(3.55F).clientTrackingRange(16).build("ucdm:arkarnis"));
     public static final DeferredHolder<EntityType<?>, EntityType<ArvorisEntity>> ARVORIS = ENTITIES.register("arvoris",
-            () -> EntityType.Builder.of(ArvorisEntity::new, MobCategory.MONSTER).sized(0.8F, 1.8F).eyeHeight(1.65F).clientTrackingRange(16).build("ucdm:arvoris"));
+            () -> EntityType.Builder.of(ArvorisEntity::new, MobCategory.MONSTER).sized(0.8F, 1.5F).eyeHeight(1.4F).clientTrackingRange(16).build("ucdm:arvoris"));
     public static final DeferredHolder<EntityType<?>, EntityType<MmEntity>> MM = ENTITIES.register("mm",
             () -> EntityType.Builder.of(MmEntity::new, MobCategory.MONSTER).sized(2.4F, 3.4F).eyeHeight(2.7F).clientTrackingRange(12).build("ucdm:mm"));
     public static final DeferredHolder<EntityType<?>, EntityType<BananosaurusEntity>> BANANOSAURUS = ENTITIES.register("bananosaurus",

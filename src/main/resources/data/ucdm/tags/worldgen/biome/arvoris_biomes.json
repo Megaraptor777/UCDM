@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:is_forest",
+    "#minecraft:is_jungle",
     "minecraft:old_growth_birch_forest",
     "minecraft:windswept_forest"
   ]

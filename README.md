@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.92.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.93.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.92.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.92.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.93.0**) e uma atualização
+Versão atual: **0.93.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.93.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.94.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,37 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Arvoris refeito — versão 0.93.0
+
+O Arvoris foi refeito do zero no Blockbench a partir das imagens de referência: 126 cubos, 61 ossos e 21 animações novas.
+Tudo está em `Recursos/arvoris`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o `arvoris.bbmodel`. O
+modelo e as texturas originais continuam em `Recursos/monster3`.
+
+Mede 2,2 blocos até a ponta dos chifres e 3,2 de comprimento. Vida, dano e velocidade são os mesmos.
+
+- **Vira moita:** encolhe-se no mato, arrepia as folhas e quase fecha os olhos, que param de brilhar. Os animais não o percebem.
+- **O esconderijo funciona:** espera parado até a presa chegar a 14 blocos, e só então salta. Antes, quase nunca acontecia.
+- **Salto de emboscada refeito:** cai com as garras em cima da presa: 8 de dano e **Lentidão IV por 2,5 s**. Só salta se houver
+  espaço, sem galhos nem paredes no caminho.
+- **Mordida:** o dano sai quando a boca fecha, embaixo, longe ou no alto, conforme a presa.
+- **Garra-foice (nova):** um chute com a garra erguida em quem está colado nele, 6 de dano.
+- **Investida refeita:** entre 4 e 10 blocos ele abaixa a cabeça e corre em linha reta, soltando folhas. Dá 6 de dano e um empurrão em
+  todos no caminho, e para em paredes e penhascos.
+- **Caça em bando:** cercam a presa, e só metade do bando ataca de cada vez.
+- **Medo do Arkarnis com animação:** foge com as folhas murchas e a cauda baixa.
+- **Anda e corre** com passos leves e rápidos, com as folhas balançando.
+- **Corpo inteiro leva dano:** cabeça, pescoço, tronco e cauda. Os chifres e as folhas não contam.
+- Pisca, respira, fareja, sacode as folhas, encolhe quando leva dano e tem uma morte própria, em que as folhas caem.
+- **Voz própria**, rouca, com farfalhar de folhas. Os sons são do Minecraft (assets da Mojang) em outro tom: devastador, urso-polar,
+  phantom, folhas de azaleia, grama, evocador e maça.
+- **Filhotes melhores:** cabeça grande e chifres pequenos, comem da mão e sentam de verdade. Três em cada dez bandos já aparecem com um.
+- **Também nasce nas selvas**, além das florestas e bosques.
+- **Ninho de Arvoris (novo):** uma clareira com um tronco enorme caído, 3 **ovos de Arvoris** e 2 baús com frango cru. Três adultos
+  escondidos como moitas e um filhote o guardam; não há geradores. `/ucdm locate arvoris_nest` acha um.
+- **O que sai do ovo dele** é um filhote comum de Arvoris, que pode ser domesticado. Os já domesticados não atacam quem pega um ovo.
+- O ovo gerador foi redesenhado com as cores da imagem, e os textos do Guia e do Banco de Dados, corrigidos.
+- O ninho só vale para chunks novos. Testes: `ArvorisGameTests`.
+
 ## Arkarnis refeito — versão 0.92.0
 
 O Arkarnis foi refeito do zero no Blockbench a partir das imagens de referência: 223 cubos, 58 ossos e 20 animações novas.
@@ -3580,6 +3611,7 @@ não saem em baús e nenhum monstro os põe.
 | `sauronyx_egg` | Ninho de Sauronyx | 3 |
 | `rusted_egg` (0.91.0) | Ninho de Rusted | 3 |
 | `arkarnis_egg` (0.92.0) | Cripta de Ossos | 4 |
+| `arvoris_egg` (0.93.0) | Ninho de Arvoris | 3 (deles sai um filhote que pode ser domesticado) |
 | `giga_lurker_egg` | Poço de Veneno | 4 (um quinto ninho já está vazio e outro guarda um baú) |
 | `boongalong_egg` | Ponte de Basalto | 7 |
 | `ice_lurker_egg` | Geleira dos Lurkers | 3 |
@@ -3603,6 +3635,7 @@ não saem em baús e nenhum monstro os põe.
 | **Ninho de Megaloraptor** (`megaloraptor_nest`) | Megaloraptor | Planícies e pradarias | Uma tigela de palha e galhos trançados com os ovos no meio, cercada de cristais verdes inclinados, e a carcaça de uma presa do lado de fora; 2 geradores e 3 baús |
 | **Ninho de Sauronyx** (`sauronyx_nest`) | Sauronyx | Selvas e planícies | Um ninho de troncos inteiros, seis poças de neon, marcas de garras, um tronco oco e uma ossada; 2 geradores e 4 baús |
 | **Ninho de Rusted** (`rusted_nest`, 0.91.0) | Rusted | Desertos | O mesmo ninho, de madeira seca, areia e arenito, com neon laranja; 2 geradores e 4 baús |
+| **Ninho de Arvoris** (`arvoris_nest`, 0.93.0) | Arvoris | Florestas, bosques e selvas | Uma clareira com um tronco oco caído; 3 adultos e um filhote, sem geradores, e 2 baús |
 | **Vale das Couraças** (`anker_valley`) | Anker | Planícies e pradarias | Um vale raso com cinco couraças ocas de Ankers antigos, com crânio, espinhos e clava, onde se pode entrar. Vivem ali **2 Ankers e um filhote**; 4 baús |
 | **Bosque de Samambaias Gigantes** (`stegas_grove`) | Stegas | Planícies e pradarias | Sete samambaias do tamanho de árvores, brotos enrolados, um tronco oco e pegadas até a clareira. Vivem ali **2 Stegas e um filhote**; 4 baús |
 | **Campo de Crateras** (`shogalla_craters`) | Shogalla | Desertos | Cinco crateras com vidro derretido no fundo e respingos de vidro que esfriaram no ar. **Um Shogalla** dorme na maior; 4 baús |
@@ -6462,7 +6495,7 @@ não aparece por cima dela.
 ## Ajustes da Monster Update III — versão 0.5.1
 
 - **Tamanhos**: o **MM** e o **Terrashark** agora também são desenhados com o **dobro** do tamanho do modelo, com as
-  caixas de colisão acompanhando (MM 2,4 × 3,4 blocos; Terrashark 2,8 × 2,2). O **Arvoris** ficou menor: 70% do modelo
+  caixas de colisão acompanhando (MM 2,4 × 3,4 blocos; Terrashark 2,8 × 2,2). O **Arvoris** ficou menor: 70% do modelo antigo
   (0,8 × 1,8 blocos), e os filhotes, metade disso.
 - **Bananossauro sentado**: ele sentava no ar, com as pernas esticadas para a frente e os braços entrando no chão. Agora
   senta como uma ave chocando: barriga e cauda apoiadas na areia, pernas dobradas para trás junto ao corpo, peito
@@ -6512,7 +6545,7 @@ desenhados com o **dobro** do tamanho do modelo, e as caixas de colisão acompan
 | Mob | Vida | Dano | Velocidade | Onde nasce |
 | --- | --- | --- | --- | --- |
 | Arkarnis | 80 | 12 | 0,43 | Planícies e pradarias, à noite |
-| Arvoris | 40 | 8 | 0,45 | Florestas e bosques, à noite, em bandos de até 4 |
+| Arvoris | 40 | 8 | 0,45 | Florestas, bosques e selvas (0.93.0), à noite, em bandos de até 4 |
 | MM | 50 | 10 | 0,3 | Planícies, biomas frios e quentes |
 | Bananossauro | 150 | 20 | 0,3 | Praias e litorais |
 | Terrashark | 50 | 12 | 0,35 | Praias, litorais e planícies, à noite |
@@ -6527,7 +6560,7 @@ Todos sobem degraus de um bloco.
   (estrondo, rastro de nuvem), que desfaz a translucidez por alguns segundos. A mordida aplica **Murchar II e
   Fraqueza II**. É imune a veneno e murchar, e os olhos vermelhos continuam acesos quando ele está translúcido. Derruba
   carne podre, ossos e **Pele de Arkarnis** (1 pele vira 2 couros).
-- **Arvoris**: se esconde agachado na vegetação, camuflado. Quando a presa chega a 14 blocos, dá um **salto de emboscada**
+- **Arvoris** (refeito na 0.93.0: veja [Arvoris refeito](#arvoris-refeito--versão-0930)): se esconde agachado na vegetação, camuflado. Quando a presa chega a 14 blocos, dá um **salto de emboscada**
   bem alto, com uma explosão de folhas. Também tem uma investida curta. Caça em bando e todos defendem quem for atacado.
   Tem **medo absoluto do Arkarnis**: foge dele e nunca o ataca. É imune a dano de queda.
   - **Só os filhotes podem ser domesticados**, com **frango cru**. Domesticado, segue, senta ou patrulha (agachar + mão
