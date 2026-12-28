@@ -327,10 +327,10 @@ def portal_dive(t):
         y = copy.deepcopy(p).resolve().ponta_baixa(CANTOS); p.corpo(py=(5 * morro(t, .84, 1.1) - y) * s)
     return p
 def skill_slash(t):
-    """Cortes: garra direita (0,4 s), garra esquerda (0,8 s) e as duas em cruz (1,3 s), cada uma soltando a sua lâmina. 1,8 s."""
-    p = Pose(); d, e, x = (K(t, (t0 - .3, 0), (t0 - .1, -1), (t0 + .05, 1), (t0 + .16, .8), (t0 + f, 0)) if t0 - .3 < t < t0 + f else 0 for t0, f in ((.4, .4), (.8, .42), (1.3, .5))); g = linha(t, (0, 0), (.25, 1), (1.45, 1), (1.8, 0))
-    garra(p, "_d", t, .4); garra(p, "_e", t, .8)
-    for l in LADOS: garra(p, l, t, 1.3)
+    """Cortes: garra direita (0,8 s), garra esquerda (1,3 s) e as duas em cruz (1,9 s), cada uma soltando a sua lâmina. 2,4 s."""
+    p = Pose(); d, e, x = (K(t, (t0 - .3, 0), (t0 - .1, -1), (t0 + .05, 1), (t0 + .16, .8), (t0 + f, 0)) if t0 - .3 < t < t0 + f else 0 for t0, f in ((.8, .4), (1.3, .42), (1.9, .5))); g = linha(t, (0, 0), (.4, 1), (2.05, 1), (2.4, 0))
+    garra(p, "_d", t, .8); garra(p, "_e", t, 1.3)
+    for l in LADOS: garra(p, l, t, 1.9)
     y = d - e; b = max(0, x); a = max(0, -x); p.corpo(-6 * g + 6 * a - 8 * b, 10 * y, 0, -7 * g - 5 * b, -3 * g - 3 * b); p.tronco(-15 * g + 16 * a - 17 * b, 22 * y, 6 * y); p.cabeca(19 * g - 9 * a + 14 * b, -24 * y); p.boca(9 * g + 9 * b); p.costelas(6 * g); p.asas("meia", .55 * g * (1 - a)); p.asas("alta", .8 * a); p.asas("baixa", .75 * b); p.saia(6 * g, -5 * y, t * 2, 4 * g); p.base(3 * g, 4 * d - 4 * e + 5 * b); p.eriça(8 * g + 6 * a)
     return p
 def ergue(p, t, w, tr=0.0):
@@ -381,7 +381,7 @@ def skill_raise(t):
     p.prende("_d", caminho(t, (0, (14, 52, -8)), (.25, (14, 40, -25)), (.72, (15, 80, -27)), (1.2, (15, 60, -10))), q); p.aponta("_d", caminho(t, (0, (0, -1, -.3)), (.25, (.1, -.4, -1)), (.72, (.1, .25, -1)), (1.2, (0, -1, -.3))), (-.2, 1, 0), q); p.fecha("_d", 6 * q + 12 * m, leque=12 * q); p.mao("_e", 4 * q, 3 * q, 5 * q, 12 * q); return p
 def skill_drain(t):
     """Dreno: agarra com as duas mãos (0,5 s), ergue a presa, crava o bico (1,0 s) e bebe até 4,2 s; então a joga longe. 4,7 s."""
-    p = Pose(); a = K(t, (0, 0), (.3, 1), (.38, 1), (.5, 0)) if t < .5 else 0; m = linha(t, (.36, 0), (.5, 1), (.62, 1), (.95, 0)); h = linha(t, (.62, 0), (.95, 1), (4.1, 1), (4.3, 0)); b = linha(t, (.92, 0), (1.04, 1), (4.05, 1), (4.18, 0)); j = K(t, (4.08, 0), (4.3, 1), (4.42, .8), (4.7, 0)) if t > 4.08 else 0; g = .5 + .5 * onda((t - 1.04) * 2, math.pi / 2) if b else 0; q = linha(t, (0, 0), (.25, 1), (4.35, 1), (4.7, 0))
+    p = Pose(); a = K(t, (0, 0), (.3, 1), (.38, 1), (.5, 0)) if t < .5 else 0; m = linha(t, (.36, 0), (.5, 1), (.62, 1), (.95, 0)); h = linha(t, (.62, 0), (.95, 1), (4.1, 1), (4.3, 0)); b = linha(t, (.92, 0), (1.04, 1), (4.05, 1), (4.18, 0)); j = K(t, (4.08, 0), (4.3, 1), (4.42, .8), (4.7, 0)) if t > 4.08 else 0; g = .5 + .5 * onda((t - 1.04) * 2.5, math.pi / 2) if b else 0; q = linha(t, (0, 0), (.25, 1), (4.35, 1), (4.7, 0))
     p.corpo(3 * a - 13 * m - 3 * h - 6 * j, 9 * j, 0, -2 * a - 9 * m - 5 * h, 3 * a - 9 * m + 1 * h); p.tronco(8 * a - 26 * m - 11 * h - 3 * b * g - 9 * j, 20 * j); p.cabeca(6 * a + 30 * m + 26 * h * (1 - b) - 5 * b - 7 * b * g + 20 * j, 0, 6 * b); p.boca(14 * a + 9 * m + 22 * h * (1 - b) + 2 * b - 5 * b * g + 14 * j); p.costelas(20 * h + 5 * g * b); p.coracao(.22 * b * g); p.asas("alta", .7 * a); p.asas("baixa", .75 * m); p.asas("manto", .45 * h); p.asas("aberta", .7 * j); p.saia(8 * m, 0, t * 1.5, 3); p.base(2 * m + 3 * h, 5 * m + 2 * h); p.eriça(9 * a + 5 * h + 5 * g * b)
     for l in LADOS: p.prende(l, caminho(t, (0, (14, 56, -10)), (.32, (22, 66, -12)), (.5, (12, 44, -34)), (.62, (8, 44, -33)), (.95, (7.5, 63, -31)), (4.1, (7.5, 63, -31)), (4.3, (16, 60, -36)), (4.7, (15, 54, -8))) + (0, .8 * g * b, .8 * g * b), q); p.aponta(l, caminho(t, (0, (0, -1, -.3)), (.32, (.6, .1, -.8)), (.5, (0, 0, -1)), (.95, (-.25, .1, -1)), (4.1, (-.25, .1, -1)), (4.3, (.3, .1, -1)), (4.7, (0, -1, -.3))), (-1, 0, -.1), q); p.fecha(l, -6 * a + 15 * m + 16 * h - 8 * j, leque=12 * a + 6 * h)
     return p
@@ -417,10 +417,80 @@ def death(t):
     return p
 
 
+# =============================================== habilidades da 0.100.0 ================================================
+def estica(f, *trechos):
+    """A mesma animação com trechos (a, b, d) mais demorados: o que ia de `a` a `b` passa a levar `d` s a mais. Serve para as esperas, em que a pose já é a mesma."""
+    def g(t):
+        for a, b, d in trechos:
+            if t <= a: break
+            t = a + (t - a) * (b - a) / (b - a + d) if t < b + d else t - d
+        return f(t)
+    return g
+def rest(t):
+    """Descanso: apoia uma garra no joelho, a outra solta, e arqueja de peito aberto: o coração fica à mostra. 3 s."""
+    p = Pose(); q = linha(t, (0, 0), (.4, 1), (2.55, 1), (3.0, 0)); h = onda(t * 1.3) * q; b = max(0, onda(t * 2.6)) * q
+    p.corpo(-5 * q, 7 * q, 0, -15 * q + .8 * h, 2 * q); p.tronco(-11 * q + 3 * h, 5 * q); p.cabeca(-3 * q + 4 * h, -8 * q, -7 * q); p.boca(17 * q + 4 * h); p.costelas(50 * q + 4 * h); p.coracao(.12 * q + .16 * b); p.asas("meia", .5 * q); p.bate(-10 * q + 2.5 * h, 0, 3 * h); p.saia(-5 * q, 0, t, 2.5); p.base(4 * q, 5 * q); p.eriça(-6 * q + 2 * h)
+    p.prende("_e", (13, 34, -19), q); p.aponta("_e", (-.35, -.75, -.6), (-.5, .2, .8), q); p.fecha("_e", 13 * q, leque=8 * q); p.mao("_d", 5 * q, -3 * q, -5 * q + 1.5 * h, 12 * q); p.fecha("_d", 5 * q + 3 * h, leque=8 * q); return p
+BOTES = (1.6, 2.7, 3.8)
+def skill_duel(t):
+    """Duelo: puxa um florete de sangue de junto do coração (até 1,0 s), põe-se em guarda de lado e dá três botes (1,6, 2,7 e 3,8 s). A lâmina sai dos dedos da mão direita. 4,6 s."""
+    p = Pose(); s = linha(t, (0, 0), (.3, 1), (.55, 1), (1.0, 0)); g = linha(t, (.45, 0), (1.0, 1), (4.2, 1), (4.6, 0)); a = m = c = 0
+    for T in BOTES:
+        a += K(t, (T - .6, 0), (T - .2, 1), (T - .09, 1), (T, 0)) if T - .6 < t < T else 0; m += K(t, (T - .1, 0), (T, 1), (T + .16, .95), (T + .5, 0)) if T - .1 < t < T + .5 else 0; c += morro(t, T - .1, T + .02)
+    w = max(s, g); o = onda(t * .9) * g * (1 - m)
+    p.corpo(-3 * g + 4 * a - 9 * m, 20 * g + 7 * a - 9 * m, 0, -5 * g - 2 * a - 7 * m + .5 * o, -2 * g + 4 * a - 9 * m); p.tronco(-7 * s - 6 * g + 5 * a - 17 * m, 13 * g + 13 * a - 8 * m); p.cabeca(2 * s + 9 * g - 7 * a + 24 * m, -32 * g - 19 * a + 17 * m, 4 * g); p.boca(5 * g + 11 * m); p.costelas(14 * s + 4 * g); p.asas("tras", .35 * g); p.asa("_e", "meia", .5 * g); p.bate(3 * m, 8 * m); p.saia(5 * g + 8 * m, 0, t * 1.6, 3 * g); p.eriça(5 * g + 6 * m)
+    p.pe("_d", 1.5 * g, 6 * c, -7 * g - 10 * m, 16 * c); p.pe("_e", 3 * g, 0, 7 * g + 1 * m, 0, 0)
+    q = caminho(t, (0, (14, 56, -10)), (.3, (3, 68, -17)), (.55, (3, 68, -17)), (1.0, (12, 62, -33))) if t < 1 else np.array((12, 62 + o, -33.0)); q = lerp(lerp(q, (16, 66, -10), min(1, a)), (5, 50, -52), min(1, m)); p.prende("_d", q, w)
+    d = caminho(t, (0, (0, -1, -.3)), (.3, (-1, -.1, -.35)), (.55, (-1, -.1, -.35)), (1.0, (-.12, -.2, -1))) if t < 1 else np.array((-.12, -.2 + .02 * o, -1.0)); d = lerp(lerp(d, (-.22, -.3, -1), min(1, a)), (-.08, -.52, -.86), min(1, m)); p.aponta("_d", d, (-1, 0, .05) if t >= 1 else lerp((0, 0, 1), (-1, 0, .05), linha(t, (.55, 0), (1, 1))), w); p.fecha("_d", 26 * w, leque=2 * w)
+    p.prende("_e", (24, 84 + 2 * o, 15), g); p.aponta("_e", (.3, .85, .35), (-.5, .2, -.8), g); p.fecha("_e", 4 * g, leque=12 * g); return p
+def skill_map(t):
+    """Mapa Astral: ajoelha e crava uma garra no chão (0,7 s: as veias correm); com a outra traça as estrelas e, aos 2,2 s, fecha o punho: elas estouram. 2,8 s."""
+    p = Pose(); q = linha(t, (0, 0), (.6, 1), (2.15, 1), (2.7, 0)); i = impacto(t, .7, .8); m = K(t, (2.05, 0), (2.2, 1), (2.45, .85), (2.8, 0)) if t > 2.05 else 0; v = linha(t, (.7, 0), (1.0, 1), (2.0, 1), (2.15, 0)); o = 2 * math.pi * (t - .7) / 1.4
+    p.corpo(-9 * q + 4 * m, -4 * q, 0, -19 * q + i + 4 * m, 3 * q); p.tronco(-23 * q + 14 * m + i, -9 * q + 7 * m); p.cabeca(27 * q - 7 * m, 9 * q + 5 * v * math.sin(o), 4 * q); p.boca(5 * q + 14 * m); p.costelas(8 * q + 12 * m); p.asas("tras", .5 * q); p.asa("_e", "aberta", .55 * q); p.bate(8 * m); p.saia(-9 * q, 0, t, 3); p.base(4 * q, 4 * q); p.eriça(7 * q + 10 * m)
+    p.prende("_d", (13, 21.5, -21), q); p.aponta("_d", (.1, -1, -.2), (-1, 0, .2), q); p.fecha("_d", 6 * q, leque=15 * q); w = linha(t, (0, 0), (.6, 1), (2.45, 1), (2.8, 0))
+    p.prende("_e", lerp((19 + 5 * v * math.cos(o), 60 + 6 * v * math.sin(o), -28), (15, 76, -27), min(1, m)), w); p.aponta("_e", lerp((-.05, -.3, -1), (.1, .7, -.8), min(1, m)), lerp((-.2, -1, .2), (-.2, .9, .6), min(1, m)), w); p.fecha("_e", -4 * w * (1 - m) + 38 * m, leque=14 * w * (1 - m)); return p
+def skill_panic(t):
+    """Pânico: abre a capa devagar, inclina a cabeça como quem ouve um coração, e aos 0,8 s aponta a garra para a presa e sibila. 1,6 s."""
+    p = Pose(); a = linha(t, (0, 0), (.45, 1), (.62, 1), (.82, 0)); m = K(t, (.62, 0), (.8, 1), (1.2, .95), (1.6, 0)) if t > .62 else 0; tr = treme(t, 7) * m
+    p.corpo(2 * a - 6 * m, -6 * a + 5 * m, 0, -3 * a - 4 * m, 1 * a - 3 * m); p.tronco(3 * a - 11 * m, -10 * a + 12 * m); p.cabeca(4 * a + 12 * m, 16 * a - 16 * m + .5 * tr, 24 * a + 9 * m); p.boca(3 * a + 24 * m + tr); p.costelas(8 * a + 14 * m); p.asas("aberta", .35 * a + .8 * m); p.bate(3 * a + 7 * m + 1.5 * tr); p.saia(5 * m, 0, t * 2, 4 * m); p.base(1 * a + 3 * m, -5 * m); p.eriça(6 * a + 18 * m)
+    q = linha(t, (0, 0), (.3, 1), (1.25, 1), (1.6, 0)); p.prende("_d", caminho(t, (0, (14, 56, -10)), (.45, (15, 74, -14)), (.62, (15, 74, -14)), (.8, (9, 62, -42)), (1.25, (9, 62, -41)), (1.6, (14, 55, -10))), q); p.aponta("_d", caminho(t, (0, (0, -1, -.3)), (.45, (-.4, 1, -.1)), (.62, (-.4, 1, -.1)), (.8, (-.05, -.35, -1)), (1.25, (-.05, -.35, -1)), (1.6, (0, -1, -.3))), (-.5, -.8, .3), q); p.fecha("_d", 12 * q, leque=4 * q)
+    for k, x in (("dedo1a_d", -12), ("dedo1b_d", -13)): p.soma(k, 0, 0, x * q)
+    p.mao("_e", 11 * m + 4 * a, 11 * m + 3 * a, -5 * m, 26 * m); p.fecha("_e", -3 * m, leque=14 * m); return p
+def skill_wound(t):
+    """Ferida Aberta: corta a própria palma (0,45 s) e, aos 0,9 s, atira o sangue na presa com o braço inteiro. 1,5 s."""
+    p = Pose(); s = linha(t, (0, 0), (.28, 1), (.36, 1), (.56, 0)); a = K(t, (.42, 0), (.72, 1), (.8, 1), (.9, 0)) if .42 < t < .9 else 0; m = K(t, (.78, 0), (.91, 1), (1.05, .9), (1.5, 0)) if t > .78 else 0
+    p.corpo(-3 * s + 3 * a - 9 * m, -9 * a + 12 * m, 0, -3 * s - 2 * a - 6 * m, 3 * a - 6 * m); p.tronco(-8 * s + 5 * a - 17 * m, 4 * s - 21 * a + 22 * m, -4 * a + 4 * m); p.cabeca(-7 * s + 22 * m, 2 * s + 24 * a - 25 * m, 5 * s); p.boca(9 * s + 14 * m); p.costelas(7 * s + 6 * m); p.asa("_d", "meia", .5 * a + .3 * m); p.saia(6 * m, 0, t * 2, 3); p.base(2 * m, -6 * m); p.eriça(8 * m)
+    p.prende("_e", (4, 64, -25), linha(t, (0, 0), (.25, 1), (.5, 1), (.8, 0))); p.aponta("_e", (-.7, .1, -.7), (.3, 1, .3), s); p.fecha("_e", -4 * s + 9 * m, leque=10 * s)
+    q = linha(t, (0, 0), (.25, 1), (1.1, 1), (1.5, 0)); p.prende("_d", caminho(t, (0, (14, 56, -10)), (.3, (-6, 74, -24)), (.45, (7, 64, -29)), (.72, (24, 78, 3)), (.8, (24, 78, 3)), (.91, (9, 62, -39)), (1.1, (-3, 55, -33)), (1.5, (12, 54, -10))), q); p.aponta("_d", caminho(t, (0, (0, -1, -.3)), (.3, (-.3, -.7, -.5)), (.45, (0, -.8, -.6)), (.72, (.5, .8, .3)), (.8, (.5, .8, .3)), (.91, (0, -.1, -1)), (1.1, (-.7, -.3, -.7)), (1.5, (0, -1, -.3))), (-.5, -.3, .5), q); p.fecha("_d", 10 * q, leque=10 * q); return p
+def skill_toast(t):
+    """O Brinde: abre as asas num golpe de vento (0,5 s), faz uma mesura e estende a taça, que se enche até 6,7 s; então a leva ao bico e bebe. A taça fica na palma direita. 8,0 s."""
+    p = Pose(); v = K(t, (.2, 0), (.5, 1), (.75, .8), (1.15, 0)) if .2 < t < 1.15 else 0; r = morro(t, .6, 2.0); q = linha(t, (.3, 0), (1.0, 1), (6.45, 1), (6.85, 0)); b = linha(t, (6.4, 0), (6.9, 1), (7.55, 1), (8.0, 0)); o = onda(t * .45) * q; gl = max(0, onda(t * 2.2)) * b
+    p.corpo(-3 * q - 9 * r + 4 * b, -9 * q, 0, -3 * q - 5 * r + .6 * o, 2 * r); p.tronco(-5 * q - 15 * r + 7 * v + 9 * b + o, -9 * q); p.cabeca(7 * q + 10 * r + 16 * b + 2 * gl, 14 * q + 2 * o, 8 * q - 3 * o); p.boca(5 * v + 4 * q + 15 * b - 6 * gl); p.costelas(26 * q + 3 * o + 10 * b); p.coracao(.1 * q * max(0, onda(t * 1.5)) + .2 * gl); p.asas("aberta", .9 * v); p.bate(-6 * v, 18 * v); p.asa("_e", "tras", .3 * q); p.saia(4 * q + 6 * v, 0, t, 3); p.base(2 * q + 2 * v, -5 * q); p.eriça(8 * v + 4 * q)
+    w = linha(t, (.3, 0), (1.0, 1), (7.55, 1), (8.0, 0)); p.prende("_d", lerp((13, 56 + 1.4 * o - 5 * r, -36), (4, 83 + .8 * gl, -23), b), w); p.aponta("_d", lerp((-.25, -.1, -1), (-.7, .25, -.7), b), (-.35, 1, .1), w); p.fecha("_d", 15 * w, leque=9 * w)
+    e = linha(t, (.5, 0), (1.1, 1), (7.4, 1), (8.0, 0)); p.prende("_e", (3, 57, -15), e, True); p.aponta("_e", (-1, .05, -.1), (0, 0, 1), e); p.fecha("_e", 8 * e); return p
+def skill_bats(t):
+    """Revoada: embrulha-se, treme, e aos 0,7 s já não há ninguém ali: só morcegos (o jogo deixa de desenhá-lo). 1,0 s."""
+    w = linha(t, (0, 0), (.38, 1)); tr = treme(t, 9) * linha(t, (.3, 0), (.6, 1)); p = envolto(Pose(), w, t); p.corpo(-2 * w + .5 * tr, 0, 1.2 * tr, -5 * w); p.tronco(-7 * w + tr); p.cabeca(-6 * w, 0, tr); p.bate(3 * tr, 0, 3 * tr); p.eriça(10 * w + 3 * tr); return p
+def skill_transfusion(t):
+    """Transfusão: abre os braços e o peito e, dos 0,7 aos 6,7 s, puxa a vida da presa pelo fio, uma vez a cada meio segundo. 7,0 s."""
+    p = Pose(); a = K(t, (0, 0), (.4, 1), (.52, 1), (.72, 0)) if t < .72 else 0; m = linha(t, (.52, 0), (.75, 1), (6.65, 1), (7.0, 0)); u = (.5 + .5 * onda((t - .7) * 2, math.pi / 2)) * m; o = onda(t * .5) * m
+    p.corpo(-4 * a + 5 * m + 1.2 * u, 3 * o, 0, -5 * a - 3 * m - u); p.tronco(-15 * a + 11 * m + 3 * u, 2 * o); p.cabeca(3 * a + 5 * m + 2 * u, -3 * o, 5 * o); p.boca(5 * a + 12 * m + 5 * u); p.costelas(12 * a + 50 * m + 4 * u); p.coracao(.12 * m + .26 * u); p.asas("meia", .4 * a); p.asas("aberta", .55 * m); p.bate(-5 * m + 3 * u, 6 * m); p.saia(4 * m, 0, t, 3 * m); p.base(1 * a + 3 * m, 4 * m); p.eriça(5 * a + 9 * m + 3 * u)
+    for l, d in zip(LADOS, (0, .8)): p.prende(l, (3, 64, -14), a, True); p.aponta(l, (-.7, .5, -.4), (0, 0, 1), a); p.prende(l, (25 - 2 * u, 58 + 3 * u + onda(t * .5, d), -20 + 6 * u), m); p.aponta(l, (.35, .25, -1), (-.3, 1, -.1), m); p.fecha(l, 12 * a + 22 * u - 2 * m, leque=12 * m * (1 - .6 * u))
+    return p
+def skill_tide(t):
+    """Maré Negra: abaixa-se com as palmas para o chão e, até 1,0 s, ergue os braços como quem levanta um mar; segura-o assim até 13,0 s. 13,6 s."""
+    p = Pose(); a = linha(t, (0, 0), (.45, 1), (.6, 1), (.95, 0)); m = linha(t, (.55, 0), (1.05, 1), (13.0, 1), (13.6, 0)); o = onda(t * .35) * m; u = onda(t * .7, .6) * m
+    p.corpo(-8 * a + 5 * m + .8 * o, 4 * o, 1.2 * u, -15 * a - 1 * m + .5 * u); p.tronco(-24 * a + 13 * m + 1.5 * u, 3 * o, 1.5 * o); p.cabeca(20 * a + 8 * m + 3 * u, -4 * o, 6 * o); p.boca(5 * a + 18 * m + 4 * u); p.costelas(8 * a + 50 * m + 3 * u); p.coracao(.12 * m + .18 * m * max(0, onda(t * 1.5))); p.asas("tras", .4 * a); p.asas("alta", .75 * m); p.bate(-9 * m + 5 * u, 0, 3 * o); p.saia(-6 * a + 5 * m, 0, t * .8, 4 * m); p.base(3 * a + 3 * m, 2 * m); p.eriça(6 * a + 14 * m + 2 * u)
+    for l, d in zip(LADOS, (0, .9)): p.prende(l, (19, 31, -21), a); p.aponta(l, (.2, -.35, -1), (0, -1, .1), a); p.prende(l, (27, 86 + 3 * onda(t * .35, d) , -13 + 2 * onda(t * .7, d)), m); p.aponta(l, (.35, .75, -.5), (-.3, .4, -.9), m); p.fecha(l, -4 * a - 3 * m + 3 * onda(t * .7, d) * m, leque=14 * max(a, m))
+    return p
+
+
 LISTA = dict(idle=(idle, 8, "loop"), walk=(walk, 1.5, "loop"), run=(run, .65, "loop"), fall=(fall, .8, "loop"), land=(land, 1.0, "once"), hop_back=(hop_back, .7, "once"), step_left=(lambda t: side_step(t, 1), .6, "once"), step_right=(lambda t: side_step(t, -1), .6, "once"),
              attack_claw=(attack_claw, .85, "once"), attack_claws=(attack_claws, 1.1, "once"), attack_peck=(attack_peck, .9, "once"), attack_wings=(attack_wings, 1.0, "once"), clear=(lambda t: clear(t, "_d"), .5, "once"), clear_m=(lambda t: clear(t, "_e"), .5, "once"),
-             skill_spikes=(skill_spikes, 2.0, "once"), skill_jet=(skill_jet, 3.5, "once"), portal_in=(portal_in, .7, "hold"), portal_out=(portal_out, 1.2, "once"), portal_dive=(portal_dive, 1.5, "once"), skill_slash=(skill_slash, 1.8, "once"), skill_spears=(skill_spears, 3.0, "once"), skill_great=(skill_great, 3.5, "once"), skill_recall=(skill_recall, 1.1, "once"),
-             skill_tentacles=(skill_tentacles, 2.0, "once"), skill_glide=(skill_glide, 2.5, "once"), skill_rain=(skill_rain, 2.2, "once"), skill_raise=(skill_raise, 1.2, "once"), skill_drain=(skill_drain, 4.7, "once"), skill_cocoon=(skill_cocoon, 4.0, "hold"), skill_burst=(skill_burst, 1.2, "once"), skill_frenzy=(skill_frenzy, 1.8, "once"), stagger=(stagger, 2.5, "once"), arrive=(arrive, 4.6, "once"), death=(death, 3.0, "hold"))
+             skill_spikes=(estica(skill_spikes, (.85, 1.05, .5)), 2.5, "once"), skill_jet=(skill_jet, 3.5, "once"), portal_in=(portal_in, .7, "hold"), portal_out=(portal_out, 1.2, "once"), portal_dive=(portal_dive, 1.5, "once"), skill_slash=(skill_slash, 2.4, "once"), skill_spears=(skill_spears, 3.0, "once"), skill_great=(skill_great, 3.5, "once"), skill_recall=(estica(skill_recall, (.3, .37, .75)), 1.85, "once"),
+             skill_tentacles=(estica(skill_tentacles, (.6, .85, .65)), 2.65, "once"), skill_glide=(estica(skill_glide, (.45, .53, .3)), 2.8, "once"), skill_rain=(skill_rain, 2.2, "once"), skill_raise=(skill_raise, 1.2, "once"), skill_drain=(estica(skill_drain, (.3, .37, .4)), 5.1, "once"), skill_cocoon=(skill_cocoon, 4.0, "hold"), skill_burst=(skill_burst, 1.2, "once"), skill_frenzy=(skill_frenzy, 1.8, "once"), stagger=(stagger, 2.5, "once"), arrive=(arrive, 4.6, "once"), death=(death, 3.0, "hold"),
+             rest=(rest, 3.0, "once"), skill_duel=(skill_duel, 4.6, "once"), skill_map=(skill_map, 2.8, "once"), skill_panic=(skill_panic, 1.6, "once"), skill_wound=(skill_wound, 1.5, "once"), skill_toast=(skill_toast, 8.0, "once"),
+             skill_bats=(skill_bats, 1.0, "hold"), skill_transfusion=(skill_transfusion, 7.0, "once"), skill_tide=(skill_tide, 13.6, "once"))
 
 
 def enxuga(ks, tol):

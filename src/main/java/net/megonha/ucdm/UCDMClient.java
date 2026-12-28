@@ -93,6 +93,7 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PenasydVision::fog);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PenasydVision::fogColor);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.PenasydVision::gild);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.ScathraxVision::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.SalamanderSight::fog);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.SalamanderSight::fogColor);
         net.megonha.ucdm.client.StalkVeil.register(NeoForge.EVENT_BUS);
@@ -153,6 +154,11 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.BLOOD_SPIKE.get(), net.megonha.ucdm.client.ScathraxRenderers.Spike::new);
         event.registerEntityRenderer(UCDM.BLOOD_SPEAR.get(), net.megonha.ucdm.client.ScathraxRenderers.Spear::new);
         event.registerEntityRenderer(UCDM.BLOOD_TENTACLE.get(), net.megonha.ucdm.client.ScathraxRenderers.Tentacle::new);
+        event.registerEntityRenderer(UCDM.BLOOD_MAP.get(), net.megonha.ucdm.client.ScathraxSpellRenderers.Map::new);
+        event.registerEntityRenderer(UCDM.BLOOD_TIDE.get(), net.megonha.ucdm.client.ScathraxSpellRenderers.Tide::new);
+        event.registerEntityRenderer(UCDM.BLOOD_COLUMN.get(), net.megonha.ucdm.client.ScathraxSpellRenderers.Column::new);
+        event.registerEntityRenderer(UCDM.BLOOD_BAT.get(), net.megonha.ucdm.client.ScathraxSpellRenderers.Bat::new);
+        event.registerEntityRenderer(UCDM.BLOOD_THREAD.get(), net.megonha.ucdm.client.ScathraxSpellRenderers.Thread::new);
         event.registerEntityRenderer(UCDM.SAGEKI.get(), net.megonha.ucdm.client.SagekiRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.AMALGAM.get(), net.megonha.ucdm.client.SagekiRenderers.Amalgam::new);
         event.registerEntityRenderer(UCDM.ROTTEN_TENTACLE.get(), net.megonha.ucdm.client.SagekiRenderers.Tentacle::new);
@@ -263,6 +269,7 @@ public class UCDMClient {
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "terminal_analysis"), net.megonha.ucdm.client.TerminalHud::render);
         event.registerBelowAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "nightmare_vision"), net.megonha.ucdm.client.NightmareVision::overlay);
         event.registerBelowAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "penasyd_vision"), net.megonha.ucdm.client.PenasydVision::overlay);
+        event.registerBelowAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "scathrax_vision"), net.megonha.ucdm.client.ScathraxVision::overlay);
         event.registerAboveAll(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "camera_flash"), net.megonha.ucdm.client.TerminalHud::renderFlash);
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.BOSS_OVERLAY,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "computer_gps"), net.megonha.ucdm.client.computer.GpsHud::render);

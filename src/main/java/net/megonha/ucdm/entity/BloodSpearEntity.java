@@ -23,7 +23,8 @@ import net.minecraft.world.phys.Vec3;
  * A spear of black blood. Staged spears stand between Scathrax's antlers (both sides know where those are, so they follow
  * them smoothly); held spears are moved by whoever holds them (when he fuses them into one); thrown spears fly straight. Those
  * of Scathrax that miss stay stuck in the ground until he calls them back, through whoever is on the way. The great spear,
- * fused from all of them, is bigger, homes in on its target and tears through blocks on its way; a blow shatters Scathrax's.
+ * fused from all of them, is bigger and homes in on its target; Sageki's tears through blocks on its way, and Scathrax's breaks
+ * on them, or on a blow.
  */
 public class BloodSpearEntity extends Entity implements Owned {
     @Override public UUID bossId() { return owner; }
@@ -33,7 +34,7 @@ public class BloodSpearEntity extends Entity implements Owned {
     private static final EntityDataAccessor<Boolean> BRITTLE = SynchedEntityData.defineId(BloodSpearEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> ORBIT_CENTER = SynchedEntityData.defineId(BloodSpearEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> ORBIT_PHASE = SynchedEntityData.defineId(BloodSpearEntity.class, EntityDataSerializers.FLOAT);
-    public static final int STAGED = 0, HELD = 1, FLYING = 2, STUCK = 3, RETURNING = 4;
+    public static final int STAGED = 0, HELD = 1, FLYING = 2, STUCK = 3, RETURNING = 4, CALLED = 5;
     static final int STUCK_TICKS = 300;
     public static final int TRAIL_LENGTH = 8;
     /** Client only: recent flight positions, newest first, for the blood trail. */
@@ -48,7 +49,7 @@ public class BloodSpearEntity extends Entity implements Owned {
         builder.define(STATE, STAGED); builder.define(GREAT, false); builder.define(BRITTLE, false); builder.define(ORBIT_CENTER, -1); builder.define(ORBIT_PHASE, 0F);
     }
     /** {@code caster} is Scathrax or Sageki Kyiozaki (any {@link BloodCaster}). */
-    public void setup(net.minecraft.world.entity.Mob caster, float damage, boolean great) { owner = caster.getUUID(); this.damage = damage; entityData.set(GREAT, great); entityData.set(BRITTLE, great && caster instanceof ScathraxEntity); }
+    public void setup(net.minecraft.world.entity.Mob caster, float damage, boolean great) { owner = caster.getUUID(); this.damage = damage; entityData.set(GREAT, great); entityData.set(BRITTLE, great && caster instanceof ScathraxEntity); if (caster instanceof ScathraxEntity) entityData.set(ORBIT_CENTER, caster.getId()); }
     public boolean isGreat() { return entityData.get(GREAT); }
     public int state() { return entityData.get(STATE); }
     /** Waits between his antlers, at that place of the fan: from -1, his left, to 1. */
@@ -73,8 +74,11 @@ public class BloodSpearEntity extends Entity implements Owned {
         aim(direction); hurtMarked = true;
     }
     private double speed() { return !isGreat() ? 2.0 : entityData.get(BRITTLE) ? 1.15 : 1.4; }   // the one that can be shattered gives time for it
+    /** Still in the ground, but a thread of blood joins it to him already: it is about to come back. */
+    void call() { if (state() == STUCK) { entityData.set(STATE, CALLED); since = tickCount; } }
+    @javax.annotation.Nullable public ScathraxEntity caller() { return state() == CALLED && level().getEntity(entityData.get(ORBIT_CENTER)) instanceof ScathraxEntity scathrax ? scathrax : null; }
     /** Pulled out of the ground, back to the hands that threw it. */
-    void recall() { if (state() == STUCK) { entityData.set(STATE, RETURNING); since = tickCount; pierced.clear(); } }
+    void recall() { if (state() == STUCK || state() == CALLED) { entityData.set(STATE, RETURNING); since = tickCount; pierced.clear(); } }
     /** Held spears can be turned to face their prey before they fly. */
     public void point(Vec3 direction) { if (direction.lengthSqr() > 1.0E-6) aim(direction); }
     private void aim(Vec3 direction) {
@@ -96,6 +100,7 @@ public class BloodSpearEntity extends Entity implements Owned {
             else if (tickCount % 12 == 0) server.sendParticles(BloodPoolEntity.BLACK_BLOOD, getX(), getY() + 0.4, getZ(), 2, 0.1, 0.3, 0.1, 0);
             return;
         }
+        if (state() == CALLED) { if (tickCount - since > 40) { entityData.set(STATE, STUCK); since = tickCount; } return; }   // he was broken off
         if (state() == RETURNING) { comeBack(server, caster, blood); return; }
         if (state() != FLYING) return;
         Vec3 motion = getDeltaMovement();
@@ -104,12 +109,12 @@ public class BloodSpearEntity extends Entity implements Owned {
             motion = motion.lerp(desired, 0.15); setDeltaMovement(motion); aim(motion);
         }
         Vec3 start = position(), end = start.add(motion);
-        if (isGreat()) carve(server, end);
+        if (isGreat() && !entityData.get(BRITTLE)) carve(server, end);
         else {
             var blockHit = server.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (blockHit.getType() != HitResult.Type.MISS) {
                 splash(server, blockHit.getLocation());
-                if (caster instanceof ScathraxEntity scathrax) {   // it stays there, point down, until he wants it back
+                if (!isGreat() && caster instanceof ScathraxEntity scathrax) {   // it stays there, point down, until he wants it back
                     setPos(blockHit.getLocation().subtract(motion.normalize().scale(0.9))); setDeltaMovement(Vec3.ZERO); hurtMarked = true;
                     entityData.set(STATE, STUCK); since = tickCount; scathrax.stuck(this);
                 } else discard();
@@ -130,11 +135,12 @@ public class BloodSpearEntity extends Entity implements Owned {
         server.sendParticles(BloodPoolEntity.BLACK_BLOOD, getX(), getY(), getZ(), isGreat() ? 6 : 2, 0.15, 0.15, 0.15, 0);
         if (tickCount - since > (isGreat() ? 200 : 120)) discard();
     }
-    /** Straight to his chest through walls and flesh: once through each one on the way. */
+    /** Straight to his chest through flesh, once through each one on the way; a wall breaks it. */
     private void comeBack(ServerLevel server, net.minecraft.world.entity.Mob caster, BloodCaster blood) {
         Vec3 start = position(), home = caster instanceof ScathraxEntity scathrax ? scathrax.chest() : caster.getEyePosition(), way = home.subtract(start);
         if (way.length() < 2 || tickCount - since > 60) { splash(server, start); discard(); return; }
         Vec3 motion = way.normalize().scale(Math.min(way.length(), 0.6 + (tickCount - since) * 0.25)), end = start.add(motion);
+        if (server.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) { splash(server, start); discard(); return; }
         setDeltaMovement(motion); aim(motion);
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(1.5), e -> !pierced.contains(e.getUUID()) && BossTargeting.validVictim(caster, e))) {
             var body = victim.getBoundingBox().inflate(0.45);
@@ -153,7 +159,7 @@ public class BloodSpearEntity extends Entity implements Owned {
         if (!(level() instanceof ServerLevel server) || !isPickable() || source.getEntity() == null || source.getEntity().getUUID().equals(owner) || source.getEntity() instanceof BloodHuskEntity || amount <= 0) return false;
         splash(server, position()); playSound(net.minecraft.sounds.SoundEvents.GLASS_BREAK, 3, 0.5F); playSound(net.minecraft.sounds.SoundEvents.TRIDENT_HIT_GROUND, 3, 0.5F);
         server.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 40, 0.8, 0.8, 0.8, 0.5);
-        discard(); return true;
+        discard(); if (server.getEntity(owner) instanceof ScathraxEntity scathrax) scathrax.shattered(); return true;
     }
     /** The great spear bores a tunnel of 3x3 blocks through anything but bedrock and unbreakable blocks. */
     private void carve(ServerLevel server, Vec3 at) {

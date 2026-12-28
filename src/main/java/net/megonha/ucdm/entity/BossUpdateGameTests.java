@@ -231,7 +231,10 @@ public class BossUpdateGameTests {
         floor(helper);
         var boss = helper.spawn(BossUpdate.ROCKET_TYRANT.get(), new BlockPos(32, 2, 20));
         var runner = hardy(helper, new BlockPos(20, 2, 32));
-        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> { boss.setTarget(runner); boss.begin(RocketTyrantEntity.RAY); });
+        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> {   // he was free until now: both back to where they started, or it would not be running aside
+            boss.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(32.5, 2, 20.5))); runner.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(20.5, 2, 32.5))); runner.setHealth(runner.getMaxHealth());
+            boss.setTarget(runner); boss.begin(RocketTyrantEntity.RAY);
+        });
         helper.onEachTick(() -> {
             if (boss.isRemoved() || boss.cast() != RocketTyrantEntity.RAY) return;
             runner.setPos(runner.getX() + 0.28, runner.getY(), runner.getZ());   // a sprint, straight across

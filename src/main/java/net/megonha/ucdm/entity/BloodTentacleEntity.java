@@ -23,24 +23,26 @@ import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * A tentacle of black blood rising from a pool on a floor, wall or ceiling (its root faces {@code normal}). It lashes out
- * to its victim, seizes it (7 damage) and holds it in place for three seconds, then lets go and melts away. It can be cut:
+ * to its victim, seizes it and holds it in place for two seconds, then lets go and melts away. It can be cut:
  * its victim, or anyone else, may strike it anywhere along its length to set the victim free.
  */
 public class BloodTentacleEntity extends Entity implements Owned {
     @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Integer> NORMAL = SynchedEntityData.defineId(BloodTentacleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(BloodTentacleEntity.class, EntityDataSerializers.INT);
-    public static final int LATCH = 8, HOLD = 60, REACH = 10;
+    public static final int WAKE = 14, LATCH = WAKE + 8, HOLD = 40;
+    /** Whoever gets this far from its root before it lashes out is not caught. */
+    public static final double REACH = 5.5;
     /** Where along it each of its hitboxes is, from the root (0) to the tip (1). */
     private static final float[] JOINTS = {0.12F, 0.3F, 0.48F, 0.66F, 0.82F, 0.95F};
-    private final Joint[] joints = new Joint[JOINTS.length];
+    private final BloodJoint[] joints = new BloodJoint[JOINTS.length];
     private UUID owner;
     private float damage = 7, health = 20;
     private Vec3 grip;
 
     public BloodTentacleEntity(EntityType<? extends BloodTentacleEntity> type, Level level) {
         super(type, level); noPhysics = true; setNoGravity(true);
-        for (int i = 0; i < joints.length; i++) joints[i] = new Joint(this);
+        for (int i = 0; i < joints.length; i++) joints[i] = new BloodJoint(this);
         setId(ENTITY_COUNTER.getAndAdd(joints.length + 1) + 1);   // the joints take the ids after its own
     }
     @Override public void setId(int id) { super.setId(id); if (joints != null) for (int i = 0; i < joints.length; i++) joints[i].setId(id + i + 1); }
@@ -57,12 +59,12 @@ public class BloodTentacleEntity extends Entity implements Owned {
     boolean grips(LivingEntity victim) { return grip != null && entityData.get(TARGET) == victim.getId(); }
 
     /** How far out it is at that age, from 0 in the pool to 1 at its victim. */
-    public float extension(float age) { return Math.min(Math.min(1, age / LATCH), Math.max(0, (lifetime() - age) / 8)); }
+    public float extension(float age) { return Math.min(Math.clamp((age - WAKE) / (LATCH - WAKE), 0, 1), Math.max(0, (lifetime() - age) / 8)); }
     /** The curve it makes from its root, at that age, for the renderer and its own hitboxes. */
     public Vec3[] curve(int segments, float age, float partial) {
         Vec3 here = getPosition(partial), normal = Vec3.atLowerCornerOf(normal().getNormal()); Entity target = tipTarget();
         Vec3 reach = target == null ? normal.scale(3).add(Mth.sin(age * 0.2F) * 1.2, 0, Mth.cos(age * 0.17F) * 1.2) : target.getPosition(partial).add(0, target.getBbHeight() * 0.5, 0).subtract(here);
-        Vec3 tip = reach.scale(extension(age)), control = normal.scale(Math.max(2, tip.length() * 0.6)).add(Mth.sin(age * 0.3F) * 0.6, 0, Mth.cos(age * 0.27F) * 0.6);
+        Vec3 tip = reach.scale(extension(age)), control = normal.scale(Math.max(2, tip.length() * 0.6)).add(Mth.sin(age * 0.3F) * 0.6, 0, Mth.cos(age * 0.27F) * 0.6).scale(Math.min(1, age / WAKE));   // at first only a coil of it shows
         Vec3 a = Math.abs(normal.y) > 0.9 ? new Vec3(1, 0, 0) : normal.cross(new Vec3(0, 1, 0)).normalize(), b = normal.cross(a).normalize();
         Vec3[] path = new Vec3[segments + 1];
         for (int s = 0; s <= segments; s++) {
@@ -92,7 +94,7 @@ public class BloodTentacleEntity extends Entity implements Owned {
             if (target instanceof ServerPlayer player) player.teleportTo(grip.x, grip.y, grip.z); else target.setPos(grip);
             target.setDeltaMovement(Vec3.ZERO); target.fallDistance = 0; target.hurtMarked = true;
             if (tickCount % 5 == 0)
-                server.sendParticles(BloodPoolEntity.BLACK_BLOOD, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 4, 0.3, 0.4, 0.3, 0);
+                server.sendParticles(BloodPoolEntity.FINE_BLOOD, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 4, 0.3, 0.4, 0.3, 0);
         }
     }
     @Override public boolean hurt(DamageSource source, float amount) {
@@ -106,20 +108,4 @@ public class BloodTentacleEntity extends Entity implements Owned {
     @Override protected void addAdditionalSaveData(CompoundTag tag) { }
     @Override protected void readAdditionalSaveData(CompoundTag tag) { }
     @Override public boolean shouldBeSaved() { return false; }
-
-    /** One stretch of it that can be struck. */
-    private static final class Joint extends PartEntity<BloodTentacleEntity> {
-        private static final EntityDimensions SIZE = EntityDimensions.scalable(0.8F, 0.8F);
-        Joint(BloodTentacleEntity owner) { super(owner); noPhysics = true; refreshDimensions(); }
-        void put(Vec3 at) { xo = xOld = getX(); yo = yOld = getY(); zo = zOld = getZ(); setPos(at.x, at.y - 0.4, at.z); }
-        @Override public EntityType<?> getType() { return EntityType.MARKER; }
-        @Override public EntityDimensions getDimensions(Pose pose) { return SIZE; }
-        @Override public boolean isPickable() { return !getParent().isRemoved(); }
-        @Override public boolean is(Entity entity) { return this == entity || getParent() == entity; }
-        @Override public boolean hurt(DamageSource source, float amount) { return getParent().hurt(source, amount); }
-        @Override public boolean shouldBeSaved() { return false; }
-        @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { }
-        @Override protected void readAdditionalSaveData(CompoundTag tag) { }
-        @Override protected void addAdditionalSaveData(CompoundTag tag) { }
-    }
 }

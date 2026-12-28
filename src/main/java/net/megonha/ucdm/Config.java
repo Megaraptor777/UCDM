@@ -54,9 +54,11 @@ public final class Config {
                     "taser", 1, "shockwave_grenade", 1, "refrigerator", 600, "no_brakes", 750, "leap_impact", 450,
                     "grenade_power", 2.5, "tnt_power", 4, "bomb_power", 5, "missile_power", 6},
             "solar_panels", "beam_absorption", "overload");
-    public static final BossSettings SCATHRAX = boss("scathrax", 1100, 85, 10, 6,
-            new Object[]{"blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250, "tentacle_grab", 7, "pool_absorption", 30,
-                    "glide", 80, "drain", 12, "drain_break", 60, "cocoon_return", 200, "frenzy_heal", 15, "heart_break", 60, "tentacle_health", 20},
+    /** His claw is the base damage. The jet counts per pulse (ten of them) and the drain per sip (eight); a pool heals its absorption in all. */
+    public static final BossSettings SCATHRAX = boss("scathrax", 1100, 22, 10, 3,
+            new Object[]{"peck", 26, "both_claws", 30, "wings", 16, "blood_spikes", 18, "blood_jet", 4, "blood_slash", 16, "blood_spear", 10, "great_spear", 30, "tentacle_grab", 8, "pool_absorption", 20,
+                    "portal_dive", 26, "glide", 28, "drain", 4, "drain_blows", 3, "cocoon_return", 18, "frenzy_heal", 5, "heart_break", 60, "tentacle_health", 20, "duel", 22, "astral_map", 18, "panic", 16,
+                    "open_wound", 10, "toast_heal", 80, "toast_blows", 3, "bat_bite", 6, "transfusion", 3, "black_tide", 4, "rest_seconds", 3},
             "black_blood_absorption", "contamination", "husks", "blood_scent", "thirst_frenzy", "evasion");
     public static final BossSettings NEXUS_DRAKE = boss("nexus_drake", 3600, 360, 30, 25,
             new Object[]{"light_step", 60, "turret", 5, "hammer", 240, "saw", 15, "scythe", 80, "tail_slam", 300, "laser", 25,
@@ -96,7 +98,7 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
     /** Which revision of Made In Sauron's numbers the file has: 0 in one written before 0.58.0 (and in a new one, until it is read). */
-    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION, KAKAREKO_REVISION, PENASYD_REVISION;
+    public static final ModConfigSpec.IntValue SAURON_REVISION, ROCKET_REVISION, KAKAREKO_REVISION, PENASYD_REVISION, SCATHRAX_REVISION;
     /** Universal rules: percentage damage per hierarchy tier (weakest first) and the cap on damage a boss takes per hit. */
     public static final ModConfigSpec.DoubleValue[] PERCENT_DAMAGE = new ModConfigSpec.DoubleValue[7];
     public static final ModConfigSpec.DoubleValue DAMAGE_CAP;
@@ -141,6 +143,7 @@ public final class Config {
         ROCKET_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Rocket Tyrant. Nao altere.").defineInRange("rocket_tyrant_revision", 0, 0, 1000);
         KAKAREKO_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Kakareko. Nao altere.").defineInRange("kakareko_revision", 0, 0, 1000);
         PENASYD_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Penasyd. Nao altere.").defineInRange("penasyd_revision", 0, 0, 1000);
+        SCATHRAX_REVISION = BUILDER.comment("Uso interno: revisao dos numeros padrao de Scathrax. Nao altere.").defineInRange("scathrax_revision", 0, 0, 1000);
         SPEC = BUILDER.build();
     }
     private Config() { }
@@ -228,6 +231,11 @@ public final class Config {
         if (PENASYD_REVISION.get() < 1) {   // 0.99.0: the same for Penasyd
             raise(PENASYD.baseDamage, 80); raise(PENASYD.skills.get("sandstorm"), 50); raise(PENASYD.skills.get("gold_spear"), 30); raise(PENASYD.skills.get("gold_beam"), 8); raise(PENASYD.skills.get("greed_web"), 100);
             PENASYD_REVISION.set(1); SPEC.save();
+        }
+        if (SCATHRAX_REVISION.get() < 1) {   // and 0.100.0 for Scathrax
+            raise(SCATHRAX.baseDamage, 85); raise(SCATHRAX.regeneration, 6); Object[] old = {"blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250, "tentacle_grab", 7, "pool_absorption", 30, "glide", 80, "drain", 12, "cocoon_return", 200, "frenzy_heal", 15};
+            for (int i = 0; i < old.length; i += 2) raise(SCATHRAX.skills.get((String) old[i]), (Integer) old[i + 1]);
+            SCATHRAX_REVISION.set(1); SPEC.save();
         }
         if (SAURON_REVISION.get() >= 1) return;
         raise(SAURON.baseDamage, 300); raise(SAURON.skills.get("flamethrower"), 15); raise(SAURON.skills.get("fireball_hit"), 6);

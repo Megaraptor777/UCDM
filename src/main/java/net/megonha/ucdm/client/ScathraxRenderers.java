@@ -57,6 +57,13 @@ public final class ScathraxRenderers {
                         pose.pushPose(); model.transformTo(pose, posed, model.bone(right ? "mao_d" : "mao_e"), right ? 21 : -21, 37.6F, -3.6F); record(pose, entity.getId(), right ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND); pose.popPose();
                     }
                     pose.pushPose(); model.transformTo(pose, posed, model.bone("coracao")); record(pose, entity.getId(), ElectroniteArcPayload.CHEST); pose.popPose();
+                    float t = entity.castTicks() + partial;
+                    if (entity.cast() == ScathraxEntity.DUEL || entity.cast() == ScathraxEntity.TOAST) {
+                        pose.pushPose(); model.transformTo(pose, posed, model.bone("mao_d"), 21, 37.6F, -3.6F);
+                        if (entity.cast() == ScathraxEntity.DUEL) ScathraxSpellRenderers.rapier(buffers.getBuffer(SlashRenderType.BLADE), pose.last().pose(), entity, t);
+                        else { Vector3f palm = pose.last().pose().transformPosition(new Vector3f()); ScathraxSpellRenderers.chalice(buffers.getBuffer(SlashRenderType.BLADE), new Vec3(palm.x, palm.y, palm.z), Vec3.directionFromRotation(0, Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot)).scale(-1), entity, t); }
+                        pose.popPose();
+                    }
                 }
             });
         }
@@ -212,7 +219,7 @@ public final class ScathraxRenderers {
             float extension = t < BloodSpikeEntity.RISE ? t / BloodSpikeEntity.RISE
                     : t < BloodSpikeEntity.RISE + BloodSpikeEntity.STAND ? 1 : Math.max(0, 1 - (t - BloodSpikeEntity.RISE - BloodSpikeEntity.STAND) / BloodSpikeEntity.SINK);
             extension = 1 - (1 - extension) * (1 - extension);
-            Vec3 axis = Vec3.atLowerCornerOf(spike.direction().getNormal());
+            Vec3 axis = Vec3.atLowerCornerOf(spike.direction().getNormal()); pose.pushPose(); pose.scale(spike.size(), spike.size(), spike.size());
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE); Matrix4f matrix = pose.last().pose();
             float lit = brightness(light);
             double length = BloodSpikeEntity.LENGTH * extension;
@@ -226,7 +233,7 @@ public final class ScathraxRenderers {
                 tube(vertices, matrix, new Vec3[]{root, root.add(out.scale(0.5)), root.add(out)}, 0.16, 0.01, lit, 0);
             }
             Vec3 tip = path[path.length - 1];
-            tube(vertices, matrix, new Vec3[]{tip.subtract(axis.scale(0.5)), tip}, 0.09, 0.0, 1, 1);
+            tube(vertices, matrix, new Vec3[]{tip.subtract(axis.scale(0.5)), tip}, 0.09, 0.0, 1, 1); pose.popPose();
         }
         @Override public ResourceLocation getTextureLocation(BloodSpikeEntity entity) { return TEXTURE; }
         @Override public boolean shouldRender(BloodSpikeEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) { return true; }
@@ -239,6 +246,8 @@ public final class ScathraxRenderers {
             float scale = spear.isGreat() ? 2.4F : spear.state() == BloodSpearEntity.STAGED ? Mth.clamp((spear.tickCount + partial) / 9F, 0.05F, 1) : 1;
             Vec3 here = spear.getPosition(partial);
             VertexConsumer vertices = buffers.getBuffer(SlashRenderType.BLADE);
+            ScathraxEntity caller = spear.caller();
+            if (caller != null) ScathraxSpellRenderers.thread(vertices, pose.last().pose(), Vec3.ZERO, caller.getPosition(partial).add(caller.heart()).subtract(here), spear.tickCount + partial, 0.03, 1, false);   // it is coming back that way
             if (!spear.trail.isEmpty()) {   // a dripping trail of black blood behind thrown spears
                 Matrix4f world = pose.last().pose();
                 Vec3[] trail = spear.trail.stream().map(p -> p.subtract(here)).toArray(Vec3[]::new);

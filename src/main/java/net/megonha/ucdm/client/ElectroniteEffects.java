@@ -417,7 +417,7 @@ public final class ElectroniteEffects {
         for (int i = 1; i <= segments; i++) {
             double t = i / (double) segments, wave = Math.sin(t * 9 - age * 1.6) * 0.12 * Math.sin(Math.PI * t);
             Vec3 point = start.add(axis.scale(t)).add(side.scale(wave)).add(up.scale(Math.cos(t * 7 - age * 1.3) * 0.08 * Math.sin(Math.PI * t)));
-            double width = 0.12 + 0.18 * t;
+            double width = (0.12 + 0.18 * t) * Math.max(0.12, Math.min(1, (Math.min(point.length(), previous.length()) - 0.3) / 3.5));   // thin beside the eye: whoever is in it must see the way out
             tube(vertices, previous, point, width * 1.8, 150, 10, 24, 90);
             tube(vertices, previous, point, width, 26, 2, 6, 235);
             tube(vertices, previous, point, width * 0.35, 200, 30, 40, 200);

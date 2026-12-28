@@ -487,7 +487,13 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.FoolsGoldEntity>> FOOLS_GOLD = greed("fools_gold", net.megonha.ucdm.entity.FoolsGoldEntity::new, 1.1F, 0.5F);
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.GoldRainEntity>> GOLD_RAIN = greed("gold_rain", net.megonha.ucdm.entity.GoldRainEntity::new, 3, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.StormEyeEntity>> STORM_EYE = greed("storm_eye", net.megonha.ucdm.entity.StormEyeEntity::new, 1, 1);
-    private static <T extends net.megonha.ucdm.entity.PenasydSpellEntity> DeferredHolder<EntityType<?>, EntityType<T>> greed(String name, EntityType.EntityFactory<T> factory, float width, float height) {
+    /** And Scathrax's: the map of veins, the tide and its columns, the bats he falls apart into and the thread he drinks through. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodMapEntity>> BLOOD_MAP = greed("blood_map", net.megonha.ucdm.entity.BloodMapEntity::new, 1, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodTideEntity>> BLOOD_TIDE = greed("blood_tide", net.megonha.ucdm.entity.BloodTideEntity::new, 1, 0.4F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodColumnEntity>> BLOOD_COLUMN = greed("blood_column", net.megonha.ucdm.entity.BloodColumnEntity::new, 2.5F, 1);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodBatEntity>> BLOOD_BAT = greed("blood_bat", net.megonha.ucdm.entity.BloodBatEntity::new, 1.1F, 0.9F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.BloodThreadEntity>> BLOOD_THREAD = greed("blood_thread", net.megonha.ucdm.entity.BloodThreadEntity::new, 0.5F, 0.5F);
+    private static <T extends net.megonha.ucdm.entity.BossSpellEntity<?>> DeferredHolder<EntityType<?>, EntityType<T>> greed(String name, EntityType.EntityFactory<T> factory, float width, float height) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, MobCategory.MISC).sized(width, height).clientTrackingRange(10).updateInterval(1).fireImmune().noSave().noSummon().build("ucdm:" + name));
     }
     public static final DeferredItem<DeferredSpawnEggItem> PENASYD_EGG = ITEMS.register("penasyd_spawn_egg",
@@ -1140,7 +1146,7 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("22");
+        var registrar = event.registrar("23");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,

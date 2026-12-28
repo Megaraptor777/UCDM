@@ -30,6 +30,8 @@ public class BloodPoolEntity extends Entity implements Owned {
     private static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(BloodPoolEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ABSORBABLE = SynchedEntityData.defineId(BloodPoolEntity.class, EntityDataSerializers.BOOLEAN);
     static final DustParticleOptions BLACK_BLOOD = new DustParticleOptions(new Vector3f(0.12F, 0.0F, 0.02F), 1.6F);
+    /** On whoever is struck: fine, or it would cover the eyes of a player at every blow. */
+    static final DustParticleOptions FINE_BLOOD = new DustParticleOptions(new Vector3f(0.3F, 0.0F, 0.04F), 0.6F);
     private UUID owner;
     /** Who died here (its type, body and strength), for the husk that may rise from it; and until which tick it is kept for that. */
     private CompoundTag victim;
@@ -55,10 +57,19 @@ public class BloodPoolEntity extends Entity implements Owned {
     boolean reserved() { return tickCount < reservedUntil; }
     /** Something is about to come out: it boils for that many ticks. */
     void bubble(int ticks) { bubbleUntil = tickCount + ticks; }
-    /** Drained by Scathrax: the pool shrinks and finally dries up. */
+    /** Drained by whoever drinks a share of it: the pool shrinks and finally dries up. */
     public void shrink(float factor) {
         float next = radius() * factor;
         if (next < 0.35F) discard(); else entityData.set(RADIUS, next);
+    }
+    /** How much there is for Scathrax to drink in it. */
+    private float blood;
+    void fill(float blood) { this.blood = blood; }
+    /** Drained by Scathrax: the pool shrinks and finally dries up. Returns how much of it he got. */
+    float drink(float most) {
+        float got = Math.min(blood, most); blood -= got;
+        if (blood <= 0.01F) discard(); else entityData.set(RADIUS, radius() * (float) Math.sqrt(blood / (blood + got)));
+        return got;
     }
 
     @Override public void tick() {

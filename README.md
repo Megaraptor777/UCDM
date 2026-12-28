@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.99.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.100.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.99.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+Versão atual: **0.100.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
 pequena soma 1 no terceiro número (próxima pequena: **0.98.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.99.0**) e uma atualização
+importante soma 1 no segundo (próxima importante: **0.101.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -993,7 +993,7 @@ Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
 padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
-e os botões legíveis. O protocolo de rede atual é **22** (desde a 0.99.0); use o mesmo JAR no
+e os botões legíveis. O protocolo de rede atual é **23** (desde a 0.100.0); use o mesmo JAR no
 cliente e no servidor.
 
 Disponível pelo ovo na aba criativa e pelos comandos:
@@ -1829,7 +1829,7 @@ fumaça.
 
 ## Scathrax — Demônio do Sangue Negro (versão 0.0.51)
 
-> Refeito na versão 0.67.0: veja "Scathrax refeito". O que está abaixo é histórico.
+> Refeito na versão 0.67.0 e com luta nova na **0.100.0**: veja "Scathrax: luta planejada". O que está abaixo é histórico.
 
 Um vampiro negro, alto e esguio, criado para o mod a partir da arte de referência (modelo,
 textura e animações gerados juntos, sem z-fighting nem tamanhos fracionários):
@@ -2207,6 +2207,62 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Scathrax: luta planejada e oito habilidades novas — versão 0.100.0
+
+Menos dano, nada de sorteio e oito habilidades novas, todas com aviso e um jeito claro de escapar. O visual é o mesmo: o florete e a
+taça só aparecem durante as habilidades deles.
+
+**A ordem, sempre a mesma:**
+- **Acima de 70% da vida:** Golpes → Espetos → Cortes → descanso → Golpes → Lanças → Lanças de volta → Duelo → descanso → Golpes →
+  Portal → Tentáculos → Jato → descanso.
+- **Abaixo de 70%:** Golpes → Duelo → Ferida Aberta → descanso → Golpes → Espetos → Mapa Astral → Cortes → descanso → Golpes → Lanças →
+  Lanças de volta → Brinde → descanso → Golpes → Pânico → Rasante → descanso → Golpes → Tentáculos → Transfusão → Casulo → descanso →
+  Golpes → Revoada → Chuva Negra → Lança gigante → descanso → Golpes → Portal → Dreno → Jato → descanso.
+- **Aos 40%:** Maré Negra, uma vez só. **Aos 30%:** Frenesi de Sede.
+- O descanso dura 3 s, com as costelas abertas: acertar o coração causa o dobro.
+- Fora da ordem há só dois casos: o Portal, se a presa está a mais de 20 blocos ou se esconde, e os Exangues, quando há uma vítima
+  para levantar. Passos que não cabem no momento são pulados (a Chuva sob um teto, por exemplo).
+- Ele **nunca foge de jogadores**. As táticas de recuo só valem contra outros chefes mais fortes que ele.
+
+**Habilidades novas:**
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| **Duelo** | Três botes de florete, 22 cada; a mira trava meio segundo antes | Golpear nele ou na lâmina enquanto ela brilha. Aparar o último o atordoa por 2 s. Ou sair para o lado |
+| **Mapa Astral** | Veias de sangue desenham uma constelação no chão e estouram 1,5 s depois: 18 | Ficar nos vãos |
+| **Pânico** | Por 5 s o coração da presa dispara quando ela corre; no limite, 16 | Andar. Ele também só anda enquanto isso |
+| **Ferida Aberta** | Por 5 s a presa pinga, e cada gota vira um espeto de 10 depois de 1,5 s (no máximo um por segundo) | Não parar nem voltar pelo mesmo caminho. Escudo ou parede evitam a ferida |
+| **O Brinde** | Uma taça se enche por 6 s, e ele a bebe: cura 80 | Quebrá-la com três golpes |
+| **Revoada** | Vira oito morcegos por 6 s, 6 por mordida | Acertar o que carrega o coração: ele volta atordoado |
+| **Transfusão** | Um fio de sangue passa 3 de vida da presa para ele a cada meio segundo, por 6 s | Afastar-se 12 blocos ou cortar o fio com um golpe |
+| **Maré Negra** | Sangue cobre o chão por 10 s, 4 a cada meio segundo | Subir nas seis colunas, que derretem uma a uma |
+
+**O que mudou no que já existia:**
+
+| | Antes | Agora |
+|---|---|---|
+| Golpes | 85 de base | garra 22, bicada 26, duas garras 30, asas 16 |
+| Espetos | 4 a 9, de 90, meio segundo de aviso | sempre 6, de 18, 1 s de aviso, uma vez por pessoa |
+| Jato | 10 por tick | 10 pulsos de 4 (40); segue a presa a 0,17 bloco por tick |
+| Cortes | três de 75, quebravam blocos | três de 16, mira travada 0,3 s antes; param nas paredes |
+| Lanças | 3 a 5, de 50 | sempre 5, de 10; um fio de sangue avisa 1 s antes de voltarem, e paredes as seguram |
+| Lança gigante | 250, atravessava blocos | 30, para na parede; despedaçá-la o atordoa |
+| Portal | saída com meio segundo de aviso, mergulho de 85 | 1 s de aviso, mergulho de 26 |
+| Tentáculos | 2 a 4, prendiam por 3 s | um por pessoa, 8 de dano, 2 s |
+| Rasante | 80, corrigia o rumo | 28, em linha reta |
+| Dreno | 12 por gole; 60 de dano o soltavam | 8 goles de 4; três golpes o soltam |
+| Casulo | devolvia até 200 | até 18 |
+| Contaminação e Chuva Negra | roubavam toda a cura, por 10 s (5 s na Chuva) | metade, por 5 s |
+| Cura | 6 por segundo | 3 por segundo; cada poça cura 20 ao todo |
+| Exangues | até 4, 120 de vida e 20 de dano | até 3, 40 de vida e 8 de dano |
+| Frenesi | 15 de cura por golpe | 5 de cura por golpe, 9 blocos por segundo |
+| Velocidade | 9,3 blocos por segundo | 8 |
+
+- **Configuração** (`ucdm-bosses.toml`, `scathrax`): chaves novas `peck`, `both_claws`, `wings`, `portal_dive`, `drain_blows`, `duel`,
+  `astral_map`, `panic`, `open_wound`, `toast_heal`, `toast_blows`, `bat_bite`, `transfusion`, `black_tide` e `rest_seconds`;
+  `drain_break` não é mais usada. Configurações antigas com os números padrão são atualizadas sozinhas.
+- **Sons:** os do Scathrax e os do próprio jogo, em outros tons. Nenhuma textura nova.
+
 ## Penasyd: luta planejada e nove habilidades novas — versão 0.99.0
 
 Menos dano, nada de sorteio e nove habilidades novas, todas com aviso e um jeito claro de escapar. O visual é o mesmo.
@@ -2247,7 +2303,7 @@ Menos dano, nada de sorteio e nove habilidades novas, todas com aviso e um jeito
 | Verme da Areia | saía sem aviso | a areia estufa por 1 s onde ele vai sair; o gancho causa 24 |
 | Toque de Midas | também nos jogadores | só nas criaturas, e esse ouro não o cura mais |
 | Ganância | sorteio, até 6 s, comia o inventário | aos 70% e aos 35%, por 3 s, até 80 de cura; um golpe o faz engasgar |
-| Velocidade | 9,5 blocos por segundo | 8 |
+| Velocidade | 8,7 blocos por segundo | 8 |
 
 - **O item roubado nunca se perde:** ele fica guardado nos dados do próprio jogador, salvo junto com o inventário. Se o
   Penasyd morre, some ou fica para trás, o item volta na hora; se o dono morre, ele cai junto com o resto.
@@ -2296,7 +2352,7 @@ para os outros demônios do Pentágono.
 | Clones | 4 a 7, com as habilidades dele | sempre 4, só golpes de 11 |
 | Escolha das habilidades | sorteio | ordem fixa |
 | Pesadelo | 10% de chance, 1,5 s de preparo | aos 60% e aos 25%, 2 s de preparo; um golpe nesse tempo o interrompe |
-| Velocidade | 9,5 blocos por segundo | 8 |
+| Velocidade | 8,7 blocos por segundo | 8 |
 | Combustível de Pesadelo | qualquer morte | só a de jogadores |
 
 - **Clones com pista:** só o verdadeiro tem o olho aceso. Um golpe nele desfaz todos e o deixa descansando.
@@ -3335,6 +3391,8 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
 
 ## Scathrax refeito — versão 0.67.0
 
+> Os números e o jeito de lutar desta seção mudaram na **0.100.0**; o corpo e as animações continuam os mesmos.
+
 Modelo, textura, animações e luta novos, feitos a partir da imagem de referência. Os antigos não são mais usados. Ele tem **7,5 blocos de
 altura** até a ponta da galhada, e as asas ficam **fechadas como uma capa**: só se abrem em algumas habilidades. Vida (1100) e dano (85)
 não mudaram, e nenhuma habilidade foi removida.
@@ -3370,7 +3428,7 @@ embrulhado nas asas, abre-as e o vento apaga as velas.
 | Casulo | Fecha as asas, absorve os golpes e devolve tudo em espetos | Pare de bater |
 | Frenesi de Sede | Abaixo de 30% da vida: mais rápido, e se cura a cada golpe | Se ele passar 5 s sem acertar, perde vida |
 
-### Lutar recuado
+### Lutar recuado (desde a 0.100.0, só contra outros chefes)
 
 Contra quem tem mais vida, mais dano ou já o feriu demais, ele agora:
 
@@ -6418,7 +6476,7 @@ grave (com uma oitava abaixo).
 ### Passivas
 
 - **Regeneração Contínua:** 10 de vida por segundo, um pouco a cada tick — mais rápida que a de qualquer Demônio do
-  Pentágono (Scathrax, o mais rápido deles, regenera 6).
+  Pentágono (Scathrax regenerava 6 e, desde a 0.100.0, regenera 3).
 - **Imune às próprias habilidades:** nem as habilidades nem o demônio que invoca o ferem.
 - **Supremacia Demoníaca:** nenhum Demônio do Pentágono (Kakareko, Penasyd, Scathrax, Dryoskel, Vankyu) nem
   Demônio Primordial (Zasworder) o escolhe como alvo, o provoca ou o fere, em nenhuma hipótese: nem com golpes, nem
@@ -6504,7 +6562,7 @@ lento e grave (com uma oitava abaixo).
 ### Passivas
 
 - **Regeneração Contínua:** 10 de vida por segundo, um pouco a cada tick — mais rápida que a de qualquer Demônio do
-  Pentágono (Scathrax, o mais rápido deles, regenera 6).
+  Pentágono (Scathrax regenerava 6 e, desde a 0.100.0, regenera 3).
 - **Imune às próprias habilidades:** nem as habilidades, nem os filhos, nem os soldados o ferem.
 - **Supremacia Monstruosa Avançada:** nenhum monstro, a não ser chefes, o escolhe como alvo, o provoca ou o fere, em
   nenhuma circunstância — nem os de "cérebro" (piglins e afins), nem os de outros mods, nem guardando o golpe na

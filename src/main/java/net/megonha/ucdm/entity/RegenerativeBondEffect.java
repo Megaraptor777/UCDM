@@ -12,8 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 
 /**
- * Regenerative Bond, Scathrax's contamination: while it lasts, every point of health the victim would regenerate is
- * stolen and sent to the Scathrax that inflicted it, so the victim cannot heal at all. Water washes it off.
+ * Regenerative Bond, Scathrax's contamination: while it lasts, half of whatever health the victim would regenerate is
+ * stolen and sent to the Scathrax that inflicted it. Water washes it off.
  */
 public class RegenerativeBondEffect extends MobEffect {
     static final String SOURCE = "UcdmBondSource";
@@ -40,11 +40,11 @@ public class RegenerativeBondEffect extends MobEffect {
     public static void onHeal(LivingHealEvent event) {
         LivingEntity victim = event.getEntity();
         if (!victim.hasEffect(UCDM.REGENERATIVE_BOND)) return;
-        event.setCanceled(true);
+        float stolen = event.getAmount() / 2; event.setAmount(event.getAmount() - stolen);
         if (!(victim.level() instanceof ServerLevel server) || !victim.getPersistentData().hasUUID(SOURCE)) return;
         if (server.getEntity(victim.getPersistentData().getUUID(SOURCE)) instanceof ScathraxEntity scathrax && scathrax.isAlive()) {
-            scathrax.heal(event.getAmount());
-            server.sendParticles(BloodPoolEntity.BLACK_BLOOD, victim.getX(), victim.getY() + victim.getBbHeight() * 0.6, victim.getZ(), 4, 0.3, 0.3, 0.3, 0.05);
+            scathrax.heal(stolen);
+            server.sendParticles(BloodPoolEntity.FINE_BLOOD, victim.getX(), victim.getY() + victim.getBbHeight() * 0.45, victim.getZ(), 4, 0.3, 0.3, 0.3, 0.05);
         }
     }
 }
