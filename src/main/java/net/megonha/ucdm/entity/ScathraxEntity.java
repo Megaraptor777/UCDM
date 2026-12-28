@@ -589,7 +589,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             if (hit != null) end = from.add(way.normalize().scale(Math.sqrt(nearest) + hit.getBbWidth() / 2));
             PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 128, new ElectroniteArcPayload(getId(), ElectroniteArcPayload.BLOOD_JET,
                     hand == 0 ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND, -1, from, end, 3));
-            if (hit != null && soaked.add(hit)) { hit.invulnerableTime = 0; harm(hit, skill("blood_jet")); }   // both jets on one body drench it once
+            if (hit != null && soaked.add(hit) && !Jets.stopped(hit, from)) { hit.invulnerableTime = 0; harm(hit, skill("blood_jet")); }   // both jets on one body drench it once
             if (castTicks % 2 == 0) server.sendParticles(BloodPoolEntity.BLACK_BLOOD, end.x, end.y, end.z, 6, 0.3, 0.3, 0.3, 0.15);
         }
     }

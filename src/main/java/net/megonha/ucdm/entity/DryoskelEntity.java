@@ -701,7 +701,7 @@ public class DryoskelEntity extends Monster {
             if (hit != null) end = from.add(way.scale(Math.sqrt(nearest) + hit.getBbWidth() / 2));
             PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 128, new ElectroniteArcPayload(getId(), ElectroniteArcPayload.POISON_JET,
                     hand == 0 ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND, -1, from, end, 3));
-            if (hit != null && soaked.add(hit)) { hit.invulnerableTime = 0; harm(hit, skill("poison_jet")); }
+            if (hit != null && soaked.add(hit) && !Jets.stopped(hit, from)) { hit.invulnerableTime = 0; harm(hit, skill("poison_jet")); }
             if (castTicks % 2 == 0) server.sendParticles(VENOM, end.x, end.y, end.z, 5, 0.3, 0.3, 0.3, 0.1);
         }
     }

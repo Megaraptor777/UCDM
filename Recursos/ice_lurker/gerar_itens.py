@@ -1,0 +1,29 @@
+"""A Bomba de Gelo: uma bola de neve prensada em escamas congeladas, com o pavio aceso num azul gelado. python gerar_itens.py"""
+import os
+from PIL import Image
+AQUI = os.path.dirname(os.path.abspath(__file__))
+BOMBA = """
+...........zS...
+..........fSWS..
+.........f..Sz..
+.....kkkkgf.....
+...kkWwaaggk....
+..kWWwaaAAgbk...
+..kWwaAcAbbbk...
+.kWwaAcCcAbbdk..
+.kwaAAAcAbcbdk..
+.kwaAbbbbcCcdk..
+.kaAcbbbbbcddk..
+.kAcCcbbbbbddk..
+..kbcbbbbbddk...
+..kkbbbbdddkk...
+...kkkdddkkk....
+.....kkkkk......
+"""
+CORES = dict(k="1d3b4a", W="ffffff", w="e6fafd", a="c2eef4", A="9fdce8", b="74bfd0", d="4d93a8", c="3a7d94", C="d8fbff", g="24222b", f="5a4a3a", S="8ff0ff", z="3fb2e6")
+ls = BOMBA.strip("\n").splitlines(); assert len(ls) == 16 and all(len(l) == 16 for l in ls), [len(l) for l in ls]
+im = Image.new("RGBA", (16, 16)); os.makedirs(os.path.join(AQUI, "itens"), exist_ok=True)
+for y, l in enumerate(ls):
+    for x, c in enumerate(l):
+        if c != ".": im.putpixel((x, y), tuple(bytes.fromhex(CORES[c])) + (255,))
+im.save(os.path.join(AQUI, "itens", "ice_bomb.png"))

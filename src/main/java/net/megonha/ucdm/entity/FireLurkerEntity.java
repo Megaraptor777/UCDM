@@ -21,7 +21,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,8 +51,8 @@ import org.joml.Vector3f;
  * watch while the other looks at you, and now and then they snap at each other. In a fight they take turns: one rears back with its
  * jaws open and its whole neck darts out, and the bite hurts when the jaws shut, where they shut, and sets alight; whoever is right
  * under its chest gets its claws instead. Before a head breathes fire its throat lights up for 0.8 seconds; then, for 2, a stream of
- * flame comes out of its mouth and turns only slowly after its prey (5 damage every 2 ticks, through invulnerability frames; half
- * with Fire Resistance). Walls stop it, and it never harms another Fire Lurker. It climbs walls with its belly against them. Its
+ * flame comes out of its mouth and turns only slowly after its prey (5 damage every 2 ticks, through invulnerability frames).
+ * Walls, shields and Fire Resistance stop it, and it never harms another Fire Lurker. It climbs walls with its belly against them. Its
  * heads, necks and abdomen can be hit too. Immune to fire and poison, it swims in lava faster than it walks, its necks held out of it.
  */
 public class FireLurkerEntity extends ElementalLurkerEntity {
@@ -126,12 +125,10 @@ public class FireLurkerEntity extends ElementalLurkerEntity {
     private static boolean bites(int action) { return action == BITE || action == BITE + 1; }
     /** Whether that head has a part in a breath, from the light in its throat to its end. */
     private static boolean kindles(int action, int head) { return action >= BREATH && (action - BREATH + 1 & 1 << head) != 0; }
-    @Override public boolean breathing(int head) { return kindles(action(), head) && ticks() >= BREATH_WINDUP && ticks() < BREATH_WINDUP + BREATH_TICKS; }
-    @Override public void breathe(int mask) { act(mask == 0 ? NONE : BREATH + mask - 1); }
-    @Override protected Breath.Kind kind() { return Breath.Kind.FIRE; }
-    @Override protected float breathDamage() { return BREATH_DAMAGE; }
-    @Override protected int heads() { return 2; }
-    @Override protected Vec3 mouth(int head) { return climbed(point("boca" + SIDE[head])); }
+    public boolean breathing(int head) { return kindles(action(), head) && ticks() >= BREATH_WINDUP && ticks() < BREATH_WINDUP + BREATH_TICKS; }
+    public void breathe(int mask) { act(mask == 0 ? NONE : BREATH + mask - 1); }
+    /** Where that head's mouth is. */
+    public Vec3 worldMouth(int head) { return onWorld(point("boca" + SIDE[head])); }
     private boolean spared(LivingEntity e) { return e == this || kin(e) || e instanceof Player p && (p.isCreative() || p.isSpectator()); }
 
     // --- the fight ---
@@ -284,7 +281,7 @@ public class FireLurkerEntity extends ElementalLurkerEntity {
         ways.addFirst(way);
         while (ways.size() > BREATH_RANGE / FLAME_SPEED + 2) ways.removeLast();
     }
-    /** One puff of one head: 5 damage, half with Fire Resistance, and fire, to everything in its stream, whatever its invulnerability frames; how many were hit. */
+    /** One puff of one head: 5 damage and fire to everything in its stream, whatever its invulnerability frames, but nothing through a shield or Fire Resistance; how many were hit. */
     private int burn(ServerLevel server, int head, Vec3 mouth) {
         List<Vec3> ways = List.copyOf(sent.get(head));
         double far = Math.min(BREATH_RANGE, ways.size() * FLAME_SPEED);
@@ -297,8 +294,9 @@ public class FireLurkerEntity extends ElementalLurkerEntity {
                 double wide = flameRadius(along);
                 if (body.distanceToSqr(mouth.add(way.normalize().scale(along))) > wide * wide) continue;
                 if (Breath.walled(this, mouth, victim)) break;
+                if (Jets.fireStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
-                if (victim.hurt(damageSources().mobAttack(this), breathDamage() * (victim.hasEffect(MobEffects.FIRE_RESISTANCE) ? 0.5F : 1))) hit++;
+                if (victim.hurt(damageSources().mobAttack(this), BREATH_DAMAGE)) hit++;
                 victim.igniteForSeconds(5);
                 break;
             }

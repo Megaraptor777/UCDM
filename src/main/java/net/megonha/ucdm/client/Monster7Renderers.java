@@ -2,43 +2,18 @@ package net.megonha.ucdm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.megonha.ucdm.entity.BoongalongEntity;
-import net.megonha.ucdm.entity.IceLurkerEntity;
 import net.megonha.ucdm.entity.MoggerEntity;
-import net.megonha.ucdm.entity.MonsterUpdate7;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
-/**
- * Renderers of Monster Update VII. All of them are drawn at their
- * models' size (the Berinkong, by {@link ApeRenderer}; the Mogger, by {@link MoggerRenderer}; the Boongalong, by {@link BoongalongRenderer}; the Fire Lurker, by {@link FireLurkerRenderer}; the raptors, by {@link RaptorRenderer}). The Ice Lurker's eyes glow. The
- * Mogger's block of ice is a real block of ice, tumbling.
- */
+/** What is left of Monster Update VII's renderers, now that its creatures have each its own: the Mogger's block of ice, a real block of ice, tumbling. */
 public final class Monster7Renderers {
     private Monster7Renderers() { }
-    private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
-    private static <T extends net.minecraft.world.entity.Mob, M extends net.minecraft.client.model.EntityModel<T>> void eyes(MobRenderer<T, M> renderer, String glow) {
-        RenderType type = RenderType.eyes(texture(glow));
-        renderer.addLayer(new EyesLayer<>(renderer) { @Override public RenderType renderType() { return type; } });
-    }
-
-    public static class IceLurker extends MobRenderer<IceLurkerEntity, IceLurkerModel> {
-        private static final ResourceLocation TEXTURE = texture("ice_lurker");
-        public IceLurker(EntityRendererProvider.Context context) { super(context, new IceLurkerModel(context.bakeLayer(IceLurkerModel.LAYER_LOCATION)), 1.6F); eyes(this, "ice_lurker_glow"); }
-        @Override public ResourceLocation getTextureLocation(IceLurkerEntity entity) { return TEXTURE; }
-        @Override public boolean shouldRender(IceLurkerEntity entity, Frustum frustum, double x, double y, double z) {
-            return frustum.isVisible(entity.getBoundingBox().inflate(2.5, 1, 2.5)) || super.shouldRender(entity, frustum, x, y, z);
-        }
-    }
     /** The Mogger's block of ice: a full block of ice, tumbling through the air. */
     public static class IceChunk extends EntityRenderer<MoggerEntity.IceChunk> {
         private final net.minecraft.client.renderer.block.BlockRenderDispatcher blocks;

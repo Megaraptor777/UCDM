@@ -346,6 +346,21 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> ARKARNIS_STEP = electroniteSound("arkarnis_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARKARNIS_FALL = electroniteSound("arkarnis_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARKARNIS_UNVEIL = electroniteSound("arkarnis_unveil");
+    // Ice Lurker, and the bomb made of its scales (0.94.0)
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_IDLE = electroniteSound("ice_lurker_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_HURT = electroniteSound("ice_lurker_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_DEATH = electroniteSound("ice_lurker_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_STEP = electroniteSound("ice_lurker_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_OPEN = electroniteSound("ice_lurker_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_BITE = electroniteSound("ice_lurker_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_CLAW = electroniteSound("ice_lurker_claw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_INHALE = electroniteSound("ice_lurker_inhale");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_BREATH = electroniteSound("ice_lurker_breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FROST = electroniteSound("ice_lurker_frost");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FALL = electroniteSound("ice_lurker_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FREEZE = electroniteSound("ice_lurker_freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_SHATTER = electroniteSound("ice_lurker_shatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ICE_BOMB_BURST = electroniteSound("ice_bomb_burst");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARVORIS_IDLE = electroniteSound("arvoris_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARVORIS_HURT = electroniteSound("arvoris_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARVORIS_DEATH = electroniteSound("arvoris_death");

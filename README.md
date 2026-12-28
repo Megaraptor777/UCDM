@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.93.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.95.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.93.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.93.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.94.0**) e uma atualização
+Versão atual: **0.95.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.94.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.95.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,77 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Escudos contra jatos, Bogaras mais justo e ícones dos ovos — versão 0.95.0
+
+**Escudos param jatos e feixes por completo.** Antes o escudo segurava o dano, mas perdia tanta durabilidade quanto o golpe causaria (um laser de
+chefe acabava com ele em 3 ticks), e o fogo, o gelo, o empurrão e a paralisia passavam. Agora, com o escudo erguido e virado para quem atira, não passa
+nada, e ele perde **1 de durabilidade por acerto**: um escudo comum aguenta uns 17 segundos do pior feixe. De costas ou de lado, acerta normalmente.
+- **Criaturas:** fogo do Fire Lurker, do Boongalong e do Shogalla, gelo do Ice Lurker e jato d'água do Turcrab.
+- **Chefes:** Aerocolossus, Dryoskel, Electronite, Gaia, Kakareko, King Lurker, Lord Golem, Lushfiend, Made In Sauron, Monochromatic, Mothok, Nexus
+  Drake e o drone dele, Penasyd, Pyrotitan, Rocket Tyrant, Saurophaganax, Scathrax e Xal'Thurion.
+- **Resistência ao Fogo** barra 100% dos jatos de fogo (antes, metade nas criaturas), e **Sangue Frio** barra 100% dos de gelo. Couro continua cortando o gelo
+  pela metade. Os jatos também não acendem mais o chão embaixo de quem está protegido deles. Bolas de fogo, explosões e mordidas seguem as regras de sempre. A regra inteira fica em `Jets.java`.
+
+**Bogaras mais justo:**
+
+| | Antes | Agora |
+|---|---|---|
+| Vida | 120 | **80** |
+| Mordida | 16 | **11** |
+| Choque | 6 e veneno | **3**, sem veneno |
+| Paralisia | 2 s, de novo após 4 s | **1 s**, de novo só após **10 s** |
+| Nadando | 13 blocos/s | **7 blocos/s** |
+| Correndo | 7,6 blocos/s | **4 blocos/s** |
+| Pausa entre mordidas | 0,2 s | **1 s** |
+| Tempo para desviar da mordida | 0,15 s | **0,35 s** |
+| Aviso das manchas antes do choque | 0,4 s | **0,8 s** |
+| Alcance do choque na água | 4 blocos | **3 blocos** |
+| Bando | até 2 por perto | **sempre sozinho**, nenhum outro a até 64 blocos |
+
+O escudo também segura o choque inteiro (perde 4 de durabilidade). Encostar nele e a visão dele continuam iguais.
+
+**Abacaxi que não dropava.** O FTB Ultimine, quando colhe com um clique, replanta tirando 1 fruto de **cada pilha** que cai. O abacaxi caía em duas pilhas
+(1 e 1–2), e metade das vezes sobrava zero. **Repolho, pimenta e morango** tinham o mesmo problema, em cerca de 8% das colheitas. Agora os quatro caem numa pilha
+só, com a mesma quantidade de antes, e sempre sobra pelo menos 1 fruto. O pé de abacaxi também entrou na lista do Ultimine de plantas que ele não colhe
+com um clique simples: vale a colheita do mod, que não arranca o pé. Bananas e uvas não tinham o problema.
+
+**Aba dos mobs em ordem alfabética**, e os **13 ovos dos ninhos** têm um ícone próprio no inventário e na mão, em vez do bloco: um ovo redondo com o desenho da
+casca de cada um (`Recursos/ovos/gerar_icones_dos_ovos.py`). No mundo continuam iguais.
+
+## Ice Lurker refeito — versão 0.94.0
+
+O Ice Lurker foi refeito do zero no Blockbench a partir das imagens de referência: 123 cubos, 48 ossos e 16 animações novas.
+Tudo está em `Recursos/ice_lurker`: `modelo.py`, `pintura.py`, `animacoes.py`, `construir_modelo.py` e o `ice_lurker.bbmodel`. O
+modelo e as texturas originais continuam em `Recursos/monster7`.
+
+Tem a mesma altura de antes, 3,6 blocos, e 6,9 de comprimento. Vida (110), dano (15), armadura (4) e velocidade (0,43) não mudaram.
+
+- **Olhos vermelhos**, que sempre brilham no escuro. As cristas e a garganta só acendem durante o sopro.
+- **Mordida de verdade:** a cabeça recua e dá o bote. O dano e o congelamento só saem quando a boca fecha, em quem estiver ali.
+- **Garras (novas):** em quem está colado no peito dele, uma mão e depois a outra, 7 de dano cada, sem congelar.
+- **Aviso do sopro:** a garganta e as cristas acendem em azul por **0,8 s**, do peito até a cabeça.
+- **Sopro desviável:** sai de dentro da boca e vira devagar; correr em volta dele escapa. Continua com 3 de dano a cada 2 ticks, por 2 s,
+  até 7 blocos.
+- **Bando em turnos:** no máximo 2 sopram ao mesmo tempo na mesma presa.
+- **Proteção contra o frio:** uma peça de armadura de couro ou a Poção de Sangue Frio corta o sopro pela metade.
+- **Fraqueza a fogo:** leva 50% a mais de dano de fogo, e pegar fogo interrompe o sopro.
+- **O sopro tem dono:** a vítima sabe quem a atacou e revida, e a morte conta para ele.
+- **Escalada refeita:** a barriga colada na parede e as patas agarradas nela. Sobe atrás de quem está no alto e sopra pendurado.
+- **Firme no gelo:** não escorrega e anda por cima da neve fofa.
+- **Corpo inteiro leva dano:** cabeça, pescoço, tronco e abdômen.
+- **Vida própria:** solta névoa pelas narinas, pisca, esfrega as mãos e se encolhe quando apanha. Ao morrer, desaba, enrola as patas,
+  congela e se estilhaça.
+- **Voz própria**, grave e gelada. Os sons são do Minecraft (assets da Mojang) em outro tom: urso-polar, devastador, hoglin, breeze,
+  neve fofa, dano de congelamento e vidro.
+- **Bomba de Gelo (nova):** 1 Escama Congelada + 1 bola de neve + 1 pólvora fazem 2. Arremessada, estoura e, por 5 s, congela e deixa lento
+  tudo a até 3 blocos, com 4 de dano. Pega quem a jogou também. Paredes protegem, e couro ou Sangue Frio cortam o dano pela metade e barram o resto.
+- **Drops:** não derruba mais carne podre. Gelo, bolas de neve e Escamas Congeladas continuam.
+- O ovo gerador e o filhote foram redesenhados, e os textos do Guia e do Banco de Dados, corrigidos.
+- Testes: `IceLurkerGameTests`.
+
+**Correção no Flighter:** cansado e encostado numa parede, ele podia ficar preso no teto sem conseguir pousar para dormir. Agora ele se
+pendura onde o corpo cabe.
+
 ## Arvoris refeito — versão 0.93.0
 
 O Arvoris foi refeito do zero no Blockbench a partir das imagens de referência: 126 cubos, 61 ossos e 21 animações novas.
@@ -3073,7 +3144,7 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
 - **Armaduras e Armas:** espadas, capacetes, peitorais, calças e botas, uma linha cada; depois a adaga de
   Chupacabra, os sabres, a maça do Anker e os arcos, **cada arco debaixo da coluna do seu metal**; por fim a
   armadura de Made In Sauron e a Lâmina da Extinção.
-- **Mobs:** o guia de campo e os ovos, da criatura com menos vida até a com mais.
+- **Mobs:** o guia de campo e os ovos, em ordem alfabética do nome da criatura (0.95.0).
 - **Bosses:** o guia de chefes; para cada chefe, do mais fraco ao mais forte (pela vida configurada), o que o invoca
   e o que ele deixa; e os ovos na mesma ordem.
 - **Comida:** repolho, abacaxi, pimenta, morango, banana, chiclete, panqueca, suco de laranja e Químico U; depois uma
@@ -5155,11 +5226,11 @@ Todos são hostis: caçam animais, aldeões e jogadores, e se ajudam em bando qu
   - Nunca acerta outro Fire Lurker. Imune a fogo e veneno, sem dano de queda e **nada na lava** mais rápido do que
     anda.
   - Derruba couro, pó de blaze e carne assada.
-- **Ice Lurker:** escala paredes e anda em bandos.
+- **Ice Lurker** (refeito na 0.94.0: veja [Ice Lurker refeito](#ice-lurker-refeito--versão-0940)): escala paredes e anda em bandos.
   - A mordida congela.
   - **Sopro congelante** por 2 s: 3 de dano de congelamento a cada 2 ticks, ignorando a imunidade de dano, com
     lentidão II e a vítima congelando (tela azul e dano de frio enquanto dura). Nunca acerta outro Ice Lurker.
-  - Imune a veneno, lentidão e congelamento. Derruba gelo, bolas de neve, **Escamas Congeladas** e carne podre.
+  - Imune a veneno, lentidão e congelamento. Derruba gelo, bolas de neve e **Escamas Congeladas** (a carne podre saiu na 0.94.0).
 - **Megaloraptor** (refeito na 0.86.0; veja a seção dela para o modelo e o combate atuais): um raptor verde e esguio.
   - A 6–14 blocos da presa, agacha brilhando em verde por meio segundo e faz um **dash de energia**.
   - O dash explode ao bater numa parede, no chão ou na presa: **25 de dano** a tudo num raio de 3,5 blocos, nunca
@@ -6792,7 +6863,7 @@ melhoradas a partir das originais. Todas os monstros hostis do mod agora **ataca
 
 | Criatura | Comportamento | Vida | Dano | Velocidade | Onde aparece | Drops |
 |---|---|---|---|---|---|---|
-| **Bogaras** | Hostil (animais, aldeões, jogadores) | 120 | 16 | 0,35 | Rios, praias e pântanos, perto da água, no escuro | Peixes variados, alga marinha, escamas e membranas |
+| **Bogaras** | Hostil (animais, aldeões, jogadores) | 80 | 11 | 0,255 | Rios, praias e pântanos, perto da água, no escuro | Peixes variados, alga marinha, escamas e membranas |
 | **Koko Seko** | Pacífico | 4 | — | 0,25 | Savanas, selvas, desertos, badlands e planícies | Fertilizante |
 | **Jumpy Lurker** | Hostil (animais, aldeões, jogadores) | 40 | 7 | 0,47 | Planícies e pradarias, à noite | Linha, couro, carne podre, Tendão de Jumpy Lurker (0.89.0) |
 | **Pancake** | Hostil (jogadores) | 50 | 9 | 0,3 | Planícies e savanas, no escuro | Panquecas, açúcar |
@@ -6802,10 +6873,10 @@ Os hostis sobem degraus de um bloco.
 
 ### Habilidades
 
-- **Bogaras** (refeito na 0.71.0, veja a seção dela):
-  - É anfíbio: anda em terra e **nada muito rápido**, ondulando o corpo com as patas recolhidas. Respira debaixo d'água.
-  - Guarda **três cargas elétricas**, que recarregam uma a cada 8 s. Morder ou encostar na presa solta uma: **6 de dano, paralisia por 2 s e
-    veneno**. Dentro d'água o choque atinge **tudo a até 4 blocos** que também esteja na água.
+- **Bogaras** (refeito na 0.71.0 e enfraquecido na 0.95.0, veja as seções dele):
+  - É anfíbio: anda em terra e **nada rápido**, ondulando o corpo com as patas recolhidas. Respira debaixo d'água.
+  - Guarda **três cargas elétricas**, que recarregam uma a cada 8 s. Morder ou encostar na presa solta uma: **3 de dano e paralisia por 1 s**.
+    Dentro d'água o choque atinge **tudo a até 3 blocos** que também esteja na água.
   - Imune a veneno, paralisia e raios.
 - **Koko Seko**: anda em saltinhos, foge do perigo, segue quem segura sementes e se reproduz com elas.
 - **Jumpy Lurker** (refeito na 0.89.0; veja a seção dele para o modelo e o combate atuais): a versão menor (metade do tamanho) e saltitante do Grim Lurker.
@@ -6833,6 +6904,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 | Couro de Lurker (0.87.0) | Faz as Botas de Lurker |
 | Fragmento de Asa de Flighter (0.88.0) | Faz as Asas de Flighter |
 | Tendão de Jumpy Lurker (0.89.0) | Com uma Poção Estranha, prepara a Poção de Salto |
+| Bomba de Gelo (0.94.0) | Escama Congelada + bola de neve + pólvora fazem 2; congela e deixa lento tudo a até 3 blocos por 5 s |
 | Escama Rosa de Boongalong (0.90.0) | Com uma Poção Estranha, prepara a Poção de Salamandra; também entra na Upscale |
 | Fertilizante | Usado numa plantação (ou na terra arada dela), **amadurece de uma vez todas as plantações numa área 3x3**; outras plantas que aceitam farinha de osso recebem uma dose |
 | Laranja (0.74.0) | Comida (4 de fome); 3 delas e um frasco de vidro fazem um Suco de Laranja |

@@ -88,24 +88,10 @@ public class FireLurkerGameTests {
         helper.runAfterDelay(FireLurkerEntity.BREATH_LENGTH + 3, () -> {
             String all = java.util.Arrays.toString(lost) + " first at " + t[1];
             helper.assertTrue(t[1] > FireLurkerEntity.BREATH_WINDUP, "Nothing burns before its throat has been lit 0.8 s: " + all);
-            helper.assertTrue(lost[0] >= 150, "Both heads burn who stays: " + all); helper.assertTrue(Math.abs(lost[1] - lost[0] / 2) < 16, "Fire Resistance halves it: " + all);
+            helper.assertTrue(lost[0] >= 150, "Both heads burn who stays: " + all); helper.assertTrue(lost[1] == 0 && !prey[1].isOnFire(), "Fire Resistance stops it: " + all);
             helper.assertTrue(lost[2] == 0, "Walls stop it: " + all); helper.assertTrue(lost[3] < lost[0] * 0.35, "Who runs round it gets away: " + all); helper.assertTrue(Math.abs(lost[4] - lost[0] / 2) < 16, "One head, half: " + all);
             helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Fire Lurker"); helper.succeed();
         });
-    }
-
-    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "fire_lurker_other_breaths")
-    public static void wallsStopTheOtherBreathToo(GameTestHelper helper) {
-        floor(helper);
-        for (int x = 1; x < 63; x++) for (int y = 2; y < 8; y++) helper.setBlock(new BlockPos(x, y, 14), Blocks.OBSIDIAN);
-        IceLurkerEntity ice = helper.spawnWithNoFreeWill(MonsterUpdate7.ICE_LURKER.get(), new Vec3(12.5, 2, 9.5));   // (the Boongalong's: BoongalongGameTests)
-        ice.setYRot(0); ice.setYBodyRot(0); ice.setYHeadRot(0);
-        Mob one = victim(helper, EntityType.VILLAGER, 12.5, 2, 15.5);
-        ice.breathe(1); ice.puff(one);
-        helper.assertTrue(one.getHealth() == 1000, "The Ice Lurker's does not go through a wall: " + one.getHealth());
-        for (int x = 1; x < 63; x++) for (int y = 2; y < 8; y++) helper.setBlock(new BlockPos(x, y, 14), Blocks.AIR);
-        ice.puff(one);
-        helper.assertTrue(one.getHealth() < 1000, "Without the wall, it does"); helper.succeed();
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "fire_lurker_climb")

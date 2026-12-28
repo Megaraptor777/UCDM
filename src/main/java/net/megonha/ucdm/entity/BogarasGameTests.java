@@ -35,12 +35,13 @@ public class BogarasGameTests {
     public static void theBiteAndItsShockBothHurt(GameTestHelper helper) {
         floor(helper);
         BogarasEntity beast = bogaras(helper, 20, 10); Mob pig = victim(helper, EntityType.PIG, 20, 13);
-        beast.setTarget(pig); beast.startBite(pig);
-        helper.runAfterDelay(BogarasEntity.SNAP - 2, () -> helper.assertTrue(pig.getHealth() == 200, "Nothing hurts before the jaws close, health " + pig.getHealth()));
-        helper.runAfterDelay(BogarasEntity.SNAP + 4, () -> {
+        beast.setTarget(pig); beast.warn();
+        helper.runAfterDelay(BogarasEntity.WARNING - BogarasEntity.SNAP, () -> beast.startBite(pig));   // as it does when it hunts (see itWarnsBitesAndRests)
+        helper.runAfterDelay(BogarasEntity.WARNING - 2, () -> helper.assertTrue(pig.getHealth() == 200, "Nothing hurts before the jaws close, health " + pig.getHealth()));
+        helper.runAfterDelay(BogarasEntity.WARNING + 3, () -> {
             float lost = 200 - pig.getHealth();
-            helper.assertTrue(lost >= 22 && lost <= 24, "The bite (16) and the shock (6) both hurt, lost " + lost);
-            helper.assertTrue(Paralysis.paralyzed(pig) && pig.hasEffect(MobEffects.POISON) && beast.charges() == BogarasEntity.MAX_CHARGES - 1, "and it paralyses, poisons and spends a charge");
+            helper.assertTrue(lost >= 14 && lost <= 14.5, "The bite (11) and the shock (3) both hurt, lost " + lost);
+            helper.assertTrue(Paralysis.paralyzed(pig) && !pig.hasEffect(MobEffects.POISON) && beast.charges() == BogarasEntity.MAX_CHARGES - 1, "and it paralyses, no longer poisons, and spends a charge");
             helper.succeed();
         });
     }
@@ -49,16 +50,16 @@ public class BogarasGameTests {
     public static void steppingAsideDodgesTheBite(GameTestHelper helper) {
         floor(helper);
         BogarasEntity beast = bogaras(helper, 20, 10); Mob pig = victim(helper, EntityType.PIG, 20, 13);
-        beast.setTarget(pig); beast.startBite(pig);
+        beast.setTarget(pig); beast.warn(); beast.startBite(pig);
         helper.runAfterDelay(BogarasEntity.COMMIT + 1, () -> pig.setPos(pig.getX() + 5, pig.getY(), pig.getZ()));
-        helper.runAfterDelay(BogarasEntity.SNAP + 4, () -> {
+        helper.runAfterDelay(BogarasEntity.WARNING + 4, () -> {
             helper.assertTrue(pig.getHealth() == 200 && !Paralysis.paralyzed(pig), "Out of its way, neither the bite nor the shock lands, health " + pig.getHealth());
             helper.assertTrue(beast.charges() == BogarasEntity.MAX_CHARGES - 1, "and the charge is wasted");
             helper.succeed();
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "bogaras_steady")
+    @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "bogaras_steady")
     public static void nobodyIsParalysedTwiceInARow(GameTestHelper helper) {
         floor(helper);
         BogarasEntity beast = bogaras(helper, 20, 10), other = bogaras(helper, 26, 10); Mob pig = victim(helper, EntityType.PIG, 23, 16);
@@ -67,9 +68,52 @@ public class BogarasGameTests {
         helper.runAfterDelay(60, () -> {
             float before = pig.getHealth(); other.shock(pig);
             helper.assertTrue(!Paralysis.paralyzed(pig), "Not again so soon, by any Bogaras");
-            helper.assertTrue(pig.getHealth() <= before - 6, "though it still hurts");
+            helper.assertTrue(pig.getHealth() <= before - 3, "though it still hurts");
         });
-        helper.runAfterDelay(BogarasEntity.PARALYSIS + BogarasEntity.PARALYSIS_REST + 5, () -> { beast.shock(pig); helper.assertTrue(Paralysis.paralyzed(pig), "Four seconds after it wore off it can again"); helper.succeed(); });
+        helper.runAfterDelay(BogarasEntity.PARALYSIS + BogarasEntity.PARALYSIS_REST + 5, () -> { beast.shock(pig); helper.assertTrue(Paralysis.paralyzed(pig), "Ten seconds after it wore off it can again"); helper.succeed(); });
+    }
+
+    /** Hunting: its spots light up, then it bites, and both land at once; then it rests a second. */
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "bogaras_rhythm")
+    public static void itWarnsBitesAndRests(GameTestHelper helper) {
+        floor(helper);
+        BogarasEntity beast = helper.spawn(UCDM.BOGARAS.get(), new BlockPos(20, 2, 10)); Mob pig = victim(helper, EntityType.PIG, 20, 13);
+        java.util.List<Integer> bites = new java.util.ArrayList<>(); int[] t = {0, -1, -1}; int[] was = {BogarasEntity.NONE}; float[] first = {0};
+        helper.onEachTick(() -> {
+            t[0]++; if (beast.getTarget() != pig) beast.setTarget(pig);
+            if (beast.warning() && t[1] < 0) t[1] = t[0]; if (t[2] < 0 && pig.getHealth() < 200) { t[2] = t[0]; first[0] = 200 - pig.getHealth(); }
+            if (beast.action() != was[0] && beast.action() != BogarasEntity.NONE) bites.add(t[0]); was[0] = beast.action();
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(bites.size() >= 2 && t[2] > 0, "It bites twice");
+            String all = "warned " + t[1] + ", bites " + bites + ", first hurt " + t[2] + " by " + first[0];
+            helper.assertTrue(t[2] - t[1] >= BogarasEntity.WARNING - 1, "The spots light up 0.8 s before anything hurts: " + all);
+            helper.assertTrue(first[0] >= 14, "and the bite and the shock land together: " + all);
+            helper.assertTrue(bites.get(1) - bites.get(0) >= BogarasEntity.BITE_TICKS + 20, "A second of rest between two bites: " + all);
+        });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "bogaras_pace")
+    public static void itRunsNoFasterThanAPlayerWalks(GameTestHelper helper) {
+        for (int x = 1; x < 62; x++) for (int z = 1; z < 40; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        BogarasEntity beast = helper.spawn(UCDM.BOGARAS.get(), new BlockPos(6, 2, 20)); Mob pig = victim(helper, EntityType.PIG, 44, 20); double[] from = {0};
+        helper.onEachTick(() -> { if (beast.getTarget() != pig) beast.setTarget(pig); });
+        helper.runAfterDelay(40, () -> from[0] = beast.getX());
+        helper.runAfterDelay(80, () -> { double ran = (beast.getX() - from[0]) / 2; helper.assertTrue(ran > 3.6 && ran < 4.4, "It runs 4 blocks a second, ran " + ran); helper.succeed(); });
+    }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "bogaras_shield")
+    public static void aShieldStopsTheWholeShock(GameTestHelper helper) {
+        floor(helper);
+        BogarasEntity beast = bogaras(helper, 20, 10); Mob husk = victim(helper, EntityType.HUSK, 20, 13);
+        husk.setYRot(180); husk.setYBodyRot(180); husk.setYHeadRot(180); husk.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(net.minecraft.world.item.Items.SHIELD)); husk.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+        helper.runAfterDelay(8, () -> {
+            beast.shock(husk);
+            helper.assertTrue(husk.getHealth() == 200 && !Paralysis.paralyzed(husk), "Neither the damage nor the paralysis gets through, health " + husk.getHealth());
+            helper.assertTrue(husk.getOffhandItem().getDamageValue() == BogarasEntity.SHIELD_WEAR && beast.charges() == BogarasEntity.MAX_CHARGES - 1, "The shield wears and the charge is gone");
+            husk.setYRot(0); husk.setYBodyRot(0); husk.setYHeadRot(0); beast.shock(husk);
+            helper.assertTrue(husk.getHealth() < 200 && Paralysis.paralyzed(husk), "Turned away, it does"); helper.succeed();
+        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "bogaras_walls")

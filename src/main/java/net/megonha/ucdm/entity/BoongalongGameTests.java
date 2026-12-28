@@ -73,7 +73,7 @@ public class BoongalongGameTests {
         helper.runAfterDelay(BoongalongEntity.SPIT_TICKS + 3, () -> {
             String all = java.util.Arrays.toString(lost) + " first at " + t[1];
             helper.assertTrue(t[1] > BoongalongEntity.SPIT_WINDUP, "Nothing burns before its sail has been lit 0.8 s: " + all);
-            helper.assertTrue(lost[0] >= 33 && lost[0] <= 45.5, "3 every 2 ticks for 1.5 s to who stays: " + all); helper.assertTrue(Math.abs(lost[1] - lost[0] / 2) < 3, "Fire Resistance halves it: " + all);
+            helper.assertTrue(lost[0] >= 33 && lost[0] <= 45.5, "3 every 2 ticks for 1.5 s to who stays: " + all); helper.assertTrue(lost[1] == 0 && !prey[1].isOnFire(), "Fire Resistance stops it: " + all);
             helper.assertTrue(lost[2] == 0, "Walls stop it: " + all); helper.assertTrue(lost[3] < lost[0] * 0.4, "Who runs round it gets away: " + all);
             helper.assertTrue(kin.getHealth() == kin.getMaxHealth(), "Never another Boongalong"); helper.succeed();
         });

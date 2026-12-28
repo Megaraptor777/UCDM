@@ -1,3 +1,6 @@
 {
-  "parent": "ucdm:block/giga_lurker_egg"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ucdm:item/giga_lurker_egg"
+  }
 }

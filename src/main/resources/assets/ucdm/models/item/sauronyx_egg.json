@@ -1,3 +1,6 @@
 {
-  "parent": "ucdm:block/sauronyx_egg"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ucdm:item/sauronyx_egg"
+  }
 }

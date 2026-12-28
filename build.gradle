@@ -204,14 +204,14 @@ tasks.named('processResources').configure {
     // Monster Update VII (Ice, Wind and Fire): the improved textures, eggs and scales (Recursos/monster7/melhorar_texturas.py)
     from('Recursos/monster7') {
         include '*.png'
-        exclude 'fire_lurker.png', 'fire_lurker_glow.png', 'megaloraptor.png', 'boongalong.png'   // the old ones, kept with their models: see Recursos/fire_lurker, Recursos/megaloraptor and Recursos/boongalong
+        exclude 'fire_lurker.png', 'fire_lurker_glow.png', 'ice_lurker.png', 'ice_lurker_glow.png', 'megaloraptor.png', 'boongalong.png'   // the old ones, kept with their models: see Recursos/fire_lurker, Recursos/ice_lurker, Recursos/megaloraptor and Recursos/boongalong
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster7/itens') {
         include '*.png'
         exclude 'boongalong_scale.png', 'frozen_scale.png'   // see Recursos/shogalla
         exclude 'fire_lurker_*.png'   // see Recursos/fire_lurker
-        exclude 'berinkong_spawn_egg.png', 'boongalong_spawn_egg.png', 'megaloraptor_spawn_egg.png', 'mogger_spawn_egg.png'   // see Recursos/ovos
+        exclude 'berinkong_spawn_egg.png', 'boongalong_spawn_egg.png', 'ice_lurker_spawn_egg.png', 'megaloraptor_spawn_egg.png', 'mogger_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     // Monster Update VI (Heavy Impact): the generated models' textures (Recursos/monster6/gerar_modelos.py) and the items (gerar_itens.py)
@@ -582,6 +582,9 @@ tasks.named('processResources').configure {
     from('Recursos/boongalong/itens') { include 'salamander.png'; into 'assets/ucdm/textures/mob_effect' }
     // Sauronyx and Rusted: their skins, what glows on them (Recursos/sauronyx/construir_modelo.py) and the neon they spit (gerar_neon.py)
     from('Recursos/sauronyx') { include 'sauronyx*.png', 'rusted*.png'; into 'assets/ucdm/textures/entity' }
+    // Ice Lurker: its skin, its eyes, what lights up as it breathes and the frost it dies in (Recursos/ice_lurker/construir_modelo.py), and the ice bomb (gerar_itens.py)
+    from('Recursos/ice_lurker') { include 'ice_lurker.png', 'ice_lurker_olhos.png', 'ice_lurker_frio.png', 'ice_lurker_geada.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/ice_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Arvoris: its skin and its eyes (Recursos/arvoris/construir_modelo.py)
     from('Recursos/arvoris') { include 'arvoris.png', 'arvoris_olhos.png'; into 'assets/ucdm/textures/entity' }
     // Arkarnis: its skin and what glows on it (Recursos/arkarnis/construir_modelo.py), and its stealth (gerar_itens.py)

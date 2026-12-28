@@ -40,7 +40,7 @@ public final class MonsterUpdate7 {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, UCDM.MODID);
 
     // Sizes: the Berinkong is 6 blocks tall on its knuckles and its hitbox takes in the body, not the arms at its sides; the
-    // Boongalong's, its trunk, and its head, neck and tail are parts of their own. The Lurkers are as big as a Grim Lurker.
+    // Boongalong's, its trunk, and its head, neck and tail are parts of their own, as the Lurkers' heads, necks and abdomens are.
     public static final DeferredHolder<EntityType<?>, EntityType<BerinkongEntity>> BERINKONG = ENTITIES.register("berinkong",
             () -> EntityType.Builder.of(BerinkongEntity::new, MobCategory.MONSTER).sized(2.9F, 5.9F).eyeHeight(5.0F).clientTrackingRange(12).build("ucdm:berinkong"));
     public static final DeferredHolder<EntityType<?>, EntityType<BoongalongEntity>> BOONGALONG = ENTITIES.register("boongalong",
@@ -48,7 +48,7 @@ public final class MonsterUpdate7 {
     public static final DeferredHolder<EntityType<?>, EntityType<FireLurkerEntity>> FIRE_LURKER = ENTITIES.register("fire_lurker",
             () -> EntityType.Builder.of(FireLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 3.1F).eyeHeight(2.9F).fireImmune().clientTrackingRange(16).build("ucdm:fire_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<IceLurkerEntity>> ICE_LURKER = ENTITIES.register("ice_lurker",
-            () -> EntityType.Builder.of(IceLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 3.1F).eyeHeight(2.9F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(16).build("ucdm:ice_lurker"));
+            () -> EntityType.Builder.of(IceLurkerEntity::new, MobCategory.MONSTER).sized(2.4F, 2.4F).eyeHeight(2.3F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(16).build("ucdm:ice_lurker"));
     public static final DeferredHolder<EntityType<?>, EntityType<MegaloraptorEntity>> MEGALORAPTOR = ENTITIES.register("megaloraptor",
             () -> EntityType.Builder.of(MegaloraptorEntity::new, MobCategory.MONSTER).sized(1.0F, 1.9F).eyeHeight(1.75F).clientTrackingRange(12).build("ucdm:megaloraptor"));
     public static final DeferredHolder<EntityType<?>, EntityType<UltravenatorEntity>> ULTRAVENATOR = ENTITIES.register("ultravenator",
@@ -59,6 +59,9 @@ public final class MonsterUpdate7 {
             () -> EntityType.Builder.<MoggerEntity.FrostSnowball>of(MoggerEntity.FrostSnowball::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(10).build("ucdm:frost_snowball"));
     public static final DeferredHolder<EntityType<?>, EntityType<MoggerEntity.IceChunk>> ICE_CHUNK = ENTITIES.register("ice_chunk",
             () -> EntityType.Builder.<MoggerEntity.IceChunk>of(MoggerEntity.IceChunk::new, MobCategory.MISC).sized(0.9F, 0.9F).clientTrackingRange(6).updateInterval(5).build("ucdm:ice_chunk"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<IceBombEntity>> ICE_BOMB_ENTITY = ENTITIES.register("ice_bomb",
+            () -> EntityType.Builder.<IceBombEntity>of(IceBombEntity::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(10).build("ucdm:ice_bomb"));
 
     public static final DeferredItem<DeferredSpawnEggItem> BERINKONG_EGG = egg("berinkong", BERINKONG);
     public static final DeferredItem<DeferredSpawnEggItem> BOONGALONG_EGG = egg("boongalong", BOONGALONG);
@@ -72,6 +75,7 @@ public final class MonsterUpdate7 {
     }
     public static final DeferredItem<Item> BOONGALONG_SCALE = ITEMS.register("boongalong_scale", () -> new Item(new Item.Properties().fireResistant()));
     public static final DeferredItem<Item> FROZEN_SCALE = ITEMS.register("frozen_scale", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<IceBombEntity.Bomb> ICE_BOMB = ITEMS.register("ice_bomb", IceBombEntity.Bomb::new);
 
     /** What is left of a Mogger, and what it brews: cold blood, which nothing freezes or slows down. */
     public static final DeferredItem<Item> ICE_DUST = ITEMS.register("ice_dust", () -> new Item(new Item.Properties()));

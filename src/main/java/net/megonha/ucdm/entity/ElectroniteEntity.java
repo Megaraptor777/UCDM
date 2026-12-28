@@ -353,7 +353,7 @@ public class ElectroniteEntity extends Monster {
             if (state.isAir() || !state.isFlammable(server, pos, Direction.UP)) continue;
             for (Direction side : Direction.values()) {
                 BlockPos fire = pos.relative(side);
-                if (server.getBlockState(fire).isAir() && BaseFireBlock.canBePlacedAt(server, fire, side.getOpposite())) { server.setBlockAndUpdate(fire, BaseFireBlock.getState(server, fire)); break; }
+                if (server.getBlockState(fire).isAir() && BaseFireBlock.canBePlacedAt(server, fire, side.getOpposite()) && !Jets.shelters(server, fire, getEyePosition())) { server.setBlockAndUpdate(fire, BaseFireBlock.getState(server, fire)); break; }
             }
         }
     }
@@ -372,8 +372,8 @@ public class ElectroniteEntity extends Monster {
             Vec3 end = clear ? aim : block.getLocation();
             int kind = random.nextFloat() < 0.25 ? ElectroniteArcPayload.LIGHTNING_YELLOW : ElectroniteArcPayload.LIGHTNING_BLUE;
             arc(server, kind, right ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND, clear ? victim : null, from, end, 4);
-            if (clear) EnergyBeams.hit(this, victim, skill("brutal_discharge"), 0);
-            if (random.nextFloat() < 0.35) igniteAround(server, BlockPos.containing(clear ? victim.position() : end), 1);
+            boolean landed = !clear || EnergyBeams.hit(this, victim, from, skill("brutal_discharge"), 0);
+            if (landed && random.nextFloat() < 0.35) igniteAround(server, BlockPos.containing(clear ? victim.position() : end), 1);
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 12, 0.3, 0.3, 0.3, 0.3);
         }
         playSound(UCDM.ELECTRONITE_ZAP.get(), 3, 0.85F + random.nextFloat() * 0.3F);
@@ -520,12 +520,12 @@ public class ElectroniteEntity extends Monster {
             BlockHitResult block = clip(from, far);
             Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
             for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(1.5), e -> BossTargeting.validVictim(this, e)))
-                if (victim.getBoundingBox().inflate(0.3).clip(from, end).isPresent()) EnergyBeams.hit(this, victim, skill("laser"), 5);
+                if (victim.getBoundingBox().inflate(0.3).clip(from, end).isPresent()) EnergyBeams.hit(this, victim, from, skill("laser"), 5);
             if (block.getType() != HitResult.Type.MISS && castTicks % 2 == 0) {
                 BlockPos pos = block.getBlockPos(); BlockState state = server.getBlockState(pos);
                 if (breakable(server, pos, state) && server.getBlockEntity(pos) == null) server.destroyBlock(pos, false, this);
                 BlockPos fire = pos.relative(block.getDirection());
-                if (server.getBlockState(fire).isAir() && BaseFireBlock.canBePlacedAt(server, fire, block.getDirection())) server.setBlockAndUpdate(fire, BaseFireBlock.getState(server, fire));
+                if (server.getBlockState(fire).isAir() && BaseFireBlock.canBePlacedAt(server, fire, block.getDirection()) && !Jets.shelters(server, fire, from)) server.setBlockAndUpdate(fire, BaseFireBlock.getState(server, fire));
                 server.sendParticles(ParticleTypes.LAVA, end.x, end.y, end.z, 2, 0.1, 0.1, 0.1, 0);
             }
             arc(server, ElectroniteArcPayload.LASER, ElectroniteArcPayload.CROWN, null, from, end, 2);
@@ -554,6 +554,7 @@ public class ElectroniteEntity extends Monster {
         playSound(UCDM.ELECTRONITE_TASER.get(), 3, 1);
     }
     void shock(LivingEntity target) {
+        if (Jets.stopped(target, chestPosition())) return;   // a shield keeps the paralysis off too
         target.invulnerableTime = 0;
         EnergyBeams.hit(this, target, skill("taser"), 0);
         Paralysis.apply(target, PARALYSIS_TICKS);

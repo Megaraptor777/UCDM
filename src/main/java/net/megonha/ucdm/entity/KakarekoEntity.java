@@ -408,7 +408,7 @@ public class KakarekoEntity extends Monster {
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(1),
                 entity -> BossTargeting.validVictim(this, entity) || entity instanceof MonochromaticEntity)) {
             var body = victim.getBoundingBox().inflate(0.35);
-            if (body.contains(origin) || body.clip(origin, end).isPresent()) EnergyBeams.hit(this, victim, Config.KAKAREKO.skill("eye_laser") * power(), 0);
+            if (body.contains(origin) || body.clip(origin, end).isPresent()) EnergyBeams.hit(this, victim, origin, Config.KAKAREKO.skill("eye_laser") * power(), 0);
         }
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 160, new NightmareBeamPayload(getId(), target.getId(), origin, end));
     }

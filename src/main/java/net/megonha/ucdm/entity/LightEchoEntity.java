@@ -100,7 +100,8 @@ public class LightEchoEntity extends Entity {
         Vec3 hand = position().add(BodyPart.offset(getYRot(), right ? 5 : -5, 9, 3)), end = mark.add(random.nextGaussian() * 2, 0.3, random.nextGaussian() * 2);
         for (LivingEntity victim : victims(server, new AABB(mark, mark).inflate(RADIUS[ELECTRONITE], 4, RADIUS[ELECTRONITE]))) {
             if (victim.position().subtract(mark).horizontalDistance() > RADIUS[ELECTRONITE] + 0.5) continue;
-            owner.damageVictim(victim, Config.ELECTRONITE.skill("brutal_discharge"), 0); end = victim.getBoundingBox().getCenter();
+            if (!Jets.stopped(victim, hand)) owner.damageVictim(victim, Config.ELECTRONITE.skill("brutal_discharge"), 0);
+            end = victim.getBoundingBox().getCenter();
         }
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 160, new ElectroniteArcPayload(getId(), right ? ElectroniteArcPayload.LIGHTNING_YELLOW : ElectroniteArcPayload.LIGHTNING_BLUE,
                 right ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND, -1, hand, end, 5));

@@ -185,8 +185,7 @@ public class RocketTyrantEntity extends Monster {
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 96,
                 new ElectroniteArcPayload(getId(), ElectroniteArcPayload.ABSORB_BEAM, ElectroniteArcPayload.ROCKET_HAND, target.getId(), from, to, 3));
         float before = target.getHealth();
-        target.invulnerableTime = 0;
-        target.hurt(EnergyBeams.source(this), skill("absorption_ray"));
+        EnergyBeams.hit(this, target, from, skill("absorption_ray"), 0);
         float drained = Math.max(0, before - target.getHealth());
         if (drained > 0) heal(drained);
         if (tickCount % 2 == 0) {   // their life flowing back along the beam

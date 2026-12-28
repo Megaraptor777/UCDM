@@ -1,3 +1,6 @@
 {
-  "parent": "ucdm:block/megaloraptor_egg"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ucdm:item/megaloraptor_egg"
+  }
 }

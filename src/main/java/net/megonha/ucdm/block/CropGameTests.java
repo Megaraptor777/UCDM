@@ -80,4 +80,22 @@ public class CropGameTests {
         player.discard();
         helper.succeed();
     }
+
+    /** Mods that harvest with a click (FTB Ultimine, among others) replant with one fruit out of every stack that drops: something must be left. */
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "crops")
+    public static void aRipeCropLeavesFruitAfterReplanting(GameTestHelper helper) {
+        BlockPos at = new BlockPos(4, 2, 4); helper.setBlock(at.below(), Blocks.FARMLAND);
+        for (var block : new net.minecraft.world.level.block.CropBlock[]{UCDM.PINEAPPLE_BROMELIAD.get(), UCDM.CABBAGE_CROP.get(), net.megonha.ucdm.entity.MonsterUpdate5.STRAWBERRY_CROP.get(), net.megonha.ucdm.entity.MonsterUpdate5.PEPPER_CROP.get()}) {
+            int least = 99, most = 0;
+            for (int i = 0; i < 400; i++) {
+                var drops = Block.getDrops(block.getStateForAge(block.getMaxAge()), helper.getLevel(), helper.absolutePos(at), null); int left = 0, all = 0;
+                for (ItemStack stack : drops) { all += stack.getCount(); left += stack.getCount() - 1; }
+                helper.assertTrue(left >= 1, "A ripe " + block + " leaves fruit once replanted, got " + drops); least = Math.min(least, all); most = Math.max(most, all);
+            }
+            helper.assertTrue(least == 2 && most == (block == UCDM.PINEAPPLE_BROMELIAD.get() ? 3 : 5), block + " gives as much as ever, from " + least + " to " + most);
+            var green = Block.getDrops(block.getStateForAge(3), helper.getLevel(), helper.absolutePos(at), null);
+            helper.assertTrue(green.size() == 1 && green.getFirst().getCount() == 1, "Unripe, only what it was planted from: " + green);
+        }
+        helper.succeed();
+    }
 }

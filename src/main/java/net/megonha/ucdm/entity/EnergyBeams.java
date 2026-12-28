@@ -12,6 +12,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Guardian;
+import net.minecraft.world.phys.Vec3;
 
 public final class EnergyBeams {
     public static final ResourceKey<DamageType> TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "energy_beam"));
@@ -35,7 +36,10 @@ public final class EnergyBeams {
         double range = 16 * BEAM_VOLUME;
         for (var player : server.players()) if (player.distanceToSqr(caster) <= range * range) player.connection.send(packet);
     }
-    public static boolean hit(LivingEntity caster, LivingEntity victim, float damage, int fireSeconds) {
+    public static boolean hit(LivingEntity caster, LivingEntity victim, float damage, int fireSeconds) { return hit(caster, victim, caster.getEyePosition(), damage, fireSeconds); }
+    /** A beam that comes from there: a shield turned towards it stops it (see {@link Jets}). */
+    public static boolean hit(LivingEntity caster, LivingEntity victim, Vec3 from, float damage, int fireSeconds) {
+        if (Jets.stopped(victim, from)) return false;
         victim.invulnerableTime = 0;
         boolean hit = victim.hurt(source(caster), damage);
         if (hit && fireSeconds > 0) victim.igniteForSeconds(fireSeconds);

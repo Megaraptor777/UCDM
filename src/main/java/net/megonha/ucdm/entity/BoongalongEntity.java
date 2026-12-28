@@ -26,7 +26,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -427,7 +426,7 @@ public class BoongalongEntity extends Monster {
         return way.scale(hit.getType() == HitResult.Type.MISS ? range() : Math.max(0.3, hit.getLocation().distanceTo(mouth)));
     }
     private void send(Vec3 way) { sent.addFirst(way); while (sent.size() > FLAME_RANGE / FLAME_SPEED + 2) sent.removeLast(); }
-    /** One puff: 3 damage, half with Fire Resistance, and fire, to everything in its stream, whatever its invulnerability frames; and now and then the ground it reaches catches fire. */
+    /** One puff: 3 damage and fire to everything in its stream, whatever its invulnerability frames, but nothing through a shield or Fire Resistance; and now and then the ground it reaches catches fire. */
     private void burn(ServerLevel server, Vec3 mouth) {
         List<Vec3> ways = List.copyOf(sent); double far = Math.min(range(), ways.size() * FLAME_SPEED);
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(mouth, mouth).inflate(FLAME_RANGE + 1.5), e -> e.isAlive() && !spared(e))) {
@@ -438,8 +437,9 @@ public class BoongalongEntity extends Monster {
                 double wide = flameRadius(along);
                 if (body.distanceToSqr(mouth.add(way.normalize().scale(along))) > wide * wide) continue;
                 if (Breath.walled(this, mouth, victim)) break;
+                if (Jets.fireStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
-                victim.hurt(damageSources().mobAttack(this), FLAME_DAMAGE * (victim.hasEffect(MobEffects.FIRE_RESISTANCE) ? 0.5F : 1));
+                victim.hurt(damageSources().mobAttack(this), FLAME_DAMAGE);
                 victim.igniteForSeconds(5);
                 break;
             }
@@ -448,7 +448,7 @@ public class BoongalongEntity extends Monster {
         Vec3 way = ways.getFirst(), at = mouth.add(way.normalize().scale(Math.min(far, way.length()) * (0.5 + random.nextDouble() * 0.5)));
         for (int down = 0; down < 4; down++) {
             BlockPos pos = BlockPos.containing(at).below(down);
-            if (server.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP)) { server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos)); break; }
+            if (server.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP) && !Jets.shelters(server, pos, mouth)) { server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos)); break; }
         }
     }
 

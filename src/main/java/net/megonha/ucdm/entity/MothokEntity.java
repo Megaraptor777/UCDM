@@ -340,6 +340,7 @@ public class MothokEntity extends Monster {
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(origin, end).inflate(1), e -> BossTargeting.validVictim(this, e))) {
             var body = victim.getBoundingBox().inflate(0.4);
             if (!body.contains(origin) && body.clip(origin, end).isEmpty()) continue;
+            if (Jets.stopped(victim, origin)) continue;
             victim.invulnerableTime = 0; victim.hurt(damageSources().mobAttack(this), skill("blood_valley"));
         }
         double length = origin.distanceTo(end);

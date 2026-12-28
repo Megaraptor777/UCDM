@@ -203,7 +203,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.BERINKONG.get(), context -> new net.megonha.ucdm.client.ApeRenderer<>(context, "berinkong", 1.6F, false));
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.BOONGALONG.get(), net.megonha.ucdm.client.BoongalongRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER.get(), net.megonha.ucdm.client.FireLurkerRenderer::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER.get(), net.megonha.ucdm.client.Monster7Renderers.IceLurker::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER.get(), net.megonha.ucdm.client.IceLurkerRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MEGALORAPTOR.get(), net.megonha.ucdm.client.RaptorRenderer::green);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ULTRAVENATOR.get(), net.megonha.ucdm.client.RaptorRenderer::red);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX.get(), net.megonha.ucdm.client.SauronyxRenderer::new);
@@ -223,6 +223,7 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA_FIREBALL.get(), net.megonha.ucdm.client.ShogallaFireballRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.MOGGER.get(), net.megonha.ucdm.client.MoggerRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_CHUNK.get(), net.megonha.ucdm.client.Monster7Renderers.IceChunk::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.ICE_BOMB_ENTITY.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.1F, false));
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate7.FROST_SNOWBALL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(UCDM.ICE_CUBE.get(), net.megonha.ucdm.client.SukitoRenderer.IceCube::new);
     }
@@ -295,7 +296,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.PipimentoxModel.LAYER_LOCATION, net.megonha.ucdm.client.PipimentoxModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MorangoceratopsModel.LAYER_LOCATION, net.megonha.ucdm.client.MorangoceratopsModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.StonestakeModel.LAYER_LOCATION, net.megonha.ucdm.client.StonestakeModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.IceLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.IceLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.StegasModel.LAYER_LOCATION, net.megonha.ucdm.client.StegasModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GigahornModel.LAYER_LOCATION, net.megonha.ucdm.client.GigahornModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LushzardModel.LAYER_LOCATION, net.megonha.ucdm.client.LushzardModel::createBodyLayer);

@@ -130,6 +130,7 @@ public class ArvorisGameTests {
         floor(helper);
         Mob prey = villager(helper, 30.5, 2, 30.5); ArvorisEntity[] pack = new ArvorisEntity[4]; boolean[] had = new boolean[4]; int[] least = {9}, most = {0}; double[] spread = {0};
         for (int i = 0; i < 4; i++) { pack[i] = beast(helper, 27.5 + i * 2, 2, 24.5, true); pack[i].setTarget(prey); } pack(new UUID(7, 7), pack);
+        prey.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);   // it stands its ground: mindless, it would only slide away from them to the wall of the arena
         helper.onEachTick(() -> {
             if (helper.getTick() < 20) return;
             int now = 0; for (int i = 0; i < 4; i++) { if (pack[i].action() == ArvorisEntity.NONE && pack[i].myTurn(prey)) { now++; had[i] = true; } if (pack[i].action() != ArvorisEntity.NONE) had[i] = true; }

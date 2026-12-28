@@ -774,6 +774,7 @@ public class PyrotitanEntity extends Monster {
             boolean burnt = away <= Math.min(FLAME_RANGE, front) + size && along >= 0 && offset.subtract(way.scale(along)).length() <= flameRadius(along) + size && !LightAreaEffects.sheltered(server, from, victim);
             // Against a wall it blossoms: whoever is beside the spot it washes burns too, unless something covers them from it.
             if (!burnt && !(washes && center.distanceTo(end) <= flameRadius(length) * 1.6 + size && !LightAreaEffects.sheltered(server, splash, victim))) continue;
+            if (Jets.fireStopped(victim, from)) continue;
             victim.invulnerableTime = 0;
             if (victim.hurt(SaurophaganaxEntity.flame(this), power("flamethrower"))) { SaurophaganaxEntity.carbonize(victim); touch(victim, 8); }
         }
@@ -799,7 +800,7 @@ public class PyrotitanEntity extends Monster {
             if (burnt == null) continue;
             server.setBlockAndUpdate(pos, burnt); changed++;
             BlockPos above = pos.above();
-            if (server.getBlockState(above).isAir() && random.nextInt(3) == 0 && BaseFireBlock.canBePlacedAt(server, above, Direction.UP)) server.setBlockAndUpdate(above, BaseFireBlock.getState(server, above));
+            if (server.getBlockState(above).isAir() && random.nextInt(3) == 0 && BaseFireBlock.canBePlacedAt(server, above, Direction.UP) && !Jets.shelters(server, above, getEyePosition())) server.setBlockAndUpdate(above, BaseFireBlock.getState(server, above));
         }
         return changed;
     }

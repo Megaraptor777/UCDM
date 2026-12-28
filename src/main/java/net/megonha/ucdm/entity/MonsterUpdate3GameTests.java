@@ -205,6 +205,18 @@ public class MonsterUpdate3GameTests {
                 .thenSucceed();
     }
 
+    /** The nearest ceiling may be right by a wall, where its body does not quite fit: it still gets there. */
+    @GameTest(template = "leap_arena", timeoutTicks = 400, batch = "m3_flighter_roost_wall")
+    public static void tiredFlighterSleepsByAWall(GameTestHelper helper) {
+        floor(helper);
+        for (int x = 10; x <= 16; x++) for (int y = 2; y <= 8; y++) for (int z = 10; z <= 16; z++)
+            if (x == 10 || x == 16 || y == 8 || z == 10 || z == 16) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        var flighter = helper.spawn(MonsterUpdate3.FLIGHTER.get(), new net.minecraft.world.phys.Vec3(11.7, 6.65, 11.7));
+        flighter.setDeltaMovement(-0.4, 0.1, 0);   // it comes up against the wall, as when it wanders
+        flighter.setStamina(0);
+        helper.succeedWhen(() -> helper.assertTrue(flighter.roosting(), "Worn out, it goes to sleep by the wall (at " + helper.relativeVec(flighter.position()) + ")"));
+    }
+
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "m3_banana_tree")
     public static void bananaSaplingGrowsATreeWithBunches(GameTestHelper helper) {
         floor(helper);

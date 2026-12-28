@@ -31,11 +31,6 @@ public class MonsterUpdate7GameTests {
         return mob.getMaxHealth() == health && mob.getAttributeValue(Attributes.ATTACK_DAMAGE) == damage
                 && Math.abs(mob.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < 1e-6 && mob.getAttributeValue(Attributes.STEP_HEIGHT) == 1;
     }
-    private static <T extends Mob> T facing(GameTestHelper helper, EntityType<T> type, BlockPos pos, float yaw) {
-        T mob = helper.spawnWithNoFreeWill(type, pos);
-        mob.setYRot(yaw); mob.yBodyRot = yaw; mob.yHeadRot = yaw;
-        return mob;
-    }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster7_attributes")
     public static void attributesAndImmunities(GameTestHelper helper) {
@@ -58,19 +53,6 @@ public class MonsterUpdate7GameTests {
         helper.assertTrue(!mogger.canFreeze() && !mogger.canBeAffected(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100)) && mogger.isNoGravity(), "The Mogger flies, immune to freezing and slowness");
         helper.assertTrue(!raptor.hurt(helper.getLevel().damageSources().fall(), 20) && raptor.getHealth() == 50, "The Megaloraptor takes no fall damage");
         for (var mob : new Mob[]{ape, newt, fire, ice, raptor, mogger}) mob.discard();
-        helper.succeed();
-    }
-
-    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "monster7_breath")
-    public static void theFreezingBreathFreezes(GameTestHelper helper) {
-        floor(helper);
-        // Facing +x (yaw -90): prey right ahead of the mouths. (The Fire Lurker's: FireLurkerGameTests; the Boongalong's: BoongalongGameTests.)
-        var ice = facing(helper, MonsterUpdate7.ICE_LURKER.get(), new BlockPos(10, 2, 40), -90);
-        var frozen = pig(helper, new BlockPos(15, 2, 40));
-        ice.breathe(1);
-        ice.puff(frozen);
-        helper.assertTrue(frozen.getHealth() < 5000 && frozen.getTicksFrozen() > 0 && frozen.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The freezing breath hurts, slows and freezes");
-        for (var mob : new Mob[]{ice, frozen}) mob.discard();
         helper.succeed();
     }
 

@@ -329,7 +329,7 @@ public class ShogallaEntity extends Monster {
         sent.addFirst(way);
         while (sent.size() > FLAME_RANGE / FLAME_SPEED + 2) sent.removeLast();
     }
-    /** One puff: 3 damage, and fire, to everything in the stream, whatever its invulnerability frames; how many were hit. */
+    /** One puff: 3 damage, and fire, to everything in the stream, whatever its invulnerability frames, but nothing through a shield or Fire Resistance; how many were hit. */
     int burn(ServerLevel server, Vec3 mouth) {
         List<Vec3> ways = List.copyOf(sent);
         double far = Math.min(FLAME_RANGE, ways.size() * FLAME_SPEED);
@@ -341,6 +341,7 @@ public class ShogallaEntity extends Monster {
                 if (along > way.length() + 0.5) break;
                 double wide = flameRadius(along);
                 if (body.distanceToSqr(mouth.add(way.normalize().scale(along))) > wide * wide) continue;
+                if (Jets.fireStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
                 if (victim.hurt(damageSources().mobAttack(this), FLAME_DAMAGE)) hit++;
                 victim.igniteForSeconds(5);
@@ -351,7 +352,7 @@ public class ShogallaEntity extends Monster {
             Vec3 way = ways.getLast(), at = mouth.add(way.scale(1 - 0.3 / way.length())).add(random.nextGaussian(), 0.5, random.nextGaussian());
             for (int down = 0; down < 4; down++) {
                 BlockPos pos = BlockPos.containing(at).below(down);
-                if (server.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP)) { server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos)); break; }
+                if (server.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP) && !Jets.shelters(server, pos, mouth)) { server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos)); break; }
             }
         }
         return hit;

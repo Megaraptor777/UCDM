@@ -747,7 +747,7 @@ public class KingLurkerEntity extends Monster {
         Vec3 end = clear ? aim : block.getLocation();
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 160, new ElectroniteArcPayload(getId(), ElectroniteArcPayload.GAMMA_RAY,
                 ElectroniteArcPayload.FOREHEAD + index, clear ? victim.getId() : -1, head, end, 3));
-        if (clear) { victim.invulnerableTime = 0; victim.hurt(EnergyBeams.source(this), skill("gamma_ray")); }
+        if (clear) EnergyBeams.hit(this, victim, head, skill("gamma_ray"), 0);
         if (castTicks % 2 == 0) server.sendParticles(VIOLET, end.x, end.y, end.z, 4, 0.25, 0.25, 0.25, 0.05);
     }
 

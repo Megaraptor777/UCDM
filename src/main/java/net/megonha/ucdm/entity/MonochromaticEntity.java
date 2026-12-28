@@ -851,15 +851,15 @@ public class MonochromaticEntity extends Monster {
             points.add(end); open = end.distanceToSqr(heart) < 1;
         }
         if (open) { Vec3 from = points.getLast(); points.add(ray(server, from, from.add(aim.subtract(from).normalize().scale(72)))); }
-        var hit = new HashSet<LivingEntity>();
+        var hit = new java.util.HashMap<LivingEntity, Vec3>();   // and where the leg that touches them comes from
         for (int i = 0; i + 1 < points.size(); i++) {
             Vec3 a = points.get(i), b = points.get(i + 1);
             for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(1.5), this::canAffect)) {
                 AABB body = victim.getBoundingBox().inflate(0.6);
-                if (body.contains(a) || body.clip(a, b).isPresent()) hit.add(victim);
+                if (body.contains(a) || body.clip(a, b).isPresent()) hit.put(victim, a);
             }
         }
-        for (LivingEntity victim : hit) if (EnergyBeams.hit(this, victim, Config.MONOCHROMATIC.skill("prism_beam"), 0)) MonochromaticSupremacy.flee(victim, this);
+        hit.forEach((victim, from) -> { if (EnergyBeams.hit(this, victim, from, Config.MONOCHROMATIC.skill("prism_beam"), 0)) MonochromaticSupremacy.flee(victim, this); });
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 192, new PrismBeamPayload(getId(), points));
         // the last leg follows his prey, a little late: whoever draws it across him turns his own light on him, once
         if (open && castTicks > PRISM_START + 5 && crosses(points.get(points.size() - 2), points.getLast())) ricochet(server);

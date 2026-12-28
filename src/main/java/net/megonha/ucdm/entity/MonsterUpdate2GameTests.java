@@ -49,7 +49,7 @@ public class MonsterUpdate2GameTests {
         JumpyLurkerEntity jumpy = helper.spawnWithNoFreeWill(UCDM.JUMPY_LURKER.get(), new BlockPos(30, 2, 10));
         PancakeEntity pancake = helper.spawnWithNoFreeWill(UCDM.PANCAKE_MONSTER.get(), new BlockPos(40, 2, 10));
         SukitoEntity sukito = helper.spawnWithNoFreeWill(UCDM.SUKITO.get(), new BlockPos(50, 2, 10));
-        stats(helper, bogaras, 120, 16, 0.35); stats(helper, koko, 4, 0, 0.25); stats(helper, jumpy, 40, 7, 0.47);
+        stats(helper, bogaras, 80, 11, 0.255); stats(helper, koko, 4, 0, 0.25); stats(helper, jumpy, 40, 7, 0.47);
         stats(helper, pancake, 50, 9, 0.3); stats(helper, sukito, 40, 7, 0.35);
         helper.assertTrue(bogaras.getBbWidth() > 2 && bogaras.getBbHeight() > 3 && pancake.getBbHeight() > 4, "Bogaras and Pancake are twice the model's size");
 
@@ -85,9 +85,9 @@ public class MonsterUpdate2GameTests {
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(21, 2, 20));
         pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200); pig.setHealth(200);
         bogaras.setTarget(pig);
-        helper.runAfterDelay(12, () -> {
+        helper.runAfterDelay(20, () -> {
             helper.assertTrue(bogaras.charges() == BogarasEntity.MAX_CHARGES - 1, "Touching its prey spends one charge, left " + bogaras.charges());
-            helper.assertTrue(Paralysis.paralyzed(pig) && pig.hasEffect(MobEffects.POISON) && pig.getHealth() < 200, "The shock paralyses, poisons and hurts");
+            helper.assertTrue(Paralysis.paralyzed(pig) && !pig.hasEffect(MobEffects.POISON) && pig.getHealth() < 200, "The shock paralyses and hurts, and no longer poisons");
             helper.succeed();
         });
     }
@@ -107,7 +107,8 @@ public class MonsterUpdate2GameTests {
         // No free will: only the move control steers it, as when it chases its prey.
         BogarasEntity bogaras = helper.spawnWithNoFreeWill(UCDM.BOGARAS.get(), new BlockPos(6, 5, 20));
         double startX = bogaras.getX(), surface = helper.absolutePos(new BlockPos(0, 10, 0)).getY();
-        double[] highest = {0};
+        double[] highest = {0}, half = {0};
+        helper.runAfterDelay(20, () -> half[0] = bogaras.getX());
         helper.onEachTick(() -> {
             var goal = helper.absolutePos(new BlockPos(48, 5, 20));
             if (bogaras.getNavigation().isDone()) bogaras.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.2);
@@ -115,8 +116,8 @@ public class MonsterUpdate2GameTests {
             highest[0] = Math.max(highest[0], bogaras.getBoundingBox().maxY - surface);
         });
         helper.runAfterDelay(40, () -> {
-            double swum = bogaras.getX() - startX;
-            helper.assertTrue(swum > 14, "Bogaras swims very fast, swam " + swum + " blocks in 2 seconds");
+            double swum = bogaras.getX() - half[0];
+            helper.assertTrue(half[0] > startX && swum > 6.4 && swum < 7.6, "Bogaras swims 7 blocks a second after its prey, swam " + swum);
             helper.assertTrue(highest[0] < 0.7, "Bogaras never rises out of the water while swimming, its back got " + highest[0] + " above the surface");
             helper.succeed();
         });
@@ -155,7 +156,7 @@ public class MonsterUpdate2GameTests {
         bogaras.setTarget(player);
         helper.runAfterDelay(5, () -> {
             bogaras.shock(player); bogaras.shock(player);
-            helper.assertTrue(bogaras.charges() < BogarasEntity.MAX_CHARGES && Paralysis.paralyzed(player) && player.hasEffect(MobEffects.POISON),
+            helper.assertTrue(bogaras.charges() < BogarasEntity.MAX_CHARGES && Paralysis.paralyzed(player) && !player.hasEffect(MobEffects.POISON),
                     "Bogaras shocks a player without crashing, charges " + bogaras.charges());
             player.discard(); helper.succeed();
         });
@@ -272,10 +273,8 @@ public class MonsterUpdate2GameTests {
         level.getEntitiesOfClass(BogarasEntity.class, new net.minecraft.world.phys.AABB(here).inflate(BogarasEntity.TERRITORY)).forEach(net.minecraft.world.entity.Entity::discard);
         helper.assertTrue(!BogarasEntity.crowded(level, here), "An empty river has room");
         BogarasEntity one = helper.spawnWithNoFreeWill(UCDM.BOGARAS.get(), new BlockPos(6, 2, 6));
-        helper.assertTrue(!BogarasEntity.crowded(level, here), "One neighbour still leaves room");
-        BogarasEntity two = helper.spawnWithNoFreeWill(UCDM.BOGARAS.get(), new BlockPos(40, 2, 40));
-        helper.assertTrue(BogarasEntity.crowded(level, here), "Two within 64 blocks are enough");
+        helper.assertTrue(BogarasEntity.crowded(level, here), "One within 64 blocks is enough: it lives alone");
         helper.assertTrue(BogarasEntity.canSpawn(UCDM.BOGARAS.get(), level, net.minecraft.world.entity.MobSpawnType.SPAWNER, here, level.random), "Spawners do not mind");
-        one.discard(); helper.assertTrue(!BogarasEntity.crowded(level, here), "And there is room again once one is gone"); two.discard(); helper.succeed();
+        one.discard(); helper.assertTrue(!BogarasEntity.crowded(level, here), "And there is room again once it is gone"); helper.succeed();
     }
 }

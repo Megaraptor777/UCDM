@@ -536,6 +536,23 @@ L..N....N..L
 bGGggggggGGb
 .bbGGGGGGbb.
 ............"""),
+    # azul-gelo, a crista de gelo no alto, os chifres pretos enrolados dos dois lados, os olhos vermelhos, os dentes e o abdômen preto embaixo
+    ice_lurker=("8fd0dc 6fb4c4 54909f 2b5563", dict(h="34303c", H="1d1b23", c="c4eef4", C="9fdce6", e="d81414", E="8c0808", n="1c3340", s="21404c", t="3f7887", j="24222b", J="17151c", q="5b8492"), """
+....cCCc....
+...h.cC.h...
+..hHhcChHh..
+..H.h..h.H..
+.hH......Hh.
+.H........H.
+hH........Hh
+Hhnee..eenhH
+.HnEe..eEnH.
+.h...ss...h.
+.twtwttwtwt.
+.wtwtwwtwtw.
+.qjjjjjjjjq.
+..jJJJJJJj..
+....JJJJ...."""),
     # o mesmo bicho, marrom-ferrugem e laranja, de olhos vermelhos
     rusted=("835b4a 66463a 52372e 33231d", dict({"9": "a57059"}, L="ffab14", l="fc7f0c", m="fa5a04", q="fd6313", s="c43c08", x="33231d", e="ff2a1c", N="1d1310", v="5a1f18", k="14121a"), """
 ....qLLq....

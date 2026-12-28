@@ -252,8 +252,16 @@ public class FlighterEntity extends Monster {
         }
         return best;
     }
-    /** Where it hangs under {@code ceiling}: its feet, at the top of its hitbox, against the rock. */
-    Vec3 hangingSpot(BlockPos ceiling) { return new Vec3(ceiling.getX() + 0.5, ceiling.getY() - HANGS * size(), ceiling.getZ() + 0.5); }
+    /** Where it hangs under {@code ceiling}: its feet, at the top of its hitbox, against the rock; by a wall, as far off it as its body needs, or it would push at the wall and never arrive. */
+    Vec3 hangingSpot(BlockPos ceiling) {
+        Vec3 middle = new Vec3(ceiling.getX() + 0.5, ceiling.getY() - HANGS * size(), ceiling.getZ() + 0.5);
+        double half = getType().getWidth() * 0.5 * size() + 0.01, off = half - 0.5;
+        if (off <= 0) return middle;
+        AABB body = new AABB(middle, middle.add(0, HANGS * size() - 0.05, 0)).inflate(half - 0.005, 0, half - 0.005);
+        for (int moved = 0; moved <= 2; moved++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
+            if (Math.abs(x) + Math.abs(z) == moved && level().noCollision(this, body.move(x * off, 0, z * off))) return middle.add(x * off, 0, z * off);
+        return middle;
+    }
     /** Grips the rock under {@code ceiling}, lets its body swing down and falls asleep. */
     public void roostAt(BlockPos ceiling) {
         this.ceiling = ceiling.immutable();

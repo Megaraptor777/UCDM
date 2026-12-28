@@ -597,6 +597,7 @@ public class SaurophaganaxEntity extends Monster {
             double along = offset.dot(direction);
             if (along < 0 || along > length + victim.getBbWidth()) continue;
             if (offset.subtract(direction.scale(along)).length() > flameRadius(along) + Math.max(victim.getBbWidth(), victim.getBbHeight()) / 2) continue;
+            if (Jets.fireStopped(victim, from)) continue;
             victim.invulnerableTime = 0;
             if (victim.hurt(flame(this), skill("flamethrower"))) carbonize(victim);
         }
@@ -629,8 +630,8 @@ public class SaurophaganaxEntity extends Monster {
             if (burnt == null) continue;
             server.setBlockAndUpdate(pos, burnt); changed++;
             BlockPos above = pos.above();
-            if (burnt.isAir()) { if (BaseFireBlock.canBePlacedAt(server, pos, Direction.UP)) server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos)); }
-            else if (server.getBlockState(above).isAir() && random.nextInt(3) == 0 && BaseFireBlock.canBePlacedAt(server, above, Direction.UP)) server.setBlockAndUpdate(above, BaseFireBlock.getState(server, above));
+            if (burnt.isAir()) { if (BaseFireBlock.canBePlacedAt(server, pos, Direction.UP) && !Jets.shelters(server, pos, null)) server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos)); }
+            else if (server.getBlockState(above).isAir() && random.nextInt(3) == 0 && BaseFireBlock.canBePlacedAt(server, above, Direction.UP) && !Jets.shelters(server, above, null)) server.setBlockAndUpdate(above, BaseFireBlock.getState(server, above));
             if (changed % 4 == 0) server.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 2, 0.3, 0.2, 0.3, 0.02);
         }
         return changed;

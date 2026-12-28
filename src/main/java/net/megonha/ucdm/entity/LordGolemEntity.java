@@ -293,8 +293,7 @@ public class LordGolemEntity extends Monster {
             double along = offset.dot(direction);
             if (along < 0 || along > length + victim.getBbWidth()) continue;
             if (offset.subtract(direction.scale(along)).length() > radius + Math.max(victim.getBbWidth(), victim.getBbHeight()) / 2) continue;
-            victim.invulnerableTime = 0;
-            if (victim.hurt(EnergyBeams.source(this), skill(big ? "concentrated_laser" : "eye_laser"))) victim.igniteForSeconds(6);
+            EnergyBeams.hit(this, victim, from, skill(big ? "concentrated_laser" : "eye_laser"), 6);
         }
         if (block.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = block.getBlockPos();
@@ -326,7 +325,7 @@ public class LordGolemEntity extends Monster {
         if (gone > 0) server.sendParticles(ParticleTypes.FLAME, center.x, center.y, center.z, 20, radius * 0.5, radius * 0.5, radius * 0.5, 0.05);
     }
     private void ignite(ServerLevel server, BlockPos pos) {
-        if (server.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP)) server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos));
+        if (server.getBlockState(pos).isAir() && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP) && !Jets.shelters(server, pos, getEyePosition())) server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos));
     }
 
     // --- Scaled Armadillo ---

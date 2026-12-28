@@ -1,3 +1,6 @@
 {
-  "parent": "ucdm:block/flighter_egg"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ucdm:item/flighter_egg"
+  }
 }

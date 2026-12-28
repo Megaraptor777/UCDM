@@ -1,0 +1,876 @@
+{
+"abdomen1": {
+"down": [
+"1123333223333211",
+"1123333223333211",
+"1123333223333211",
+"1123333223333211",
+"1123333223333211",
+"1123333223333211",
+"1123333223333211",
+"3122333223332213",
+"5312222222222135",
+"6421122222211246"
+],
+"up": [
+"6540000110000456",
+"6543111111113456",
+"6421111221111246",
+"5311122222211135",
+"4111122332211114",
+"4112223333222114",
+"3112222332222113",
+"3112222332222113",
+"3112222332222113",
+"3112222332222113"
+],
+"west": [
+"6654322222",
+"6543110000",
+"5431222222",
+"4421222222",
+"3322222222",
+"2222222222",
+"1122222222",
+"2222222222",
+"1112222222",
+"1111222222",
+"0001111111",
+"1101111111",
+"3311111111",
+"4431111111"
+]
+},
+"abdomen2": {
+"down": [
+"66543111111111134566",
+"64321112111121112346",
+"43112222222222221134",
+"41122223333332222114",
+"11222233333333222211",
+"11222333333333322211",
+"11222223333332222211",
+"21122222333322222112",
+"42122222222222222124",
+"54222222222222222245",
+"64321122111122112346",
+"55543111111111134555",
+"44112223322332221144"
+],
+"up": [
+"62211222222222211226",
+"65421111111111112456",
+"54211111111111111245",
+"41001112222221110014",
+"31001122233222110013",
+"11111222333322211111",
+"11111223333332211111",
+"10111223333332211101",
+"10111222333322211101",
+"31111122222222111113",
+"41101112222221110114",
+"54111111111111111145",
+"65421101111110112456"
+],
+"west": [
+"5655411114556",
+"5543121222345",
+"5532222222235",
+"3432222222134",
+"3422222222224",
+"3212222222213",
+"2112222222221",
+"2112222222211",
+"2112222222211",
+"2012222222210",
+"2012222222210",
+"1011222222210",
+"1011122221110",
+"1000112211100",
+"1000011110000",
+"1300001100003",
+"3530000000135",
+"4654300003456"
+]
+},
+"abdomen3": {
+"down": [
+"6432211111122346",
+"5211222222221125",
+"4112222222222114",
+"1122222222222211",
+"1122222222222211",
+"1122222222222211",
+"0111122222211110",
+"5431111111111345",
+"5431111111111345",
+"5431111111111345",
+"5431111111111345",
+"5431111111111345"
+],
+"up": [
+"4311011111101134",
+"4311011111101134",
+"4311011111101134",
+"4311011111101134",
+"0001111221111000",
+"0011222222221100",
+"0112222222222110",
+"1112222222222111",
+"3111222222221113",
+"4101112222111014",
+"5221111111111225",
+"7721111111111277"
+],
+"west": [
+"000011113456",
+"000011222135",
+"111112222114",
+"111112222224",
+"111112222223",
+"222222222221",
+"222222222221",
+"111112222211",
+"111112222211",
+"111112222111",
+"111112222111",
+"111111121111",
+"000001111113",
+"000000111114",
+"000000001445"
+]
+},
+"abdomen4": {
+"down": [
+"521122221125",
+"312222222213",
+"212222222212",
+"101122221101",
+"100011110001",
+"321111111123",
+"321111111123",
+"321111111123",
+"321111111123"
+],
+"up": [
+"001122221100",
+"001122221100",
+"001122221100",
+"111222222111",
+"111223322111",
+"311223322113",
+"511123321115",
+"632111111236",
+"632111111236"
+],
+"west": [
+"000123456",
+"111111135",
+"111122224",
+"111122223",
+"111122222",
+"111122221",
+"111122210",
+"111111110",
+"111111000",
+"111111111"
+]
+},
+"anca_m": {
+"west": [
+"jjjee",
+"hhhee",
+"hhhdd",
+"gggdd",
+"eeedd"
+]
+},
+"antebraco": {
+"down": [
+"jjj",
+"jjj",
+"jjj"
+],
+"east": [
+"ggg",
+"ggg",
+"ggg",
+"fed",
+"gfd",
+"gfd",
+"hff",
+"hgf",
+"jgg",
+"iig",
+"jjg",
+"ppp"
+],
+"north": [
+"jjj",
+"jjj",
+"khh",
+"jhf",
+"kii",
+"ljj",
+"lic",
+"kib",
+"kki",
+"jij",
+"jij",
+"jij"
+],
+"south": [
+"dme",
+"dme",
+"dme",
+"dme",
+"dmm",
+"den",
+"een",
+"mmn",
+"mmn",
+"nnn",
+"jll",
+"jki"
+],
+"up": [
+"jjj",
+"iii",
+"jjj"
+]
+},
+"braco": {
+"down": [
+"khg",
+"jjg",
+"jhh"
+],
+"north": [
+"ffg",
+"ffg",
+"ffg",
+"ffg",
+"ffg",
+"ffg",
+"eef",
+"cce",
+"dde",
+"dde",
+"dde",
+"dde",
+"dde"
+],
+"south": [
+"ddb",
+"ddb",
+"ddb",
+"ddb",
+"fmc",
+"nec",
+"mec",
+"dcc",
+"ccb",
+"jhc",
+"jjj",
+"hhh",
+"khg"
+],
+"west": [
+"hff",
+"hff",
+"hff",
+"hff",
+"hff",
+"hgf",
+"hff",
+"gff",
+"fgf",
+"fgg",
+"fff",
+"gge",
+"ded"
+]
+},
+"canela_m": {
+"north": [
+"hhj",
+"ghk",
+"gjk",
+"iik",
+"hhk",
+"ghh",
+"ghh",
+"fhg",
+"efh",
+"efg",
+"eee"
+],
+"west": [
+"jlll",
+"klll",
+"kkkk",
+"kkik",
+"jihj",
+"iijj",
+"hhhj",
+"hggh",
+"ggeg",
+"eeef",
+"fedd"
+]
+},
+"cintura": {
+"down": [
+"1110111",
+"1110111",
+"1110111",
+"1111111",
+"1112111",
+"1122211",
+"1122211",
+"0112110",
+"0012100"
+],
+"up": [
+"0110110",
+"0110110",
+"0110110",
+"0111110",
+"0122210",
+"0122210",
+"0111110",
+"0111110",
+"0111110"
+],
+"west": [
+"222222222",
+"111222222",
+"111222222",
+"111222222",
+"111222222",
+"111222222",
+"111222222"
+]
+},
+"cranio": {
+"down": [
+"dddddddddd",
+"dddddddddd",
+"dddkkkkddd",
+"ddikkkkidd",
+"eghjkkjhge",
+"fedceecdef",
+"gffeffeffg",
+"ggggffgggg",
+"ggffhhffgg",
+"pihhhhhhip",
+"iiiiiiiiii"
+],
+"north": [
+"llljffjlll",
+"llljffjlll",
+"jhhhhhhhhj",
+"ghhhhhhhhg",
+"gggggggggg",
+"ffffffffff",
+"gffffffffg",
+"iggggggggi",
+"jjjjjjjjjj"
+],
+"up": [
+"ppjggggjpp",
+"ppighhgipp",
+"iiggggggii",
+"hggggggggh",
+"gffiiiiffg",
+"fffhiihfff",
+"ffffiiffff",
+"aaahhhhaaa",
+"aaaihhiaaa",
+"dddddddddd",
+"dddddddddd"
+],
+"west": [
+"lllhgaaabgg",
+"licccjjbbhg",
+"ieYyNehggeg",
+"eeZzNeggeeg",
+"ffccdffffgj",
+"fffeggfggii",
+"fiheeeddeji",
+"iiihggddjjf",
+"iiiihkkfjih"
+]
+},
+"femur_m": {
+"north": [
+"jjjj",
+"jjhg",
+"jjhg",
+"iiih",
+"phhg",
+"llph",
+"jjkj",
+"jhhj",
+"ljhb",
+"jiha",
+"iihb",
+"ihgg",
+"iggg",
+"iggg",
+"iggg",
+"iggg"
+],
+"up": [
+"jjjj",
+"kkkk",
+"kkkk",
+"kkkk"
+]
+},
+"focinho": {
+"north": [
+"jjjjjj",
+"kNggNk",
+"heeeeh",
+"feggef"
+],
+"up": [
+"jhgghj",
+"iggggi",
+"iggggi",
+"gfeefg",
+"effffe",
+"ggffgg",
+"ffffff",
+"gggggg",
+"gggggg",
+"gggggg"
+],
+"west": [
+"jkkihggfff",
+"higgggggff",
+"fffhgfggff",
+"decefefeee"
+]
+},
+"mandibula": {
+"down": [
+"dhiihd",
+"dhiihd",
+"dhiihd",
+"pghhgp",
+"cghhgc",
+"kghhgk",
+"eghhge",
+"jhiihj",
+"diiiid",
+"hfggfh"
+],
+"north": [
+"eaeeae",
+"hfggfh"
+],
+"west": [
+"ggffffeeee",
+"hiiihhhhhh"
+]
+},
+"ombro": {
+"down": [
+"ddcba",
+"nncee",
+"mmmgg",
+"mmiii",
+"mmiii"
+],
+"north": [
+"bahkl",
+"bahkl",
+"hifjl",
+"dffjl",
+"dfghj",
+"dfggh"
+],
+"south": [
+"mmedb",
+"mmeec",
+"mddcc",
+"kfccc",
+"kcdfg",
+"ldbbb"
+],
+"up": [
+"kphfd",
+"onned",
+"onedd",
+"ofeed",
+"donec"
+],
+"west": [
+"jkkki",
+"kkjki",
+"khjig",
+"ihggg",
+"fffed",
+"eedcc"
+]
+},
+"palma": {
+"down": [
+"dddd",
+"hhkk",
+"dkll"
+],
+"north": [
+"eefo",
+"babc",
+"fgga",
+"klka",
+"llka"
+],
+"south": [
+"jjbb",
+"hhaa",
+"fgea",
+"fedd",
+"lldd"
+],
+"up": [
+"hhkk",
+"jjkk",
+"kkkk"
+],
+"west": [
+"khe",
+"phe",
+"ffc",
+"fec",
+"dcc"
+]
+},
+"peito": {
+"north": [
+"lldddefedddll",
+"lllkklklkklll",
+"mmffffeffffmm",
+"mmeffeeeffemm",
+"ddeedddddeedd",
+"ccdedddddedcc",
+"bdddddedddddb",
+"bcddccdccddcb",
+"bbbcdddddcbbb",
+"bcbcdddddcbcb",
+"bbccddcddccbb",
+"bbbccdddccbbb",
+"bbbccdddccbbb",
+"abbbcdddcbbba",
+"abbbcccccbbba",
+"cegfefffefgec",
+"eeeffeeeffeee"
+],
+"south": [
+"ljggfffffggjl",
+"lkjihiiihijkl",
+"pohfffffffhop",
+"iggfeeeeefggi",
+"iihfdcccdfhii",
+"oofedcccdefoo",
+"ohgddcccddgho",
+"nfpedcccdepfn",
+"nfffdcccdfffn",
+"gnfecccccefng",
+"geeccdddcceeg",
+"ndncccccccndn",
+"fdcccccccccdf",
+"mccccbbbccccm",
+"mccccbbbccccm",
+"mccccbbbccccm",
+"mccccbbbccccm"
+],
+"up": [
+"jgbbcccccbbgj",
+"jgbcccccccbgj",
+"fggcccccccggf",
+"gggggcccggggg",
+"ggggggcgggggg",
+"khhhhhhhhhhhk",
+"ljjjjjjjjjjjl",
+"liiiiiiiiiiil",
+"ljjjjjjjjjjjl",
+"ljjjjjjjjjjjl",
+"ljjjjjjjjjjjl",
+"lllllllllllll",
+"lllllllllllll"
+],
+"west": [
+"kkgeffhjllkkl",
+"pifgfffjjjkkk",
+"pgffffiiihhhk",
+"ggggeijjhhkjk",
+"fegfgigffhjhk",
+"dedfghhhhhikk",
+"deeehgfgghikk",
+"ceddfghghhkkl",
+"dddddeggggihl",
+"dddedeffjghgl",
+"fffededjjjghi",
+"ccdedddjjjghh",
+"ccccddddjgggg",
+"ccccddddggggg",
+"ccccddddccdgg",
+"edccddddccdfg",
+"edccddddccdfg"
+]
+},
+"pescoco1": {
+"north": [
+"fdefgfedf",
+"fhhhhhhhf",
+"eghhhhhge",
+"fgfhhhfgf",
+"efefffefe",
+"deeefeeed",
+"deeefeeed",
+"deeefeeed",
+"deeefeeed",
+"deeefeeed"
+],
+"up": [
+"lllllllll",
+"ooooooooo",
+"ppppppppp",
+"ppppppppp",
+"ooooooooo",
+"mmmmmmmmm",
+"ccccccccc",
+"ccccccccc",
+"bbbbbbbbb"
+],
+"west": [
+"fddfhhgpp",
+"edfffgfgi",
+"eedfgfhgg",
+"ffdfhffgg",
+"fdeehffgg",
+"eeeehffgg",
+"eeeehffgg",
+"eeeehffgg",
+"eeeehffgg",
+"eeeehffgg"
+]
+},
+"pescoco2": {
+"north": [
+"jjijjijj",
+"fhijjihf",
+"ffhiihff",
+"ffghhgff",
+"dfggggfd",
+"degggged",
+"degggged",
+"degggged"
+],
+"south": [
+"jjjjjjjj",
+"ffggggff",
+"ffggggff",
+"ffffffff",
+"ffffffff",
+"ffffffff",
+"feeeeeef",
+"feeeeeef"
+],
+"up": [
+"dddddddd",
+"dddddddd",
+"dddddddd",
+"dddddddd",
+"dddddddd",
+"eeeeeeee",
+"eeeeeeee",
+"eeeeeeee",
+"eeeeeeee"
+],
+"west": [
+"fefegiipp",
+"edeegghjk",
+"edfgggiik",
+"edeghhghk",
+"edefghhgj",
+"eddfgghik",
+"eddfgghik",
+"eddfgghik"
+]
+},
+"pescoco3": {
+"north": [
+"klllllk",
+"klllllk",
+"klllllk",
+"klllllk",
+"jklllkj",
+"jklllkj",
+"hjkkkjh",
+"hjkkkjh",
+"hjkkkjh",
+"hjkkkjh"
+],
+"south": [
+"kgfhfgk",
+"kigggik",
+"oonnnoo",
+"oonnnoo",
+"ofeeefo",
+"ofdddfo",
+"omeeemo",
+"ofeeefo",
+"ofeeefo",
+"gfffffg"
+],
+"up": [
+"omdldmo",
+"omdldmo",
+"omdldmo",
+"omdldmo",
+"omdldmo",
+"omdldmo",
+"omdldmo",
+"omdpdmo"
+],
+"west": [
+"dgggggjp",
+"dfffffhk",
+"ddgggghp",
+"ddeggjgp",
+"edefghgp",
+"fdefffgp",
+"dddeffee",
+"dddeeeee",
+"dddeiihf",
+"dddeiihf"
+]
+},
+"polegar": {
+"north": [
+"ll",
+"kh",
+"jj"
+],
+"west": [
+"ll",
+"ll",
+"ll"
+]
+},
+"ponte": {
+"up": [
+"fffff",
+"fffff",
+"hfefh",
+"gfffg",
+"egfge",
+"egfge"
+]
+},
+"tarso_m": {
+"north": [
+"eee",
+"eee",
+"efg",
+"deg",
+"eeh",
+"dfh",
+"eeg",
+"dee",
+"dde"
+],
+"west": [
+"hgh",
+"hgh",
+"hfh",
+"gfg",
+"ggg",
+"gfg",
+"fdf",
+"ecd",
+"dcc"
+]
+},
+"torax": {
+"down": [
+"ddeddeeeddedd",
+"ccdddeeedddcc",
+"bbbcefgfecbbb",
+"gdbdfgggfdbdg",
+"ggfdghhhgdfgg",
+"ffeeghhhgeeff",
+"ffcfhphphfcff",
+"fcdfghihgfdcf",
+"ccdegggggedcc",
+"ccdeegggeedcc",
+"cccefgggfeccc",
+"gfcegghggecfg",
+"hgcfhhhhhfcgh",
+"hfcfhghghfcfh",
+"ffcefhhhfecff",
+"dccdefffedccd",
+"dccccdedccccd",
+"ffffgggggffff",
+"ffgghhhhhggff",
+"ffggijhjiggff",
+"fhhhhiiihhhhf",
+"ghhhhkjkhhhhg",
+"gghijllljihgg",
+"ghkkjjkjjkkhg",
+"fhikklllkkihf",
+"fgihjjjjjhigf",
+"ghhhhjjjhhhhg",
+"gecceeeeecceg"
+],
+"up": [
+"dbbbbaaabbbbd",
+"dbbbbaaabbbbd",
+"dbbbbaaabbbbd",
+"dbbbbaaabbbbd",
+"dbbbbaaabbbbd",
+"dbbbbaaabbbbd",
+"dbbbbaaabbbbd",
+"phgeeeeeeeghp",
+"phgeffhffeghp",
+"phfeffeffefhp",
+"igfdddedddfgi",
+"edcccdddcccde",
+"igggeeeeegggi",
+"phhifdddfihhp",
+"phigfeeefgihp",
+"pihgfdddfghip",
+"phffedmdeffhp",
+"igfedddddefgi",
+"fdddddddddddf",
+"hhfeefffeefhh",
+"kihfffffffhik",
+"piihhhhhhhiip",
+"iggihggghiggi",
+"hfiihhhhhiifh",
+"ihggggggggghi",
+"jihggggggghij",
+"kjihgfffghijk",
+"ppppogfgopppp"
+],
+"west": [
+"iiiiiiiikkffkkpppidikkkkjkkk",
+"hhhhhhhhhhfehjjhkfdijhjjihjk",
+"hhhhhhhhhgecggjhffdghhhgghij",
+"ggggggggggfceeefffdehgggfgjl",
+"ddddddfffgedddddddddffffgjjl",
+"ddddddefggdhhhhdddddffffgjjl",
+"ffffffeggeeggggddddddfffgjje",
+"eeefffdfefcffffdddddddffeeee",
+"eeefffeffdcffffdddddddcceeee",
+"ccefddcdedceeeedddddddccdffd",
+"ccdddccddccccccccccdddccdddd",
+"cccccccccdcccccbbbcccccccccd"
+]
+}
+}

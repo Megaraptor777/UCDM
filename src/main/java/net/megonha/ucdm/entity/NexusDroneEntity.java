@@ -141,7 +141,7 @@ public class NexusDroneEntity extends Monster {
         var block = level().clip(new ClipContext(from, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         boolean clear = block.getType() == HitResult.Type.MISS;
         if (clear) {
-            EnergyBeams.hit(this, target, skill("drone_beam"), 0);
+            EnergyBeams.hit(this, target, from, skill("drone_beam"), 0);
             if (tickCount % 3 == 0) server.sendParticles(NexusDrakeEntity.VIOLET, aim.x, aim.y, aim.z, 2, 0.2, 0.2, 0.2, 0);
         }
         send(server, ElectroniteArcPayload.VIOLET_BEAM, clear ? target : null, from, clear ? aim : block.getLocation(), 2);

@@ -3,7 +3,6 @@ package net.megonha.ucdm;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Supplier;
 import net.megonha.ucdm.entity.MonsterUpdate3;
 import net.megonha.ucdm.entity.MonsterUpdate8;
 import net.megonha.ucdm.tech.BatteryBlockEntity;
@@ -106,12 +105,12 @@ public final class UCDMTabs {
         // under its metal's column; then Made In Sauron's armour and the Extinction Blade.
         for (String piece : List.of("sword", "helmet", "chestplate", "leggings", "boots")) add(out, metals("%s_" + piece));
         add(out, "chupacabra_dagger", "arkarnis_saber", "anker_mace", "sauronyx_saber", "titanium_bow", "tungsten_bow", "californium_bow", "ultracarbon_bow", "niobium_bow");
-        add(out, "sauron_helmet", "sauron_chestplate", "sauron_leggings", "sauron_boots", "bogaras_flippers", "lurker_boots", "flighter_wings");
+        add(out, "sauron_helmet", "sauron_chestplate", "sauron_leggings", "sauron_boots", "bogaras_flippers", "lurker_boots", "flighter_wings", "ice_bomb");
         out.accept(net.megonha.ucdm.item.ExtinctionBladeItem.enchantedStack(parameters.holders()));
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOBS_TAB = tab("mobs", "combat", "chupacabra_spawn_egg", (parameters, out) -> {
-        // The field guide, then every creature's egg from the one with the least health to the one with the most.
+        // The field guide, then every creature's egg in the alphabetical order of the creatures' names.
         add(out, "field_guide");
         mobEggs().forEach(egg -> out.accept(egg));
     });
@@ -175,14 +174,16 @@ public final class UCDMTabs {
             for (Item bottle : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) out.accept(PotionContents.createItemStack(bottle, potion));
     }
 
-    /** Every spawn egg of the mod that is not a boss's, from the creature with the least health to the one with the most. */
+    /** Every spawn egg of the mod that is not a boss's, by the creature's name (in the player's language), from A to Z whatever its accents. */
     public static List<Item> mobEggs() {
         Set<Item> bosses = new java.util.HashSet<>();
         for (Boss boss : BOSSES) bosses.add(item(boss.egg()));
-        List<Supplier<DeferredSpawnEggItem>> eggs = new ArrayList<>();
+        List<DeferredSpawnEggItem> eggs = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM)
             if (item instanceof DeferredSpawnEggItem egg && !bosses.contains(item) && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(UCDM.MODID))
-                eggs.add(() -> egg);
-        return UCDM.byHealth(eggs).stream().<Item>map(Supplier::get).toList();
+                eggs.add(egg);
+        return eggs.stream().sorted(java.util.Comparator.comparing(egg -> java.text.Normalizer.normalize(creature(egg), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT))).<Item>map(egg -> egg).toList();
     }
+    /** The name of the creature that comes out of this egg. */
+    public static String creature(DeferredSpawnEggItem egg) { return egg.getType(egg.getDefaultInstance()).getDescription().getString(); }
 }

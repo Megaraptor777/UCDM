@@ -975,6 +975,7 @@ public class MadeInSauronEntity extends Monster {
             Vec3 way = fired(far);
             double along = to.dot(way);
             if (along < 0 || to.subtract(way.scale(along)).length() > flameRadius(along) + Math.max(victim.getBbWidth(), victim.getBbHeight()) / 2 || LightAreaEffects.sheltered(server, origin, victim)) continue;
+            if (Jets.fireStopped(victim, origin)) continue;
             victim.invulnerableTime = 0;
             if (victim.hurt(SaurophaganaxEntity.flame(this), Config.SAURON.skill("flamethrower"))) SaurophaganaxEntity.carbonize(victim);
             if (mayBurn) ignite(server, victim.blockPosition());
@@ -1053,7 +1054,7 @@ public class MadeInSauronEntity extends Monster {
             send(server, jump > 0 ? ElectroniteArcPayload.NONE : right ? ElectroniteArcPayload.SAURON_RIGHT_HAND : ElectroniteArcPayload.SAURON_LEFT_HAND, next, from, at, 4);
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, 0.3, 0.4, 0.3, 0.3);
             near.remove(next);
-            strike(next, damage);
+            if (!Jets.stopped(next, from)) strike(next, damage);
             damage *= SHOCK_LOSS;
             from = at;
             next = nearest(server, near, at, SHOCK_JUMP);
@@ -1097,7 +1098,7 @@ public class MadeInSauronEntity extends Monster {
     }
 
     static void ignite(ServerLevel server, BlockPos pos) {
-        if (server.isEmptyBlock(pos) && BaseFireBlock.canBePlacedAt(server, pos, net.minecraft.core.Direction.UP))
+        if (server.isEmptyBlock(pos) && BaseFireBlock.canBePlacedAt(server, pos, net.minecraft.core.Direction.UP) && !Jets.shelters(server, pos, null))
             server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos));
     }
 

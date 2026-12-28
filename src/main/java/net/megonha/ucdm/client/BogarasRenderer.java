@@ -59,9 +59,9 @@ public class BogarasRenderer extends MobRenderer<BogarasEntity, BbEntityModel<Bo
         model.apply(pose, "climb", age / 20 * 1.6F, climb);
         // these only move the neck, the tail and the fins, on top of whatever the legs are doing; swimming, its neck is already stretched out
         float low = Math.max(swim * (0.4F + 0.2F * pace), land * pace * 0.3F);
-        float bite = age - beast.actionStarted, biting = beast.shown() == null ? 0 : smooth(Mth.clamp(Math.min(bite / 3, (16 - bite) / 4), 0, 1));
+        float bite = BogarasEntity.biteClip(age - beast.actionStarted), biting = beast.shown() == null ? 0 : smooth(Mth.clamp(Math.min(bite / 3, (16 - bite) / 4), 0, 1));
         if (beast.shown() != null) model.apply(pose, beast.shown(), bite / 20, model.limb("queixo", 1, 1 - low));
-        float shock = beast.shocking(partial) / 20;
+        float shock = beast.shocking(partial) < 0 ? -1 : BogarasEntity.shockClip(beast.shocking(partial)) / 20;
         if (shock >= 0) model.apply(pose, "shock", shock, model.limb("queixo", 1 - biting, 1));   // only one of them has the jaw at a time
         model.apply(pose, "roar", (age - beast.roarStarted) / 20, model.limb("queixo", (1 - biting) * (shock >= 0 && shock < 1.1F ? 0.3F : 1), (1 - low) * (1 - biting)));
         if (beast.hurtTime > 0) model.apply(pose, "flinch", (10 - beast.hurtTime + partial) / 20, 1);

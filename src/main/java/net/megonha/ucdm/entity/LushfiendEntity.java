@@ -832,7 +832,7 @@ public class LushfiendEntity extends Monster {
         if (t == RAY_END_TICK) EnergyBeams.stopSound(this);
         if (t < RAY_START || t >= RAY_END_TICK) return;
         if (t % 5 == 0) for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(mouth, end).inflate(1), e -> BossTargeting.validVictim(this, e)))
-            if (victim.getBoundingBox().inflate(0.7).contains(mouth) || victim.getBoundingBox().inflate(0.7).clip(mouth, end).isPresent()) EnergyBeams.hit(this, victim, skill("emerald_ray"), 0);
+            if (victim.getBoundingBox().inflate(0.7).contains(mouth) || victim.getBoundingBox().inflate(0.7).clip(mouth, end).isPresent()) EnergyBeams.hit(this, victim, mouth, skill("emerald_ray"), 0);
         server.sendParticles(EMERALD_DUST, end.x, end.y, end.z, 6, 0.3, 0.3, 0.3, 0.1); server.sendParticles(ParticleTypes.HAPPY_VILLAGER, end.x, end.y, end.z, 2, 0.4, 0.4, 0.4, 0);
         if (t % 4 == 0 && hit.getType() != HitResult.Type.MISS) {
             Vec3 floor = ground(server, end.subtract(way.scale(0.3)));

@@ -722,13 +722,13 @@ public class MaterNaturaGaiaEntity extends Monster {
                 entity -> BossTargeting.validVictim(this, entity) || entity instanceof MonochromaticEntity)) {
             AABB body = victim.getBoundingBox().inflate(0.35);
             if (body.contains(origin) || body.clip(origin, end).isPresent()) {
-                if (EnergyBeams.hit(this, victim, Config.GAIA.skill("solar_beam"), 5)) igniteSolar(server, victim.blockPosition());
+                if (EnergyBeams.hit(this, victim, origin, Config.GAIA.skill("solar_beam"), 5)) igniteSolar(server, victim.blockPosition());
             }
         }
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 160, new SolarBeamPayload(getId(), target.getId(), origin, end));
     }
     private void igniteSolar(ServerLevel server, BlockPos pos) {
-        if (server.isEmptyBlock(pos) && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP)) {
+        if (server.isEmptyBlock(pos) && BaseFireBlock.canBePlacedAt(server, pos, Direction.UP) && !Jets.shelters(server, pos, getEyePosition())) {
             server.setBlockAndUpdate(pos, BaseFireBlock.getState(server, pos));
             if (solarFires.size() >= 2048) solarFires.clear();
             solarFires.add(pos.immutable());

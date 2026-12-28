@@ -35,7 +35,7 @@ public class CloseInGameTests {
         helper.runAfterDelay(400, () -> { helper.assertTrue(t[1] >= least, "It strikes at least " + least + " times in twenty seconds: " + t[1]); helper.succeed(); });
     }
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theTerrasharkReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate3.TERRASHARK, 13); }
-    @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theBogarasReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, UCDM.BOGARAS, 11); }
+    @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theBogarasReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, UCDM.BOGARAS, 2); }   // no faster than its prey, and a second of rest after every bite
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theBananosaurusReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate3.BANANOSAURUS, 11); }
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theGigaLurkerReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate4.GIGA_LURKER, 10); }
     @GameTest(template = "leap_arena", timeoutTicks = 420, batch = "close_in") public static void theSauronyxReachesWhoSidesteps(GameTestHelper helper) { dodger(helper, MonsterUpdate8.SAURONYX, 12); }

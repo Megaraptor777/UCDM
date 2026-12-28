@@ -966,7 +966,7 @@ public class AerocolossusEntity extends Monster {
             double along = offset.dot(direction);
             if (along < 0 || along > length + victim.getBbWidth()) continue;
             if (offset.subtract(direction.scale(along)).length() > BEAM_RADIUS + Math.max(victim.getBbWidth(), victim.getBbHeight()) / 2) continue;
-            EnergyBeams.hit(this, victim, skill("eye_beam"), 0);
+            EnergyBeams.hit(this, victim, from, skill("eye_beam"), 0);
         }
         if (block.getType() == HitResult.Type.BLOCK) {   // the ray bores on: the whole width of the beam around its tip is disintegrated
             int gone = 0;

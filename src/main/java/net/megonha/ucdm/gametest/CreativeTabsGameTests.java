@@ -101,6 +101,8 @@ public class CreativeTabsGameTests {
         List<String> bossEggs = UCDMTabs.BOSSES.stream().map(UCDMTabs.Boss::egg).toList();
         helper.assertTrue(mobs.get(0).equals("field_guide") && bosses.get(0).equals("boss_guide"), "Each tab opens with its guide");
         helper.assertTrue(bosses.subList(bosses.size() - bossEggs.size(), bosses.size()).equals(bossEggs), "The boss eggs close the Bosses tab, weakest first");
+        List<String> names = UCDMTabs.mobEggs().stream().map(egg -> UCDMTabs.creature((DeferredSpawnEggItem) egg)).toList();
+        helper.assertTrue(mobs.size() == names.size() + 1 && names.equals(names.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList()), "The mobs' eggs come in alphabetical order: " + names);
         for (Item item : BuiltInRegistries.ITEM) {
             if (!(item instanceof DeferredSpawnEggItem)) continue;
             String id = BuiltInRegistries.ITEM.getKey(item).getPath();

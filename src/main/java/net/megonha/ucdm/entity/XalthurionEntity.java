@@ -650,7 +650,7 @@ public class XalthurionEntity extends Monster implements BloodCaster {
             if (t % 3 == i % 3) server.sendParticles(XalthurionRules.BLACK, end.x, end.y, end.z, 2, 0.2, 0.2, 0.2, 0.02);
             burned.addAll(online(server, from, end, 0.3));
         }
-        for (LivingEntity victim : burned) { victim.invulnerableTime = 0; if (victim.hurt(EnergyBeams.source(this), skill("death_ray"))) victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1), this); }
+        for (LivingEntity victim : burned) { if (EnergyBeams.hit(this, victim, skill("death_ray"), 0)) victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1), this); }
     }
 
     // --- Four Hands ---
@@ -671,7 +671,7 @@ public class XalthurionEntity extends Monster implements BloodCaster {
             burned.addAll(online(server, ray[0], ray[1], 0.35)); burned.addAll(online(server, ray[1], ray[2], 0.35));
             dust(server, ray[1], 4, 0.4);
         }
-        for (LivingEntity victim : burned) { victim.invulnerableTime = 0; if (victim.hurt(EnergyBeams.source(this), skill("palm_rays"))) victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1), this); }
+        for (LivingEntity victim : burned) { if (EnergyBeams.hit(this, victim, skill("palm_rays"), 0)) victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1), this); }
     }
 
     // --- Temporal Leap ---
@@ -976,7 +976,7 @@ public class XalthurionEntity extends Monster implements BloodCaster {
             laserTicks--; laser = follow(laser, middle(target), 0.25);
             Vec3 from = sigil.tip(1).add(0, 3, 0), end = clip(from, laser.add(laser.subtract(from).normalize().scale(6)));
             send(ElectroniteArcPayload.GOLD_RAY, ElectroniteArcPayload.NONE, -1, from, end, 3);
-            if (t % 2 == 0) for (LivingEntity victim : online(server, from, end, 0.35)) { victim.invulnerableTime = 0; victim.hurt(EnergyBeams.source(this), skill("sign_laser")); }
+            if (t % 2 == 0) for (LivingEntity victim : online(server, from, end, 0.35)) EnergyBeams.hit(this, victim, from, skill("sign_laser"), 0);
         }
     }
     /** One of the points of the great pentagram lets out the power of its demon: Kakareko's whirlwind, Penasyd's gold, Scathrax's blood, Dryoskel's breath and Vankyu's ice. */

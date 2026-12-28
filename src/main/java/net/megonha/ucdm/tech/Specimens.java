@@ -89,7 +89,7 @@ public final class Specimens {
                     "killer_kazuo", "bananosaurus"),
             creature("fire_lurker", net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate7.FIRE_LURKER_EGG, List.of(() -> Items.LEATHER, () -> Items.BLAZE_POWDER, () -> Items.COOKED_BEEF),
                     "grim_lurker", "ice_lurker", "boongalong"),
-            creature("ice_lurker", net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, List.of(() -> Items.ICE, () -> Items.SNOWBALL, net.megonha.ucdm.entity.MonsterUpdate7.FROZEN_SCALE, () -> Items.ROTTEN_FLESH),
+            creature("ice_lurker", net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, List.of(() -> Items.ICE, () -> Items.SNOWBALL, net.megonha.ucdm.entity.MonsterUpdate7.FROZEN_SCALE),
                     "grim_lurker", "fire_lurker", "mogger"),
             creature("stegas", net.megonha.ucdm.entity.MonsterUpdate8.STEGAS, "neutral", 5, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_PLATE_FRAGMENT),
                     "anker", "ulliemurus", "stonestake"),

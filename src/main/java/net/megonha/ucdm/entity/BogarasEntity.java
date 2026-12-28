@@ -53,11 +53,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Bogaras: a big six-legged amphibian of rivers and coasts. It walks on land and swims very fast, breathes under water, and stores
- * up to three electric charges, each lighting a third of its spots. Its bite hurts when the jaws close. Biting or brushing against its
- * prey spends a charge: the spots light up from the tail to the head for {@link #WARNING} ticks and then it discharges on whom it bit
- * or still touches, with nothing in between; in water, on everything within the ring that shows its reach. The shock hurts, poisons
- * and paralyses, though nobody can be paralysed by any Bogaras again for four seconds after it wears off. Lightning fills it up and
+ * Bogaras: a big six-legged amphibian of rivers and coasts. It lumbers on land and swims faster, breathes under water, and stores
+ * up to three electric charges, each lighting a third of its spots. Its bite hurts when the jaws close. It spends one to bite, or when it
+ * brushes against its prey: the spots light up from the tail to the head for {@link #WARNING} ticks and then it discharges on whom it bit
+ * or still touches, with nothing in between; in water, on everything within the ring that shows its reach. The shock hurts and
+ * paralyses, though nobody can be paralysed by any Bogaras again for ten seconds after it wears off, and a shield stops all of it. Lightning fills it up and
  * electric coils feed it. It hunts sea creatures as well as land animals, villagers and players. The animations are its model's own
  * (Recursos/bogaras).
  */
@@ -65,18 +65,20 @@ public class BogarasEntity extends Monster {
     public static final TagKey<Biome> BIOMES = TagKey.create(net.minecraft.core.registries.Registries.BIOME,
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "bogaras_biomes"));
     public static final int MAX_CHARGES = 3, RECHARGE = 160, SHOCK_COOLDOWN = 30;
-    static final float SHOCK_DAMAGE = 6;
-    /** Share of its land speed it swims with (dolphin-fast), and the water depth below which it wades instead of swimming. */
-    static final float SWIM_SPEED = 0.38F;
+    static final float SHOCK_DAMAGE = 3;
+    /** Share of its land speed it swims with (7 blocks a second after its prey, for 4 on land), and the water depth below which it wades instead of swimming. */
+    static final float SWIM_SPEED = 0.4925F;
     static final double SWIM_DEPTH = 1.7;
     private static final EntityDataAccessor<Integer> CHARGES = SynchedEntityData.defineId(BogarasEntity.class, EntityDataSerializers.INT);
     /** Never 21, 35 or 63: the client handles those before the entity does (63 is cast to a Sniffer and crashes). */
     private static final byte SHOCK_EVENT = 66, ROAR_EVENT = 70;
     /** The spots warn for this long before it discharges, and how far a discharge reaches: around its body, and in water. */
-    public static final int WARNING = 8;
+    public static final int WARNING = 16;
     static final double TOUCH = 0.9;
-    public static final double WATER_REACH = 4;
-    static final int PARALYSIS = 40, PARALYSIS_REST = 80;
+    public static final double WATER_REACH = 3;
+    static final int PARALYSIS = 20, PARALYSIS_REST = 200;
+    /** What a shield loses when it stops a shock. */
+    static final int SHIELD_WEAR = 4;
     /** Until when that victim cannot be paralysed by any Bogaras again. */
     static final String STEADY = "UcdmBogarasSteady";
     /** How near a coil feeds it, and how many times faster than on its own it then recharges. */
@@ -85,7 +87,16 @@ public class BogarasEntity extends Monster {
     public static final int NONE = 0, BITE_RIGHT = 1, BITE_LEFT = 2;
     static final String[] CLIPS = {null, "bite_r", "bite_l"};
     /** The jaws close on this tick of a bite; from {@link #COMMIT} on it no longer turns: that is the moment to dodge. */
-    static final int BITE_TICKS = 16, SNAP = 8, COMMIT = 5, BITE_REST = 4;
+    static final int BITE_TICKS = 20, SNAP = 12, COMMIT = 5, BITE_REST = 20;
+    /** When the jaws close, and the discharge comes, in the animations: in the game both wait longer (see {@link #biteClip} and {@link #shockClip}). */
+    private static final int CLIP_SNAP = 8, CLIP_COILED = 5, CLIP_DISCHARGE = 8;
+    /** The tick of its animation a bite is at: the neck coils back, ever slower, stays like that a moment, and darts out as fast as ever. */
+    public static float biteClip(float t) {
+        float coiled = SNAP - (CLIP_SNAP - CLIP_COILED); if (t >= coiled) return t - SNAP + CLIP_SNAP;
+        float left = 1 - Math.max(0, t) / coiled; return CLIP_COILED * (1 - left * left);
+    }
+    /** The same for a shock: it takes its time to gather. */
+    public static float shockClip(float t) { return t < WARNING ? t * CLIP_DISCHARGE / WARNING : t - WARNING + CLIP_DISCHARGE; }
     private static final ModelPaths PATHS = new ModelPaths("bogaras");
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(BogarasEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(BogarasEntity.class, EntityDataSerializers.BOOLEAN);
@@ -110,8 +121,8 @@ public class BogarasEntity extends Monster {
         setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0);
     }
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 120).add(Attributes.ATTACK_DAMAGE, 16)
-                .add(Attributes.MOVEMENT_SPEED, 0.35).add(Attributes.STEP_HEIGHT, 1).add(Attributes.FOLLOW_RANGE, 48)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 80).add(Attributes.ATTACK_DAMAGE, 11)
+                .add(Attributes.MOVEMENT_SPEED, 0.255).add(Attributes.STEP_HEIGHT, 1).add(Attributes.FOLLOW_RANGE, 48)
                 .add(Attributes.ARMOR, 4).add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
@@ -120,7 +131,7 @@ public class BogarasEntity extends Monster {
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(2, new HuntGoal());
-        goalSelector.addGoal(5, new RandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(5, new RandomStrollGoal(this, 0.95));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -203,13 +214,12 @@ public class BogarasEntity extends Monster {
     // --- The bite ---
     public int action() { return entityData.get(ACTION); }
     /** How far ahead of its feet the jaws close. */
-    static double reach() { return PATHS.at("bite_r", "boca", SNAP).z; }
+    static double reach() { return PATHS.at("bite_r", "boca", CLIP_SNAP).z; }
     private double gap(Entity other) { return Math.hypot(other.getX() - getX(), other.getZ() - getZ()) - other.getBbWidth() / 2; }
     boolean withinReach(LivingEntity target) { double up = target.getY() - getY(); return gap(target) <= reach() && up < 3.6 && up + target.getBbHeight() > -1; }
     void startBite(LivingEntity target) {
         entityData.set(ACTION, random.nextBoolean() ? BITE_RIGHT : BITE_LEFT); actionTicks = 0; face(target.position(), 60);
         playSound(UCDM.BOGARAS_GROWL.get(), 0.9F, 1.3F + random.nextFloat() * 0.15F);
-        if (charged()) warn();   // WARNING = SNAP: it discharges on the very tick the jaws close, into whoever they caught
     }
     private void act(ServerLevel server) {
         int t = ++actionTicks; LivingEntity target = getTarget();
@@ -247,7 +257,7 @@ public class BogarasEntity extends Monster {
     /** Whether it is about to discharge. */
     boolean warning() { return warning > 0; }
     /** The spots light up from the tail to the head; after {@link #WARNING} ticks it discharges, whether anyone is left to shock or not. */
-    private void warn() {
+    void warn() {
         warning = WARNING; level().broadcastEntityEvent(this, SHOCK_EVENT);
         playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.9F, 1.7F);
     }
@@ -309,10 +319,11 @@ public class BogarasEntity extends Monster {
         if (isInWater()) victims.addAll(server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(WATER_REACH + 1), near -> attackable(near) && !(near instanceof BogarasEntity) && conducts(near)));
         Vec3 from = position().add(0, getBbHeight() * 0.55, 0);
         for (LivingEntity target : victims) {
-            target.invulnerableTime = 0;   // the bite that came with it does not swallow it
-            target.hurt(damageSources().mobAttack(this), SHOCK_DAMAGE);
-            paralyse(target);
-            target.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0), this);
+            if (!Jets.shielded(target, from, SHIELD_WEAR)) {
+                target.invulnerableTime = 0;   // the bite that came with it does not swallow it
+                target.hurt(damageSources().mobAttack(this), SHOCK_DAMAGE);
+                paralyse(target);
+            }
             arc(server, target, from, target.position().add(0, target.getBbHeight() * 0.5, 0), 8);
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY(0.5), target.getZ(), 16, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.15);
         }
@@ -347,7 +358,12 @@ public class BogarasEntity extends Monster {
             if (target == null || !target.isAlive()) return;
             getLookControl().setLookAt(target, 30, 30);
             if (action() != NONE && !isInWater()) return;
-            if (action() == NONE && biteRest == 0 && withinReach(target) && clear(target)) { startBite(target); return; }
+            if (action() == NONE && biteRest == 0 && withinReach(target) && clear(target)) {
+                if (charged()) warn();   // its spots light up first, and it bites when it will discharge on the very tick the jaws close, into whoever they caught
+                if (warning <= SNAP) { startBite(target); return; }
+                getNavigation().stop(); repath = 0; face(target.position(), 25); if (!isInWater()) { setSpeed(0); setZza(0); }
+                return;
+            }
             if (CloseIn.straight(BogarasEntity.this, target)) {   // on land, straight at it, and never past it: it turns to face it and waits there to bite again
                 getNavigation().stop(); repath = 0;
                 if (gap(target) > reach() * 0.8) getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.2); else face(target.position(), 25);
@@ -399,7 +415,7 @@ public class BogarasEntity extends Monster {
         if (moved > 3 || !swims && !onGround() && !isInWater()) moved = 0;
         pitch = Mth.lerp(0.18F, pitch, swims && moved > 0.03F ? Mth.clamp((float) (Mth.atan2(rise, flat) * Mth.RAD_TO_DEG), -40, 40) : 0);
         pace = Mth.approach(pace, Math.min(1, moved / (swims ? 0.12F : 0.05F)), 0.14F);
-        gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.2F : 0.24F) ? 1 : 0, 0.14F);
+        gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.135F : 0.16F) ? 1 : 0, 0.14F);
         float before = stride;
         stride += swims ? Math.max(moved / PATHS.stride("swim"), 0.02F) : moved / Mth.lerp(gait, PATHS.stride("walk"), PATHS.stride("run"));
         if (!swims && onGround() && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) level().playLocalSound(getX(), getY(), getZ(), SoundEvents.FROG_STEP, SoundSource.HOSTILE, 0.6F + 0.3F * gait, 0.55F, false);
@@ -417,8 +433,8 @@ public class BogarasEntity extends Monster {
         for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) if (level.getFluidState(near).is(FluidTags.WATER)) { water = true; break; }
         return water && level.getBiome(pos).is(BIOMES) && Monster.isDarkEnoughToSpawn(level, pos, random) && !crowded(level, pos);
     }
-    /** One in this many tries succeeds, no more than {@link #NEIGHBOURS} of them live within {@link #TERRITORY} blocks of each other. */
-    static final int RARITY = 6, NEIGHBOURS = 2, TERRITORY = 64;
+    /** One in this many tries succeeds, and never with {@link #NEIGHBOURS} other within {@link #TERRITORY} blocks: it lives alone. */
+    static final int RARITY = 6, NEIGHBOURS = 1, TERRITORY = 64;
     static boolean crowded(ServerLevelAccessor level, BlockPos pos) {
         return level.getEntitiesOfClass(BogarasEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(TERRITORY), BogarasEntity::isAlive).size() >= NEIGHBOURS;
     }

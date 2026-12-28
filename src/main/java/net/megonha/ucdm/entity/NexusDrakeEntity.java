@@ -440,12 +440,12 @@ public class NexusDrakeEntity extends Monster {
             BlockHitResult block = clip(from, far);
             Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
             for (LivingEntity victim : victims(server, new AABB(from, end).inflate(1.5)))
-                if (victim.getBoundingBox().inflate(0.3).clip(from, end).isPresent()) EnergyBeams.hit(this, victim, skill("laser"), 5);
+                if (victim.getBoundingBox().inflate(0.3).clip(from, end).isPresent()) EnergyBeams.hit(this, victim, from, skill("laser"), 5);
             if (block.getType() != HitResult.Type.MISS && castTicks % 2 == 0) {
                 BlockPos pos = block.getBlockPos(); BlockState state = server.getBlockState(pos);
                 if (ElectroniteEntity.breakable(server, pos, state) && server.getBlockEntity(pos) == null) server.destroyBlock(pos, false, this);
                 BlockPos fire = pos.relative(block.getDirection());
-                if (server.getBlockState(fire).isAir() && BaseFireBlock.canBePlacedAt(server, fire, block.getDirection())) server.setBlockAndUpdate(fire, BaseFireBlock.getState(server, fire));
+                if (server.getBlockState(fire).isAir() && BaseFireBlock.canBePlacedAt(server, fire, block.getDirection()) && !Jets.shelters(server, fire, from)) server.setBlockAndUpdate(fire, BaseFireBlock.getState(server, fire));
                 server.sendParticles(VIOLET, end.x, end.y, end.z, 4, 0.2, 0.2, 0.2, 0);
                 server.sendParticles(ParticleTypes.LAVA, end.x, end.y, end.z, 1, 0.1, 0.1, 0.1, 0);
             }
