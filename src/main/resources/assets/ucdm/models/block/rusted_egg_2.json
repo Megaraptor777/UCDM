@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/rusted_egg",
+  "textures": {
+    "egg": "ucdm:block/rusted_egg_2"
+  }
+}

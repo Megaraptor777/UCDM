@@ -130,14 +130,13 @@ def veneno(q, quadros=8):
 
 # --- leva 3 ---
 # (o cristal verde está em Recursos/cristais e os ovos dos monstros em Recursos/ovos)
-def neon(q, quadros=8):
+def neon(q, quadros=8, tons=('00C21A', '00DB1E', '00F024', '5CFF5C'), brilho='D8FFC8'):
     """Aneis que saem do meio e somem na borda; a poca emenda com as vizinhas porque tudo repete de 16 em 16."""
     im = Image.new('RGBA', (N, N))
-    tons = ('00C21A', '00DB1E', '00F024', '5CFF5C')
     for x in range(N):
         for y in range(N):
             v = math.sin(2 * math.pi * (x / 16 - q / quadros)) + math.sin(2 * math.pi * (y / 16 + q / quadros)) + math.sin(2 * math.pi * ((x + y) / 16 + q / quadros))
-            h = 'D8FFC8' if v > 2.35 else tons[min(3, int((v + 3) / 5.4 * 4))]
+            h = brilho if v > 2.35 else tons[min(3, int((v + 3) / 5.4 * 4))]
             im.putpixel((x, y), cor(h)[:3] + (225,))
     return im
 
@@ -278,6 +277,7 @@ if __name__ == '__main__':
     teia('FF9A2E', 'E0541A', 'FFE07A').save(os.path.join(SAIDA, 'ember_web.png'))
     animada('venom', veneno)
     animada('neon_pool', neon)
+    animada('rusted_neon', lambda q: neon(q, tons=('E2430C', 'FA5A04', 'FC7F0C', 'FFAB14'), brilho='FFE9A8'))
     pintar('fossil_armor', couraca)
     animada('molten_glass', vidro_derretido)
     animada('pepper_sauce', molho)
@@ -286,5 +286,5 @@ if __name__ == '__main__':
     pintar('strawberry_block', morango_gigante)
     animada('electric_coil', bobina, 4)
     pintar('electric_coil_top', topo_da_bobina)
-    for liquido in ('venom', 'neon_pool', 'molten_glass', 'pepper_sauce', 'wine'):
+    for liquido in ('venom', 'neon_pool', 'rusted_neon', 'molten_glass', 'pepper_sauce', 'wine'):
         corrente(liquido)

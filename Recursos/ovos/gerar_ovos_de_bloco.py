@@ -19,10 +19,24 @@ def listras(cor, brilho):
 def topo_de(cor, brilho):
     def f(x, z, L): r = max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)); return brilho if r < 1 else cor if min(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)) < 1 and r > 1.5 else None
     return f
-def neon(v, y, L, H):
-    fila = y // 6; dx, dy = (v + 4 * (fila % 2)) % 7, y % 6
-    if dx in (2, 3, 4) and dy in (1, 2, 3): return ("d8ffc4" if (dx, dy) == (3, 2) else "00f024") if dx == 3 or dy == 2 else "2a6a30"
-def neon_topo(x, z, L): d = max(abs(x - (L - 1) / 2), abs(z - (L - 1) / 2)); return "00f024" if d < 2 else "2a6a30" if d < 3 else "00d81e" if 5 < d < 6 and (x + z) % 4 == 1 else None
+def espinhos(L_, l, m, n, q, s, escuro, barriga):
+    """O couro do Sauronyx: os espinhos de neon descem do alto em leque, afinando; no meio de cada lado, as manchas do flanco; embaixo, a barriga clara."""
+    ate = (4, 0, 6, 0, 8, 0, 9, 9, 0, 8, 0, 6, 0, 4)
+    manchas = {(2, 11): m, (3, 11): l, (3, 12): m, (5, 12): l, (6, 12): L_, (6, 13): l, (5, 13): m, (9, 11): m, (10, 11): L_, (10, 12): l, (11, 12): m}
+    def f(v, y, L, H):
+        x = int(v % L); fim = ate[x]
+        if y < fim: return L_ if y == 0 else q if y < fim * .45 else m if y < fim - 2 else s if y < fim - 1 else n
+        if fim and y == fim: return escuro
+        if (x, y) in manchas: return manchas[x, y]
+        if any((x + a, y + b) in manchas for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): return escuro
+        if y >= H - 4 + (0, 1, 1, 0, 0, 1, 0)[x % 7]: return barriga
+        if (x * 5 + y * 3) % 11 == 0: return escuro
+    return f
+def espinhos_topo(L_, l, m, q, escuro):
+    def f(x, z, L):
+        a, b = abs(x - (L - 1) / 2), abs(z - (L - 1) / 2); d = max(a, b)
+        return L_ if d < 1 else l if d < 2 else q if min(a, b) < 1 or abs(a - b) < .5 else escuro if d < 3 else None
+    return f
 def faixas(v, y, L, H):
     f = y % 9
     if f in (5, 6, 7): return ("c01c1c", "961212", "6e0a0a")[f - 5]
@@ -80,7 +94,8 @@ OVOS = dict(
     jumpy_lurker=(9, 12, "8a4fa0 6c3a7d 4c2659 28122f", mola, mola_topo),
     flighter=(10, 14, "7a464b 64383c 4b282b 241113", couro, couro_topo),
     fire_lurker=(12, 16, "4a3a38 382a29 291d1d 160e0e", magma, magma_topo),
-    sauronyx=(14, 19, "4f8d53 3f7a43 32663a 1f4426", neon, neon_topo),
+    sauronyx=(14, 19, "638050 4a603c 39492f 212c20", espinhos("a8fc3c", "88f216", "68de08", "5cb80e", "76da10", "66ba0e", "2a3726", "7f9c60"), espinhos_topo("a8fc3c", "88f216", "68de08", "76da10", "2a3726")),
+    rusted=(14, 19, "835b4a 66463a 52372e 33231d", espinhos("ffab14", "fc7f0c", "fa5a04", "e2430c", "fd6313", "e54e0a", "3f2b25", "a57059"), espinhos_topo("ffab14", "fc7f0c", "fa5a04", "fd6313", "3f2b25")),
     giga_lurker=(16, 22, "35684a 27553a 1c422c 0f281a", faixas, faixas_topo))
 # por onde a casca racha: primeiro um risco num canto, depois a volta toda
 def rachado(fase, v, y, L, H):

@@ -1,0 +1,21 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains"
+  ],
+  "spawners": [
+    {
+      "type": "ucdm:sauronyx",
+      "weight": 9,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "ucdm:rusted",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

@@ -49,6 +49,10 @@
       "weight": 12
     },
     {
+      "structure": "ucdm:rusted_nest",
+      "weight": 12
+    },
+    {
       "structure": "ucdm:anker_valley",
       "weight": 12
     },

@@ -79,7 +79,7 @@ public class LiquidsGameTests {
             helper.assertTrue(tank != null && tank.getFluidInTank(0).is(liquid.type().get()) && tank.getFluidInTank(0).getAmount() == 1000, liquid.name() + "'s bucket holds a bucket of it");
             helper.assertTrue(taken.getCraftingRemainingItem().is(Items.BUCKET), "and leaves an empty one");
             helper.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, liquid.name())) == liquid.bucket().get(), "The old item " + liquid.name() + " is now the bucket");
-            helper.assertTrue(level.getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(level.registryAccess()).is(liquid.bucket().get())), liquid.name() + " has a recipe");
+            if (liquid != Liquids.RUSTED_NEON) helper.assertTrue(level.getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(level.registryAccess()).is(liquid.bucket().get())), liquid.name() + " has a recipe");
         }
         helper.succeed();
     }
@@ -98,7 +98,7 @@ public class LiquidsGameTests {
         record Case(Liquids.Liquid liquid, String creature, Predicate<LivingEntity> hurt) { }
         Predicate<LivingEntity> burnt = mob -> mob.isOnFire() || !mob.isAlive();
         var cases = List.of(new Case(Liquids.VENOM, "giga_lurker", mob -> mob.hasEffect(MobEffects.POISON)), new Case(Liquids.NEON, "sauronyx", mob -> mob.hasEffect(MonsterUpdate8.THERMOJURASSIC_VENOM) || !mob.isAlive()),
-                new Case(Liquids.MOLTEN_GLASS, "shogalla", burnt), new Case(Liquids.PEPPER_SAUCE, "pipimentox", burnt), new Case(Liquids.WINE, "berinkong", mob -> mob.hasEffect(MobEffects.CONFUSION)));
+                new Case(Liquids.MOLTEN_GLASS, "shogalla", burnt), new Case(Liquids.PEPPER_SAUCE, "pipimentox", burnt), new Case(Liquids.WINE, "berinkong", mob -> mob.hasEffect(MobEffects.CONFUSION)), new Case(Liquids.RUSTED_NEON, "rusted", mob -> mob.hasEffect(MonsterUpdate8.THERMOJURASSIC_VENOM) || !mob.isAlive()));
         List<Mob> pigs = new ArrayList<>(), natives = new ArrayList<>();
         for (int n = 0; n < cases.size(); n++) {
             int x = 3 + n % 3 * 20, z = 4 + n / 3 * 24;

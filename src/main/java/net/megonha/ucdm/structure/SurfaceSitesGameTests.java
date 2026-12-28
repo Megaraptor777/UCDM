@@ -45,7 +45,7 @@ public class SurfaceSitesGameTests {
             Map.entry("ice_lurker_glacier", List.of("ice_lurker", "ucdm:frozen_scale")), Map.entry("giga_lurker_pit", List.of("giga_lurker", "minecraft:string")),
             Map.entry("terrachio_mud_cave", List.of("terrachio", "minecraft:clay_ball")), Map.entry("arkarnis_crypt", List.of("arkarnis", "ucdm:arkarnis_claw")),
             Map.entry("fire_lurker_nest", List.of("fire_lurker", "minecraft:blaze_powder")), Map.entry("boongalong_bridge", List.of("boongalong", "ucdm:boongalong_scale")),
-            Map.entry("megaloraptor_nest", List.of("megaloraptor", "minecraft:beef")), Map.entry("sauronyx_nest", List.of("sauronyx", "ucdm:sauronyx_scale")),
+            Map.entry("megaloraptor_nest", List.of("megaloraptor", "minecraft:beef")), Map.entry("sauronyx_nest", List.of("sauronyx", "ucdm:sauronyx_scale")), Map.entry("rusted_nest", List.of("rusted", "ucdm:sauronyx_scale")),
             Map.entry("anker_valley", List.of("anker", "ucdm:anker_club_fragment")), Map.entry("stegas_grove", List.of("stegas", "ucdm:stegas_plate_fragment")),
             Map.entry("shogalla_craters", List.of("shogalla", "ucdm:shogalla_scale")), Map.entry("terrashark_pool", List.of("terrashark", "minecraft:cod")),
             Map.entry("pepper_factory", List.of("pipimentox", "ucdm:pepper")), Map.entry("strawberry_greenhouse", List.of("morangoceratops", "ucdm:strawberry")),
@@ -55,7 +55,7 @@ public class SurfaceSitesGameTests {
     /** Those whose creatures are placed with them, instead of coming from spawners. */
     private static final java.util.Set<String> WITHOUT_SPAWNERS = java.util.Set.of("giga_lurker_pit", "anker_valley", "stegas_grove", "shogalla_craters", "strawberry_greenhouse", "saurian_sanctuary");
     /** Whose nests have the eggs of their monsters, and how many. */
-    private static final Map<String, Integer> EGGS = Map.of("flighter_mill", 3, "megaloraptor_nest", 5, "sauronyx_nest", 3, "ice_lurker_glacier", 3, "giga_lurker_pit", 4, "fire_lurker_nest", 4, "boongalong_bridge", 7);
+    private static final Map<String, Integer> EGGS = Map.of("flighter_mill", 3, "megaloraptor_nest", 5, "sauronyx_nest", 3, "rusted_nest", 3, "ice_lurker_glacier", 3, "giga_lurker_pit", 4, "fire_lurker_nest", 4, "boongalong_bridge", 7);
     private static final List<String> ALL = java.util.stream.Stream.concat(SurfaceSiteStructure.SITES.stream(), CaveSiteStructure.SITES.stream()).toList();
 
     private static SurfaceSiteStructure site(GameTestHelper helper, String name) {
@@ -276,6 +276,8 @@ public class SurfaceSitesGameTests {
     public static void theCrystalNestMakesMegaloraptors(GameTestHelper helper) { spawns(helper, "megaloraptor_nest", new BlockPos(26, 5, 30), 1); }
     @GameTest(template = "hall", timeoutTicks = 1500, batch = "site_sauronyx_nest")
     public static void theNeonNestMakesSauronyx(GameTestHelper helper) { spawns(helper, "sauronyx_nest", new BlockPos(30, 6, 14), 1); }
+    @GameTest(template = "hall", timeoutTicks = 1500, batch = "site_rusted_nest")
+    public static void theDesertNestMakesRusteds(GameTestHelper helper) { spawns(helper, "rusted_nest", new BlockPos(30, 6, 14), 1); }
     @GameTest(template = "hall", timeoutTicks = 1500, batch = "site_terrashark_pool")
     public static void theBonePoolMakesTerrasharks(GameTestHelper helper) { spawns(helper, "terrashark_pool", new BlockPos(30, 14, 14), 1); }
 
@@ -392,6 +394,8 @@ public class SurfaceSitesGameTests {
     public static void thePitHoldsItsVenom(GameTestHelper helper) { holds(helper, "giga_lurker_pit", Liquids.VENOM, false); }
     @GameTest(template = "hall", timeoutTicks = 300, batch = "liquid_sauronyx_nest")
     public static void theNestHoldsItsNeon(GameTestHelper helper) { holds(helper, "sauronyx_nest", Liquids.NEON, false); }
+    @GameTest(template = "hall", timeoutTicks = 300, batch = "liquid_rusted_nest")
+    public static void theDesertNestHoldsItsNeon(GameTestHelper helper) { holds(helper, "rusted_nest", Liquids.RUSTED_NEON, false); }
     @GameTest(template = "hall", timeoutTicks = 300, batch = "liquid_shogalla_craters")
     public static void theCraterHoldsItsGlass(GameTestHelper helper) { holds(helper, "shogalla_craters", Liquids.MOLTEN_GLASS, false); }
     @GameTest(template = "hall", timeoutTicks = 300, batch = "liquid_pepper_factory")

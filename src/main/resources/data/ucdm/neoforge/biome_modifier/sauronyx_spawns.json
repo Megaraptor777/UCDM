@@ -1,10 +1,16 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "#ucdm:sauronyx_biomes",
-  "spawners": {
-    "type": "ucdm:sauronyx",
-    "weight": 10,
-    "minCount": 1,
-    "maxCount": 1
-  }
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle"
+  ],
+  "spawners": [
+    {
+      "type": "ucdm:sauronyx",
+      "weight": 10,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
 }

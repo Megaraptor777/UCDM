@@ -1,10 +1,10 @@
 """Leva 3 das construcoes dos mobs do UCDM: ninhos e campos abertos (SurfaceSiteStructure).
 
 - megaloraptor_nest (Ninho de Megaloraptor)              - stegas_grove     (Bosque de Samambaias Gigantes, Stegas)
-- sauronyx_nest     (Ninho de Sauronyx)                  - shogalla_craters (Campo de Crateras, Shogalla)
+- sauronyx_nest e rusted_nest (de Sauronyx)                - shogalla_craters (Campo de Crateras, Shogalla)
 - anker_valley      (Vale das Couracas, Anker)           - terrashark_pool  (Piscina dos Ossos, Terrashark)
 
-Os dois ninhos e a piscina tem geradores; os outros tres tem os donos ja la, em numero fixo, e eles nao voltam depois de
+Os ninhos e a piscina tem geradores; os outros tres tem os donos ja la, em numero fixo, e eles nao voltam depois de
 mortos. As regras sao as de gerar_construcoes.py: sem sorteio, frente em z = 0, e este script escreve o json de cada uma.
 
 Rode da raiz do projeto: python Recursos/estruturas/gerar_ninhos.py
@@ -217,7 +217,7 @@ def ninho_de_raptor():
 
 
 # ------------------------------------------------------------------------------------------------ Ninho de Sauronyx
-def ninho_de_sauronyx():
+def ninho_de_sauronyx(dono='sauronyx'):
     g = 5
     m = Obra(61, 24, 61, g, (30, 3))
     cx, cz = 30, 33
@@ -277,7 +277,7 @@ def ninho_de_sauronyx():
                 if abs(dx) + abs(dz) <= 2 and (dx, dz) != (0, 0):
                     m.por(x0 + dx, g + 2, z0 + dz, 'moss_carpet')
         m.por(x0, g + 1, z0, 'moss_block')
-        m.por(x0, g + 2, z0, ovo('sauronyx'))
+        m.por(x0, g + 2, z0, ovo(dono))
     # filetes de neon que descem do ninho ate as duas pocas maiores
     for px, pz, r in pocas[:2]:
         n = int(math.hypot(px - cx, pz - cz) * 2)
@@ -309,17 +309,17 @@ def ninho_de_sauronyx():
     for x in range(20, 33):
         if m.ar(x, g + 5, 55) and acaso(x, 0, 55, 218) < 0.6:
             m.por(x, g + 5, 55, 'moss_carpet')
-    m.bau_em(29, g + 2, 55, 'west', 'ucdm:chests/sauronyx_nest')
+    m.bau_em(29, g + 2, 55, 'west', 'ucdm:chests/%s_nest' % dono)
     # ossada grande de uma presa
     costelas(m, 53, 36, 0, 1, 5, 3.4, g + 1, abre=130)
     bola(m, 53, g + 2, 33, 1.5, 1.4, 1.8, 'bone_block[axis=z]')
-    m.bau_em(53, g + 2, 40, 'north', 'ucdm:chests/sauronyx_nest')
-    m.bau_em(cx + 6, g + 2, cz - 2, 'west', 'ucdm:chests/sauronyx_nest')
-    m.bau_em(cx - 6, g + 2, cz + 1, 'east', 'ucdm:chests/sauronyx_nest')
+    m.bau_em(53, g + 2, 40, 'north', 'ucdm:chests/%s_nest' % dono)
+    m.bau_em(cx + 6, g + 2, cz - 2, 'west', 'ucdm:chests/%s_nest' % dono)
+    m.bau_em(cx - 6, g + 2, cz + 1, 'east', 'ucdm:chests/%s_nest' % dono)
     for x, z in ((25, 16), (36, 17)):
         y = topo(m, x, z)
         m.por(x, y - 1, z, 'mossy_cobblestone')
-        m.gerador(x, y, z, 'ucdm:sauronyx', corrente=False, quantos=1, limite=2, espera=(400, 1200), de_dia=True)
+        m.gerador(x, y, z, 'ucdm:' + dono, corrente=False, quantos=1, limite=2, espera=(400, 1200), de_dia=True)
     # marcas das garras no chao, tres riscos paralelos
     for x0, z0 in ((29, 8), (33, 11), (28, 14)):
         for risco in (-1, 0, 1):
@@ -332,7 +332,33 @@ def ninho_de_sauronyx():
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 if m.ver(x + dx, y, z + dz) is None:
                     m.por(x + dx, y, z + dz, 'mossy_cobblestone')
-    return m, 'sauronyx_nest', (5, 9), 4
+    return m, dono + '_nest', (5, 9), 4
+
+
+# ------------------------------------------------------------------------------------------------ Ninho de Rusted
+NO_DESERTO = {'jungle_log': 'acacia_log', 'mangrove_log': 'stripped_acacia_log', 'stripped_jungle_log': 'stripped_oak_log', 'mossy_cobblestone': 'smooth_sandstone',
+              'moss_block': 'sandstone', 'dirt': 'sandstone', 'coarse_dirt': 'packed_mud', 'podzol': 'sand', 'grass_block': 'sand', 'moss_carpet': None, 'fern': 'dead_bush', 'short_grass': 'dead_bush', 'large_fern': None}
+
+
+def ninho_de_rusted():
+    """O mesmo ninho no deserto: madeira seca, areia e arenito, neon laranja e, no lugar do mato, arbustos mortos."""
+    m, nome, corpo, degrau = ninho_de_sauronyx('rusted')
+    for (x, y, z), e in sorted(m.b.items(), key=lambda b: b[0][1]):          # de baixo para cima: o arbusto olha a areia que ja trocou
+        bloco, _, resto = e.partition('[')
+        if e == NEON:
+            novo = 'ucdm:rusted_neon'
+        elif bloco not in NO_DESERTO:
+            continue
+        else:
+            novo = NO_DESERTO[bloco] or AR
+            if novo.endswith('_log'):
+                novo += '[' + resto
+            if novo == 'dead_bush' and not (m.ver(x, y - 1, z) == 'sand' and acaso(x, y, z, 230) < 0.22):
+                novo = AR
+            if bloco == 'moss_block' and m.ver(x, y + 1, z) == ovo('rusted'):
+                novo = 'hay_block[axis=y]'
+        m.b[x, y, z] = novo
+    return m, nome, corpo, degrau
 
 
 # ----------------------------------------------------------------------------------------------- Vale das Couracas
@@ -769,7 +795,7 @@ def conferir_piscina(m, nome):
     print(nome, m.tam, 'blocos', len(m.b), 'agua', len(agua), 'baus', sum(e.startswith('chest') for e in m.b.values()))
 
 
-OBRAS = (ninho_de_raptor, ninho_de_sauronyx, vale, bosque, crateras, piscina)
+OBRAS = (ninho_de_raptor, ninho_de_sauronyx, ninho_de_rusted, vale, bosque, crateras, piscina)
 
 
 def main():

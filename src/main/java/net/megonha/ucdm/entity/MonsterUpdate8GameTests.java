@@ -42,7 +42,7 @@ public class MonsterUpdate8GameTests {
     }
     // The models' heights and lengths, in pixels, and the scales they are drawn at.
     private static final double BANANOSSAURO = MonsterUpdate8.drawnSize(2.8, 45.5, 85.4), GIGA_LURKER = MonsterUpdate8.drawnSize(2.75, 62.4, 97),
-            ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 38, 84.1), SAURONYX = MonsterUpdate8.drawnSize(MonsterUpdate8.SAURONYX_SCALE, 35.4, 67.4),
+            ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 38, 84.1), SAURONYX = Math.sqrt(9.1 * 15.8),
             SHOGALLA = MonsterUpdate8.drawnSize(MonsterUpdate8.SHOGALLA_SCALE, 77.1, 76.454), STEGAS = MonsterUpdate8.drawnSize(MonsterUpdate8.STEGAS_SCALE, 41, 108.9),
             ULLIEMURUS = MonsterUpdate8.drawnSize(MonsterUpdate8.ULLIEMURUS_SCALE, 88.2, 126.1);
     private static boolean bigger(double big, double small, double ratio) { return Math.abs(big / small - ratio) < 0.02; }
@@ -212,13 +212,13 @@ public class MonsterUpdate8GameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "monster8_charge")
     public static void heavyweightsChargeThroughWalls(GameTestHelper helper) {
         floor(helper);
-        // A Sauronyx (200 health, not a boss) charges a pig walled in behind cobblestone.
-        var raptor = helper.spawn(MonsterUpdate8.SAURONYX.get(), new BlockPos(8, 2, 32));
+        // A Shogalla (400 health, not a boss) charges a pig walled in behind cobblestone.
+        var raptor = helper.spawn(MonsterUpdate8.SHOGALLA.get(), new BlockPos(8, 2, 32));
         var prey = pig(helper, new BlockPos(26, 2, 32));
         for (int z = 26; z <= 38; z++) for (int y = 2; y <= 11; y++) helper.setBlock(new BlockPos(18, y, z), Blocks.COBBLESTONE);
         raptor.setTarget(prey);
         helper.assertTrue(!WallBreaking.boss(raptor) && WallBreaking.boss(helper.spawnWithNoFreeWill(UCDM.KAKAREKO.get(), new BlockPos(50, 2, 50))),
-                "The Sauronyx is no boss; the Kakareko is, and never charges");
+                "The Shogalla is no boss; the Kakareko is, and never charges");
         helper.assertTrue(WallBreaking.startCharge(raptor, prey), "It charges");
         helper.succeedWhen(() -> {
             helper.assertBlockNotPresent(Blocks.COBBLESTONE, new BlockPos(18, 3, 32));

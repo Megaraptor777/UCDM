@@ -6259,5 +6259,366 @@
         "pitch": 0.55
       }
     ]
+  },
+  "sauronyx_idle": {
+    "subtitle": "subtitles.ucdm.sauronyx_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/idle1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle3",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle4",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle5",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle6",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle7",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/idle8",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "sauronyx_hurt": {
+    "subtitle": "subtitles.ucdm.sauronyx_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/hurt1",
+        "pitch": 0.68
+      },
+      {
+        "name": "minecraft:mob/ravager/hurt2",
+        "pitch": 0.68
+      },
+      {
+        "name": "minecraft:mob/ravager/hurt3",
+        "pitch": 0.68
+      },
+      {
+        "name": "minecraft:mob/ravager/hurt4",
+        "pitch": 0.68
+      }
+    ]
+  },
+  "sauronyx_death": {
+    "subtitle": "subtitles.ucdm.sauronyx_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 0.58
+      },
+      {
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 0.58
+      },
+      {
+        "name": "minecraft:mob/ravager/death3",
+        "pitch": 0.58
+      }
+    ]
+  },
+  "sauronyx_roar": {
+    "subtitle": "subtitles.ucdm.sauronyx_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 0.8,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 0.8,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 0.8,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 0.8,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/roar_1",
+        "pitch": 0.95,
+        "volume": 0.9,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "pitch": 0.95,
+        "volume": 0.9,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/warden/roar_5",
+        "pitch": 0.95,
+        "volume": 0.9,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "sauronyx_open": {
+    "subtitle": "subtitles.ucdm.sauronyx_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/idle1",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/idle2",
+        "pitch": 0.8,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:mob/ravager/idle5",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "sauronyx_bite": {
+    "subtitle": "subtitles.ucdm.sauronyx_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/evocation_illager/fangs",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "sauronyx_claw": {
+    "subtitle": "subtitles.ucdm.sauronyx_claw",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop3",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "sauronyx_gulp": {
+    "subtitle": "subtitles.ucdm.sauronyx_gulp",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/inhale1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/breeze/inhale2",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "sauronyx_spit": {
+    "subtitle": "subtitles.ucdm.sauronyx_spit",
+    "sounds": [
+      {
+        "name": "minecraft:mob/llama/spit1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/llama/spit2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst3",
+        "pitch": 0.6
+      }
+    ]
+  },
+  "sauronyx_splash": {
+    "subtitle": "subtitles.ucdm.sauronyx_splash",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.62
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.62
+      }
+    ]
+  },
+  "sauronyx_brace": {
+    "subtitle": "subtitles.ucdm.sauronyx_brace",
+    "sounds": [
+      {
+        "name": "minecraft:mob/hoglin/angry1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry4",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry5",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry6",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "sauronyx_ram": {
+    "subtitle": "subtitles.ucdm.sauronyx_ram",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/roar1",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/ravager/roar2",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/ravager/roar3",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/ravager/roar4",
+        "pitch": 0.72,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "sauronyx_crash": {
+    "subtitle": "subtitles.ucdm.sauronyx_crash",
+    "sounds": [
+      {
+        "name": "minecraft:mob/goat/impact1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/goat/impact2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/goat/impact3",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "sauronyx_tail": {
+    "subtitle": "subtitles.ucdm.sauronyx_tail",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/swoop1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/phantom/swoop4",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "sauronyx_step": {
+    "subtitle": "subtitles.ucdm.sauronyx_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/step1",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/ravager/step2",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/ravager/step3",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/ravager/step4",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:mob/ravager/step5",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "sauronyx_fall": {
+    "subtitle": "subtitles.ucdm.sauronyx_fall",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground_heavy",
+        "pitch": 0.75
+      }
+    ]
   }
 }

@@ -30,7 +30,7 @@ public final class Hatchling {
     public static final int GROWTH = 15 * 60 * 20, STEP = 100;
     /** Of an adult's size, and of its health and of the damage of everything it does, when it hatches. */
     public static final double SIZE = 0.28, STRENGTH = 0.2;
-    private static final String AGE = "UcdmHatchlingAge";
+    static final String AGE = "UcdmHatchlingAge";
     private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "hatchling");
 
     public static Mob hatch(ServerLevel level, EntityType<? extends Mob> type, BlockPos pos) {

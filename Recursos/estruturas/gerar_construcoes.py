@@ -887,7 +887,7 @@ def acampamento():
     return m, 'explorer_camp', (5, 6), 5
 
 
-LIQUIDOS = ('ucdm:venom', 'ucdm:neon_pool', 'ucdm:molten_glass', 'ucdm:pepper_sauce', 'ucdm:wine')
+LIQUIDOS = ('ucdm:venom', 'ucdm:neon_pool', 'ucdm:rusted_neon', 'ucdm:molten_glass', 'ucdm:pepper_sauce', 'ucdm:wine')
 FROUXO = (AR, 'cobweb', 'ladder', 'short_grass', 'fern', 'large_fern', 'dead_bush', 'glow_lichen', 'tripwire_hook', 'hanging_roots', 'ucdm:frozen_web', 'ucdm:ember_web', 'ucdm:green_crystal_cluster')   # o que um liquido leva embora ou atravessa
 
 
@@ -918,7 +918,7 @@ def conferir(m, nome, corpo, partidas=None):
                 nome_do_bloco = e.split('[')[0]
                 if e.split('[')[0].endswith('carpet') or nome_do_bloco in macio:
                     e = AR
-                if nome_do_bloco not in ('lava', 'water', 'ucdm:venom', 'ucdm:neon_pool', 'ucdm:molten_glass', 'ucdm:pepper_sauce', 'ucdm:wine'):      # ninguem precisa andar por ali
+                if nome_do_bloco not in ('lava', 'water', 'ucdm:venom', 'ucdm:neon_pool', 'ucdm:rusted_neon', 'ucdm:molten_glass', 'ucdm:pepper_sauce', 'ucdm:wine'):      # ninguem precisa andar por ali
                     vazio.b[x, y, z] = e
     partidas = partidas or [(m.entrada[0], g + 1, m.entrada[1])]
     livre = alcance(vazio, partidas[0], 1, 2)

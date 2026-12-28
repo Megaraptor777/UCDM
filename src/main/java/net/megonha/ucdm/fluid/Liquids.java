@@ -64,7 +64,7 @@ import org.joml.Vector3f;
 
 /**
  * The mod's liquids, which run, are swum in and are carried in buckets like water and lava: the Giga Lurker's venom, the
- * neon of the Sauronyx, the glass a Shogalla melts, and the hot sauce and the wine of the great buildings. None of them
+ * neon of the Sauronyx (green, and orange the Rusted's), the glass a Shogalla melts, and the hot sauce and the wine of the great buildings. None of them
  * makes new sources. Each has a creature that is at home in it, which walks through it as if it were air.
  */
 public final class Liquids {
@@ -90,6 +90,11 @@ public final class Liquids {
             SauronyxEntity.class::isInstance, PathType.DAMAGE_OTHER, properties -> new Pool(NEON(), properties, new DustParticleOptions(new Vector3f(0.1F, 1, 0.2F), 1), false) {
                 @Override protected void touch(Entity entity) { poison(entity, new MobEffectInstance(MonsterUpdate8.THERMOJURASSIC_VENOM, 50, 0)); }
             });
+    /** The Rusted's, orange. */
+    public static final Liquid RUSTED_NEON = liquid("rusted_neon", "rusted_neon_bucket", 0xFA6A08, 6, true, 5, 1, 7, MapColor.COLOR_ORANGE, watery(),
+            SauronyxEntity.class::isInstance, PathType.DAMAGE_OTHER, properties -> new Pool(RUSTED_NEON(), properties, new DustParticleOptions(new Vector3f(1, 0.42F, 0.06F), 1), false) {
+                @Override protected void touch(Entity entity) { poison(entity, new MobEffectInstance(MonsterUpdate8.THERMOJURASSIC_VENOM, 50, 0)); }
+            });
     public static final Liquid MOLTEN_GLASS = liquid("molten_glass", "molten_glass_bucket", 0xF57A14, 1, false, 30, 2, 13, MapColor.COLOR_ORANGE,
             hot().density(2500).temperature(1700).viscosity(6000).canSwim(false).canDrown(false).supportsBoating(false),
             ShogallaEntity.class::isInstance, PathType.DAMAGE_FIRE, properties -> new Pool(MOLTEN_GLASS(), properties, ParticleTypes.LAVA, false) {
@@ -110,6 +115,7 @@ public final class Liquids {
     // The blocks are made long after the constants above are set.
     private static FlowingFluid VENOM() { return VENOM.source.get(); }
     private static FlowingFluid NEON() { return NEON.source.get(); }
+    private static FlowingFluid RUSTED_NEON() { return RUSTED_NEON.source.get(); }
     private static FlowingFluid MOLTEN_GLASS() { return MOLTEN_GLASS.source.get(); }
     private static FlowingFluid PEPPER_SAUCE() { return PEPPER_SAUCE.source.get(); }
     private static FlowingFluid WINE() { return WINE.source.get(); }

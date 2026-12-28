@@ -164,7 +164,7 @@ public final class WallBreaking {
             if (c.cooldown > 0) c.cooldown--;
         }
         if ((mob.tickCount + mob.getId()) % INTERVAL != 0 || !mob.isAlive() || mob.isNoAi()) return;
-        if (mob instanceof MegahornEntity) return;   // it punches its own way through, and King Lurker's guards keep to their posts
+        if (mob instanceof MegahornEntity || mob instanceof SauronyxEntity) return;   // they punch their own way through, and King Lurker's guards keep to their posts
         if (mob instanceof ShogallaEntity shogalla && shogalla.action() != ShogallaEntity.NONE) return;   // it has its feet dug in
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive() || !heavyweight(mob)) return;
@@ -173,7 +173,6 @@ public final class WallBreaking {
         double distance = mob.distanceTo(target);
         if ((c == null || c.cooldown == 0) && mob.onGround() && (!sight || blocked) && distance >= CHARGE_MIN && distance <= CHARGE_MAX
                 && EventHooks.canEntityGrief(level, mob) && mob.getRandom().nextDouble() < CHARGE_CHANCE && startCharge(mob, target)) return;
-        if (mob instanceof SauronyxEntity) return;   // it rams with its own headbutt
         // Walled-in prey: no path and out of sight, so it heads straight for it, into the wall.
         if (mob.getNavigation().isDone() && !sight && mob.distanceToSqr(target) > Math.pow(mob.getBbWidth() + 2, 2))
             mob.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.2);

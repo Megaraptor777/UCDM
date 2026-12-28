@@ -57,6 +57,7 @@ public class MonsterEgg extends Block {
         egg("megaloraptor", () -> MonsterUpdate7.MEGALORAPTOR.get(), 8, 11, MapColor.COLOR_GREEN);
         egg("ultravenator", () -> MonsterUpdate7.ULTRAVENATOR.get(), 10, 14, MapColor.COLOR_RED);
         egg("sauronyx", () -> MonsterUpdate8.SAURONYX.get(), 14, 19, MapColor.COLOR_GREEN);
+        egg("rusted", () -> MonsterUpdate8.RUSTED.get(), 14, 19, MapColor.COLOR_BROWN);
         egg("giga_lurker", () -> MonsterUpdate4.GIGA_LURKER.get(), 16, 22, MapColor.QUARTZ);
         egg("grim_lurker", () -> UCDM.GRIM_LURKER.get(), 12, 16, MapColor.COLOR_GREEN);
         egg("jumpy_lurker", () -> UCDM.JUMPY_LURKER.get(), 9, 12, MapColor.COLOR_PURPLE);
@@ -107,8 +108,9 @@ public class MonsterEgg extends Block {
             for (Mob parent : level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(HEARD), this::parent)) parent.setTarget(player);
         return super.playerWillDestroy(level, pos, state, player);
     }
-    /** Its own kind; and the Megaloraptors and the Ultravenators look after each other's. */
-    private boolean parent(Mob mob) { return mob.getType() == monster.get() || mob instanceof MegaloraptorEntity && (monster.get() == MonsterUpdate7.MEGALORAPTOR.get() || monster.get() == MonsterUpdate7.ULTRAVENATOR.get()); }
+    /** Its own kind; and the Megaloraptors and the Ultravenators, and the Sauronyxes and the Rusteds, look after each other's. */
+    private boolean parent(Mob mob) { return mob.getType() == monster.get() || mob instanceof MegaloraptorEntity && (monster.get() == MonsterUpdate7.MEGALORAPTOR.get() || monster.get() == MonsterUpdate7.ULTRAVENATOR.get())
+            || mob instanceof net.megonha.ucdm.entity.SauronyxEntity && (monster.get() == MonsterUpdate8.SAURONYX.get() || monster.get() == MonsterUpdate8.RUSTED.get()); }
     /** Now and then something inside knocks on the shell, more often the closer it is to hatching. */
     @Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(200 / (1 + 2 * state.getValue(HATCH))) != 0) return;

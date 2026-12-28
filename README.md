@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.90.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.91.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.90.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.90.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.91.0**) e uma atualização
+Versão atual: **0.91.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.91.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.92.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2220,6 +2220,40 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Sauronyx refeito e Rusted — versão 0.91.0
+
+O Sauronyx foi refeito do zero no Blockbench a partir das imagens de referência: 165 cubos, 73 ossos e 18 animações novas. O
+marrom, que era só uma cor dele, virou uma criatura própria, o **Rusted**. Tudo está em `Recursos/sauronyx`: `modelo.py`,
+`pintura.py`, `animacoes.py`, `construir_modelo.py`, `gerar_neon.py` e o `sauronyx.bbmodel`. Os modelos e as texturas
+originais continuam em `Recursos/monster8`.
+
+Mede 9,1 blocos até a ponta dos espinhos e 15,8 de comprimento, como antes. Vida, dano, velocidade e veneno são os mesmos, e o
+Rusted é exatamente tão forte quanto ele.
+
+- **Mordida:** arma o bote e o dano sai quando a boca fecha, embaixo, longe ou no alto, conforme a presa.
+- **Garras (novas):** dois golpes rápidos (12,5 cada) em quem está bem no peito dele.
+- **Rabada (nova):** quem tenta bater por trás leva 15 de dano e voa.
+- **Cusparada termojurássica (nova):** a papada incha e brilha por 0,9 s, e ele cospe neon **onde a presa está naquela hora**:
+  12,5 de dano, veneno e uma **poça que envenena por 6 s**. Quem continua andando escapa.
+- **Cabeçada refeita:** abaixa a cabeça, avisa por 0,9 s e avança. Todos à frente levam 25 de dano, **sem veneno**, e são
+  empurrados; na parede fica **um buraco do tamanho do corpo**. Só quebra blocos tão fracos quanto pedregulho ou mais:
+  **ardósia-abissal, metal e obsidiana o seguram**. Não quebra baús nem outros blocos com conteúdo.
+- **Rugido de caça:** ao ver a presa ele ruge, e os espinhos se acendem do pescoço à cauda. O neon brilha fraco o tempo todo e forte
+  quando ele ruge ou cospe.
+- **Anda e corre como um terópode**, com passos pesados, a cauda equilibrando e a cabeça firme.
+- **Corpo inteiro leva dano:** cabeça, boca, papada, pescoço, tronco e cauda. Os espinhos não contam.
+- Pisca, respira, fareja, encolhe quando leva dano e tem uma morte própria, em que o neon se apaga.
+- **Voz própria**, grave e rouca. Os sons são do Minecraft (assets da Mojang) em outro tom: devastador, dragão, warden, hoglin, breeze,
+  phantom, lhama, slime, cabra e evocador.
+- **Rusted:** tem ovo gerador, página no Guia e no Banco de Dados e cospe neon laranja. Os dois não se atacam e protegem os ovos um do
+  outro. Os marrons de mundos antigos viram Rusteds sozinhos.
+- **Onde aparecem:** só Sauronyx nas selvas; nas planícies, 9 Sauronyx para cada Rusted; nos **desertos** (novo), 9 Rusteds para cada
+  Sauronyx.
+- **Ninho de Rusted (novo):** o mesmo ninho, de madeira seca, areia e arenito, nos desertos, com 3 **ovos de Rusted** e poças de
+  **neon laranja** (`rusted_neon`), que também se leva em balde. `/ucdm locate rusted_nest` acha um.
+- Os ovos geradores e os ovos dos ninhos foram redesenhados com as cores das imagens, e os textos do Guia e do Banco de Dados,
+  corrigidos: eles mandavam se abrigar atrás de pedra, que ele quebra.
+
 ## Boongalong refeito — versão 0.90.0
 
 O Boongalong foi refeito do zero no Blockbench a partir das imagens de referência: 87 cubos, 36 ossos e 18 animações novas.
@@ -3454,7 +3488,8 @@ e a lava: correm, caem em cascata, empurram quem está dentro e são levados em 
 | Fluido | Corre | Em quem cai nele | Quem não sente nada | Balde (sem forma, com um balde vazio) |
 |---|---|---|---|---|
 | **Veneno** (`venom`) | 7 blocos, com metade da pressa da água | Veneno II | Giga Lurker e os imunes a veneno | Bola de slime e 2 olhos de aranha |
-| **Neon Líquido** (`neon_pool`) | 7 blocos, como a água | Veneno termojurássico | Sauronyx | Presa de Sauronyx, olho de aranha e pó de pedra luminosa |
+| **Neon Líquido** (`neon_pool`) | 7 blocos, como a água | Veneno termojurássico | Sauronyx e Rusted | Presa de Sauronyx, olho de aranha e pó de pedra luminosa |
+| **Neon Laranja Líquido** (`rusted_neon`, 0.91.0) | 7 blocos, como a água | Veneno termojurássico | Sauronyx e Rusted | Só nos Ninhos de Rusted, sem receita |
 | **Vidro Derretido** (`molten_glass`) | 3 blocos, como a lava | Queima como a lava; não se nada nele | Shogalla e os imunes a fogo | 4 vidros e pó de blaze |
 | **Molho de Pimenta** (`pepper_sauce`) | 3 blocos, grosso | Põe fogo por 4 s | Pipimentox e os imunes a fogo | 4 pimentas |
 | **Vinho** (`wine`) | 7 blocos, como a água | Náusea | Berinkong | 4 parreiras |
@@ -3508,6 +3543,7 @@ não saem em baús e nenhum monstro os põe.
 | `megaloraptor_egg` | Ninho de Megaloraptor | 5 |
 | `ultravenator_egg` | Ninho de Megaloraptor | cada um dos 5 pode ser dele (1 em 16) |
 | `sauronyx_egg` | Ninho de Sauronyx | 3 |
+| `rusted_egg` (0.91.0) | Ninho de Rusted | 3 |
 | `giga_lurker_egg` | Poço de Veneno | 4 (um quinto ninho já está vazio e outro guarda um baú) |
 | `boongalong_egg` | Ponte de Basalto | 7 |
 | `ice_lurker_egg` | Geleira dos Lurkers | 3 |
@@ -3530,6 +3566,7 @@ não saem em baús e nenhum monstro os põe.
 |---|---|---|---|
 | **Ninho de Megaloraptor** (`megaloraptor_nest`) | Megaloraptor | Planícies e pradarias | Uma tigela de palha e galhos trançados com os ovos no meio, cercada de cristais verdes inclinados, e a carcaça de uma presa do lado de fora; 2 geradores e 3 baús |
 | **Ninho de Sauronyx** (`sauronyx_nest`) | Sauronyx | Selvas e planícies | Um ninho de troncos inteiros, seis poças de neon, marcas de garras, um tronco oco e uma ossada; 2 geradores e 4 baús |
+| **Ninho de Rusted** (`rusted_nest`, 0.91.0) | Rusted | Desertos | O mesmo ninho, de madeira seca, areia e arenito, com neon laranja; 2 geradores e 4 baús |
 | **Vale das Couraças** (`anker_valley`) | Anker | Planícies e pradarias | Um vale raso com cinco couraças ocas de Ankers antigos, com crânio, espinhos e clava, onde se pode entrar. Vivem ali **2 Ankers e um filhote**; 4 baús |
 | **Bosque de Samambaias Gigantes** (`stegas_grove`) | Stegas | Planícies e pradarias | Sete samambaias do tamanho de árvores, brotos enrolados, um tronco oco e pegadas até a clareira. Vivem ali **2 Stegas e um filhote**; 4 baús |
 | **Campo de Crateras** (`shogalla_craters`) | Shogalla | Desertos | Cinco crateras com vidro derretido no fundo e respingos de vidro que esfriaram no ar. **Um Shogalla** dorme na maior; 4 baús |
@@ -4543,6 +4580,8 @@ Quatro répteis gigantes, um veneno novo e a correção da reprodução das cria
 
 ### Sauronyx
 
+> Refeito na 0.91.0: veja [Sauronyx refeito e Rusted](#sauronyx-refeito-e-rusted--versão-0910).
+
 - **Caçador:** ataca animais, aldeões e jogadores.
 - **Mordida:** aplica **veneno termojurássico** por 7 s. Ele é imune ao próprio veneno.
 - **Cabeçada:** quando esbarra numa parede a caminho do alvo, abaixa a cabeça e derruba os blocos fracos à frente:
@@ -4645,7 +4684,7 @@ Refeito na 0.72.0; veja a seção dela para o comportamento e os drops atuais.
   - o espinho do Stegas é a textura da flecha vanilla em vermelho;
   - o ícone do veneno termojurássico é o ícone do veneno vanilla em laranja.
 - **Sons:** todos vanilla (assets da Mojang):
-  - hoglin e ravager no Sauronyx;
+  - hoglin e ravager no Sauronyx (trocados na 0.91.0);
   - ravager, ghast e blaze no Shogalla (trocados na 0.79.0);
   - farejador no Stegas;
   - farejador, ravager e camelo no Ulliemurus.

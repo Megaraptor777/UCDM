@@ -188,13 +188,13 @@ tasks.named('processResources').configure {
     // Monster Update VIII (Mesozoic): the improved textures, the spike, eggs, items and the venom's icon (Recursos/monster8/melhorar_texturas.py)
     from('Recursos/monster8') {
         include '*.png'
-        exclude 'shogalla.png', 'shogalla_glow.png'   // the old ones, kept with their model: see Recursos/shogalla
+        exclude 'shogalla.png', 'shogalla_glow.png', 'sauronyx*.png'   // the old ones, kept with their models: see Recursos/shogalla and Recursos/sauronyx
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster8/itens') {
         include '*.png'
         exclude 'shogalla_*.png', 'sauronyx_scale.png', 'ulliemurus_scale.png'   // the scales are drawn anew, each as big as its owner: see Recursos/shogalla
-        exclude 'ulliemurus_spawn_egg.png'   // see Recursos/ovos
+        exclude 'ulliemurus_spawn_egg.png', 'sauronyx_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     from('Recursos/monster8/efeito') {
@@ -580,6 +580,8 @@ tasks.named('processResources').configure {
     // Boongalong: its skin and what glows on it, its sail storey by storey (Recursos/boongalong/construir_modelo.py), and the salamander's gift (gerar_itens.py)
     from('Recursos/boongalong') { include 'boongalong.png', 'boongalong_olho.png', 'boongalong_boca.png', 'boongalong_vela*.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/boongalong/itens') { include 'salamander.png'; into 'assets/ucdm/textures/mob_effect' }
+    // Sauronyx and Rusted: their skins, what glows on them (Recursos/sauronyx/construir_modelo.py) and the neon they spit (gerar_neon.py)
+    from('Recursos/sauronyx') { include 'sauronyx*.png', 'rusted*.png'; into 'assets/ucdm/textures/entity' }
     // Flighter: its skin and what glows on it (Recursos/flighter/construir_modelo.py), and the wings made of its wing fragments (gerar_itens.py)
     from('Recursos/flighter') { include 'flighter.png', 'flighter_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/flighter/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

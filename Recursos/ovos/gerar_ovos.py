@@ -485,6 +485,40 @@ hhkk....kkhh
 ..FFFFFFFF..
 ...dd..dd...
 ............"""),
+    # couro verde-oliva, os espinhos de neon no alto, a sobrancelha escura, os dentes e a papada acesa
+    sauronyx=("638050 4a603c 39492f 212c20", dict({"9": "7f9c60"}, L="a8fc3c", l="88f216", m="68de08", q="76da10", s="559a0e", x="212c20", e="ffdc1c", N="171f16", v="5a2a26", k="14121a"), """
+....qLLq....
+...sLqqLs...
+..q.LqqL.q..
+..s.xxxx.s..
+...x9..9x...
+.xxx....xxx.
+.xek....kex.
+.xxx....xxx.
+...N.99.N...
+.9999999999.
+.wwwwwwwwww.
+.vwvwvvwvwv.
+..LlmLLmlL..
+...mlLLlm...
+............"""),
+    # o mesmo bicho, marrom-ferrugem e laranja, de olhos vermelhos
+    rusted=("835b4a 66463a 52372e 33231d", dict({"9": "a57059"}, L="ffab14", l="fc7f0c", m="fa5a04", q="fd6313", s="c43c08", x="33231d", e="ff2a1c", N="1d1310", v="5a1f18", k="14121a"), """
+....qLLq....
+...sLqqLs...
+..q.LqqL.q..
+..s.xxxx.s..
+...x9..9x...
+.xxx....xxx.
+.xek....kex.
+.xxx....xxx.
+...N.99.N...
+.9999999999.
+.wwwwwwwwww.
+.vwvwvvwvwv.
+..LlmLLmlL..
+...mlLLlm...
+............"""),
 )
 def cor(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 def ovo(nome):

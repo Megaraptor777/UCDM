@@ -39,11 +39,17 @@ public final class MonsterUpdate8 {
     // 10% bigger than the Bananossauro, the Shogalla 10% bigger than the Giga Lurker, the Stegas as big as the Anker; the
     // Ulliemurus, 18.3 blocks tall, is the biggest. A model's size is that of its side view, the square root of its height
     // times its length (so a long, low model and a tall, short one compare fairly).
-    public static final float SAURONYX_SCALE = 3.93F, SHOGALLA_SCALE = 3.0662F, STEGAS_SCALE = 2.12F, ULLIEMURUS_SCALE = 3.33F;
+    public static final float SHOGALLA_SCALE = 3.0662F, STEGAS_SCALE = 2.12F, ULLIEMURUS_SCALE = 3.33F;
     /** Side view of a model drawn at a scale, in blocks: the square root of its height times its length (both in model pixels). */
     public static double drawnSize(double scale, double height, double length) { return scale * Math.sqrt(height * length) / 16; }
     public static final DeferredHolder<EntityType<?>, EntityType<SauronyxEntity>> SAURONYX = ENTITIES.register("sauronyx",
-            () -> EntityType.Builder.of(SauronyxEntity::new, MobCategory.MONSTER).sized(4.6F, 8.3F).eyeHeight(7.0F).clientTrackingRange(16).build("ucdm:sauronyx"));
+            () -> EntityType.Builder.of(SauronyxEntity::new, MobCategory.MONSTER).sized(4.6F, 7.0F).eyeHeight(6.6F).clientTrackingRange(16).build("ucdm:sauronyx"));
+    public static final DeferredHolder<EntityType<?>, EntityType<RustedEntity>> RUSTED = ENTITIES.register("rusted",
+            () -> EntityType.Builder.of(RustedEntity::new, MobCategory.MONSTER).sized(4.6F, 7.0F).eyeHeight(6.6F).clientTrackingRange(16).build("ucdm:rusted"));
+    public static final DeferredHolder<EntityType<?>, EntityType<NeonSpitEntity>> NEON_SPIT = ENTITIES.register("neon_spit",
+            () -> EntityType.Builder.<NeonSpitEntity>of(NeonSpitEntity::new, MobCategory.MISC).noSave().sized(0.7F, 0.7F).clientTrackingRange(8).updateInterval(5).build("ucdm:neon_spit"));
+    public static final DeferredHolder<EntityType<?>, EntityType<NeonPuddleEntity>> NEON_PUDDLE = ENTITIES.register("neon_puddle",
+            () -> EntityType.Builder.<NeonPuddleEntity>of(NeonPuddleEntity::new, MobCategory.MISC).noSave().sized(3.6F, 0.3F).clientTrackingRange(8).updateInterval(40).build("ucdm:neon_puddle"));
     public static final DeferredHolder<EntityType<?>, EntityType<ShogallaEntity>> SHOGALLA = ENTITIES.register("shogalla",
             () -> EntityType.Builder.of(ShogallaEntity::new, MobCategory.MONSTER).sized(5.7F, 12.7F).eyeHeight(12.2F).fireImmune().clientTrackingRange(16).build("ucdm:shogalla"));
     public static final DeferredHolder<EntityType<?>, EntityType<StegasEntity>> STEGAS = ENTITIES.register("stegas",
@@ -56,6 +62,7 @@ public final class MonsterUpdate8 {
             () -> EntityType.Builder.<ShogallaFireballEntity>of(ShogallaFireballEntity::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(8).updateInterval(5).build("ucdm:shogalla_fireball"));
 
     public static final DeferredItem<DeferredSpawnEggItem> SAURONYX_EGG = egg("sauronyx", SAURONYX);
+    public static final DeferredItem<DeferredSpawnEggItem> RUSTED_EGG = egg("rusted", RUSTED);
     public static final DeferredItem<DeferredSpawnEggItem> SHOGALLA_EGG = egg("shogalla", SHOGALLA);
     public static final DeferredItem<DeferredSpawnEggItem> STEGAS_EGG = egg("stegas", STEGAS);
     public static final DeferredItem<DeferredSpawnEggItem> ULLIEMURUS_EGG = egg("ulliemurus", ULLIEMURUS);
@@ -110,6 +117,7 @@ public final class MonsterUpdate8 {
     }
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(SAURONYX.get(), SauronyxEntity.createAttributes().build());
+        event.put(RUSTED.get(), SauronyxEntity.createAttributes().build());
         event.put(SHOGALLA.get(), ShogallaEntity.createAttributes().build());
         event.put(STEGAS.get(), StegasEntity.createAttributes().build());
         event.put(ULLIEMURUS.get(), UlliemurusEntity.createAttributes().build());
@@ -118,6 +126,7 @@ public final class MonsterUpdate8 {
         var op = RegisterSpawnPlacementsEvent.Operation.REPLACE;
         var ground = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
         event.register(SAURONYX.get(), SpawnPlacementTypes.ON_GROUND, ground, SauronyxEntity::canSpawn, op);
+        event.register(RUSTED.get(), SpawnPlacementTypes.ON_GROUND, ground, SauronyxEntity::canSpawn, op);
         event.register(SHOGALLA.get(), SpawnPlacementTypes.ON_GROUND, ground, ShogallaEntity::canSpawn, op);
         event.register(STEGAS.get(), SpawnPlacementTypes.ON_GROUND, ground, StegasEntity::canSpawn, op);
         event.register(ULLIEMURUS.get(), SpawnPlacementTypes.ON_GROUND, ground, UlliemurusEntity::canSpawn, op);
