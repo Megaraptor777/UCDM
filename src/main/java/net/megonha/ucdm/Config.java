@@ -25,16 +25,17 @@ public final class Config {
             new Object[]{"chromatic_beam", 100, "solar_explosion", 1500, "stellar_meteor", 2000, "prism_beam", 60, "prism_ricochet", 650, "mirror_health", 60,
                     "colorless_flash", 600, "light_spear", 350, "crown_health", 800, "shield_reflect_percent", 25},
             "solar_regeneration", "beam_absorption", "supremacy");
+    // armor_pierce: the part (%) of everything these four do that no armour nor enchantment stops; punish_range: how near them nobody eats in peace. See Onslaught.
     /** Its claws are the base damage. The beam counts per pulse (ten of them) and the spears one by one; on the sand of a desert everything is multiplied. */
     public static final BossSettings PENASYD = boss("penasyd", 1000, 22, 8, 2,
             new Object[]{"scissors", 24, "bite", 26, "tail", 30, "sandstorm", 18, "gold_spear", 10, "gold_beam", 4, "greed_web", 15, "sand_worm", 24, "greed_heal", 80, "kings_lance", 22,
                     "golden_breath", 10, "statue_seconds", 1.5, "sand_funnel", 16, "fools_gold", 14, "spear_rain", 14, "burning_runes", 8, "eye_of_the_storm", 4, "theft_seconds", 15,
-                    "rest_seconds", 3, "sand_bonus", 1.2},
+                    "rest_seconds", 3, "sand_bonus", 1.2, "armor_pierce", 25, "punish_range", 8},
             "gold_absorption", "desert_bonus", "midas_touch");
     /** Its claws are the base damage. The laser counts per pulse (ten of them) and the dagger per pass; inside the nightmare every skill is multiplied. */
     public static final BossSettings KAKAREKO = boss("kakareko", 950, 22, 6, 2,
             new Object[]{"bite", 26, "slam", 30, "eye_laser", 4, "terror_storm", 30, "clone_blow", 11, "charge", 28, "curved_dagger", 16, "hypnosis", 10, "hypnosis_hold", 1.5,
-                    "endless_fall", 14, "lights_out", 20, "night_eye", 8, "tar_seconds", 5, "ambush", 30, "rest_seconds", 3, "nightmare_multiplier", 1.5}, "nightmare_fuel");
+                    "endless_fall", 14, "lights_out", 20, "night_eye", 8, "tar_seconds", 5, "ambush", 30, "rest_seconds", 3, "nightmare_multiplier", 1.5, "armor_pierce", 25, "punish_range", 8}, "nightmare_fuel");
     public static final BossSettings VANKYU = boss("vankyu", 1350, 95, 12, 2,
             new Object[]{"cryo_blade", 100, "mystic_blizzard", 85, "weakness_crush", 60, "frozen_ninja", 75, "glacial_slam", 150}, "temperature_blessing", "temperature_absorption", "frost_walk");
     public static final BossSettings DRYOSKEL = boss("dryoskel", 1250, 90, 10, 4,
@@ -58,7 +59,7 @@ public final class Config {
     public static final BossSettings SCATHRAX = boss("scathrax", 1100, 22, 10, 3,
             new Object[]{"peck", 26, "both_claws", 30, "wings", 16, "blood_spikes", 18, "blood_jet", 4, "blood_slash", 16, "blood_spear", 10, "great_spear", 30, "tentacle_grab", 8, "pool_absorption", 20,
                     "portal_dive", 26, "glide", 28, "drain", 4, "drain_blows", 3, "cocoon_return", 18, "frenzy_heal", 5, "heart_break", 60, "tentacle_health", 20, "duel", 22, "astral_map", 18, "panic", 16,
-                    "open_wound", 10, "toast_heal", 80, "toast_blows", 3, "bat_bite", 6, "transfusion", 3, "black_tide", 4, "rest_seconds", 3},
+                    "open_wound", 10, "toast_heal", 80, "toast_blows", 3, "bat_bite", 6, "transfusion", 3, "black_tide", 4, "rest_seconds", 3, "armor_pierce", 25, "punish_range", 8},
             "black_blood_absorption", "contamination", "husks", "blood_scent", "thirst_frenzy", "evasion");
     public static final BossSettings NEXUS_DRAKE = boss("nexus_drake", 3600, 360, 30, 25,
             new Object[]{"light_step", 60, "turret", 5, "hammer", 240, "saw", 15, "scythe", 80, "tail_slam", 300, "laser", 25,
@@ -93,7 +94,7 @@ public final class Config {
     public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 14, 6, 1,
             new Object[]{"heavy_blow", 18, "absorption_ray", 2, "absorption_heal_percent", 50, "raised_count", 4, "raised_health_percent", 50,
                     "doppelganger_damage_cap", 10, "portal_distance", 20, "leash", 48, "rest_seconds", 3, "negative_pulse", 8, "grave_hands", 6, "grave_hands_hold", 1.5,
-                    "bone_wall_health", 12, "bone_wall_seconds", 6, "offering_heal", 25, "negative_orb", 10, "orb_return", 25});
+                    "bone_wall_health", 12, "bone_wall_seconds", 6, "offering_heal", 25, "negative_orb", 10, "orb_return", 25, "armor_pierce", 20, "punish_range", 8});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;

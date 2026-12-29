@@ -93,14 +93,14 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             "rest", "skill_duel", "skill_map", "skill_panic", "skill_wound", "skill_toast", "skill_bats", "skill_burst", "skill_transfusion", "skill_tide"};
     private static final int[] LENGTH = {0, 50, 70, 34, 48, 60, 53, 70, 37, 56, 44, 24, 102, 60, 24, 36, 50, 92, 24, 30, 60, 92, 56, 32, 30, 160, 134, 24, 140, 272};
     static final int BOND_TICKS = 100, PORTAL_SINK = 14, PORTAL_RISE = 14, EMERGE_TICKS = 60;
-    static final int SPIKES_AT = 15, SPIKE_WARNING = 20, JET_START = 15, JET_END = 65, JET_EVERY = 5, SPEARS_BORN = 5, SPEARS_THROW = 30, SPEAR_COUNT = 5, MERGE_START = 30, MERGE_END = 42, GREAT_THROW = 56,
+    static final int SPIKES_AT = 15, SPIKES_RISE = 35, SPIKE_WARNING = 14, JET_START = 15, JET_END = 65, JET_EVERY = 5, SPEARS_BORN = 5, SPEARS_THROW = 30, SPEAR_COUNT = 5, MERGE_START = 30, MERGE_END = 42, GREAT_THROW = 56,
             RECALL_CALL = 4, RECALL_AT = 24, TENTACLES_AT = 12, GLIDE_AIM = 13, GLIDE_START = 18, GLIDE_END = 42, RAIN_AT = 20, RAIN_TICKS = 240, RAISE_AT = 14, DRAIN_GRAB = 18, DRAIN_START = 28, DRAIN_END = 92, DRAIN_EVERY = 8,
             COCOON_SHUT = 9, BURST_AT = 4, FRENZY_AT = 16, MAP_AT = 14, PANIC_AT = 16, PANIC_TICKS = 100, WOUND_AT = 18, WOUND_TICKS = 100, DROP_EVERY = 10, DROP_DELAY = 30, SWARM_AT = 14, SWARM_TICKS = 120, THREAD_AT = 14, TIDE_AT = 20;
     /** The toast: when his wings clear the place, when the cup is there and starts to fill, when it is full and when he has drunk it. */
     public static final int TOAST_WIND = 10, TOAST_CUP = 14, TOAST_FULL = 134, TOAST_DRUNK = 148;
     static final int[] SLASHES_AT = {16, 26, 38};
-    /** A cut or a lunge goes where its prey stood this many ticks before; the blade of the rapier shines all that time, and can be parried. */
-    static final int SLASH_AIM = 6; public static final int LUNGE_AIM = 10;
+    /** A cut or a lunge goes where its prey was heading this many ticks before; the blade of the rapier shines all that time, and can be parried. */
+    static final int SLASH_AIM = 8; public static final int LUNGE_AIM = 10;
     public static final int[] LUNGES = {32, 54, 76};
     private static final double LUNGE_REACH = 5.6, JET_SWEEP = 0.17;
 
@@ -112,7 +112,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             {BLOWS, DUEL, WOUND, REST, BLOWS, SPIKES, MAP, SLASH, REST, BLOWS, SPEARS, RECALL, TOAST, REST, BLOWS, PANIC, GLIDE, REST, BLOWS, TENTACLES, TRANSFUSION, COCOON, REST,
                     BLOWS, SWARM, RAIN, GREAT, REST, BLOWS, PORTAL, DRAIN, JET, REST}};
     /** He breathes this long between two moves; a step he cannot carry out (his prey is out of reach) is skipped after this long. */
-    private static final int BREATH_BETWEEN = 12, STEP_LIMIT = 160, COMBO = 5;
+    private static final int BREATH_BETWEEN = Onslaught.BREATH, STEP_LIMIT = 160, COMBO = 5;
     private static final float WOUNDED_AT = 0.7F, TIDE_UNDER = 0.4F, FRENZY_UNDER = 0.3F;
     private int step, stepTicks, combo, blows, hiddenTicks;
     private boolean wounded, tided;
@@ -132,10 +132,20 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     public static final int CLAW = 1, CLAWS = 2, PECK = 3, WINGS = 4;
     private static final int[] ATTACK_LENGTH = {0, 17, 22, 18, 20};
     static final int[] ATTACK_HIT = {0, 8, 11, 9, 9};
+    /** By attack: from when to when he holds it back before letting go, so that not all of them come at the same beat; and how far aside of straight ahead it reaches. */
+    private static final int[] HELD = {0, 99, 7, 5, 99}, LET_GO = {0, 99, 9, 7, 99};
+    private static final double[] LANE = {0, 0.75, 1.15, 0.65, 0};
+    /** From how far he starts one, which will carry him the rest of the way: the first, and those that follow; and how near he gets. */
+    private static final double OPENS = 5.5, FOLLOWS = 7, ARMS_LENGTH = 2.6;
     /** How far from the middle of his body his claws, his beak and his wings reach. */
     public static final double CLAW_REACH = 4.5, PECK_REACH = 4, WING_REACH = 4.6;
     private final Set<Entity> struck = new HashSet<>();
-    private int attackTicks, attackCooldown, wingCooldown;
+    private int attackTicks, wingCooldown;
+    private final Tempo castClock = new Tempo(), attackClock = new Tempo();
+    /** Ticks of the present skill and attack the clocks have counted this very tick. */
+    private int castSteps, attackSteps;
+    /** Whoever eats before him: ticks left of the warning, whether the peck under way is that one, and until the next. */
+    private int snatchIn, snatchCooldown; private boolean snatching;
 
     private final BodyPart head = new BodyPart(this, 1.5F, 1.7F);
     /** The blade of his rapier and the cup of his toast: only there while he holds them. */
@@ -202,8 +212,25 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     public boolean raining() { return entityData.get(RAINING); }
     public float mouth() { return entityData.get(MOUTH); }
     /** Nothing keeps him from walking or striking. */
-    boolean free() { return cast() == 0 && attack() == 0 && dodgeKind() == 0; }
-    public int castTicks() { return level().isClientSide ? cast() == 0 ? 0 : tickCount - castStarted : castTicks; }
+    boolean free() { return cast() == 0 && attack() == 0 && dodgeKind() == 0 && snatchIn == 0; }
+    public int castTicks() { return level().isClientSide ? cast() == 0 ? 0 : castClock.ticks() : castTicks; }
+    public float castAge(float partial) { return cast() == 0 ? partial : castClock.age(partial, castPace()); }
+    /** How fast the skill under way goes: through a second of warning in 0.7, unless what it warns of would hold his prey; what can be parried or shattered shines as long as ever. */
+    private float castPace() {
+        int t = castTicks();
+        return switch (cast()) {
+            case SPIKES -> t >= SPIKES_AT && t < SPIKES_RISE; case SPEARS -> t < SPEARS_THROW; case GREAT -> t < MERGE_END; case RECALL -> t < RECALL_AT; case GLIDE -> t < GLIDE_START; case WOUND -> t < WOUND_AT;
+            case DUEL -> t < LUNGES[2] && shining() < 0; default -> false;
+        } ? Onslaught.QUICK : 1;
+    }
+    /** And the attack: some are held back for a moment, and all but the heaviest recover at once. */
+    private float attackPace() {
+        int kind = attack(), t = level().isClientSide ? attackClock.ticks() : attackTicks;
+        return (t >= HELD[kind] && t < LET_GO[kind] ? 0.4F : t >= ATTACK_HIT[kind] && kind != CLAWS ? 1.6F : 1) * (Onslaught.pressed(this) ? Onslaught.HURRY : 1);
+    }
+    private void tickClocks() {
+        castSteps = cast() == 0 ? 0 : castClock.tick(castPace()); attackSteps = attack() == 0 ? 0 : attackClock.tick(attackPace());
+    }
     static float skill(String name) { return Config.SCATHRAX.skill(name); }
     /** The one whose heart races for fear of him. */
     public boolean frightens(Entity entity) { return entityData.get(AFRAID) == entity.getId(); }
@@ -219,8 +246,9 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     /** How far into the animation from {@link #acting()} he is, in ticks. */
     public int actingTicks() {
         if (dodgeKind() != 0) return level().isClientSide ? tickCount - dodgeStarted : DODGE_LENGTH[dodgeKind()] - dodgeTicks;
-        return attack() != 0 ? level().isClientSide ? tickCount - attackStarted : attackTicks : castTicks();
+        return attack() != 0 ? level().isClientSide ? attackClock.ticks() : attackTicks : castTicks();
     }
+    public float actingAge(float partial) { return dodgeKind() != 0 ? tickCount - dodgeStarted + partial : attack() != 0 ? attackClock.age(partial, attackPace()) : castAge(partial); }
     private Vec3 onModel(String point) {
         String animation = acting();
         return animation != null ? PATHS.at(animation, point, actingTicks()) : PATHS.at("idle", point, tickCount);
@@ -273,8 +301,9 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         return to.lengthSqr() < 1e-4 ? 1 : BodyPart.offset(yBodyRot, 0, 0, 1).dot(to.normalize());
     }
     private double toTheRight(Entity entity) { return BodyPart.offset(yBodyRot, 1, 0, 0).dot(entity.position().subtract(position())); }
-    void turnTo(Entity target, float step) {
-        float yaw = (float) Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90;
+    void turnTo(Entity target, float step) { turnTo(target.position(), step); }
+    private void turnTo(Vec3 at, float step) {
+        float yaw = (float) Math.toDegrees(Math.atan2(at.z - getZ(), at.x - getX())) - 90;
         setYRot(Mth.approachDegrees(yBodyRot, yaw, step)); yBodyRot = getYRot(); setYHeadRot(getYRot());
     }
     private List<LivingEntity> victims(double range, Predicate<LivingEntity> test) {
@@ -285,6 +314,8 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         return victims(far, e -> { double w = e.getBbWidth() / 2, d = ahead(e) * flatDistance(e); return d >= -0.4 && d <= far + w && Math.abs(toTheRight(e)) <= half + w; });
     }
     boolean withinReach(LivingEntity target) { return beside(target) && flatDistance(target) <= CLAW_REACH - 0.4 + target.getBbWidth() / 2; }
+    /** Near enough to start a blow; from afar, against a stronger boss, he keeps to what his arms reach. */
+    private boolean opens(LivingEntity target) { return cautious ? withinReach(target) : beside(target) && flatDistance(target) <= (combo > 0 ? FOLLOWS : OPENS) + target.getBbWidth() / 2; }
     boolean clearAttackPath(LivingEntity target) {
         return level().clip(new ClipContext(position().add(0, 2, 0), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
@@ -293,15 +324,14 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         if (!beside(target)) return 0;
         double half = target.getBbWidth() / 2, distance = flatDistance(target), ahead = ahead(target);
         if (ahead < 0.05 && wingCooldown == 0 && distance <= WING_REACH - 0.6 + half) return WINGS;
-        if (ahead < 0.7 || distance > CLAW_REACH - 0.4 + half) return 0;
-        int kind = switch (blows % 5) { case 2 -> PECK; case 4 -> CLAWS; default -> CLAW; };   // always the same five
-        return kind == PECK && distance > PECK_REACH - 0.4 + half ? CLAW : kind;
+        if (ahead < 0.7 || !opens(target)) return 0;
+        return switch (blows % 5) { case 2 -> PECK; case 4 -> CLAWS; default -> CLAW; };   // always the same five
     }
     /** Whether this is the time for blows: in their turn, while his prey's heart races, and whenever a stronger boss lets him. */
     private boolean striking() { return cautious || !urgent() && (panicTicks > 0 || now() == BLOWS && combo < COMBO); }
     /** Strikes with whatever reaches the target, or turns to it when it is near enough; true if a blow began. */
     boolean strikeNow(LivingEntity target) {
-        if (!free() || !striking() || attackCooldown > 0 || !BossTargeting.validVictim(this, target) || !withinReach(target) || !clearAttackPath(target)) return false;
+        if (!free() || !striking() || !BossTargeting.validVictim(this, target) || !opens(target) || !clearAttackPath(target)) return false;
         int kind = chooseAttack(target);
         if (kind == 0) { turnTo(target, 14); return false; }
         startAttack(kind, target); if (kind != WINGS) blows++; return true;
@@ -313,21 +343,29 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         entityData.set(ATTACK, kind == CLAW && !clawSide ? -kind : kind);
         playSound(SoundEvents.PHANTOM_FLAP, 1.6F, 0.6F);
     }
+    /** He walks into his blows, and turns after his prey less and less until, for the last moment, he does not any more. */
     private void tickAttack(ServerLevel server) {
-        int kind = attack(), hit = ATTACK_HIT[kind], t = ++attackTicks;
-        LivingEntity target = getTarget();
-        if (kind != WINGS && target != null && t < hit - 1) turnTo(target, 12);
+        int kind = attack(), left = ATTACK_HIT[kind] - attackTicks; LivingEntity target = getTarget(); Vec3 step = Vec3.ZERO;
+        if (kind != WINGS && target != null && left > 0) {
+            float turn = Onslaught.turn(left, kind == CLAWS); if (turn > 0) turnTo(target, turn);
+            if (!isNoAi() && !cautious) step = Onslaught.advance(this, target, ARMS_LENGTH + target.getBbWidth() / 2, snatching ? Onslaught.SNATCH : panicTicks > 0 ? Onslaught.STRIDE / 2 : Onslaught.STRIDE);
+        }
+        if (dodgeTicks == 0) setDeltaMovement(step.x, getDeltaMovement().y, step.z);
+        for (int i = attackSteps; i > 0 && attack() == kind; i--) stepAttack(server, target, kind, ++attackTicks);
+    }
+    private void stepAttack(ServerLevel server, @Nullable LivingEntity target, int kind, int t) {
+        int hit = ATTACK_HIT[kind];
         if (t == hit) switch (kind) {
             case CLAW -> {
-                for (LivingEntity victim : lane(CLAW_REACH, 1.9)) wound(victim, claw(), BodyPart.offset(yBodyRot, -0.3 * side(), 0, 0.15), 0.1);
+                for (LivingEntity victim : lane(CLAW_REACH, LANE[CLAW])) wound(victim, claw(), BodyPart.offset(yBodyRot, -0.3 * side(), 0, 0.15), 0.1);
                 rip(server, side() > 0 ? "garra_d" : "garra_e");
             }
             case CLAWS -> {
-                for (LivingEntity victim : lane(CLAW_REACH, 2.3)) wound(victim, skill("both_claws"), BodyPart.offset(yBodyRot, 0, 0, 0.7), 0.25);
+                for (LivingEntity victim : lane(CLAW_REACH, LANE[CLAWS])) wound(victim, skill("both_claws"), BodyPart.offset(yBodyRot, 0, 0, 0.7), 0.25);
                 rip(server, "garra_d"); rip(server, "garra_e");
             }
             case PECK -> {
-                for (LivingEntity victim : lane(PECK_REACH, 1.1)) wound(victim, skill("peck"), Vec3.ZERO, 0);
+                for (LivingEntity victim : lane(PECK_REACH, LANE[PECK])) wound(victim, skill("peck"), Vec3.ZERO, 0);
                 Vec3 beak = onWorld("bico");
                 server.sendParticles(ParticleTypes.CRIT, beak.x, beak.y, beak.z, 14, 0.25, 0.25, 0.25, 0.3); server.sendParticles(BLOOD, beak.x, beak.y, beak.z, 8, 0.2, 0.2, 0.2, 0);
                 playSound(SoundEvents.EVOKER_FANGS_ATTACK, 2, 0.6F);
@@ -340,8 +378,21 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             default -> { }
         }
         if (t < ATTACK_LENGTH[kind]) return;
-        entityData.set(ATTACK, 0); attackTicks = 0; attackCooldown = frenzied() ? 2 : 5; if (++combo >= COMBO && now() == BLOWS) globalCooldown = BREATH_BETWEEN;
-        if (kind == WINGS) wingCooldown = 40;
+        entityData.set(ATTACK, 0); attackTicks = 0; if (kind == WINGS) wingCooldown = 40;
+        if (snatching) { snatching = false; globalCooldown = BREATH_BETWEEN; return; }
+        if (++combo >= COMBO && now() == BLOWS) globalCooldown = BREATH_BETWEEN;
+        else if (target != null && !isNoAi() && !cautious && target.isAlive()) strikeNow(target);   // the next one at once
+    }
+    /** Whoever eats or drinks in his face gets half a second of warning, and then his beak, however far they thought they were. */
+    private boolean punish(ServerLevel server, @Nullable LivingEntity target) {
+        if (snatchIn == 0) {
+            if (snatchCooldown > 0 || isNoAi() || cautious || urgent() || !free() || target == null || !Onslaught.feeds(this, target, skill("punish_range"))) return false;
+            snatchIn = Onslaught.ALARM_TICKS; snatchCooldown = Onslaught.SNATCH_EVERY; getNavigation().stop(); Onslaught.alarm(server, this); playSound(UCDM.SCATHRAX_HURT.get(), 3, 0.7F); return true;
+        }
+        if (target != null) turnTo(target, 20);
+        setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (--snatchIn == 0) { startAttack(PECK, target); snatching = true; }
+        return true;
     }
     /** The five claws open the air where they pass. */
     private void rip(ServerLevel server, String claw) {
@@ -380,9 +431,11 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     // --- Main loop ---
     @Override public void tick() {
         if (!free()) { getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); }
-        if ((isCasting() || attack() != 0) && dodgeTicks == 0 && portalStart == null && cast() != GLIDE && cast() != DUEL) setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (isCasting() && dodgeTicks == 0 && portalStart == null && cast() != GLIDE && cast() != DUEL) setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (level().isClientSide) tickClocks();
         super.tick();
         if (level().isClientSide) { clientTick(); return; }
+        tickClocks();
         if (!isAlive()) { pursuit.clear(); return; }
         ServerLevel server = (ServerLevel) level();
         if (emergeTicks > 0) { tickEmergence(server); return; }
@@ -394,7 +447,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         if (!isNoAi() && fall.lands(this, isInWater() || isInLava() || portalStart != null || cast() == GLIDE || dodgeTicks > 0) && cast() == 0) stamp(server);
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0) cooldowns[i]--;
         if (globalCooldown > 0) globalCooldown--;
-        if (attackCooldown > 0) attackCooldown--;
+        if (snatchCooldown > 0) snatchCooldown--;
         if (wingCooldown > 0) wingCooldown--;
         if (dodgeCooldown > 0) dodgeCooldown--;
         LivingEntity target = getTarget(); pursuit.update(this, target);
@@ -402,10 +455,11 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         if (rainTicks > 0) tickRain(server);
         if (tickCount % 5 == 0) scent(server, target);
         tickFrenzy(); tickPanic(server); tickWound(server);
-        if (BossTargeting.afraid(this)) { endCast(); entityData.set(ATTACK, 0); return; }
+        if (BossTargeting.afraid(this)) { endCast(); entityData.set(ATTACK, 0); snatching = false; snatchIn = 0; return; }
         tickDodge();
         if (attack() != 0) { tickAttack(server); return; }
-        if (isCasting()) { tickCast(server, target); return; }
+        if (isCasting()) { snatchIn = 0; int cast = cast(); for (int i = castSteps; i > 0 && cast() == cast; i--) tickCast(server, target); return; }
+        if (dodgeTicks == 0 && punish(server, target)) return;
         if (target != null && outmatched(target) && !tactics.dying(target)) { cautious = true; cautiousUntil = tickCount + 60; }
         else if (target == null || tactics.dying(target) || tickCount >= cautiousUntil) cautious = false;
         if (target == null || isNoAi() || dodgeTicks > 0) return;
@@ -497,7 +551,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     boolean armed() { return globalCooldown < 20; }
     void begin(int ability, int cooldown) {
         entityData.set(ATTACK, 0); entityData.set(DODGE, 0); attackTicks = dodgeTicks = 0;
-        entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = cooldown;
+        entityData.set(CAST, ability); castTicks = 0; castClock.start(); snatching = false; cooldowns[ability] = cooldown;
         heartDamage = 0; struck.clear(); pricked = new HashSet<>(); jetAim[0] = jetAim[1] = null; parried = -1; cracks = 0; drainBlows = 0; way = Vec3.ZERO;
         getNavigation().stop(); setDeltaMovement(0, getDeltaMovement().y, 0);
         switch (ability) {
@@ -526,19 +580,19 @@ public class ScathraxEntity extends Monster implements BloodCaster {
                     server.sendParticles(BloodPoolEntity.BLACK_BLOOD, getX(), getY() + 3, getZ(), 120, 2, 2.2, 2, 0.35); server.sendParticles(BLOOD, getX(), getY() + 3.5, getZ(), 60, 2.6, 1.4, 2.6, 0);
                     playSound(UCDM.SCATHRAX_HURT.get(), 4, 0.5F); playSound(SoundEvents.ENDER_DRAGON_FLAP, 4, 0.5F);
                 }
-                if (t >= LENGTH[ARRIVE]) finish(20); return;
+                if (t >= LENGTH[ARRIVE]) finish(BREATH_BETWEEN); return;
             }
-            case STAGGER -> { if (t >= staggerFor) finish(10); return; }
-            case REST -> { if (t % 15 == 8) playSound(SoundEvents.HORSE_BREATHE, 1.6F, 0.4F); if (t >= Math.round(skill("rest_seconds") * 20)) finish(BREATH_BETWEEN); return; }
+            case STAGGER -> { if (t >= staggerFor) finish(BREATH_BETWEEN); return; }
+            case REST -> { if (t % 15 == 8) playSound(SoundEvents.HORSE_BREATHE, 1.6F, 0.4F); if (t >= Onslaught.rest(skill("rest_seconds"), Onslaught.pressed(this))) finish(BREATH_BETWEEN); return; }
             case SWARM -> { tickSwarm(server); return; }
-            case UNFOLD -> { if (t >= LENGTH[UNFOLD]) finish(15); return; }
+            case UNFOLD -> { if (t >= LENGTH[UNFOLD]) finish(BREATH_BETWEEN); return; }
             case TOAST -> { tickToast(server, target); return; }
             case FRENZY -> { tickFrenzyCast(server); return; }
             case COCOON -> { tickCocoon(server); return; }
-            case BURST -> { if (t == BURST_AT) burst(server); if (t >= LENGTH[BURST]) finish(15); return; }
+            case BURST -> { if (t == BURST_AT) burst(server); if (t >= LENGTH[BURST]) finish(BREATH_BETWEEN); return; }
             case GLIDE -> { tickGlide(server, target); return; }
             case DRAIN -> { tickDrain(server, target); return; }
-            case RAISE -> { if (t < RAISE_AT) for (BloodPoolEntity pool : reserved(server)) pool.bubble(3); if (t == RAISE_AT) raise(server); if (t >= LENGTH[RAISE]) finish(15); return; }
+            case RAISE -> { if (t < RAISE_AT) for (BloodPoolEntity pool : reserved(server)) pool.bubble(3); if (t == RAISE_AT) raise(server); if (t >= LENGTH[RAISE]) finish(BREATH_BETWEEN); return; }
             case RAIN -> {
                 if (t < RAIN_AT) { gather(server, palm(true)); gather(server, palm(false)); }
                 if (t == RAIN_AT) startRain(server);
@@ -562,7 +616,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
                     case SPIKES -> {
                         if (t < SPIKES_AT) { gather(server, palm(true)); gather(server, palm(false)); }
                         if (t == SPIKES_AT) spikes(server, target);
-                        if (t == SPIKES_AT + SPIKE_WARNING) playSound(UCDM.SCATHRAX_SPIKE.get(), 3, 0.8F);
+                        if (t == SPIKES_RISE) playSound(UCDM.SCATHRAX_SPIKE.get(), 3, 0.8F);
                     }
                     case JET -> {
                         if (t < JET_START) { gather(server, palm(true)); gather(server, palm(false)); }
@@ -645,7 +699,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     }
 
     // --- Black Blood Spikes ---
-    /** Six pools open and bubble for a second, then the spikes come out: one where the prey is, one where it is heading, the rest from the floor, walls and ceiling around it. */
+    /** Six pools open and bubble for 0.7 seconds, then the spikes come out: one where the prey is, one where it is heading, the rest from the floor, walls and ceiling around it. */
     void spikes(ServerLevel server, LivingEntity target) {
         var victims = victimsAround(server, target, 8, 4);
         for (int i = 0; i < 6; i++) {
@@ -707,7 +761,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     }
     private void tickPortal(ServerLevel server, LivingEntity target) {
         if (cast() == PORTAL && castTicks == 1) openPortal(server);
-        if (portalStart == null) { if (castTicks >= LENGTH[cast()]) finish(15); return; }   // out of the pool: he opens his wings
+        if (portalStart == null) { if (castTicks >= LENGTH[cast()]) finish(BREATH_BETWEEN); return; }   // out of the pool: he opens his wings
         setDeltaMovement(Vec3.ZERO); hurtMarked = true;
         if (cast() == PORTAL) {
             if (castTicks <= PORTAL_SINK) {   // wrapped in his wings he sinks
@@ -782,12 +836,16 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         portalStart = null; portalExit = null; portalAerial = false; portalTarget = null;
     }
 
+    /** Where that one will be in so many ticks, unless it changes its mind. */
+    /** Where that one is going; the stronger bosses he only harries stop and turn too often for that. */
+    private Vec3 heading(LivingEntity target, double ticks) { return cautious ? target.position() : Lead.ahead(target, tactics.velocity(target), ticks); }
+
     // --- Black Blood Slashes ---
     private void tickSlashes(ServerLevel server, LivingEntity target) {
         for (int i = 0; i < 3; i++) {
             int at = SLASHES_AT[i]; if (castTicks > at || i > 0 && castTicks <= SLASHES_AT[i - 1]) continue;
             if (castTicks < at - SLASH_AIM) turnTo(target, 14);
-            if (castTicks == at - SLASH_AIM) { turnTo(target, 180); mark = target.getBoundingBox().getCenter(); playSound(SoundEvents.PHANTOM_FLAP, 2, 0.9F); }   // that is where it will go
+            if (castTicks == at - SLASH_AIM) { mark = heading(target, SLASH_AIM); turnTo(mark, 180); mark = mark.add(0, target.getBbHeight() / 2, 0); playSound(SoundEvents.PHANTOM_FLAP, 2, 0.9F); }   // that is where it will go
             if (castTicks > at - SLASH_AIM) server.sendParticles(BLOOD, onWorld(i == 1 ? "garra_e" : "garra_d").x, onWorld(i == 1 ? "garra_e" : "garra_d").y, onWorld(i == 1 ? "garra_e" : "garra_d").z, 5, 0.2, 0.2, 0.2, 0);
             if (castTicks != at) continue;
             struck.clear();
@@ -822,9 +880,9 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         if (t < 20) { gather(server, chest()); turnTo(target, 14); }
         for (int i = 0; i < 3; i++) {
             int at = LUNGES[i]; if (t > at || i > 0 && t <= LUNGES[i - 1] + 6) continue;
-            if (t < at - LUNGE_AIM) { turnTo(target, 14); break; }
+            if (t < at - LUNGE_AIM) { turnTo(heading(target, LUNGE_AIM), 14); break; }
             if (t == at - LUNGE_AIM) {   // the way it will go, and how long the step will be
-                turnTo(target, 180); way = BodyPart.offset(yBodyRot, 0, 0, 1); mark = way.scale(Mth.clamp(flatDistance(target) - 3.5, 0, 3.6) / 3); struck.clear();
+                Vec3 there = heading(target, LUNGE_AIM); turnTo(there, 180); way = BodyPart.offset(yBodyRot, 0, 0, 1); mark = way.scale(Mth.clamp(there.subtract(position()).horizontalDistance() - 3.5, 0, 3.6) / 3); struck.clear();
                 playSound(SoundEvents.TRIDENT_RETURN, 2.5F, 1.5F);
             }
             if (parried == i) break;
@@ -964,8 +1022,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         }
     }
     private void throwSpear(BloodSpearEntity spear, LivingEntity target) {
-        Vec3 lead = tactics.velocity(target).scale(Math.min(12, spear.distanceTo(target) / 2) * (cautious ? 0.9 : 0.6));
-        spear.launch(target.position().add(lead).add(0, target.getBbHeight() * 0.5, 0).subtract(spear.position()), target);
+        spear.launch(heading(target, Math.min(12, spear.distanceTo(target) / 2)).add(0, target.getBbHeight() * 0.5, 0).subtract(spear.position()), target);
         playSound(UCDM.SCATHRAX_SPEAR.get(), 2, 1.1F);
     }
     /** The spears run together above his antlers, become one great homing spear, and he throws it. */
@@ -983,7 +1040,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         }
         if (greatSpear == null) return;
         if (!(server.getEntity(greatSpear) instanceof BloodSpearEntity great)) { greatSpear = null; return; }
-        Vec3 way = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(crown);
+        Vec3 way = heading(target, Math.min(12, crown.distanceTo(target.position()) / 1.15)).add(0, target.getBbHeight() * 0.5, 0).subtract(crown);
         great.setPos(crown); great.point(way);
         if (t >= GREAT_THROW) { great.launch(way, target); greatSpear = null; playSound(UCDM.SCATHRAX_SPEAR.get(), 4, 0.6F); }
     }
@@ -1032,12 +1089,13 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     }
 
     // --- Glide: he leaps, opens his wings and rips his way through ---
+    private Vec3 gliding(LivingEntity target) { double far = flatDistance(target); return heading(target, (GLIDE_START - GLIDE_AIM) / Onslaught.QUICK + far * (GLIDE_END - GLIDE_START) / Mth.clamp(far + 7, 10, 32)); }
     private void tickGlide(ServerLevel server, LivingEntity target) {
         int t = castTicks;
         if (t < GLIDE_START) {
-            if (t < GLIDE_AIM && target != null) turnTo(target, 16);
+            if (t < GLIDE_AIM && target != null) turnTo(gliding(target), 16);
             if (t == GLIDE_AIM) {   // from now on that is his line
-                if (target != null) turnTo(target, 180);
+                if (target != null) turnTo(gliding(target), 180);
                 way = BodyPart.offset(yBodyRot, 0, 0, 1).scale(Mth.clamp((target == null ? 10 : flatDistance(target)) + (cautious ? 13 : 7), 10, 32) / (GLIDE_END - GLIDE_START));
             }
             setDeltaMovement(0, getDeltaMovement().y, 0); return;
@@ -1064,7 +1122,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         }
         if (glideWay != null) { setNoGravity(false); setDeltaMovement(glideWay.scale(0.4)); hurtMarked = true; glideWay = null; fallDistance = 0; }
         if (t == GLIDE_END + 3) stamp(server);
-        if (t >= LENGTH[GLIDE]) finish(12);
+        if (t >= LENGTH[GLIDE]) finish(BREATH_BETWEEN);
     }
 
     // --- Black Rain ---
@@ -1108,11 +1166,11 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         if (t == DRAIN_GRAB) {
             LivingEntity prey = target != null && drinkable(target) && flatDistance(target) <= 4.8 + target.getBbWidth() / 2 && ahead(target) > 0.45 && clearAttackPath(target) ? target : null;
             rip(server, "garra_d"); rip(server, "garra_e");
-            if (prey == null) { finish(15); return; }   // his hands close on nothing
+            if (prey == null) { finish(BREATH_BETWEEN); return; }   // his hands close on nothing
             held = prey.getUUID(); drainBlows = 0;
         }
-        if (held == null) { if (t >= LENGTH[DRAIN]) finish(15); return; }
-        if (!(server.getEntity(held) instanceof LivingEntity prey) || !prey.isAlive() || prey.level() != level() || prey.distanceToSqr(this) > 12 * 12) { held = null; finish(15); return; }   // it is gone
+        if (held == null) { if (t >= LENGTH[DRAIN]) finish(BREATH_BETWEEN); return; }
+        if (!(server.getEntity(held) instanceof LivingEntity prey) || !prey.isAlive() || prey.level() != level() || prey.distanceToSqr(this) > 12 * 12) { held = null; finish(BREATH_BETWEEN); return; }   // it is gone
         Vec3 grip = palm(true).lerp(palm(false), 0.5).add(BodyPart.offset(yBodyRot, 0, 0, 0.15)).subtract(0, prey.getBbHeight() * 0.55, 0);
         carry(prey, prey.position().lerp(grip, t < DRAIN_GRAB + 6 ? 0.45 : 1));
         if (t >= DRAIN_START && t < DRAIN_END && (t - DRAIN_START) % DRAIN_EVERY == 0) {
@@ -1140,7 +1198,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         if (castTicks == COCOON_SHUT) playSound(SoundEvents.ENDER_DRAGON_FLAP, 2.5F, 0.4F);
         if (castTicks % 14 == 0) playSound(SoundEvents.WARDEN_HEARTBEAT, 2.5F, 0.7F + castTicks * 0.004F);
         if (castTicks < LENGTH[COCOON]) return;
-        if (absorbed.isEmpty()) finish(15); else begin(BURST, 0);
+        if (absorbed.isEmpty()) finish(BREATH_BETWEEN); else begin(BURST, 0);
     }
     private void absorb(DamageSource source, float damage) {
         if (source.getEntity() instanceof LivingEntity attacker && BossTargeting.validVictim(this, attacker)) {
@@ -1175,7 +1233,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             for (LivingEntity victim : victims(5, e -> flatDistance(e) <= 5 + e.getBbWidth() / 2)) { Vec3 out = away(position(), victim); victim.push(out.x, 0.35, out.z); victim.hurtMarked = true; }
             playSound(UCDM.SCATHRAX_DEATH.get(), 4, 1.5F); playSound(SoundEvents.WARDEN_HEARTBEAT, 4, 1);
         }
-        if (castTicks >= LENGTH[FRENZY]) finish(5);
+        if (castTicks >= LENGTH[FRENZY]) finish(BREATH_BETWEEN);
     }
     private void tickFrenzy() {
         if (!frenzied()) return;
@@ -1337,7 +1395,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     @Override public void remove(RemovalReason reason) { pursuit.clear(); if (reason.shouldDestroy()) { finishPortal(); dropSpears(); for (var bat : bats) bat.discard(); if (thread != null) thread.discard(); if (tide != null) tide.recede(); } bossBar.removeAllPlayers(); super.remove(reason); }
 
     // --- Client: what the renderer needs to keep the feet where the ground is ---
-    public int castStarted = -100, attackStarted = -100, dodgeStarted = -100, landStarted = -100;
+    public int dodgeStarted = -100, landStarted = -100;
     final BossFall fall = new BossFall();
     private static final float WALK_STRIDE = PATHS.stride("walk"), RUN_STRIDE = PATHS.stride("run");
     private float stride, strideO, gait, gaitO, pace, paceO, acting, actingO, falling, fallingO, fury, furyO;
@@ -1363,7 +1421,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
         gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.17F : 0.22F) ? 1 : 0, 0.2F);
         float before = stride;
         stride += moved / Mth.lerp(gait, WALK_STRIDE, RUN_STRIDE);
-        if (grounded && !busy && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) {   // a clawed foot comes down
+        if (grounded && (!busy || attack() != 0) && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) {   // a clawed foot comes down
             level().playLocalSound(getX(), getY(), getZ(), SoundEvents.SCULK_BLOCK_STEP, SoundSource.HOSTILE, 1.4F, 0.5F, false);
             level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 0.5F, 0.8F, false);
         }
@@ -1385,8 +1443,9 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (CAST.equals(key) && cast() != 0) { castStarted = tickCount; if (level().isClientSide) cracks = 0; }
-        if (ATTACK.equals(key) && attack() != 0) attackStarted = tickCount;
+        if (castClock == null) return;   // still being made
+        if (CAST.equals(key) && cast() != 0) { castClock.start(); if (level().isClientSide) cracks = 0; }
+        if (ATTACK.equals(key) && attack() != 0) attackClock.start();
         if (DODGE.equals(key) && dodgeKind() != 0) dodgeStarted = tickCount;
     }
     private void clientTick() {

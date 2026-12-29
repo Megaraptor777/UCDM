@@ -57,7 +57,7 @@ public final class ScathraxRenderers {
                         pose.pushPose(); model.transformTo(pose, posed, model.bone(right ? "mao_d" : "mao_e"), right ? 21 : -21, 37.6F, -3.6F); record(pose, entity.getId(), right ? ElectroniteArcPayload.RIGHT_HAND : ElectroniteArcPayload.LEFT_HAND); pose.popPose();
                     }
                     pose.pushPose(); model.transformTo(pose, posed, model.bone("coracao")); record(pose, entity.getId(), ElectroniteArcPayload.CHEST); pose.popPose();
-                    float t = entity.castTicks() + partial;
+                    float t = entity.castAge(partial);
                     if (entity.cast() == ScathraxEntity.DUEL || entity.cast() == ScathraxEntity.TOAST) {
                         pose.pushPose(); model.transformTo(pose, posed, model.bone("mao_d"), 21, 37.6F, -3.6F);
                         if (entity.cast() == ScathraxEntity.DUEL) ScathraxSpellRenderers.rapier(buffers.getBuffer(SlashRenderType.BLADE), pose.last().pose(), entity, t);
@@ -70,7 +70,7 @@ public final class ScathraxRenderers {
         /** How bright the heart is: as his ribs open and close over it. */
         private static float bare(ScathraxEntity entity, float partial) {
             if (!entity.heartBare()) return 0;
-            return Mth.clamp((entity.castTicks() + partial - 6) / 8, 0, 1);
+            return Mth.clamp((entity.castAge(partial) - 6) / 8, 0, 1);
         }
         private static void record(PoseStack pose, int id, int anchor) {
             Vector3f point = pose.last().pose().transformPosition(new Vector3f());
@@ -80,7 +80,14 @@ public final class ScathraxRenderers {
             float partial = age - entity.tickCount;
             if (entity.isDeadOrDying()) { model.apply(pose, "death", BossDeath.progress(entity, partial) * model.length("death"), 1); return; }
             String acting = entity.acting();
-            if (acting != null) model.apply(pose, acting, (entity.actingTicks() + partial) / 20F, 1);
+            float[] legs = null;   // he walks into his blows: his legs keep their stride while the rest of him strikes
+            if (acting != null && entity.attack() != 0 && entity.pace(partial) > 0) {
+                float walking = entity.pace(partial), gait = entity.gait(partial); legs = model.limb("coxa_e", walking, 0); float[] right = model.limb("coxa_d", walking, 0), rest = new float[legs.length], walk = new float[legs.length], run = new float[legs.length];
+                for (int i = 0; i < legs.length; i++) { legs[i] += right[i]; rest[i] = 1 - legs[i]; walk[i] = legs[i] * (1 - gait); run[i] = legs[i] * gait; }
+                model.apply(pose, acting, entity.actingAge(partial) / 20F, rest);
+                model.apply(pose, "walk", entity.stride(partial) * model.length("walk"), walk); model.apply(pose, "run", entity.stride(partial) * model.length("run"), run);
+            }
+            if (acting != null && legs == null) model.apply(pose, acting, entity.actingAge(partial) / 20F, 1);
             float calm = 1 - entity.acting(partial), air = entity.falling(partial) * calm, move = entity.pace(partial);
             float landing = (age - entity.landStarted) / 20F + 0.1F, landed = landing < model.length("land") ? calm * (1 - air) * (1 - move * Mth.clamp((landing - 0.55F) / 0.35F, 0, 1)) : 0;
             if (air > 0) model.apply(pose, "fall", age / 20F, air);

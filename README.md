@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.100.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.101.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.100.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.98.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.101.0**) e uma atualização
+Versão atual: **0.101.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.101.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.102.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -993,7 +993,7 @@ Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
 padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
-e os botões legíveis. O protocolo de rede atual é **23** (desde a 0.100.0); use o mesmo JAR no
+e os botões legíveis. O protocolo de rede atual é **24** (desde a 0.101.0); use o mesmo JAR no
 cliente e no servidor.
 
 Disponível pelo ovo na aba criativa e pelos comandos:
@@ -2206,6 +2206,37 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Chefes sinistros mais perigosos — versão 0.101.0
+
+Rocket Tyrant, Kakareko, Penasyd e Scathrax continuam com a luta planejada, na mesma ordem e com o mesmo dano de base, mas deixaram
+de ser fáceis de ignorar. As regras são as mesmas para os quatro (`Onslaught`, `Tempo` e `Lead`).
+
+**Ritmo**
+- **Golpes em movimento:** ele avança enquanto golpeia e só trava a direção 0,15 s antes de acertar. Recuar não basta mais: vá para o
+  lado, passe por trás ou use o escudo. A exceção é a rabada do Penasyd, que gira em volta dele e pede distância.
+- **Combos com tempo variado:** sempre a mesma sequência de golpes rápidos e um pesado, que ele segura no ar por um instante antes de soltar.
+- **Mira antecipada:** lanças, adaga, investidas, botes e o rasante vão para onde a presa estará. Mude de direção depois do aviso. A
+  mira para nas paredes e nunca passa de 8 blocos à frente.
+- **Avisos mais curtos:** de 1 s para 0,7 s. Os que prendem a presa (Mãos da Cova, Teia, Tentáculos, sopro de ouro, hipnose) ficam
+  como estavam, e a lâmina do Duelo brilha pelo mesmo tempo.
+- **Menos tempo parado:** 0,25 s entre as habilidades, em vez de 0,5 s ou mais. O descanso de 3 s continua.
+- **Fase final:** abaixo de 30% da vida, o descanso cai para 2 s e os golpes ficam 20% mais rápidos.
+
+**Dano**
+- **Perfuração:** 25% do que eles causam ignora armadura e encantamento (20% no Rocket Tyrant). Os números das habilidades não mudaram;
+  escudo, corações dourados e a poção de Resistência continuam valendo.
+
+| No Difícil, com netherite e Proteção IV | Antes | Agora |
+|---|---|---|
+| Habilidade de 16 | 3,4 | 8,2 |
+| Garra de 22 | 5,5 | 11,8 |
+| Golpe de 30 | 9,1 | 17 |
+
+- **Comer tem hora:** quem come ou bebe a até 8 blocos dele, fora do descanso, leva um bote: 0,5 s de aviso e um golpe que cruza a
+  distância (no máximo um a cada 5 s). No descanso ninguém é interrompido.
+- **Correção:** uma em cada dez investidas do Kakareko quebrava a parede em vez de bater nela. Agora bater de frente sempre o deixa tonto.
+- **Configuração** (`ucdm-bosses.toml`): chaves novas `armor_pierce` (porcentagem) e `punish_range` (blocos; 0 desliga) nos quatro.
 
 ## Scathrax: luta planejada e oito habilidades novas — versão 0.100.0
 

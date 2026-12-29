@@ -65,7 +65,7 @@ import org.joml.Vector3f;
  * get there, the laser leaves the eye where the model has it, and the gait advances with the ground it covers.
  *
  * It fights in a fixed order (see ORDER), so that the fight can be learnt: every skill is announced, has a way out, and it rests
- * for three seconds now and then. What a skill leaves in the world is a {@link KakarekoSpellEntity}; what it does to the minds of
+ * for three seconds now and then. Its blows are struck on the move, and its skills go where its prey is heading (see {@link Onslaught}). What a skill leaves in the world is a {@link KakarekoSpellEntity}; what it does to the minds of
  * its prey is {@link NightmareFear}.
  */
 public class KakarekoEntity extends Monster {
@@ -84,7 +84,11 @@ public class KakarekoEntity extends Monster {
     /** Closer than this (blocks, from its centre) it stops walking and just fights. */
     private static final double ARMS_LENGTH = 2.8;
     /** By blow: the tick it lands and the ticks its animation takes. */
-    private static final int[] BLOW_HIT = {0, 7, 7, 16}, BLOW_TICKS = {0, 17, 16, 30};
+    static final int[] BLOW_HIT = {0, 7, 7, 16}, BLOW_TICKS = {0, 17, 16, 30};
+    /** The slam: from when to when it stays up on its hind legs before it comes down, and how wide of 2.6 blocks ahead it strikes. */
+    private static final int REARED = 10, DROPS = 13; private static final double SLAM_RADIUS = 3;
+    /** How far aside of straight ahead its claws and jaws still reach, and from how far it starts a blow: the first one, and those that follow. */
+    private static final double LANE = 0.65, OPENS = 5, FOLLOWS = 6.5;
     public static final int LASER = 1, TORNADO = 2, CLONING = 3, STEP = 4, NIGHTMARE = 5, CHARGE = 6, HYPNOSIS = 7, FALL = 8, DARK = 9, EYES = 10, DAGGER = 11,
             TAR = 12, FEIGN = 13, REST = 14, BROKEN = 15, DIZZY = 16, AMBUSH = 17;
     /** Steps of the order that are not skills: four blows, and a while hidden among its clones. */
@@ -93,12 +97,13 @@ public class KakarekoEntity extends Monster {
     static final int[][] ORDER = {{BLOWS, CHARGE, DAGGER, REST, BLOWS, TORNADO, LASER, CLONING, AMONG, REST},
             {BLOWS, CHARGE, HYPNOSIS, DAGGER, REST, BLOWS, TAR, TORNADO, FALL, LASER, REST, BLOWS, DARK, EYES, CLONING, AMONG, REST}};
     /** It breathes this long between two moves; a step it cannot carry out (its prey is out of reach) is skipped after this long. */
-    private static final int BREATH = 12, STEP_LIMIT = 160;
+    private static final int BREATH = Onslaught.BREATH, STEP_LIMIT = 160;
     static final int LASER_START = 20, LASER_END = 100, CLONES = 4, CLONE_LIFETIME = 600, NIGHTMARE_DURATION = 600;
     /** Its eye hurts once every so many ticks, ten times in all, and follows its prey no faster than so many blocks per tick where they are. */
     static final int LASER_PULSE = 8, LASER_PULSES = 10; static final double LASER_SWEEP = 0.17, LASER_RANGE = 40;
     /** Charge: scraping the ground, and skidding to a halt, in ticks; how fast it runs, in blocks per tick; how many times. */
     static final int SCRAPE = 20, BRAKE = 10, CHARGES = 3; static final double CHARGE_SPEED = 0.8;
+    static final int[] TORNADOES = {20, 40};
     static final int HYPNOSIS_HIT = 30, HYPNOSIS_END = 46, FALL_END = 35, EYES_OPEN = 12, EYES_END = 160, DAGGER_THROW = 15, DAGGER_CATCH = 12, TAR_SLAM = 16, TAR_END = 30;
     /** Within so many degrees of the eye counts as looking at it. */
     static final double HYPNOSIS_CONE = 35;
@@ -121,6 +126,11 @@ public class KakarekoEntity extends Monster {
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final int[] cooldowns = new int[6];
     private int castTicks, phaseTicks, globalCooldown = 60, attackTicks, blows, blockedTicks, lastHurtSound = -100;
+    /** Ticks of the present skill and blow the clocks have counted this very tick. */
+    private int castSteps, attackSteps;
+    /** Whoever eats before it: ticks left of the warning, whether the blow under way is that one, and until the next. */
+    private int snatchIn, snatchCooldown; private boolean snatching;
+    private final Lead lead = new Lead();
     // The order of the fight: which step it is in, for how long, how many blows it has struck in it, for how long its prey has been out of sight
     private int step, stepTicks, combo, hiddenTicks, nightmares;
     private boolean wounded, feigned;
@@ -174,7 +184,10 @@ public class KakarekoEntity extends Monster {
     }
 
     // --- What it is doing, on both sides, for the renderer, the eye and the hitboxes ---
-    private int castStarted = -200, phaseStarted = -200, attackStarted = -200, laughStarted = -200, lastAnimationStarted, formerAnimationStarted;
+    private final Tempo castClock = new Tempo(), phaseClock = new Tempo(), attackClock = new Tempo();
+    private int laughStarted = -200;
+    /** How far into those two animations it is, and how fast the first one goes. */
+    private float lastAge, lastPace = 1, formerAge;
     private String lastAnimation, formerAnimation;
     private float mix = 1, mixO = 1, acting, actingO, moving, movingO, galloping, gallopingO, stride, strideO, gallop, gallopO;
     /** 0..1: how much of it a blow or skill moves, how much it is on the move, and how much of that is a gallop. */
@@ -189,7 +202,7 @@ public class KakarekoEntity extends Monster {
 
     /** The animation of the blow or skill under way (null: none). */
     public String animation() {
-        int attack = entityData.get(ATTACK), cast = tickCount - castStarted;
+        int attack = entityData.get(ATTACK), cast = castClock.ticks();
         if (attack != 0) return switch (Math.abs(attack)) { case CLAW -> attack > 0 ? "garra" : "garra_m"; case BITE -> "mordida"; default -> "esmagar"; };
         int phase = phase();
         return switch (cast()) {
@@ -203,16 +216,35 @@ public class KakarekoEntity extends Monster {
             default -> isClone() && !phantom && tickCount < UNFOLD_TICKS ? "desdobrar" : null;
         };
     }
-    private int animationStarted() {
-        if (entityData.get(ATTACK) != 0) return attackStarted;
-        return cast() == 0 ? 0 : cast() == STEP ? castStarted + (tickCount - castStarted >= STEP_BACK - 1 ? STEP_BACK - 1 : 0) : Math.max(castStarted, phaseStarted);
+    /** How fast the skill under way goes: through a second of warning in 0.7, unless what it warns of would hold its prey. */
+    private float castPace() {
+        int t = castClock.ticks();
+        return switch (cast()) {
+            case LASER -> t < LASER_START; case TORNADO -> t < TORNADOES[1]; case CHARGE -> phase() % 3 == 0;
+            case DARK -> phase() > 0 && phaseClock.ticks() < LUNGE_GO; default -> false;
+        } ? Onslaught.QUICK : 1;
+    }
+    /** And the blow: quick ones recover at once; the slam holds its breath up there, and then falls. */
+    private float attackPace() {
+        int blow = Math.abs(entityData.get(ATTACK)), t = attackClock.ticks();
+        return (blow == SLAM ? t >= REARED && t < DROPS ? 0.4F : 1 : t >= BLOW_HIT[blow] ? 1.6F : 1) * (Onslaught.pressed(this) ? Onslaught.HURRY : 1);
+    }
+    private void tickClocks() {
+        attackSteps = entityData.get(ATTACK) == 0 ? 0 : attackClock.tick(attackPace());
+        if (cast() == 0) { castSteps = 0; return; }
+        float pace = castPace(); castSteps = castClock.tick(pace); phaseClock.tick(pace);
+    }
+    /** How far the animation of what it is doing has got. */
+    private float animationAge() {
+        return entityData.get(ATTACK) != 0 ? attackClock.age(0, 1) : cast() == 0 ? tickCount
+                : cast() == STEP ? castClock.age(0, 1) - (castClock.ticks() >= STEP_BACK - 1 ? STEP_BACK - 1 : 0) : phase() == 0 ? castClock.age(0, 1) : phaseClock.age(0, 1);
     }
     /** The same, but remembering the one that has just ended, which fades out from its last frame. */
     public String lastAnimation() { return lastAnimation; }
-    public float lastAnimationTicks(float partial) { return tickCount - lastAnimationStarted + partial; }
+    public float lastAnimationTicks(float partial) { return lastAge + lastPace * partial; }
     /** The one before that, while one melts into the other (`mix`, 0 to 1). */
     public String formerAnimation() { return formerAnimation; }
-    public float formerAnimationTicks(float partial) { return tickCount - formerAnimationStarted + partial; }
+    public float formerAnimationTicks(float partial) { return formerAge + partial; }
     public float mix(float partial) { return formerAnimation == null ? 1 : smooth(Mth.lerp(partial, mixO, mix)); }
     /** Blows from the waist up are added to the gait, and so is the charge; the rest take over the whole body. */
     public static boolean overGait(String animation) { return switch (animation) { case "garra", "garra_m", "mordida", "investida" -> true; default -> false; }; }
@@ -221,22 +253,24 @@ public class KakarekoEntity extends Monster {
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (CAST.equals(key) && entityData.get(CAST) != 0) castStarted = tickCount;
-        if (PHASE.equals(key)) phaseStarted = tickCount;
-        if (ATTACK.equals(key) && entityData.get(ATTACK) != 0) attackStarted = tickCount;
+        if (castClock == null) return;   // still being made
+        if (CAST.equals(key) && entityData.get(CAST) != 0) { castClock.start(); phaseClock.start(); }
+        if (PHASE.equals(key)) { castClock.settle(); phaseClock.start(); }
+        if (ATTACK.equals(key) && entityData.get(ATTACK) != 0) attackClock.start();
     }
     private void updateMotion() {
+        tickClocks();
         actingO = acting; movingO = moving; gallopingO = galloping; strideO = stride; gallopO = gallop; mixO = mix;
-        String animation = animation();
+        String animation = animation(); formerAge++;
         if (animation != null) {
-            int started = animationStarted();
-            if (acting > 0.05F && lastAnimation != null && (!animation.equals(lastAnimation) || started > lastAnimationStarted + 1)) { formerAnimation = lastAnimation; formerAnimationStarted = lastAnimationStarted; mix = mixO = 0; }
-            lastAnimation = animation; lastAnimationStarted = started;
-        }
+            float age = animationAge();
+            if (acting > 0.05F && lastAnimation != null && (!animation.equals(lastAnimation) || age < lastAge)) { formerAnimation = lastAnimation; formerAge = lastAge + lastPace; mix = mixO = 0; }
+            lastAnimation = animation; lastAge = age; lastPace = entityData.get(ATTACK) != 0 ? attackPace() : castPace();
+        } else { lastAge += lastPace; lastPace = 1; }
         mix = Mth.approach(mix, 1, 0.25F);
         acting = Mth.approach(acting, animation != null ? 1 : 0, animation != null ? 0.34F : 0.2F);
         // a copy is born in the very pose of the original; it comes out of a step, or of the dark, already crouching
-        if ("desdobrar".equals(animation) || "surgir".equals(animation) || "emboscada".equals(animation) || "bote".equals(animation) && tickCount - lastAnimationStarted < 2) { acting = actingO = 1; mix = mixO = 1; }
+        if ("desdobrar".equals(animation) || "surgir".equals(animation) || "emboscada".equals(animation) || "bote".equals(animation) && lastAge < 2) { acting = actingO = 1; mix = mixO = 1; }
         boolean running = cast() == CHARGE && phase() % 3 != 0;
         double dx = getX() - xo, dz = getZ() - zo, moved = Math.sqrt(dx * dx + dz * dz);
         if (moved > 1.5) moved = 0;   // a teleport, not a step
@@ -270,7 +304,7 @@ public class KakarekoEntity extends Monster {
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> !rooted() && dreamApproach == 0) {
+        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> !busy() && dreamApproach == 0) {
             // it fights at arm's length instead of trampling over its target
             @Override public void tick() {
                 super.tick();
@@ -279,7 +313,7 @@ public class KakarekoEntity extends Monster {
                 getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); setZza(0);
                 if (entityData.get(ATTACK) == 0) turnTo(target, 18);
             }
-            @Override protected boolean canPerformAttack(LivingEntity target) { return isTimeToAttack() && entityData.get(ATTACK) == 0 && withinReach(target) && clearAttackPath(target); }
+            @Override protected boolean canPerformAttack(LivingEntity target) { return entityData.get(ATTACK) == 0 && opens(target); }
         });
     }
 
@@ -288,11 +322,13 @@ public class KakarekoEntity extends Monster {
     public int cast() { return entityData.get(CAST); }
     public int phase() { return entityData.get(PHASE); }
     /** How far it is into the skill, and into the present part of it, on either side. */
-    public float castAge(float partial) { return tickCount - castStarted + partial; }
-    public float phaseAge(float partial) { return tickCount - Math.max(castStarted, phaseStarted) + partial; }
+    public float castAge(float partial) { return castClock.age(partial, castPace()); }
+    public float phaseAge(float partial) { return phase() == 0 ? castAge(partial) : phaseClock.age(partial, castPace()); }
     public boolean isChanneling() { return cast() != 0; }
     /** Neither walks nor is pushed around: a skill, or the slam, which it does with all four legs. */
     private boolean rooted() { return isChanneling() || entityData.get(ATTACK) == SLAM; }
+    /** Nothing but what it is doing moves it: a skill, any blow, or the moment before it leaps at whoever eats. */
+    private boolean busy() { return isChanneling() || entityData.get(ATTACK) != 0 || snatchIn > 0; }
     /** The parts of its skills in which it does move, by itself. */
     private boolean rushing() { return cast() == CHARGE && phase() % 3 != 0 || cast() == DARK && phase() > 0; }
     public boolean isFiringLaser() { return cast() == LASER && castTicks >= LASER_START; }
@@ -308,7 +344,7 @@ public class KakarekoEntity extends Monster {
     public void makePhantom(int id) { phantom = true; setId(id); entityData.set(CLONE, true); }
     public boolean isPhantom() { return phantom; }
     void makeClone(KakarekoEntity owner) {
-        entityData.set(CLONE, true); cloneOwner = owner.getUUID(); cloneLife = CLONE_LIFETIME; xpReward = 0; globalCooldown = 20;
+        entityData.set(CLONE, true); cloneOwner = owner.getUUID(); cloneLife = CLONE_LIFETIME; xpReward = 0; globalCooldown = 0;
     }
     void makeDream(ServerPlayer player) {
         entityData.set(DREAM, true); dreamer = player.getUUID(); dreamTicks = DREAM_DURATION; dreamApproach = DREAM_APPROACH; xpReward = 0; setTarget(player);
@@ -327,13 +363,17 @@ public class KakarekoEntity extends Monster {
     private boolean withinReach(LivingEntity target) {
         return getBoundingBox().inflate(3).intersects(target.getBoundingBox()) && distanceToSqr(target) <= Math.pow(3 + getBbWidth() / 2 + target.getBbWidth() / 2, 2);
     }
+    /** Near enough to start a blow, which will carry it the rest of the way. */
+    private boolean opens(LivingEntity target) {
+        return target.position().subtract(position()).horizontalDistance() <= (combo > 0 ? FOLLOWS : OPENS) + target.getBbWidth() / 2 && Math.abs(target.getY() - getY()) <= 3 && clearAttackPath(target);
+    }
     private boolean clearAttackPath(LivingEntity target) {
         return level().clip(new ClipContext(position().add(0, 1.5, 0), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
     @Override public boolean isPushable() { return !rooted() && super.isPushable(); }
     /** Starts a blow; it lands on the tick its animation gets there, on whoever is still within reach. */
     @Override public boolean doHurtTarget(Entity target) {
-        if (dreamApproach > 0 || !isClone() && !striking() || rooted() || entityData.get(ATTACK) != 0 || isClone() && tickCount < UNFOLD_TICKS
+        if (dreamApproach > 0 || !isClone() && !striking() || rooted() || entityData.get(ATTACK) != 0 || isClone() && (tickCount < UNFOLD_TICKS || globalCooldown > 0)
                 || !(target instanceof LivingEntity victim) || !BossTargeting.validVictim(this, victim)) return false;
         // left claw, right claw, and then the jaws or the whole weight of it
         attack(switch (blows++ % 4) { case 0 -> CLAW; case 1 -> -CLAW; case 2 -> BITE; default -> SLAM; });
@@ -342,15 +382,40 @@ public class KakarekoEntity extends Monster {
     /** Whether this is the time for blows. */
     private boolean striking() { int now = ORDER[wounded ? 1 : 0][step]; return now == BLOWS && combo < 4 || now == AMONG; }
     void attack(int blow) { attackTicks = 0; entityData.set(ATTACK, blow); }
+    /** It walks into its blows, and turns after its prey less and less until, for the last moment, it does not any more. */
     private void tickAttack(ServerLevel server, LivingEntity target) {
-        int attack = entityData.get(ATTACK), blow = Math.abs(attack), t = ++attackTicks;
-        if (target != null && t < BLOW_HIT[blow]) turnTo(target, 18);
+        int blow = Math.abs(entityData.get(ATTACK)), left = BLOW_HIT[blow] - attackTicks; boolean slams = blow == SLAM;
+        Vec3 step = Vec3.ZERO;
+        if (target != null && left > 0) {
+            float turn = slams && attackTicks >= REARED ? 0 : Onslaught.turn(left, slams); if (turn > 0) turnTo(target, turn);
+            if (!isNoAi() && (!slams || left > Onslaught.COMMITTED)) step = Onslaught.advance(this, target, ARMS_LENGTH + target.getBbWidth() / 2, snatching ? Onslaught.SNATCH : slams ? Onslaught.STRIDE / 2 : Onslaught.STRIDE);
+        }
+        setDeltaMovement(step.x, getDeltaMovement().y, step.z);
+        for (int i = attackSteps; i > 0 && entityData.get(ATTACK) != 0; i--) stepAttack(server, target, blow, ++attackTicks);
+    }
+    private void stepAttack(ServerLevel server, LivingEntity target, int blow, int t) {
         if (t == BLOW_HIT[blow] - 3) playSound(blow == BITE ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, blow == SLAM ? 0.4F : 0.6F);
         if (t == BLOW_HIT[blow]) {
             if (blow == SLAM) slam(server);
-            else if (target != null && target.isAlive() && withinReach(target) && clearAttackPath(target) && BossTargeting.validVictim(this, target)) strike(target);
+            else if (target != null && target.isAlive() && withinReach(target) && Onslaught.before(this, target, 3 + getBbWidth() / 2, LANE) && clearAttackPath(target) && BossTargeting.validVictim(this, target)) strike(target);
         }
-        if (t >= BLOW_TICKS[blow]) { entityData.set(ATTACK, 0); if (++combo >= 4 && !isClone()) globalCooldown = BREATH; }
+        if (t < BLOW_TICKS[blow]) return;
+        entityData.set(ATTACK, 0);
+        if (isClone()) { globalCooldown = 8; return; }
+        if (snatching) { snatching = false; globalCooldown = BREATH; return; }
+        if (++combo >= 4) globalCooldown = BREATH;
+        else if (target != null && !isNoAi() && target.isAlive() && opens(target)) doHurtTarget(target);   // the next one at once
+    }
+    /** Whoever eats or drinks in its face gets half a second of warning, and then its jaws, however far they thought they were. */
+    private boolean punish(ServerLevel server, LivingEntity target) {
+        if (snatchIn == 0) {
+            if (snatchCooldown > 0 || isNoAi() || isClone() || isDream() || target == null || !Onslaught.feeds(this, target, skill("punish_range"))) return false;
+            snatchIn = Onslaught.ALARM_TICKS; snatchCooldown = Onslaught.SNATCH_EVERY; getNavigation().stop(); Onslaught.alarm(server, this); playSound(SoundEvents.RAVAGER_ROAR, 2, 1.25F); return true;
+        }
+        if (target != null) turnTo(target, 20);
+        setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (--snatchIn == 0) { snatching = true; attack(BITE); }
+        return true;
     }
     /** The claws hurt as much as its attribute says; the jaws and the slam, that much more than them. */
     private boolean strike(LivingEntity victim) {
@@ -362,7 +427,7 @@ public class KakarekoEntity extends Monster {
     private void slam(ServerLevel server) {
         Vec3 ground = position().add(BodyPart.offset(yBodyRot, 0, 0, 2.6));
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(ground.add(0, 1.5, 0), 7, 4, 7), entity -> BossTargeting.validVictim(this, entity)))
-            if (victim.distanceToSqr(ground) <= 3.5 * 3.5 + victim.getBbWidth() * victim.getBbWidth() && clearAttackPath(victim) && strike(victim)) { victim.push(0, 0.5, 0); victim.hurtMarked = true; }
+            if (victim.distanceToSqr(ground) <= SLAM_RADIUS * SLAM_RADIUS + victim.getBbWidth() * victim.getBbWidth() && clearAttackPath(victim) && strike(victim)) { victim.push(0, 0.5, 0); victim.hurtMarked = true; }
         BlockState floor = server.getBlockState(BlockPos.containing(ground.x, getY() - 0.2, ground.z));
         if (!floor.isAir()) server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, floor), ground.x, getY() + 0.1, ground.z, 90, 1.6, 0.1, 1.6, 0.25);
         server.sendParticles(RED_DUST, ground.x, getY() + 0.3, ground.z, 24, 1.8, 0.2, 1.8, 0);
@@ -384,9 +449,9 @@ public class KakarekoEntity extends Monster {
 
     @Override public void tick() {
         if (phantom) { super.tick(); updateMotion(); placeParts(); return; }
-        if (rooted()) {
+        if (busy()) {
             getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-            if (!rushing()) setDeltaMovement(0, getDeltaMovement().y, 0);
+            if (isChanneling() && !rushing()) setDeltaMovement(0, getDeltaMovement().y, 0);
         }
         super.tick();
         updateMotion(); placeParts();
@@ -403,13 +468,19 @@ public class KakarekoEntity extends Monster {
         if (!isDream() && nightmareTarget == null) BossTargeting.validateCurrent(this);
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0 && cooldowns[i] != Integer.MAX_VALUE) cooldowns[i]--;
         if (globalCooldown > 0) globalCooldown--;
-        LivingEntity target = getTarget(); pursuit.update(this, target);
-        if (BossTargeting.afraid(this)) { entityData.set(ATTACK, 0); endCast(); return; }
+        if (snatchCooldown > 0) snatchCooldown--;
+        LivingEntity target = getTarget(); pursuit.update(this, target); lead.watch(target, tickCount);
+        if (BossTargeting.afraid(this)) { entityData.set(ATTACK, 0); snatching = false; snatchIn = 0; endCast(); return; }
         if (dreamApproach > 0) { approachDreamer(target); return; }
         if (!rooted() && (isClone() || now() == AMONG)) spread(server);
         if (!isNoAi() && target != null && !isChanneling()) recoverObstacle(server, target);
-        if (isChanneling()) { tickCast(server, target); return; }
+        if (isChanneling()) {
+            snatchIn = 0; int cast = cast(), phase = phase();
+            for (int i = castSteps; i > 0 && cast() == cast && phase() == phase; i--) tickCast(server, target);
+            return;
+        }
         if (entityData.get(ATTACK) != 0) { tickAttack(server, target); return; }
+        if (punish(server, target)) return;
         if (isNoAi() || isClone() || globalCooldown > 0 || target == null || !BossTargeting.validVictim(this, target)) return;
         fight(server, target);
     }
@@ -443,8 +514,8 @@ public class KakarekoEntity extends Monster {
         }
     }
     void begin(int ability) {
-        entityData.set(ATTACK, 0); entityData.set(PHASE, 0); entityData.set(CAST, ability); castTicks = 0; phaseTicks = 0; beam = null; turns = 0; struck.clear();
-        castStarted = tickCount;
+        entityData.set(ATTACK, 0); entityData.set(PHASE, 0); entityData.set(CAST, ability); castTicks = 0; phaseTicks = 0; beam = null; turns = 0; struck.clear(); snatching = false;
+        castClock.start(); phaseClock.start();
         getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); setDeltaMovement(0, getDeltaMovement().y, 0);
         switch (ability) {
             case STEP -> cooldowns[STEP] = 160;
@@ -459,7 +530,7 @@ public class KakarekoEntity extends Monster {
             default -> { }
         }
     }
-    private void phase(int phase) { entityData.set(PHASE, phase); phaseTicks = 0; phaseStarted = tickCount; }
+    private void phase(int phase) { entityData.set(PHASE, phase); phaseTicks = 0; castClock.settle(); phaseClock.start(); }
     private void tickCast(ServerLevel server, LivingEntity target) {
         castTicks++; phaseTicks++;
         int ability = cast();
@@ -475,7 +546,7 @@ public class KakarekoEntity extends Monster {
                     Vec3 claw = position().add(BodyPart.offset(yBodyRot, castTicks < 20 ? 1.6 : -1.6, 0.2, 1.4));
                     server.sendParticles(ParticleTypes.LARGE_SMOKE, claw.x, claw.y, claw.z, 3, 0.3, 0.1, 0.3, 0.04); server.sendParticles(ParticleTypes.SQUID_INK, claw.x, claw.y, claw.z, 2, 0.3, 0.3, 0.3, 0.03);
                 }
-                if (castTicks == 20 || castTicks == 40) terrorStorm(server, target);
+                if (castTicks == TORNADOES[0] || castTicks == TORNADOES[1]) terrorStorm(server, target);
                 if (castTicks >= 55) endCast();
             }
             case CLONING -> {
@@ -548,7 +619,7 @@ public class KakarekoEntity extends Monster {
             for (int i = 0; i < 3; i++) server.sendParticles(ParticleTypes.CRIT, head.x + Math.cos(a + i * 2.1) * 1.3, head.y + 0.9, head.z + Math.sin(a + i * 2.1) * 1.3, 1, 0.02, 0.02, 0.02, 0);
         }
         if (ability == BROKEN && castTicks < 20) server.sendParticles(ParticleTypes.SQUID_INK, snout.x, snout.y, snout.z, 3, 0.4, 0.4, 0.4, 0.05);
-        if (castTicks >= switch (ability) { case REST -> Math.round(skill("rest_seconds") * 20); case BROKEN -> BROKEN_TICKS; default -> DIZZY_TICKS; }) endCast();
+        if (castTicks >= switch (ability) { case REST -> Onslaught.rest(skill("rest_seconds"), Onslaught.pressed(this)); case BROKEN -> BROKEN_TICKS; default -> DIZZY_TICKS; }) endCast();
     }
     /** The dark closes in on it, more the nearer to 1. */
     private void closeIn(ServerLevel server, double k) {
@@ -567,12 +638,12 @@ public class KakarekoEntity extends Monster {
         return server.clip(new ClipContext(from, from.subtract(0, 12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target)).getLocation();
     }
 
-    // --- Charge: it scrapes the ground, and gallops straight through where its prey was ---
+    // --- Charge: it scrapes the ground, and gallops straight through where its prey is heading ---
     private void tickCharge(ServerLevel server, LivingEntity target) {
         Vec3 hoof = position().add(BodyPart.offset(yBodyRot, 0.6, 0.1, 0.6));
         switch (phase() % 3) {
             case 0 -> {
-                if (phaseTicks < SCRAPE - 5) turnTo(target, 14);
+                if (phaseTicks < SCRAPE - 5) turnTo(lead.in(target, (SCRAPE - phaseTicks) / Onslaught.QUICK + distanceTo(target) / CHARGE_SPEED), 14);
                 if (phaseTicks == 5 || phaseTicks == 12) { dust(server, hoof, 14, 0.12); playSound(SoundEvents.HORSE_ANGRY, 1.4F, 0.45F); playSound(SoundEvents.GRAVEL_BREAK, 1.6F, 0.6F); }
                 if (phaseTicks < SCRAPE) return;
                 way = Vec3.directionFromRotation(0, yBodyRot); struck.clear();
@@ -603,6 +674,8 @@ public class KakarekoEntity extends Monster {
             }
         }
     }
+    /** Running blindly ahead, in the middle of a charge. */
+    boolean galloping() { return cast() == CHARGE && phase() % 3 == 1; }
     private void rush(double speed) { setDeltaMovement(way.x * speed, getDeltaMovement().y, way.z * speed); }
     private void dust(ServerLevel server, Vec3 at, int count, double speed) {
         BlockState floor = server.getBlockState(BlockPos.containing(at.x, getY() - 0.2, at.z));
@@ -641,7 +714,10 @@ public class KakarekoEntity extends Monster {
         if (phase() == 0) {
             if (castTicks < DAGGER_THROW - 3) turnTo(target, 14);
             if (castTicks == 4) { dagger = spell(server, UCDM.CURVED_DAGGER.get(), palm(1), 200); playSound(SoundEvents.TRIDENT_RETURN, 2, 0.5F); }
-            if (castTicks == DAGGER_THROW - 3) way = target.getBoundingBox().getCenter();   // where they stand now is where it will go
+            if (castTicks == DAGGER_THROW - 3) {   // where they are heading now is where it will go: it slows down in the air, so how long it takes depends on where that is
+                Vec3 there = target.position(), hand = palm(1); for (int i = 0; i < 3; i++) there = lead.in(target, 3 + CurvedDaggerEntity.flight(there.subtract(hand).horizontalDistance()));
+                way = there.add(0, target.getBbHeight() / 2, 0);
+            }
             if (castTicks == DAGGER_THROW && dagger != null) { dagger.fly(way); playSound(SoundEvents.TRIDENT_THROW.value(), 2.5F, 0.6F); }
             if (castTicks > DAGGER_THROW && (dagger == null || !dagger.isAlive() || dagger.back())) { dagger = null; phase(1); playSound(SoundEvents.TRIDENT_HIT, 1.6F, 0.7F); }
         } else if (phaseTicks >= DAGGER_CATCH) endCast();
@@ -656,7 +732,7 @@ public class KakarekoEntity extends Monster {
             if (castTicks >= DARK_FADE) lurk(server, target, 1);
             return;
         }
-        if (phaseTicks < LUNGE_GO - 3) turnTo(target, 20);
+        if (phaseTicks < LUNGE_GO - 3) turnTo(lead.in(target, (LUNGE_GO - phaseTicks) / Onslaught.QUICK + (LUNGE_LAND - LUNGE_GO) * 0.7), 20);
         if (phaseTicks == LUNGE_GO - 1) {
             way = Vec3.directionFromRotation(0, yBodyRot); struck.clear();
             lunge = Math.min(1.6, (target.position().subtract(position()).horizontalDistance() + 2) / (LUNGE_LAND - LUNGE_GO)); playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 2, 0.6F);
@@ -691,8 +767,9 @@ public class KakarekoEntity extends Monster {
         if (ended == STEP) hiddenTicks = 0;
         if (ended != 0 && ended == order()[step]) next();
     }
-    private void turnTo(LivingEntity target, float most) {
-        float yaw = Mth.approachDegrees(yBodyRot, (float) Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90, most);
+    private void turnTo(LivingEntity target, float most) { turnTo(target.position(), most); }
+    private void turnTo(Vec3 at, float most) {
+        float yaw = Mth.approachDegrees(yBodyRot, (float) Math.toDegrees(Math.atan2(at.z - getZ(), at.x - getX())) - 90, most);
         setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
     }
     private void faceTarget(LivingEntity target) {

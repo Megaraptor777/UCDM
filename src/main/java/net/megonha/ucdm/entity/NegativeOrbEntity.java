@@ -30,10 +30,11 @@ public class NegativeOrbEntity extends RocketSpellEntity {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(STATE, HELD); }
     public int state() { return entityData.get(STATE); }
 
-    /** It leaves his hands after that prey. */
-    void release(LivingEntity prey) {
+    /** It leaves his hands after that prey, towards where they are heading. */
+    void release(LivingEntity prey) { release(prey, prey.position()); }
+    void release(LivingEntity prey, Vec3 towards) {
         target = prey; entityData.set(STATE, HUNTING); live(tickCount + FLIGHT);
-        way = prey.getBoundingBox().getCenter().subtract(position()).normalize();
+        way = towards.add(0, prey.getBbHeight() / 2, 0).subtract(position()).normalize();
     }
     @Override protected void act(ServerLevel server) {
         if (state() == HELD) {

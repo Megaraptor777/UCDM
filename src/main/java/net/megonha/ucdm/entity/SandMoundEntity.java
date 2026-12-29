@@ -10,7 +10,7 @@ import net.minecraft.world.phys.AABB;
 public class SandMoundEntity extends PenasydSpellEntity {
     public static final double RADIUS = 2.8;
     /** Ticks it swells, and those it takes to fall back once he is out. */
-    public static final int SWELL = 20, FALL = 8;
+    public static final int SWELL = 14, FALL = 8;
     public SandMoundEntity(EntityType<?> type, Level level) { super(type, level); }
     @Override protected void act(ServerLevel server) {
         if (tickCount > SWELL) return;

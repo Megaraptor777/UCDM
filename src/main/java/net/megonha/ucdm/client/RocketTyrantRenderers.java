@@ -103,6 +103,7 @@ public final class RocketTyrantRenderers {
         private void pose(RocketTyrantEntity entity, int cast, float t, float age) {
             switch (cast) {
                 case RocketTyrantEntity.BLOWS -> blows(entity, t);
+                case RocketTyrantEntity.SNATCH -> blows(entity, entity.blow(2) + t - RocketTyrantEntity.SNATCH_AT);   // the heavy one alone
                 case RocketTyrantEntity.RAY -> {   // the right hand drawn back to his hip while it gathers the dark, then thrust at his prey
                     float fire = entity.prep(RocketTyrantEntity.RAY_PREP), end = fire + RocketTyrantEntity.RAY_FIRE, over = end + RocketTyrantEntity.RAY_AFTER;
                     float firing = t > fire && t < end ? 1 : 0, shake = Mth.sin(age * 2.9F) * 0.025F * firing;
@@ -200,7 +201,7 @@ public final class RocketTyrantRenderers {
         }
         /** Right, left, and both hands from overhead; each one wound up well before it lands. */
         private void blows(RocketTyrantEntity entity, float t) {
-            float a = entity.blow(0), b = entity.blow(1), c = entity.blow(2), over = c + RocketTyrantEntity.HEAVY_AFTER, wind = c - entity.prep(RocketTyrantEntity.HEAVY_PREP) * 0.45F;
+            float a = entity.blow(0), b = entity.blow(1), c = entity.blow(2), over = c + RocketTyrantEntity.HEAVY_AFTER, wind = c - entity.windup(RocketTyrantEntity.HEAVY_PREP) * 0.45F;
             torso(key(t, 0, 0, a - 4, 0.6F, a - 3, 0.62F, a, -0.65F, a + 4, -0.55F, b - 4, -0.72F, b - 3, -0.74F, b, 0.65F, b + 4, 0.5F, wind, 0, over, 0),
                     key(t, 0, 0, a - 3, 0.1F, a, 0.35F, b - 3, 0.2F, b, 0.38F, wind, 0, c - 3, 0, c, 1, c + 5, 0.95F, over, 0));
             float right = key(t, 0, 0, a - 4, 0.75F, a - 3, 0.8F, a, -1.6F, a + 4, -1.45F, b - 3, -0.6F, b, 0.45F, b + 5, -0.5F, wind, -2.85F, c - 3, -3, c, -0.85F, c + 5, -0.75F, over, 0);

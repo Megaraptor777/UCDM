@@ -126,7 +126,7 @@ public class KakarekoGameTests {
     public static void blowsLandWithTheirAnimation(GameTestHelper helper) {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(32, 2, 32)); var victim = pig(helper, new BlockPos(32, 2, 35)); boss.setTarget(victim);
-        String[] animations = {"garra", "garra_m", "mordida", "esmagar"}; int[] hits = {7, 7, 7, 16}; float[] hurts = {22, 22, 26, 30}; float[] left = {1000};
+        String[] animations = {"garra", "garra_m", "mordida", "esmagar"}; int[] hits = {7, 7, 7, 20}; float[] hurts = {22, 22, 26, 30}; float[] left = {1000};
         for (int i = 0; i < 4; i++) {
             int blow = i, start = 5 + i * 32;
             helper.runAtTickTime(start, () -> {
@@ -137,7 +137,7 @@ public class KakarekoGameTests {
             helper.runAtTickTime(start + hits[blow] - 2, () -> helper.assertTrue(victim.getHealth() == left[0], animations[blow] + " must not hurt before it lands"));
             helper.runAtTickTime(start + hits[blow] + 2, () -> { left[0] -= hurts[blow]; helper.assertTrue(victim.getHealth() == left[0], animations[blow] + " must take " + hurts[blow] + ", health " + victim.getHealth()); });
         }
-        helper.runAtTickTime(135, () -> { helper.assertTrue(boss.animation() == null, "The last blow must be over"); helper.succeed(); });
+        helper.runAtTickTime(140, () -> { helper.assertTrue(boss.animation() == null, "The last blow must be over"); helper.succeed(); });
     }
 
     /** The beam leaves the eye the model shows, the head and the hindquarters can be hit, and the laser burns for its four seconds. */
@@ -146,7 +146,7 @@ public class KakarekoGameTests {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(32, 2, 24)); var victim = pig(helper, new BlockPos(32, 2, 40)); boss.setTarget(victim);
         boss.begin(KakarekoEntity.LASER);
-        helper.runAtTickTime(17, () -> helper.assertTrue(victim.getHealth() == 1000 && "olhar_laser".equals(boss.animation()), "It must charge for a second first"));
+        helper.runAtTickTime(12, () -> helper.assertTrue(victim.getHealth() == 1000 && "olhar_laser".equals(boss.animation()), "It must charge for 0.7 s first"));
         helper.runAtTickTime(60, () -> {
             Vec3 eye = boss.eyeEmitter(1).subtract(boss.position()), ahead = Vec3.directionFromRotation(0, boss.yBodyRot);
             helper.assertTrue(victim.getHealth() < 1000 && boss.isFiringLaser(), "The beam must burn its target");
@@ -247,8 +247,11 @@ public class KakarekoGameTests {
         double[] first = {0}; int[] ran = {0};
         helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> boss.begin(KakarekoEntity.CHARGE));
         int began = PyrotitanGameTests.SPAWN_SHIELD;
-        helper.onEachTick(() -> { if ("investida".equals(boss.animation())) ran[0]++; });
-        helper.runAfterDelay(began + 17, () -> helper.assertTrue(lost(victim) == 0 && "raspar".equals(boss.animation()), "It scrapes the ground for a second first"));
+        helper.onEachTick(() -> {
+            if ("investida".equals(boss.animation())) ran[0]++;
+            if (boss.galloping()) boss.tickCount = WallBreaking.INTERVAL * 20 - boss.getId() % WallBreaking.INTERVAL - 1;   // always on the tick heavyweights break walls: not this one, not now
+        });
+        helper.runAfterDelay(began + 12, () -> helper.assertTrue(lost(victim) == 0 && "raspar".equals(boss.animation()), "It scrapes the ground for 0.7 s first"));
         helper.runAfterDelay(began + 42, () -> { first[0] = lost(victim); helper.assertTrue(first[0] == 28, "Whoever is still in its way is run over once, for 28; lost " + first[0]); });
         helper.runAfterDelay(began + 44, () -> {   // the next one straight into a wall
             for (int z = 16; z <= 48; z++) for (int y = 2; y <= 9; y++) helper.setBlock(new BlockPos(48, y, z), Blocks.STONE);

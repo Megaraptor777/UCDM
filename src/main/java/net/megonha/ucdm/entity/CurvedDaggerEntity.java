@@ -35,6 +35,8 @@ public class CurvedDaggerEntity extends KakarekoSpellEntity {
     public int state() { return entityData.get(STATE); }
     /** Whose hand it is in, on the client. */
     public KakarekoEntity holder() { return level().getEntity(entityData.get(HOLDER)) instanceof KakarekoEntity kakareko ? kakareko : null; }
+    /** Ticks it takes to get that far on its way out. */
+    static double flight(double far) { return FLIGHT * (1 - Math.sqrt(1 - Math.min(0.95, far / REACH))); }
     boolean back() { return state() == CAUGHT; }
     /** Throws it at that place: down to its height by the time it gets there, and level from then on, so that it does not dig into the ground. */
     void fly(Vec3 at) {

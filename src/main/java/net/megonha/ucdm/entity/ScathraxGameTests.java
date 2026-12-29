@@ -100,14 +100,14 @@ public class ScathraxGameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "scathrax_spikes")
-    public static void sixSpikesImpaleOnceAfterASecond(GameTestHelper helper) {
+    public static void sixSpikesImpaleOnceAfterTheirWarning(GameTestHelper helper) {
         floor(helper);
         var boss = scathrax(helper, new BlockPos(24, 2, 32));
         var pig = pig(helper, new BlockPos(34, 2, 32), 2000);
         boss.spikes(helper.getLevel(), pig);
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(BloodSpikeEntity.class, pig.getBoundingBox().inflate(16)).size() == 6, "Always six");
-        helper.runAtTickTime(18, () -> helper.assertTrue(pig.getHealth() == 2000, "A second to get away"));
-        helper.runAtTickTime(45, () -> {
+        helper.runAtTickTime(ScathraxEntity.SPIKE_WARNING - 2, () -> helper.assertTrue(pig.getHealth() == 2000, "0.7 s to get away"));
+        helper.runAtTickTime(ScathraxEntity.SPIKE_WARNING + 25, () -> {
             helper.assertTrue(Math.abs(pig.getHealth() - 1982) < 0.1F, "However many reach it, 18 once (pig at " + pig.getHealth() + ")");
             helper.succeed();
         });
@@ -310,7 +310,7 @@ public class ScathraxGameTests {
         var boss = scathrax(helper, new BlockPos(24, 2, 32)); var far = pig(helper, new BlockPos(40, 2, 32), 5000); var foe = foe(helper, new BlockPos(28, 2, 32)); var source = foe.damageSources().mobAttack(foe);
         face(boss, far); boss.setTarget(far); boss.begin(ScathraxEntity.SPEARS, 240);
         helper.runAtTickTime(5, () -> { lookAt(foe, boss.chest()); float before = boss.getHealth(); boss.hurt(source, 5); helper.assertTrue(!boss.heartBare() && before - boss.getHealth() < 5, "The ribs are still shut"); });
-        helper.runAtTickTime(24, () -> {
+        helper.runAtTickTime(17, () -> {
             helper.assertTrue(boss.heartBare(), "The ribs are open during the great skills");
             lookAt(foe, boss.position().add(0, 1, 0)); boss.invulnerableTime = 0; float before = boss.getHealth(); boss.hurt(source, 5); float body = before - boss.getHealth();
             lookAt(foe, boss.chest()); boss.invulnerableTime = 0; before = boss.getHealth(); boss.hurt(source, 5); float heart = before - boss.getHealth();
@@ -410,7 +410,7 @@ public class ScathraxGameTests {
         var spear = UCDM.BLOOD_SPEAR.get().create(level); spear.setup(boss, 50, false); var at = helper.absolutePos(new BlockPos(41, 6, 32)); spear.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5); level.addFreshEntity(spear);
         spear.launch(new net.minecraft.world.phys.Vec3(0, -1, 0), pig);
         helper.runAtTickTime(12, () -> { helper.assertTrue(spear.state() == BloodSpearEntity.STUCK && pig.getHealth() == 2000, "It stands in the ground (" + spear.state() + ")"); boss.begin(ScathraxEntity.RECALL, 60); });
-        helper.runAtTickTime(32, () -> helper.assertTrue(spear.state() == BloodSpearEntity.CALLED && pig.getHealth() == 2000, "A thread shows its way for a second"));
+        helper.runAtTickTime(26, () -> helper.assertTrue(spear.state() == BloodSpearEntity.CALLED && pig.getHealth() == 2000, "A thread shows its way for 0.7 s"));
         helper.runAtTickTime(65, () -> { helper.assertTrue(Math.abs(pig.getHealth() - 1950) < 0.5F && spear.isRemoved(), "Pulled back it goes through its prey once (" + pig.getHealth() + ")"); helper.succeed(); });
     }
 
@@ -418,14 +418,14 @@ public class ScathraxGameTests {
     public static void aBlowShattersTheGreatSpear(GameTestHelper helper) {
         floor(helper);
         var level = helper.getLevel(); var boss = scathrax(helper, new BlockPos(16, 2, 32)); var pig = pig(helper, new BlockPos(48, 2, 32), 2000); var foe = foe(helper, new BlockPos(20, 2, 36)); face(boss, pig); boss.setTarget(pig);
-        boss.begin(ScathraxEntity.GREAT, 240);
-        helper.runAtTickTime(ScathraxEntity.GREAT_THROW + 5, () -> {
+        boss.begin(ScathraxEntity.GREAT, 240); int thrown = Onslaught.soon(ScathraxEntity.GREAT_THROW, ScathraxEntity.MERGE_END);
+        helper.runAtTickTime(thrown + 5, () -> {
             var great = level.getEntitiesOfClass(BloodSpearEntity.class, boss.getBoundingBox().inflate(30), BloodSpearEntity::isGreat);
             helper.assertTrue(great.size() == 1 && great.get(0).isPickable() && great.get(0).state() == BloodSpearEntity.FLYING, "One great spear flies");
             helper.assertTrue(great.get(0).hurt(foe.damageSources().mobAttack(foe), 1) && great.get(0).isRemoved() && boss.cast() == ScathraxEntity.STAGGER, "A well-timed blow breaks it, and him with it");
             var sageki = UCDM.SAGEKI.get().create(level); var his = UCDM.BLOOD_SPEAR.get().create(level); his.setup(sageki, 100, true); helper.assertTrue(!his.isPickable(), "Not Sageki's");
         });
-        helper.runAtTickTime(ScathraxEntity.GREAT_THROW + 22, () -> { helper.assertTrue(pig.getHealth() == 2000, "It never arrives (" + pig.getHealth() + ")"); helper.succeed(); });
+        helper.runAtTickTime(thrown + 22, () -> { helper.assertTrue(pig.getHealth() == 2000, "It never arrives (" + pig.getHealth() + ")"); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "scathrax_glide")
@@ -433,7 +433,7 @@ public class ScathraxGameTests {
         floor(helper);
         var boss = helper.spawn(UCDM.SCATHRAX.get(), new BlockPos(14, 2, 32)); var pig = pig(helper, new BlockPos(30, 2, 32), 2000); face(boss, pig); boss.setTarget(pig);
         helper.runAtTickTime(4, () -> { boss.setTarget(pig); boss.begin(ScathraxEntity.GLIDE, 200); });
-        helper.runAtTickTime(4 + ScathraxEntity.GLIDE_END + 4, () -> {
+        helper.runAtTickTime(4 + Onslaught.soon(ScathraxEntity.GLIDE_END, ScathraxEntity.GLIDE_START) + 4, () -> {
             helper.assertTrue(Math.abs(pig.getHealth() - 1972) < 0.1F, "The claws rip once on the way (" + pig.getHealth() + ")");
             helper.assertTrue(boss.getX() > helper.absolutePos(new BlockPos(30, 2, 32)).getX() + 2 && !boss.isNoGravity(), "and he goes on past it"); helper.succeed();
         });
@@ -480,11 +480,12 @@ public class ScathraxGameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 900, batch = "scathrax_order")
     public static void heFightsInAFixedOrder(GameTestHelper helper) {
         floor(helper);
-        var pig = pig(helper, new BlockPos(36, 2, 32), 100000); var boss = fighter(helper, new BlockPos(28, 2, 32), pig); var seen = new java.util.ArrayList<Integer>(); int[] blows = new int[1], last = new int[2];
+        var pig = pig(helper, new BlockPos(36, 2, 32), 100000); var boss = fighter(helper, new BlockPos(28, 2, 32), pig); var seen = new java.util.ArrayList<Integer>(); int[] blows = new int[1], last = new int[3];
         helper.onEachTick(() -> {
             pig.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(36.5, 2, 32.5))); boss.setTarget(pig);
             if (boss.cast() != last[0]) { last[0] = boss.cast(); if (last[0] != 0) seen.add(last[0]); }
-            if (boss.attack() != last[1]) { last[1] = boss.attack(); if (last[1] != 0 && seen.isEmpty()) blows[0]++; }
+            if (boss.attack() != 0 && seen.isEmpty() && (boss.attack() != last[1] || boss.actingTicks() < last[2])) blows[0]++;   // one right after the other
+            last[1] = boss.attack(); last[2] = boss.actingTicks();
         });
         helper.succeedWhen(() -> {
             var order = seen.stream().filter(skill -> skill != ScathraxEntity.RECALL).toList();   // only if some spear missed
@@ -512,16 +513,18 @@ public class ScathraxGameTests {
     }
     @GameTest(template = "leap_arena", timeoutTicks = 320, batch = "scathrax_duel")
     public static void theDuelCanBeParried(GameTestHelper helper) {
-        floor(helper);
+        floor(helper); boolean[] parries = {false}; int[] turned = {-1};
         var boss = scathrax(helper, new BlockPos(24, 2, 32)); var pig = rooted(helper, new BlockPos(29, 2, 32), 2000); face(boss, pig); boss.setNoAi(false); boss.setTarget(pig); boss.begin(ScathraxEntity.DUEL, 0);
-        helper.onEachTick(() -> { boss.setTarget(pig); boss.globalCooldown = 1000; });   // only the duel, and he steps in as he lunges
-        helper.runAtTickTime(98, () -> {
+        helper.onEachTick(() -> {
+            boss.setTarget(pig); boss.globalCooldown = 1000; int lunge = boss.shining(); if (!parries[0] || lunge < 0 || lunge == turned[0]) return;
+            turned[0] = lunge; boss.invulnerableTime = 0; boss.getParts()[1].hurt(pig.damageSources().mobAttack(pig), 1);
+        });   // only the duel, and he steps in as he lunges
+        helper.runAtTickTime(82, () -> {
             helper.assertTrue(Math.abs(pig.getHealth() - 1934) < 0.1F && !boss.isCasting(), "Three lunges of 22 (" + pig.getHealth() + ")");
-            boss.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(24.5, 2, 32.5))); pig.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(29.5, 2, 32.5))); pig.setDeltaMovement(0, 0, 0); pig.setHealth(2000); boss.setTarget(pig); face(boss, pig); boss.begin(ScathraxEntity.DUEL, 0);
+            boss.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(24.5, 2, 32.5))); pig.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(29.5, 2, 32.5))); pig.setDeltaMovement(0, 0, 0); pig.setHealth(2000); boss.setTarget(pig); face(boss, pig); boss.begin(ScathraxEntity.DUEL, 0); parries[0] = true;
         });
-        for (int lunge : ScathraxEntity.LUNGES) helper.runAtTickTime(98 + lunge - 4, () -> { helper.assertTrue(boss.shining() >= 0, "Now it shines"); boss.invulnerableTime = 0; boss.getParts()[1].hurt(pig.damageSources().mobAttack(pig), 1); });
-        helper.runAtTickTime(98 + 78, () -> { helper.assertTrue(pig.getHealth() == 2000 && boss.cast() == ScathraxEntity.STAGGER, "Each one turned aside, and the last opens him (" + pig.getHealth() + ", " + boss.cast() + ")"); });
-        helper.runAtTickTime(98 + 76 + 44, () -> { helper.assertTrue(!boss.isCasting(), "For two seconds"); helper.succeed(); });
+        helper.runAtTickTime(82 + 78, () -> { helper.assertTrue(pig.getHealth() == 2000 && turned[0] == 2 && boss.cast() == ScathraxEntity.STAGGER, "Each one turned aside, and the last opens him (" + pig.getHealth() + ", " + boss.cast() + ")"); });
+        helper.runAtTickTime(82 + 76 + 44, () -> { helper.assertTrue(!boss.isCasting(), "For two seconds"); helper.succeed(); });
     }
     @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "scathrax_map")
     public static void theMapBurstsOnlyAlongItsVeins(GameTestHelper helper) {
@@ -532,7 +535,7 @@ public class ScathraxGameTests {
         off.setPos(map.getX() + gap[0], map.getY(), map.getZ() + gap[1]);
         helper.assertTrue(map.toVein(on.getX(), on.getZ()) < 0.3, "It crosses where its prey stood");
         for (int sky = 0; sky < 3; sky++) { map.sky(sky, 77); helper.assertTrue(map.toVein(map.getX(), map.getZ()) < 0.3, "Every one of them does: " + sky); } map.sky(1, 40);
-        helper.runAtTickTime(BloodMapEntity.BURST - 2, () -> helper.assertTrue(on.getHealth() == 2000, "A second and a half first"));
+        helper.runAtTickTime(BloodMapEntity.BURST - 2, () -> helper.assertTrue(on.getHealth() == 2000, "A second first"));
         helper.runAtTickTime(BloodMapEntity.BURST + 8, () -> { helper.assertTrue(Math.abs(on.getHealth() - 1982) < 0.1F && off.getHealth() == 2000, "18 on a vein, nothing between them (" + on.getHealth() + ", " + off.getHealth() + ")"); helper.succeed(); });
     }
     @GameTest(template = "leap_arena", timeoutTicks = 240, batch = "scathrax_panic")

@@ -65,7 +65,7 @@ public class PenasydEntity extends Monster {
     static final int[][] ORDER = {{BLOWS, SPEARS, LANCE, REST, BLOWS, SANDSTORM, GREED_WEB, REST, BLOWS, SAND_WORM, THEFT, GOLD_BEAM, REST},
             {BLOWS, LANCE, BREATH, REST, BLOWS, SANDSTORM, FOOL, SPEARS, REST, BLOWS, SAND_WORM, THEFT, FUNNEL, REST, BLOWS, VOICE, RUNES, RAIN, REST, BLOWS, GREED_WEB, GOLD_BEAM, REST}};
     /** It breathes this long between two moves; a step it cannot carry out (its prey is out of reach) is skipped after this long. */
-    private static final int BREATH_BETWEEN = 12, STEP_LIMIT = 160, COMBO = 5;
+    private static final int BREATH_BETWEEN = Onslaught.BREATH, STEP_LIMIT = 160, COMBO = 5;
     /** The melee blow under way: 0 none, else one of the blows below, negative when mirrored. */
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(PenasydEntity.class, EntityDataSerializers.INT);
     /** Which part of a skill of several parts it is in. */
@@ -74,7 +74,11 @@ public class PenasydEntity extends Monster {
     private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> LOOT = SynchedEntityData.defineId(PenasydEntity.class, EntityDataSerializers.ITEM_STACK);
     static final int CLAWS = 1, SCISSORS = 2, BITE = 3, TAIL = 4;
     /** By blow: the tick it lands and the ticks its animation takes. */
-    private static final int[] BLOW_HIT = {0, 7, 8, 7, 14}, BLOW_TICKS = {0, 18, 20, 16, 30};
+    static final int[] BLOW_HIT = {0, 7, 8, 7, 14}, BLOW_TICKS = {0, 18, 20, 16, 30};
+    /** By blow: from when to when it holds it back before letting go, so that not all of them come at the same beat. */
+    private static final int[] HELD = {0, 99, 4, 99, 4}, LET_GO = {0, 99, 6, 99, 6};
+    /** How far aside of straight ahead its claws and jaws still reach, and from how far it starts a blow: the first one, and those that follow. */
+    private static final double LANE = 0.65, OPENS = 5, FOLLOWS = 6.5;
     /** Closer than this (blocks, from its centre) it stops walking and just fights; and how far around it the club sweeps. */
     private static final double ARMS_LENGTH = 2.6, TAIL_REACH = 5;
     /** Golden spears: how many, the tick the first leaves a hand, the ticks between throws, and how long before its throw a hand calls one and it takes aim. */
@@ -89,7 +93,7 @@ public class PenasydEntity extends Monster {
     static final int GRAB = 20, THEFT_END = 48; public static final int BREATH_AIM = 16, BREATH_START = 20, BREATH_STOP = 34, BREATH_END = 46; public static final double BREATH_REACH = 9, BREATH_CONE = 28;
     /** Voice of Greed: the tick it takes hold of their legs, how long it does, and from how far. */
     public static final int VOICE_START = 15, VOICE_END = 65; static final double VOICE_RANGE = 16;
-    static final int FUNNEL_END = 35, TOSS = 14, FOOL_END = 30, RAIN_CALL = 5, RAIN_END = 44, STORM_CALL = 12, STORM_END = 48, CHOKED_TICKS = 30;
+    static final int FUNNEL_END = 35, TOSS = 14, FOOL_END = 30, RAIN_CALL = 5, RAIN_FALLS = 17, RAIN_END = 38, STORM_CALL = 12, STORM_END = 48, CHOKED_TICKS = 30;
     /** Burning Runes: when they start and stop giving back. */
     public static final int RUNES_START = 14, RUNES_STOP = 74; static final int RUNES_END = 80;
     /** Greed: how long, and the ticks of its five bites; from how much of its health on it does it, and when it calls the storm. */
@@ -103,6 +107,11 @@ public class PenasydEntity extends Monster {
     private final BossPursuitActivity pursuit = new BossPursuitActivity();
     private final ArrayList<UUID> spears = new ArrayList<>();
     private int castTicks, phaseTicks, globalCooldown = 60, attackTicks, blows, blockedTicks, wormCooldown;
+    /** Ticks of the present skill and blow the clocks have counted this very tick. */
+    private int castSteps, attackSteps;
+    /** Whoever eats before it: ticks left of the warning, whether the blow under way is that one, and until the next. */
+    private int snatchIn, snatchCooldown; private boolean snatching;
+    private final Lead lead = new Lead();
     // The order of the fight: which step it is in, for how long, how many blows it has struck in it, for how long its prey has been out of sight
     private int step, stepTicks, combo, hiddenTicks, greeds;
     private boolean wounded, stormed;
@@ -162,7 +171,9 @@ public class PenasydEntity extends Monster {
     }
 
     // --- What it is doing, on both sides, for the renderer, the hands and the hitboxes ---
-    private int castStarted = -200, phaseStarted = -200, attackStarted = -200, lastAnimationStarted, formerAnimationStarted;
+    private final Tempo castClock = new Tempo(), phaseClock = new Tempo(), attackClock = new Tempo();
+    /** How far into those two animations it is, and how fast the first one goes. */
+    private float lastAge, lastPace = 1, formerAge;
     private String lastAnimation, formerAnimation;
     private float lootPass, lootPassO, mix = 1, mixO = 1, acting, actingO, moving, movingO, running, runningO, stride, strideO, run, runO;
     /** 0..1: how much of it a blow or skill moves, how much it is on the move, and how much of that is a run. */
@@ -184,31 +195,53 @@ public class PenasydEntity extends Monster {
             case FUNNEL -> "funil"; case FOOL -> "tolo"; case RAIN -> "chuva"; case RUNES -> "runas"; case STORM -> "olho"; case REST -> "descanso"; case CHOKED -> "engasgo"; default -> null;
         };
     }
-    private int animationStarted() { return entityData.get(ATTACK) != 0 ? attackStarted : cast() == 0 ? 0 : Math.max(castStarted, cast() == SAND_WORM && phase() == 1 ? 0 : phaseStarted); }
+    /** How fast the skill under way goes: through a second of warning in 0.7, unless what it warns of would hold its prey. */
+    private float castPace() {
+        int t = castClock.ticks();
+        return switch (cast()) {
+            case SANDSTORM -> t < WAVE_GO; case SPEARS -> t < FIRST_THROW; case GOLD_BEAM -> t < BEAM_START; case GREED_WEB -> t < WEB_SLAM; case THEFT -> t < GRAB; case LANCE -> t < THRUSTS[2]; default -> false;
+        } ? Onslaught.QUICK : 1;
+    }
+    /** And the blow: some are held back for a moment, and the quick ones recover at once. */
+    private float attackPace() {
+        int blow = Math.abs(entityData.get(ATTACK)), t = attackClock.ticks();
+        return (t >= HELD[blow] && t < LET_GO[blow] ? 0.4F : t >= BLOW_HIT[blow] && blow != TAIL ? 1.6F : 1) * (Onslaught.pressed(this) ? Onslaught.HURRY : 1);
+    }
+    private void tickClocks() {
+        attackSteps = entityData.get(ATTACK) == 0 ? 0 : attackClock.tick(attackPace());
+        if (cast() == 0) { castSteps = 0; return; }
+        float pace = castPace(); castSteps = castClock.tick(pace); phaseClock.tick(pace);
+    }
+    /** How far the animation of what it is doing has got. */
+    private float animationAge() {
+        return entityData.get(ATTACK) != 0 ? attackClock.age(0, 1) : cast() == 0 ? tickCount : phase() == 0 || cast() == SAND_WORM && phase() == 1 ? castClock.age(0, 1) : phaseClock.age(0, 1);
+    }
     /** The same, but remembering the one that has just ended, which fades out from where it was. */
     public String lastAnimation() { return lastAnimation; }
-    public float lastAnimationTicks(float partial) { return tickCount - lastAnimationStarted + partial; }
+    public float lastAnimationTicks(float partial) { return lastAge + lastPace * partial; }
     /** The one before that, while one melts into the other (`mix`, 0 to 1). */
     public String formerAnimation() { return formerAnimation; }
-    public float formerAnimationTicks(float partial) { return tickCount - formerAnimationStarted + partial; }
+    public float formerAnimationTicks(float partial) { return formerAge + partial; }
     public float mix(float partial) { return formerAnimation == null ? 1 : smooth(Mth.lerp(partial, mixO, mix)); }
     /** Blows of the arms and the jaws are added to the gait; the rest take over the whole body. */
     public static boolean overGait(String animation) { return switch (animation) { case "garra", "garra_m", "tesoura", "mordida" -> true; default -> false; }; }
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (CAST.equals(key) && entityData.get(CAST) != 0) castStarted = tickCount;
-        if (PHASE.equals(key)) phaseStarted = tickCount;
-        if (ATTACK.equals(key) && entityData.get(ATTACK) != 0) attackStarted = tickCount;
+        if (castClock == null) return;   // still being made
+        if (CAST.equals(key) && entityData.get(CAST) != 0) { castClock.start(); phaseClock.start(); }
+        if (PHASE.equals(key)) { castClock.settle(); phaseClock.start(); }
+        if (ATTACK.equals(key) && entityData.get(ATTACK) != 0) attackClock.start();
     }
     private void updateMotion() {
+        tickClocks();
         actingO = acting; movingO = moving; runningO = running; strideO = stride; runO = run; mixO = mix;
-        String animation = animation();
+        String animation = animation(); formerAge++;
         if (animation != null) {
-            int started = animationStarted();
-            if (acting > 0.05F && lastAnimation != null && (!animation.equals(lastAnimation) || started > lastAnimationStarted + 1)) { formerAnimation = lastAnimation; formerAnimationStarted = lastAnimationStarted; mix = mixO = 0; }
-            lastAnimation = animation; lastAnimationStarted = started;
-        }
+            float age = animationAge();
+            if (acting > 0.05F && lastAnimation != null && (!animation.equals(lastAnimation) || age < lastAge)) { formerAnimation = lastAnimation; formerAge = lastAge + lastPace; mix = mixO = 0; }
+            lastAnimation = animation; lastAge = age; lastPace = entityData.get(ATTACK) != 0 ? attackPace() : castPace();
+        } else { lastAge += lastPace; lastPace = 1; }
         lootPassO = lootPass; lootPass = Mth.approach(lootPass, cast() == THEFT || loot().isEmpty() ? 0 : 1, 0.12F);
         mix = Mth.approach(mix, 1, 0.25F);
         acting = Mth.approach(acting, animation != null ? 1 : 0, animation != null ? 0.34F : 0.2F);
@@ -239,7 +272,7 @@ public class PenasydEntity extends Monster {
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> !rooted()) {
+        goalSelector.addGoal(1, new LongRangeMeleeAttackGoal(this, 1, () -> !busy()) {
             // it fights at arm's length instead of trampling over its target
             @Override public void tick() {
                 super.tick();
@@ -248,11 +281,15 @@ public class PenasydEntity extends Monster {
                 getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); setZza(0);
                 if (entityData.get(ATTACK) == 0) turnTo(target, 18);
             }
-            @Override protected boolean canPerformAttack(LivingEntity target) { return isTimeToAttack() && entityData.get(ATTACK) == 0 && withinReach(target) && clearAttackPath(target); }
+            @Override protected boolean canPerformAttack(LivingEntity target) { return entityData.get(ATTACK) == 0 && opens(target); }
         });
     }
     private boolean withinReach(LivingEntity target) {
         return getBoundingBox().inflate(3).intersects(target.getBoundingBox()) && distanceToSqr(target) <= Math.pow(3 + getBbWidth() / 2 + target.getBbWidth() / 2, 2);
+    }
+    /** Near enough to start a blow, which will carry it the rest of the way. */
+    private boolean opens(LivingEntity target) {
+        return target.position().subtract(position()).horizontalDistance() <= (combo > 0 ? FOLLOWS : OPENS) + target.getBbWidth() / 2 && Math.abs(target.getY() - getY()) <= 3 && clearAttackPath(target);
     }
     private boolean clearAttackPath(LivingEntity target) {
         return level().clip(new ClipContext(position().add(0, 1.5, 0), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
@@ -273,7 +310,7 @@ public class PenasydEntity extends Monster {
     public int cast() { return entityData.get(CAST); }
     public int phase() { return entityData.get(PHASE); }
     /** How far it is into the skill, on either side. */
-    public float castAge(float partial) { return tickCount - castStarted + partial; }
+    public float castAge(float partial) { return castClock.age(partial, castPace()); }
     public boolean isCastingBeam() { return cast() == GOLD_BEAM; }
     public boolean isChanneling() { return cast() != 0; }
     /** What it has taken, for all to see, and whether it is theirs. */
@@ -285,6 +322,8 @@ public class PenasydEntity extends Monster {
     public boolean burning() { return cast() == RUNES && castAge(0) >= RUNES_START && castAge(0) < RUNES_STOP; }
     /** Neither walks nor is pushed around: a skill, or the sweep of the tail, which it does with its whole body. */
     private boolean rooted() { return isChanneling() || entityData.get(ATTACK) == TAIL; }
+    /** Nothing but what it is doing moves it: a skill, any blow, or the moment before it leaps at whoever eats. */
+    private boolean busy() { return isChanneling() || entityData.get(ATTACK) != 0 || snatchIn > 0; }
     @Override public boolean isPushable() { return !rooted() && super.isPushable(); }
     /** Starts a blow; it lands on the tick its animation gets there, on whoever is still within reach. */
     @Override public boolean doHurtTarget(Entity target) {
@@ -298,15 +337,39 @@ public class PenasydEntity extends Monster {
     private boolean urgent() { float health = getHealth() / getMaxHealth(); return !stormed && health <= STORM_AT || greeds < GREED_AT.length && health <= GREED_AT[greeds]; }
     private boolean storming() { return storm != null && storm.isAlive(); }
     void attack(int blow) { attackTicks = 0; entityData.set(ATTACK, blow); }
+    /** It walks into its blows, and turns after its prey less and less until, for the last moment, it does not any more. Only the tail is swept where it stands: that one is to be fled. */
     private void tickAttack(ServerLevel server, LivingEntity target) {
-        int blow = Math.abs(entityData.get(ATTACK)), t = ++attackTicks;
-        if (target != null && t < BLOW_HIT[blow]) turnTo(target, blow == TAIL ? 10 : 18);
+        int blow = Math.abs(entityData.get(ATTACK)), left = BLOW_HIT[blow] - attackTicks; boolean sweeps = blow == TAIL;
+        Vec3 step = Vec3.ZERO;
+        if (target != null && left > 0) {
+            float turn = Onslaught.turn(left, sweeps); if (turn > 0) turnTo(target, turn);
+            if (!isNoAi() && !sweeps) step = Onslaught.advance(this, target, ARMS_LENGTH + target.getBbWidth() / 2, snatching ? Onslaught.SNATCH : Onslaught.STRIDE);
+        }
+        setDeltaMovement(step.x, getDeltaMovement().y, step.z);
+        for (int i = attackSteps; i > 0 && entityData.get(ATTACK) != 0; i--) stepAttack(server, target, blow, ++attackTicks);
+    }
+    private void stepAttack(ServerLevel server, LivingEntity target, int blow, int t) {
         if (t == BLOW_HIT[blow] - 3) playSound(blow == BITE ? SoundEvents.EVOKER_FANGS_ATTACK : SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, blow == TAIL ? 0.4F : 0.6F);
         if (t == BLOW_HIT[blow]) {
             if (blow == TAIL) sweepTail(server);
-            else if (target != null && target.isAlive() && withinReach(target) && clearAttackPath(target)) strike(target);
+            else if (target != null && target.isAlive() && withinReach(target) && Onslaught.before(this, target, 3 + getBbWidth() / 2, LANE) && clearAttackPath(target)) strike(target);
         }
-        if (t >= BLOW_TICKS[blow]) { entityData.set(ATTACK, 0); if (++combo >= COMBO && !storming()) globalCooldown = BREATH_BETWEEN; }
+        if (t < BLOW_TICKS[blow]) return;
+        entityData.set(ATTACK, 0);
+        if (snatching) { snatching = false; globalCooldown = BREATH_BETWEEN; return; }
+        if (++combo >= COMBO && !storming()) globalCooldown = BREATH_BETWEEN;
+        else if (target != null && !isNoAi() && target.isAlive() && opens(target)) doHurtTarget(target);   // the next one at once
+    }
+    /** Whoever eats or drinks in its face gets half a second of warning, and then its jaws, however far they thought they were. */
+    private boolean punish(ServerLevel server, LivingEntity target) {
+        if (snatchIn == 0) {
+            if (snatchCooldown > 0 || isNoAi() || urgent() || target == null || !Onslaught.feeds(this, target, skill("punish_range"))) return false;
+            snatchIn = Onslaught.ALARM_TICKS; snatchCooldown = Onslaught.SNATCH_EVERY; getNavigation().stop(); Onslaught.alarm(server, this); playSound(SoundEvents.RAVAGER_ROAR, 2, 0.8F); return true;
+        }
+        if (target != null) turnTo(target, 20);
+        setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (--snatchIn == 0) { snatching = true; attack(BITE); }
+        return true;
     }
     /** One blow's worth of damage: the claws hurt as much as its attribute says; the others, that much more than them. */
     boolean strike(LivingEntity victim) {
@@ -336,15 +399,16 @@ public class PenasydEntity extends Monster {
     private void glitter(ServerLevel server, int amount) {
         for (int arm = 0; arm < 4; arm++) { Vec3 at = armEmitter(arm, 1); server.sendParticles(LightAreaEffects.GOLD, at.x, at.y, at.z, amount, 0.15, 0.15, 0.15, 0.01); }
     }
-    private void turnTo(LivingEntity target, float step) {
-        Vec3 direction = target.position().subtract(position());
+    private void turnTo(LivingEntity target, float step) { turnTo(target.position(), step); }
+    private void turnTo(Vec3 at, float step) {
+        Vec3 direction = at.subtract(position());
         float yaw = Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90, step);
         setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
     }
     @Override public void tick() {
-        if (rooted()) {
+        if (busy()) {
             getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
-            setDeltaMovement(0, burrowStart != null ? 0 : getDeltaMovement().y, 0);
+            if (isChanneling()) setDeltaMovement(0, burrowStart != null ? 0 : getDeltaMovement().y, 0);
         }
         super.tick();
         updateMotion(); placeParts();
@@ -367,11 +431,17 @@ public class PenasydEntity extends Monster {
         BossTargeting.validateCurrent(this);
         if (wormCooldown > 0) wormCooldown--;
         if (globalCooldown > 0) globalCooldown--;
-        LivingEntity target = getTarget(); pursuit.update(this, target);
-        if (BossTargeting.afraid(this)) { entityData.set(ATTACK, 0); endCast(); return; }
+        if (snatchCooldown > 0) snatchCooldown--;
+        LivingEntity target = getTarget(); pursuit.update(this, target); lead.watch(target, tickCount);
+        if (BossTargeting.afraid(this)) { entityData.set(ATTACK, 0); snatching = false; snatchIn = 0; endCast(); return; }
         if (!isNoAi() && target != null && !isChanneling()) recoverObstacle(server, target);
-        if (isChanneling()) { tickCast(server, target); return; }
+        if (isChanneling()) {
+            snatchIn = 0; int cast = cast(), phase = phase();
+            for (int i = castSteps; i > 0 && cast() == cast && phase() == phase; i--) tickCast(server, target);
+            return;
+        }
         if (entityData.get(ATTACK) != 0) { tickAttack(server, target); return; }
+        if (punish(server, target)) return;
         if (isNoAi() || globalCooldown > 0 || target == null || !BossTargeting.validVictim(this, target)) return;
         fight(server, target);
     }
@@ -406,8 +476,8 @@ public class PenasydEntity extends Monster {
     /** It only feeds where there is gold, or sand to squeeze some out of. */
     private boolean hungry() { return Config.PENASYD.passive("gold_absorption") && (onSand() || PenasydGold.available(this)); }
     void begin(int ability) {
-        entityData.set(ATTACK, 0); entityData.set(PHASE, 0); entityData.set(CAST, ability); castTicks = 0; phaseTicks = 0; beam = null; eaten = 0; struck.clear();
-        castStarted = tickCount;
+        entityData.set(ATTACK, 0); entityData.set(PHASE, 0); entityData.set(CAST, ability); castTicks = 0; phaseTicks = 0; beam = null; eaten = 0; struck.clear(); snatching = false;
+        castClock.start(); phaseClock.start();
         getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); setDeltaMovement(0, getDeltaMovement().y, 0);
         switch (ability) {
             case SAND_WORM -> wormCooldown = 160;
@@ -423,7 +493,7 @@ public class PenasydEntity extends Monster {
             default -> { }
         }
     }
-    private void phase(int phase) { entityData.set(PHASE, phase); phaseTicks = 0; phaseStarted = tickCount; }
+    private void phase(int phase) { entityData.set(PHASE, phase); phaseTicks = 0; castClock.settle(); phaseClock.start(); }
     private void tickCast(ServerLevel server, LivingEntity target) {
         castTicks++; phaseTicks++;
         int ability = cast(), t = castTicks;
@@ -445,7 +515,7 @@ public class PenasydEntity extends Monster {
                 if (t < 10) glitter(server, 2);
                 if (t == 10) manifestSpears(server);
                 int next = t - FIRST_THROW;
-                if (next + CATCH >= 0 && (next + CATCH) % THROW_EVERY == 0) { catchSpear(server, (next + CATCH) / THROW_EVERY); way = target.getBoundingBox().getCenter(); }   // where they stand now is where it will go
+                if (next + CATCH >= 0 && (next + CATCH) % THROW_EVERY == 0) { catchSpear(server, (next + CATCH) / THROW_EVERY); way = lead.in(target, CATCH + distanceTo(target) / GoldSpearEntity.SPEED).add(0, target.getBbHeight() / 2, 0); }   // where they are heading now is where it will go
                 if (next >= 0 && next % THROW_EVERY == 0) releaseSpear(server, way, next / THROW_EVERY);
                 if (t >= FIRST_THROW + (SPEAR_COUNT - 1) * THROW_EVERY + 12) endCast();
             }
@@ -515,7 +585,7 @@ public class PenasydEntity extends Monster {
             server.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET)), mouth.x, mouth.y, mouth.z, 12, 0.15, 0.15, 0.15, 0.15);
             playSound(SoundEvents.WITHER_SKELETON_HURT, 2, 0.45F);
         }
-        if (castTicks >= (ability == REST ? Math.round(skill("rest_seconds") * 20) : CHOKED_TICKS)) endCast();
+        if (castTicks >= (ability == REST ? Onslaught.rest(skill("rest_seconds"), Onslaught.pressed(this)) : CHOKED_TICKS)) endCast();
     }
     /** The nearest ground under a point. */
     private Vec3 ground(ServerLevel server, Vec3 at) {
@@ -552,12 +622,12 @@ public class PenasydEntity extends Monster {
         playSound(SoundEvents.ITEM_PICKUP, 2.5F, 0.5F); playSound(SoundEvents.WITHER_SKELETON_AMBIENT, 2.5F, 0.75F);
     }
 
-    // --- King's Lance: three long thrusts, each where its prey stood a moment before ---
+    // --- King's Lance: three long thrusts, each where its prey was heading a moment before ---
     private void tickLance(ServerLevel server, LivingEntity target) {
         for (int thrust : THRUSTS) {
             if (castTicks > thrust || castTicks <= thrust - 20 && thrust != THRUSTS[0]) continue;
-            if (castTicks < thrust - LANCE_AIM && castTicks > thrust - 14) turnTo(target, 20);
-            if (castTicks == thrust - LANCE_AIM) { turnTo(target, 180); way = Vec3.directionFromRotation(0, yBodyRot); playSound(SoundEvents.CHAIN_STEP, 2, 0.6F); }
+            if (castTicks < thrust - LANCE_AIM && castTicks > thrust - 14) turnTo(lead.in(target, (thrust - castTicks) / Onslaught.QUICK), 20);
+            if (castTicks == thrust - LANCE_AIM) { turnTo(lead.in(target, LANCE_AIM / Onslaught.QUICK), 180); way = Vec3.directionFromRotation(0, yBodyRot); playSound(SoundEvents.CHAIN_STEP, 2, 0.6F); }
             if (castTicks == thrust - 2) playSound(SoundEvents.TRIDENT_THROW.value(), 2.5F, 0.5F);
             if (castTicks != thrust) continue;
             Vec3 side = new Vec3(-way.z, 0, way.x), tip = position().add(way.scale(LANCE_REACH));
@@ -612,10 +682,10 @@ public class PenasydEntity extends Monster {
         playSound(SoundEvents.CHAIN_PLACE, 3, 1.6F);
     }
     private void rain(ServerLevel server, LivingEntity target) {
-        double turn = random.nextDouble() * Math.PI * 2;
-        for (int i = 0; i < 8; i++) {   // one where its prey stands, seven around, each a little after the last
+        double turn = random.nextDouble() * Math.PI * 2; Vec3 middle = lead.in(target, RAIN_FALLS);
+        for (int i = 0; i < 8; i++) {   // one where its prey is heading, seven around, each a little after the last
             double a = turn + i * 2.4, r = i == 0 ? 0 : 2.6 + i * 0.75;
-            var circle = PenasydSpellEntity.cast(server, UCDM.GOLD_RAIN.get(), this, ground(server, target.position().add(Math.cos(a) * r, 1, Math.sin(a) * r)), 80); if (circle != null) circle.fall(24 + i * 3);
+            var circle = PenasydSpellEntity.cast(server, UCDM.GOLD_RAIN.get(), this, ground(server, middle.add(Math.cos(a) * r, 1, Math.sin(a) * r)), 80); if (circle != null) circle.fall(RAIN_FALLS + i * 3);
         }
     }
 
@@ -693,10 +763,11 @@ public class PenasydEntity extends Monster {
     }
 
     // --- Sand worm: under the sand and out of it beside its prey, who sees it swell first ---
-    /** Where it would come out: under its prey, or as near as there is sand. */
-    private Vec3 exit(ServerLevel server, LivingEntity target) {
+    /** Where it would come out: under its prey (or where it is heading), or as near as there is sand. */
+    private Vec3 exit(ServerLevel server, LivingEntity target) { return exit(server, target, target.position()); }
+    private Vec3 exit(ServerLevel server, LivingEntity target, Vec3 around) {
         for (int i = 0; i < 9; i++) {
-            Vec3 at = i == 0 ? target.position() : target.position().add(Vec3.directionFromRotation(0, target.getYRot() + i * 90).scale(i < 5 ? 2 : 4.5)), landing = BossMovement.nearbyLanding(server, this, at);
+            Vec3 at = i == 0 ? around : around.add(Vec3.directionFromRotation(0, target.getYRot() + i * 90).scale(i < 5 ? 2 : 4.5)), landing = BossMovement.nearbyLanding(server, this, at);
             if (landing != null && Math.abs(landing.y - target.getY()) < 6 && server.getBlockState(BlockPos.containing(landing).below()).is(net.minecraft.tags.BlockTags.SAND)) return landing;
         }
         return null;
@@ -712,8 +783,8 @@ public class PenasydEntity extends Monster {
         if (phase() == 0) {
             setPos(burrowStart.add(0, -depth * (castTicks - DIVE) / (double) (UNDER - DIVE), 0)); stir(server, burrowStart);
             if (castTicks == DIVE + 1) playSound(SoundEvents.SAND_BREAK, 3, 0.45F);
-            if (castTicks >= UNDER) {   // where they stand now is where it will come out
-                Vec3 out = target == null ? null : exit(server, target); if (out != null) burrowEnd = out;
+            if (castTicks >= UNDER) {   // where they are heading now is where it will come out
+                Vec3 out = target == null ? null : exit(server, target, lead.in(target, swells + 3)); if (out == null && target != null) out = exit(server, target); if (out != null) burrowEnd = out;
                 PenasydSpellEntity.cast(server, UCDM.SAND_MOUND.get(), this, burrowEnd, swells + SandMoundEntity.FALL);
                 setPos(burrowEnd.add(0, -depth, 0)); phase(1);
             }

@@ -17,7 +17,7 @@ public class BloodMapEntity extends ScathraxSpellEntity {
     /** How far it spreads, and how far from the middle of a vein it hurts. */
     public static final double RADIUS = 8, VEIN = 0.55;
     /** Ticks the veins take to run all the way, when they burst, and how long their thorns stand. */
-    public static final int DRAWN = 12, BURST = 30, STAND = 14, FADE = 8;
+    public static final int DRAWN = 12, BURST = 21, STAND = 14, FADE = 8;
     /** His constellations: a chalice, a rapier and a bat. Stars first, then which of them each vein joins. Every one of them crosses the middle. */
     private static final double[][][] STARS = {
             {{-0.75, 0.85}, {0.75, 0.85}, {0.5, 0.25}, {0, -0.02}, {-0.5, 0.25}, {0, -0.65}, {-0.55, -0.95}, {0.55, -0.95}},

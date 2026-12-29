@@ -26,7 +26,7 @@ public class GoldSpearEntity extends Entity implements Owned {
     private static final EntityDataAccessor<Float> ORBIT_HEIGHT = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.FLOAT);
     /** The hand (0 to 3) that has caught it to throw it, or -1 while it circles. */
     private static final EntityDataAccessor<Integer> HAND = SynchedEntityData.defineId(GoldSpearEntity.class, EntityDataSerializers.INT);
-    static final double ORBIT_RADIUS = 3.2, ORBIT_SPEED = 0.22;
+    static final double ORBIT_RADIUS = 3.2, ORBIT_SPEED = 0.22, SPEED = 2;
     public static final int TRAIL_LENGTH = 7;
     /** Client only: recent flight positions, newest first, for the golden trail. */
     public final ArrayDeque<Vec3> trail = new ArrayDeque<>();
@@ -65,7 +65,7 @@ public class GoldSpearEntity extends Entity implements Owned {
     /** Called to a hand, which will throw it a few ticks later. */
     public void hold(int hand) { entityData.set(HAND, hand); }
     public void launch(Vec3 direction) {
-        setStaged(false); setDeltaMovement(direction.normalize().scale(2));
+        setStaged(false); setDeltaMovement(direction.normalize().scale(SPEED));
         setYRot((float) Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90);
         setXRot((float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()))); hurtMarked = true;
     }
