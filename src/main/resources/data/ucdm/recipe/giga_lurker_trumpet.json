@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "ucdm:giga_lurker_horn"
+    },
+    {
+      "item": "ucdm:lurker_hide"
+    },
+    {
+      "item": "ucdm:lurker_hide"
+    },
+    {
+      "item": "minecraft:bone"
+    }
+  ],
+  "result": {
+    "id": "ucdm:giga_lurker_trumpet",
+    "count": 1
+  }
+}

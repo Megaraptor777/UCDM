@@ -105,8 +105,8 @@ public class FieldGuideScreen extends Screen {
             new Entry("tattletoad", net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD, net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD_EGG, Disposition.NEUTRAL, 3, 2.74F, 1.57F, 0.05F, -0.37F, List.of(() -> Items.SUGAR_CANE, () -> Items.LILY_PAD, () -> Items.SLIME_BALL)),
             new Entry("turcrab", net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_EGG, Disposition.NEUTRAL, 4, 2.0F, 3.4F, -0.06F, -0.23F, List.of(net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_CARAPACE, net.megonha.ucdm.entity.MonsterUpdate11.TURCRAB_MEAT, () -> Items.SEAGRASS, () -> Items.SEA_PICKLE)),
             new Entry("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, Disposition.HOSTILE, 4, 3.33F, 4.74F, -0.20F, -0.45F, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT)),
-            new Entry("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, Disposition.HOSTILE, 6, 11.69F, 14.77F, 0.41F, -1.66F,
-                    List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)));
+            new Entry("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, Disposition.HOSTILE, 6, 10.46F, 17.24F, 0.25F, -1.2F,
+                    List.of(net.megonha.ucdm.entity.MonsterUpdate3.LURKER_HIDE, net.megonha.ucdm.entity.MonsterUpdate4.VENOM_GLAND, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_HORN, () -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH)));
     /** Sections of the right page, and whether each needs a kill to be read. */
     private static final String[] SECTIONS = {"behavior", "habitat", "diet", "abilities"};
     private static final boolean[] NEEDS_KILL = {false, false, true, true};

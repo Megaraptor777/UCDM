@@ -90,14 +90,14 @@ public final class UCDMTabs {
         // Creature drops, from the gentlest creature to the deadliest, then the crusher's dusts.
         add(out, "fertilizer", "gigahorn_horn", "purple_chitin", "chupacabra_fang", "alpha_fang", "turcrab_carapace", "flighter_wing_fragment", "boongalong_scale", "diamond_fragment", "speedon_plume", "arkarnis_hide", "arkarnis_claw");
         add(out, "lurker_hide", "jumpy_lurker_tendon", "ice_dust", "snakarrot_greens", "frozen_scale", "stonestake_horn_shard", "bogaras_scale", "bogaras_membrane", "anker_club_fragment", "stegas_plate_fragment", "kazuo_tendon", "sail_spine", "purple_yeast", "sauronyx_scale");
-        add(out, "sauronyx_tooth", "shogalla_scale", "fire_gland", "propulsion_gland", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
+        add(out, "sauronyx_tooth", "giga_lurker_horn", "venom_gland", "shogalla_scale", "fire_gland", "propulsion_gland", "ulliemurus_scale", "upscale", "iron_dust", "copper_dust", "gold_dust", "lapis_dust", "quartz_dust", "emerald_dust", "diamond_dust");
         add(out, "netherite_scrap_dust", "meganium_dust", "adamantite_dust", "platinum_dust", "cobalt_dust", "titanium_dust", "uranium_dust", "lightning_dust", "carbon_dust");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOOLS_TAB = tab("tools", "items", "meganium_pickaxe", (parameters, out) -> {
         // One row per tool, one column per metal.
         for (String tool : List.of("pickaxe", "axe", "shovel", "hoe")) add(out, metals("%s_" + tool));
-        add(out, "pancake_axe", "grappling_hook", "reinforced_grappling_hook", "jungle_king_bracelet", "storm_bottle", "alpha_whistle", "violet_rocket");
+        add(out, "pancake_axe", "grappling_hook", "reinforced_grappling_hook", "jungle_king_bracelet", "storm_bottle", "alpha_whistle", "giga_lurker_trumpet", "violet_rocket");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COMBAT_TAB = tab("combat", "tools", "meganium_sword", (parameters, out) -> {
@@ -105,7 +105,7 @@ public final class UCDMTabs {
         // under its metal's column; then Made In Sauron's armour and the Extinction Blade.
         for (String piece : List.of("sword", "helmet", "chestplate", "leggings", "boots")) add(out, metals("%s_" + piece));
         add(out, "chupacabra_dagger", "arkarnis_saber", "anker_mace", "sauronyx_saber", "titanium_bow", "tungsten_bow", "californium_bow", "ultracarbon_bow", "niobium_bow");
-        add(out, "sauron_helmet", "sauron_chestplate", "sauron_leggings", "sauron_boots", "bogaras_flippers", "lurker_boots", "flighter_wings", "ice_bomb");
+        add(out, "sauron_helmet", "sauron_chestplate", "sauron_leggings", "sauron_boots", "bogaras_flippers", "lurker_boots", "flighter_wings", "ice_bomb", "venom_flask");
         out.accept(net.megonha.ucdm.item.ExtinctionBladeItem.enchantedStack(parameters.holders()));
     });
 

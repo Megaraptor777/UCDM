@@ -118,7 +118,7 @@ public final class WallBreaking {
         c.ticks = CHARGE_TICKS; c.cooldown = CHARGE_COOLDOWN; c.target = target;
         mob.getNavigation().stop();
         face(mob, target);
-        if (mob instanceof ShogallaEntity) mob.playSound(net.megonha.ucdm.UCDM.SHOGALLA_CHARGE.get(), 3.0F, 1.0F); else mob.playSound(SoundEvents.RAVAGER_ROAR, 2.0F, 1.15F);
+        if (mob instanceof ShogallaEntity) mob.playSound(net.megonha.ucdm.UCDM.SHOGALLA_CHARGE.get(), 3.0F, 1.0F); else if (mob instanceof GigaLurkerEntity) mob.playSound(net.megonha.ucdm.UCDM.GIGA_LURKER_OPEN.get(), 4.0F, 1.0F); else mob.playSound(SoundEvents.RAVAGER_ROAR, 2.0F, 1.15F);
         if (mob.level() instanceof ServerLevel server)
             server.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.3, mob.getZ(), 16, mob.getBbWidth() / 2, 0.2, mob.getBbWidth() / 2, 0.05);
         return true;
@@ -143,7 +143,7 @@ public final class WallBreaking {
         BlockState ground = level.getBlockState(mob.blockPosition().below());
         if (!ground.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), mob.getX(), mob.getY() + 0.1, mob.getZ(), 6,
                 mob.getBbWidth() / 2, 0.05, mob.getBbWidth() / 2, 0.1);
-        if (c.ticks % 6 == 0 && !(mob instanceof ShogallaEntity)) level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 1.5F, 0.7F);
+        if (c.ticks % 6 == 0 && !(mob instanceof ShogallaEntity) && !(mob instanceof GigaLurkerEntity)) level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 1.5F, 0.7F);
         // It reaches its prey: a blow and a shove, and the charge is over.
         if (mob.getBoundingBox().inflate(1).intersects(target.getBoundingBox())) {
             mob.doHurtTarget(target);
@@ -167,6 +167,7 @@ public final class WallBreaking {
         if (mob instanceof MegahornEntity || mob instanceof SauronyxEntity) return;   // they punch their own way through, and King Lurker's guards keep to their posts
         if (mob instanceof KakarekoEntity kakareko && kakareko.galloping()) return;   // a wall is what stops its charge, and stuns it
         if (mob instanceof ShogallaEntity shogalla && shogalla.action() != ShogallaEntity.NONE) return;   // it has its feet dug in
+        if (mob instanceof GigaLurkerEntity giga && giga.action() != GigaLurkerEntity.NONE) return;   // biting, roaring or swallowing, it stands
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive() || !heavyweight(mob)) return;
         boolean sight = mob.hasLineOfSight(target), blocked = mob.horizontalCollision && !wallAhead(mob, 1).isEmpty();

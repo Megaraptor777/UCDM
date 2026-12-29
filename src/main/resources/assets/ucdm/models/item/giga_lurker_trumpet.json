@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ucdm:item/giga_lurker_trumpet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "ucdm:tooting": 1
+      },
+      "model": "ucdm:item/tooting_giga_lurker_trumpet"
+    }
+  ]
+}

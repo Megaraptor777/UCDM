@@ -111,7 +111,7 @@ public final class Specimens {
                     "tattletoad", "bogaras", "terrashark"),
             creature("terrachio", net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO, "hostile", 4, net.megonha.ucdm.entity.MonsterUpdate11.TERRACHIO_EGG, List.of(() -> Items.CLAY_BALL, () -> Items.DIRT, () -> Items.IRON_INGOT),
                     "lord_golem", "stonestake", "tattletoad"),
-            creature("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, "hostile", 6, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, List.of(() -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH),
+            creature("giga_lurker", net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER, "hostile", 6, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate3.LURKER_HIDE, net.megonha.ucdm.entity.MonsterUpdate4.VENOM_GLAND, net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_HORN, () -> Items.STRING, () -> Items.LEATHER, () -> Items.ROTTEN_FLESH),
                     "grim_lurker", "king_lurker", "jumpy_lurker"),
             boss("kakareko", UCDM.KAKAREKO, "pentagon_demons", 6, UCDM.KAKAREKO_EGG, List.of(UCDM.KAKAREKO_TOTEM), "penasyd", "scathrax", "vankyu", "dryoskel"),
             boss("penasyd", UCDM.PENASYD, "pentagon_demons", 6, UCDM.PENASYD_EGG, List.of(UCDM.PENASYD_TOTEM), "kakareko", "zasworder", "scathrax", "vankyu"),

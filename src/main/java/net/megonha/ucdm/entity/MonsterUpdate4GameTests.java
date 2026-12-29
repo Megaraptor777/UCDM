@@ -47,9 +47,9 @@ public class MonsterUpdate4GameTests {
         helper.assertTrue(stats(apple, 4, -1, 0.35), "Applenite: 4 health, 0.35 speed");
         helper.assertTrue(stats(beet, 8, 5, 0.35), "Beterabix: 8 health, 5 damage, 0.35 speed");
         helper.assertTrue(stats(kazuo, 120, 16, 0.35) && kazuo.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Killer Kazuo: 120 health, 16 damage, 0.35 speed, steps of 1");
-        helper.assertTrue(stats(giga, 300, 28, 0.33) && giga.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Giga Lurker: 300 health, 28 damage, 0.33 speed, steps of 1");
+        helper.assertTrue(stats(giga, 300, 30, 0.33) && giga.getAttributeValue(Attributes.STEP_HEIGHT) == 3 && giga.maxUpStep() == 3, "Giga Lurker: 300 health, 30 damage, 0.33 speed, steps of 3");
         helper.assertTrue(stats(speedon, 40, 6, 0.57) && speedon.getAttributeValue(Attributes.STEP_HEIGHT) == 1, "Speedon: 40 health, 6 damage, 0.57 speed, steps of 1");
-        helper.assertTrue(kazuo.getBbHeight() == 4.5F && kazuo.getBbWidth() == 3.6F && giga.getBbHeight() > 8 && giga.getBbWidth() > 7, "The Killer Kazuo is four and a half blocks tall, the Giga Lurker over eight");
+        helper.assertTrue(kazuo.getBbHeight() == 4.5F && kazuo.getBbWidth() == 3.6F && giga.getBbHeight() == 5.4F && giga.getBbWidth() == 6 && giga.getParts()[0].getY() > giga.getY() + 5, "The Killer Kazuo is four and a half blocks tall; the Giga Lurker's back is over five, and its head higher");
         for (var item : new net.minecraft.world.item.Item[]{Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.TORCHFLOWER_SEEDS})
             helper.assertTrue(apple.isFood(new ItemStack(item)) && beet.isFood(new ItemStack(item)), "Both breed with any seed: " + item);
         helper.assertTrue(!MonsterUpdate.isPrey(apple) && !MonsterUpdate.isPrey(beet), "The vegetable folk are not hunted");
@@ -93,24 +93,6 @@ public class MonsterUpdate4GameTests {
         helper.assertTrue(500 - pig.getHealth() >= 16 && Paralysis.paralyzed(pig) && pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
                 "16 damage and the victim is stunned; lost " + (500 - pig.getHealth()));
         kazuo.discard(); pig.discard(); helper.succeed();
-    }
-
-    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "monster4_giga")
-    public static void gigaLurkerPoisonsSpitsAndIsFeared(GameTestHelper helper) {
-        floor(helper);
-        var giga = helper.spawnWithNoFreeWill(MonsterUpdate4.GIGA_LURKER.get(), new BlockPos(20, 2, 32));
-        var pig = pig(helper, new BlockPos(26, 2, 32), 500);
-        helper.assertTrue(giga.doHurtTarget(pig) && 500 - pig.getHealth() >= 28 && pig.hasEffect(MobEffects.POISON), "28 damage and poison with every bite");
-        helper.assertTrue(!giga.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "Immune to poison");
-        var spit = giga.spit(pig);
-        helper.assertTrue(spit != null && spit.isAlive(), "It spits venom");
-        var zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(44, 2, 32));
-        helper.runAfterDelay(2, () -> {
-            helper.assertTrue(zombie.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof GigaLurkerEntity.FleeGoal)
-                    && GigaLurkerEntity.fears(zombie, giga), "A smaller, weaker monster is afraid of it");
-            helper.assertTrue(pig.goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof GigaLurkerEntity.FleeGoal), "Animals are not given the monsters' fear");
-            giga.discard(); pig.discard(); zombie.discard(); spit.discard(); helper.succeed();
-        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "monster4_flighter")

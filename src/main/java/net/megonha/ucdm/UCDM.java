@@ -360,6 +360,22 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FALL = electroniteSound("ice_lurker_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FREEZE = electroniteSound("ice_lurker_freeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_SHATTER = electroniteSound("ice_lurker_shatter");
+    // Giga Lurker: its voice and its blows, the horn made of its own, and its venom
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_IDLE = electroniteSound("giga_lurker_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_HURT = electroniteSound("giga_lurker_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_DEATH = electroniteSound("giga_lurker_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_STEP = electroniteSound("giga_lurker_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_FALL = electroniteSound("giga_lurker_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_OPEN = electroniteSound("giga_lurker_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_BITE = electroniteSound("giga_lurker_bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_CLAW = electroniteSound("giga_lurker_claw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_GULP = electroniteSound("giga_lurker_gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_GORGE = electroniteSound("giga_lurker_gorge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_SPIT = electroniteSound("giga_lurker_spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_ROAR = electroniteSound("giga_lurker_roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_TRUMPET = electroniteSound("giga_lurker_trumpet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENOM_BURST = electroniteSound("venom_burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENOM_FLASK_BREAK = electroniteSound("venom_flask_break");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_BOMB_BURST = electroniteSound("ice_bomb_burst");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARVORIS_IDLE = electroniteSound("arvoris_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARVORIS_HURT = electroniteSound("arvoris_hurt");
@@ -1184,6 +1200,8 @@ public class UCDM {
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.AerocolossusEffects.receive(payload)));
         registrar.playToClient(net.megonha.ucdm.network.PyrotitanShakePayload.TYPE, net.megonha.ucdm.network.PyrotitanShakePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.CameraShake.receive(payload)));
+        registrar.playToClient(net.megonha.ucdm.network.TerrorPayload.TYPE, net.megonha.ucdm.network.TerrorPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.TerrorShiver.receive(payload)));
         registrar.playToServer(net.megonha.ucdm.network.ComputerActionPayload.TYPE, net.megonha.ucdm.network.ComputerActionPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player && player.blockPosition().closerThan(payload.pos(), 8)

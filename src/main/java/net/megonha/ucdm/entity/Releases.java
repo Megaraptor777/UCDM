@@ -148,6 +148,8 @@ public final class Releases {
             case MoggerEntity.IceChunk e -> ICE;
             case MudBallEntity e -> EARTH;
             case PoisonSpitEntity e -> POISON;
+            case VenomBallEntity e -> POISON;
+            case VenomPoolEntity e -> POISON;
             case NeonSpitEntity e -> POISON;
             default -> null;
         };

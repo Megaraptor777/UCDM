@@ -26,7 +26,7 @@ public final class MonsterUpdate4 {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, UCDM.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
 
-    // Sizes: the Applenite and the Beterabix are drawn at their models' own size, the Giga Lurker at 2.75 times and the Killer Kazuo 5.4 blocks tall on its knuckles.
+    // Sizes: the Applenite and the Beterabix are drawn at their models' own size, the Giga Lurker ten and a half blocks tall and the Killer Kazuo 5.4 blocks tall on its knuckles.
     public static final DeferredHolder<EntityType<?>, EntityType<AppleniteEntity>> APPLENITE = ENTITIES.register("applenite",
             () -> EntityType.Builder.of(AppleniteEntity::new, MobCategory.CREATURE).sized(0.9F, 1.5F).eyeHeight(1.0F).clientTrackingRange(10).build("ucdm:applenite"));
     public static final DeferredHolder<EntityType<?>, EntityType<BeterabixEntity>> BETERABIX = ENTITIES.register("beterabix",
@@ -34,7 +34,13 @@ public final class MonsterUpdate4 {
     public static final DeferredHolder<EntityType<?>, EntityType<KillerKazuoEntity>> KILLER_KAZUO = ENTITIES.register("killer_kazuo",
             () -> EntityType.Builder.of(KillerKazuoEntity::new, MobCategory.MONSTER).sized(3.6F, 4.5F).eyeHeight(3.8F).clientTrackingRange(12).build("ucdm:killer_kazuo"));
     public static final DeferredHolder<EntityType<?>, EntityType<GigaLurkerEntity>> GIGA_LURKER = ENTITIES.register("giga_lurker",
-            () -> EntityType.Builder.of(GigaLurkerEntity::new, MobCategory.MONSTER).sized(7.5F, 8.5F).eyeHeight(7.2F).clientTrackingRange(16).build("ucdm:giga_lurker"));
+            () -> EntityType.Builder.of(GigaLurkerEntity::new, MobCategory.MONSTER).sized(6, 5.4F).eyeHeight(5.2F).clientTrackingRange(16).build("ucdm:giga_lurker"));
+    public static final DeferredHolder<EntityType<?>, EntityType<VenomBallEntity>> VENOM_BALL = ENTITIES.register("venom_ball",
+            () -> EntityType.Builder.<VenomBallEntity>of(VenomBallEntity::new, MobCategory.MISC).noSave().sized(1.5F, 1.5F).clientTrackingRange(8).updateInterval(2).build("ucdm:venom_ball"));
+    public static final DeferredHolder<EntityType<?>, EntityType<VenomPoolEntity>> VENOM_POOL = ENTITIES.register("venom_pool",
+            () -> EntityType.Builder.<VenomPoolEntity>of(VenomPoolEntity::new, MobCategory.MISC).noSave().sized(6.4F, 0.3F).clientTrackingRange(8).updateInterval(40).build("ucdm:venom_pool"));
+    public static final DeferredHolder<EntityType<?>, EntityType<VenomFlaskEntity>> VENOM_FLASK_ENTITY = ENTITIES.register("venom_flask",
+            () -> EntityType.Builder.<VenomFlaskEntity>of(VenomFlaskEntity::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(10).build("ucdm:venom_flask"));
     public static final DeferredHolder<EntityType<?>, EntityType<SpeedonEntity>> SPEEDON = ENTITIES.register("speedon",
             () -> EntityType.Builder.of(SpeedonEntity::new, MobCategory.MONSTER).sized(1.1F, 1.75F).eyeHeight(1.7F).clientTrackingRange(12).build("ucdm:speedon"));
 
@@ -46,6 +52,12 @@ public final class MonsterUpdate4 {
     private static DeferredItem<DeferredSpawnEggItem> egg(String name, DeferredHolder<EntityType<?>, ? extends EntityType<? extends net.minecraft.world.entity.Mob>> type) {
         return ITEMS.register(name + "_spawn_egg", () -> new DeferredSpawnEggItem(type, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     }
+
+    /** What a Giga Lurker leaves: now and then a horn, which makes the trumpet everything small runs from; and the gland its venom comes from, bottled in flasks to throw. */
+    public static final DeferredItem<Item> GIGA_LURKER_HORN = ITEMS.register("giga_lurker_horn", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<net.megonha.ucdm.item.GigaLurkerTrumpetItem> GIGA_LURKER_TRUMPET = ITEMS.register("giga_lurker_trumpet", net.megonha.ucdm.item.GigaLurkerTrumpetItem::new);
+    public static final DeferredItem<Item> VENOM_GLAND = ITEMS.register("venom_gland", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<VenomFlaskEntity.Flask> VENOM_FLASK = ITEMS.register("venom_flask", VenomFlaskEntity.Flask::new);
 
     /** The Killer Kazuo's tendon, and what is made of it: the bracelet that halves paralysis and the hook that harpoons. */
     public static final DeferredItem<Item> KAZUO_TENDON = ITEMS.register("kazuo_tendon", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -64,6 +76,7 @@ public final class MonsterUpdate4 {
         bus.addListener(MonsterUpdate4::attributes);
         bus.addListener(MonsterUpdate4::spawnPlacements);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GigaLurkerEntity::joined);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GigaLurkerEntity::drops);
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {

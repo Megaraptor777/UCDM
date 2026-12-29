@@ -133,12 +133,12 @@ tasks.named('processResources').configure {
     // Monster Update IV: the improved textures and eggs (Recursos/monster4/melhorar_texturas.py)
     from('Recursos/monster4') {
         include '*.png'
-        exclude 'speedon.png', 'speedon_glow.png'   // the old ones, kept with their model: see Recursos/speedon
+        exclude 'speedon.png', 'speedon_glow.png', 'giga_lurker.png', 'giga_lurker_glow.png'   // the old ones, kept with their models: see Recursos/speedon and Recursos/giga_lurker
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster4/itens') {
         include '*_spawn_egg.png'
-        exclude 'killer_kazuo_spawn_egg.png', 'speedon_spawn_egg.png'   // see Recursos/ovos
+        exclude 'killer_kazuo_spawn_egg.png', 'speedon_spawn_egg.png', 'giga_lurker_spawn_egg.png'   // see Recursos/ovos
         into 'assets/ucdm/textures/item'
     }
     // Pyrotitan: his four skins and glow masks (exportar_modelo.py), his egg and the Chaotic Orb (gerar_orbe.py)
@@ -574,6 +574,9 @@ tasks.named('processResources').configure {
     from('Recursos/grim_lurker') { include 'grim_lurker.png', 'grim_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/grim_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/grim_lurker/itens') { include 'lurker_boots.png'; into 'assets/ucdm/textures/models/armor'; rename { 'lurker_boots_layer_1.png' } }
+    // Giga Lurker: its skin and its eyes (Recursos/giga_lurker/construir_modelo.py), its venom (gerar_veneno.py), its horn, its gland and what is made of them (gerar_itens.py)
+    from('Recursos/giga_lurker') { include 'giga_lurker.png', 'giga_lurker_glow.png', 'venom_ball.png', 'venom_pool.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/giga_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     // Jumpy Lurker: its skin and what glows on it (Recursos/jumpy_lurker/construir_modelo.py), and its tendon (gerar_itens.py)
     from('Recursos/jumpy_lurker') { include 'jumpy_lurker.png', 'jumpy_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/jumpy_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

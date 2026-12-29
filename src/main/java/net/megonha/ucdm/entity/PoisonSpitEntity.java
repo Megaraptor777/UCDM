@@ -20,14 +20,10 @@ import org.joml.Vector3f;
 public class PoisonSpitEntity extends ThrowableProjectile {
     static final DustParticleOptions VENOM = new DustParticleOptions(new Vector3f(0.35F, 0.85F, 0.2F), 1.3F);
     static final float DAMAGE = 6;
-    /** The Giga Lurker spits far bigger globs: more damage and a stronger poison. */
-    private float damage = DAMAGE;
-    private int poison = 1;
 
     public PoisonSpitEntity(EntityType<? extends ThrowableProjectile> type, Level level) { super(type, level); }
     public PoisonSpitEntity(Level level, LivingEntity owner) { super(UCDM.POISON_SPIT.get(), owner, level); }
 
-    PoisonSpitEntity strength(float damage, int poison) { this.damage = damage; this.poison = poison; return this; }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { }
     @Override protected double getDefaultGravity() { return 0.02; }
 
@@ -44,8 +40,8 @@ public class PoisonSpitEntity extends ThrowableProjectile {
         super.onHitEntity(hit);
         if (hit.getEntity() == getOwner()) return;
         if (hit.getEntity() instanceof LivingEntity victim
-                && victim.hurt(damageSources().mobProjectile(this, getOwner() instanceof LivingEntity owner ? owner : null), damage))
-            victim.addEffect(new MobEffectInstance(MobEffects.POISON, 160, poison), getOwner());
+                && victim.hurt(damageSources().mobProjectile(this, getOwner() instanceof LivingEntity owner ? owner : null), DAMAGE))
+            victim.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 1), getOwner());
     }
 
     @Override protected void onHit(HitResult result) {

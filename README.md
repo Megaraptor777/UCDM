@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.103.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.104.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.103.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.103.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.104.0**) e uma atualização
+Versão atual: **0.104.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.104.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.105.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2210,6 +2210,39 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Giga Lurker refeito — versão 0.104.0
+
+O Giga Lurker foi refeito do zero no Blockbench a partir da imagem de referência: 329 cubos, 70 ossos e 17 animações novas. Tem seis patas,
+duas mãos, pescoço comprido, dois chifres vermelhos e um abdômen cheio de veneno: **10,5 blocos de altura por 17 de comprimento**.
+Só os olhos amarelos brilham.
+
+**300 de vida** (igual), **30 de dano** (era 28). Nasce nos mesmos lugares.
+
+| Ação | O que faz | Como escapar |
+|---|---|---|
+| **Mordida** | A cabeça sobe, espera um instante e desce: **30 e Veneno III** em todos que estiverem na boca quando ela fecha | Sair da frente quando a cabeça subir |
+| **Engolir** | Animal ou monstro pequeno é erguido, jogado para o alto e engolido inteiro. Ele se cura e não sobra nenhum item. Jogadores e aldeões só levam a mordida | – |
+| **Garras** | Quem está embaixo do peito é rasgado, uma mão e depois a outra: **15 cada** | Não ficar embaixo |
+| **Pisão** | **8** em quem ficar embaixo dos pés | Idem |
+| **Cuspe gigante** | A garganta incha por 1,2 s e sai uma bola enorme: **15 e Veneno III** num raio de 3,5 blocos, e uma **poça** por 8 s (2 a cada meio segundo e Veneno II) | Correr para o lado, ou ficar atrás de uma parede |
+| **Rugido** | Ao achar a presa. Monstros menores a até 32 blocos largam o que faziam e **fogem tremendo** por 10 s, e a tela de quem está perto treme | – |
+
+- **Passos de gigante:** o chão treme por onde ele passa. Sobe **3 blocos** num passo, mas não escala paredes, e atravessa folhas e mato quebrando
+  tudo. Folhas colocadas por jogadores ficam, e a regra `mobGriefing` desliga a quebra.
+- **O corpo inteiro leva dano:** cabeça, pescoço, peito e abdômen.
+- **Morte própria:** cambaleia, desaba, encolhe as seis patas e o abdômen vaza uma poça de veneno.
+- **Voz própria**, bem grave, sem guinchos. O filhote tem cabeça grande, pescoço curto e quase nenhum abdômen. O ovo de spawn é novo.
+
+**Drops novos**, junto da linha, do couro e da carne podre:
+- **Couro de Lurker** (3 a 6), o das Botas de Lurker.
+- **Glândula de Veneno** (1 a 2). Com 3 frascos de vidro, faz 3 **Frascos de Veneno**, que se arremessam e deixam a mesma poça do cuspe. Ela também
+  pega em quem jogou.
+- **Chifre do Giga Lurker** (30%, mais com Pilhagem). Com 2 Couros de Lurker e um osso, faz a **Trompa do Giga Lurker**: tocada, os monstros menores a até
+  32 blocos fogem **de você** por 10 s. Chefes ignoram, e os Giga Lurkers a até 96 blocos escutam e vêm atrás de quem tocou. Recarrega em 30 s.
+
+O modelo antigo e as texturas originais continuam em `Recursos/monster4`. O modelo, a pintura, as animações, o veneno e os ícones novos saem dos scripts de
+`Recursos/giga_lurker`. Os sons são composições de sons do próprio Minecraft (Mojang), mais graves.
+
 ## Energia primordial e armaduras que valem a pena — versão 0.103.0
 
 **Energia primordial** é a energia absoluta por trás de todo superpoder do UCDM. Cada ataque agora é de um destes dois tipos:
@@ -2279,7 +2312,7 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 | Turcrab, Speedon, Bogaras | Água: jato. Trovão: raio e choque | mordidas e pinça |
 | Terrachio, Ulliemurus, Arkarnis | Terra: lama, impacto e pisada. Som: Investida Sônica | o resto |
 | Amalgam | Sangue: morteiro | tentáculos |
-| Grim, Jumpy e Giga Lurker, Sauronyx, Rusted, Snakarrot, Gigahorn, Megahorn | Veneno: cuspes e o dano do veneno | mordidas e garras |
+| Grim, Jumpy e Giga Lurker, Sauronyx, Rusted, Snakarrot, Gigahorn, Megahorn | Veneno: cuspes, as poças do Giga Lurker e o dano do veneno | mordidas e garras |
 
 A classificação inteira fica em `Releases.java`, uma linha por chefe. As regras ficam em `PrimordialEnergy.java`.
 
@@ -6258,9 +6291,9 @@ Speedon brilham no escuro. Cada ação tem animação própria.
 | Beterabix | 8 | 5 | 0,35 | Planícies e florestas, em grupos de 2 a 4 | o do modelo (desde a 0.13.1) |
 | Speedon (refeito na 0.77.0) | 40 | 6 (+5 do raio) | 0,57 | Planícies e pradarias, só com chuva ou tempestade | 2,1 blocos até o alto da cabeça |
 | Killer Kazuo | 120 | 16 | 0,35 | Selvas, à noite | **3,6 vezes** (desde a 0.13.2; o dobro antes) |
-| Giga Lurker | 300 | 28 | 0,33 | Planícies e pradarias, à noite (raro) | **2,75 vezes** |
+| Giga Lurker (refeito na 0.104.0) | 300 | 30 (28 antes) | 0,33 | Planícies e pradarias, à noite (raro) | 10,5 blocos de altura |
 
-O Kazuo, o Giga Lurker e o Speedon sobem degraus de um bloco.
+O Kazuo e o Speedon sobem degraus de um bloco, e o Giga Lurker, desde a 0.104.0, de três.
 
 - **Applenite**: pacífico e pequeno. Anda bamboleando de um lado para o outro, com as folhas tremulando, e foge
   quando apanha. **Qualquer semente** o atrai e faz dois deles se reproduzirem (o filhote tem metade do tamanho;
@@ -6276,7 +6309,7 @@ O Kazuo, o Giga Lurker e o Speedon sobem degraus de um bloco.
   - o **golpe esmagador** (os dois punhos erguidos e baixados juntos) **atordoa**: a vítima não anda nem ataca por
     1,5 s, fica lenta por 5 s e, se for um jogador, fica com a visão girando; estrelas giram sobre a cabeça dela.
   - Anda apoiado nos punhos. Derruba **couro, bananas e carne crua**.
-- **Giga Lurker**: um Grim Lurker gigantesco. Caça animais, aldeões e jogadores:
+- **Giga Lurker** (refeito na 0.104.0, veja a seção dela; aqui, como era): um Grim Lurker gigantesco. Caça animais, aldeões e jogadores:
   - **cospe veneno** de 8 a 28 blocos (14 de dano e Veneno II) e **envenena a cada mordida** (Veneno III);
   - é **imune a veneno**;
   - **monstros menores e mais fracos fogem de medo dele** (zumbis, esqueletos, aranhas, creepers...) num raio de 20
@@ -7323,7 +7356,7 @@ Sukito) faz todos os da mesma espécie a até 24 blocos partirem para cima de qu
 |---|---|
 | Escama de Bogaras (antes Barbatana Elétrica) | Ingrediente de poções (abaixo) |
 | Membrana de Bogaras (0.71.0) | Faz as Nadadeiras de Bogaras |
-| Couro de Lurker (0.87.0) | Faz as Botas de Lurker |
+| Couro de Lurker (0.87.0) | Faz as Botas de Lurker e, com o Chifre do Giga Lurker, a trompa (0.104.0) |
 | Fragmento de Asa de Flighter (0.88.0) | Faz as Asas de Flighter |
 | Tendão de Jumpy Lurker (0.89.0) | Com uma Poção Estranha, prepara a Poção de Salto |
 | Bomba de Gelo (0.94.0) | Escama Congelada + bola de neve + pólvora fazem 2; congela e deixa lento tudo a até 3 blocos por 5 s |

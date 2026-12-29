@@ -41,7 +41,7 @@ public class MonsterUpdate8GameTests {
         return mob;
     }
     // The models' heights and lengths, in pixels, and the scales they are drawn at.
-    private static final double BANANOSSAURO = MonsterUpdate8.drawnSize(2.8, 45.5, 85.4), GIGA_LURKER = MonsterUpdate8.drawnSize(2.75, 62.4, 97),
+    private static final double BANANOSSAURO = MonsterUpdate8.drawnSize(2.8, 45.5, 85.4), GIGA_LURKER = MonsterUpdate8.drawnSize(2.72, 62.3, 100.3),
             ANKER = MonsterUpdate8.drawnSize(MonsterUpdate6.ANKER_SCALE, 38, 84.1), SAURONYX = Math.sqrt(9.1 * 15.8),
             SHOGALLA = MonsterUpdate8.drawnSize(MonsterUpdate8.SHOGALLA_SCALE, 77.1, 76.454), STEGAS = MonsterUpdate8.drawnSize(MonsterUpdate8.STEGAS_SCALE, 41, 108.9),
             ULLIEMURUS = MonsterUpdate8.drawnSize(MonsterUpdate8.ULLIEMURUS_SCALE, 88.2, 126.1);

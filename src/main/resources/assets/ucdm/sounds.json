@@ -7515,6 +7515,355 @@
       }
     ]
   },
+  "giga_lurker_idle": {
+    "subtitle": "subtitles.ucdm.giga_lurker_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/idle1",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle2",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle3",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle4",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle5",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle6",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle7",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle8",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "giga_lurker_hurt": {
+    "subtitle": "subtitles.ucdm.giga_lurker_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/hurt1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/ravager/hurt2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/ravager/hurt3",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/ravager/hurt4",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "giga_lurker_death": {
+    "subtitle": "subtitles.ucdm.giga_lurker_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/death3",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "giga_lurker_step": {
+    "subtitle": "subtitles.ucdm.giga_lurker_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/step1",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/ravager/step2",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/ravager/step3",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/ravager/step4",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/ravager/step5",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "giga_lurker_fall": {
+    "subtitle": "subtitles.ucdm.giga_lurker_fall",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground_heavy",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "giga_lurker_open": {
+    "subtitle": "subtitles.ucdm.giga_lurker_open",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/angry_1",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/warden/angry_2",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/warden/angry_3",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/warden/angry_4",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/warden/angry_5",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/warden/angry_6",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "giga_lurker_bite": {
+    "subtitle": "subtitles.ucdm.giga_lurker_bite",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/ravager/bite2",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/ravager/bite3",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "giga_lurker_claw": {
+    "subtitle": "subtitles.ucdm.giga_lurker_claw",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "giga_lurker_gulp": {
+    "subtitle": "subtitles.ucdm.giga_lurker_gulp",
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/eat1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/frog/eat2",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/frog/eat3",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/frog/eat4",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "giga_lurker_gorge": {
+    "subtitle": "subtitles.ucdm.giga_lurker_gorge",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/big1",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/slime/big2",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/slime/big3",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/slime/big4",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "giga_lurker_spit": {
+    "subtitle": "subtitles.ucdm.giga_lurker_spit",
+    "sounds": [
+      {
+        "name": "minecraft:mob/llama/spit1",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/llama/spit2",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "giga_lurker_roar": {
+    "subtitle": "subtitles.ucdm.giga_lurker_roar",
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/roar_1",
+        "pitch": 0.62,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/roar_2",
+        "pitch": 0.62,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/roar_3",
+        "pitch": 0.62,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/roar_4",
+        "pitch": 0.62,
+        "attenuation_distance": 96
+      },
+      {
+        "name": "minecraft:mob/warden/roar_5",
+        "pitch": 0.62,
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "giga_lurker_trumpet": {
+    "subtitle": "subtitles.ucdm.giga_lurker_trumpet",
+    "sounds": [
+      {
+        "name": "minecraft:item/goat_horn/call0",
+        "pitch": 0.55,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:item/goat_horn/call1",
+        "pitch": 0.55,
+        "attenuation_distance": 128
+      },
+      {
+        "name": "minecraft:item/goat_horn/call2",
+        "pitch": 0.55,
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "venom_burst": {
+    "subtitle": "subtitles.ucdm.venom_burst",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/attack1",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:mob/slime/attack2",
+        "pitch": 0.5,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "venom_flask_break": {
+    "subtitle": "subtitles.ucdm.venom_flask_break",
+    "sounds": [
+      {
+        "name": "minecraft:random/glass1",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:random/glass2",
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:random/glass3",
+        "pitch": 0.95
+      }
+    ]
+  },
   "ice_bomb_burst": {
     "subtitle": "subtitles.ucdm.ice_bomb_burst",
     "sounds": [

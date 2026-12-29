@@ -45,6 +45,8 @@ public class UCDMClient {
         bus.addListener(this::guiLayers);
         // The grappling hook launcher shows its muzzle empty while the hook is out.
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            net.minecraft.client.renderer.item.ItemProperties.register(net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER_TRUMPET.get(), net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "tooting"),
+                    (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1 : 0);
             for (var hook : java.util.List.of(net.megonha.ucdm.entity.MonsterUpdate6.GRAPPLING_HOOK, net.megonha.ucdm.entity.MonsterUpdate4.REINFORCED_GRAPPLING_HOOK))
                 net.minecraft.client.renderer.item.ItemProperties.register(hook.get(), net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "launched"),
                         (stack, level, entity, seed) -> entity instanceof net.minecraft.world.entity.player.Player player
@@ -65,6 +67,7 @@ public class UCDMClient {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.XalthurionMind::input);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.XalthurionMind::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.CameraShake::camera);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.TerrorShiver::shake);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RustPortalRenderer::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.RustPortalRenderer::render);
@@ -236,7 +239,10 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.APPLENITE.get(), net.megonha.ucdm.client.Monster4Renderers.Applenite::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.BETERABIX.get(), net.megonha.ucdm.client.Monster4Renderers.Beterabix::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.KILLER_KAZUO.get(), context -> new net.megonha.ucdm.client.ApeRenderer<>(context, "killer_kazuo", 1.85F, true));
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER.get(), net.megonha.ucdm.client.Monster4Renderers.GigaLurker::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.GIGA_LURKER.get(), net.megonha.ucdm.client.GigaLurkerRenderer::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.VENOM_BALL.get(), net.megonha.ucdm.client.VenomRenderers.Ball::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.VENOM_POOL.get(), net.megonha.ucdm.client.VenomRenderers.Pool::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.VENOM_FLASK_ENTITY.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.1F, false));
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate4.SPEEDON.get(), net.megonha.ucdm.client.SpeedonRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.SNAKARROT.get(), net.megonha.ucdm.client.SnakarrotRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate5.PIPIMENTOX.get(), net.megonha.ucdm.client.Monster5Renderers.Pipimentox::new);
@@ -339,7 +345,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.MmModel.LAYER_LOCATION, net.megonha.ucdm.client.MmModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.AppleniteModel.LAYER_LOCATION, net.megonha.ucdm.client.AppleniteModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.BeterabixModel.LAYER_LOCATION, net.megonha.ucdm.client.BeterabixModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.GigaLurkerModel.LAYER_LOCATION, net.megonha.ucdm.client.GigaLurkerModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.PipimentoxModel.LAYER_LOCATION, net.megonha.ucdm.client.PipimentoxModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MorangoceratopsModel.LAYER_LOCATION, net.megonha.ucdm.client.MorangoceratopsModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.StonestakeModel.LAYER_LOCATION, net.megonha.ucdm.client.StonestakeModel::createBodyLayer);
