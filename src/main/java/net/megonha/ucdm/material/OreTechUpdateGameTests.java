@@ -53,9 +53,9 @@ public class OreTechUpdateGameTests {
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update3_gear")
     public static void cobaltAndTungstenGearHaveTheirNumbers(GameTestHelper helper) {
         double[][] damage = {{20, 18.5, 18, 22, 1}, {40, 38.5, 38, 42, 1}};
-        int[][] defense = {{5, 10, 8, 5}, {5, 11, 9, 5}};
+        int[][] defense = {{6, 11, 9, 6}, {8, 15, 12, 8}};
         int[] uses = {8000, 20000};
-        float[] speed = {40, 180}, toughness = {4, 5}, knockback = {0.1F, 0.15F};
+        float[] speed = {40, 180}, toughness = {5, 7.5F}, knockback = {0.12F, 0.16F};
         String[] metals = {"cobalt", "tungsten"};
         for (int set = 0; set < 2; set++) {
             List<Item> tools = tools(metals[set]), armor = armor(metals[set]);

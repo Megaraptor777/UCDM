@@ -317,7 +317,7 @@ public class TerrachioEntity extends Monster {
             double distance = Math.sqrt(victim.distanceToSqr(getX(), victim.getY(), getZ()));
             if (distance > SLAM_RADIUS + victim.getBbWidth() / 2) continue;
             float falloff = (float) Mth.clamp(1 - distance / (SLAM_RADIUS * 2), 0.5, 1);
-            if (victim.hurt(damageSources().mobAttack(this), SLAM_DAMAGE * falloff)) {
+            if (PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), SLAM_DAMAGE * falloff, Release.EARTH)) {
                 Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1);
                 away = away.lengthSqr() > 0.01 ? away.normalize() : Vec3.ZERO;
                 victim.push(away.x * 0.6 * falloff, 0.4 * falloff, away.z * 0.6 * falloff);

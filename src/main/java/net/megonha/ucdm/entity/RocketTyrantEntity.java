@@ -68,7 +68,7 @@ import org.joml.Vector3f;
  * The players he killed come back at the start of a fight (see {@link DoppelgangerEntity}). Prey that runs too far from his
  * totem is given up: he goes back to it and heals. He is immune to potions, falls, cacti and his own skills.
  */
-public class RocketTyrantEntity extends Monster {
+public class RocketTyrantEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     /** On his knees, he is dragged down into a portal of his own. */
     @Override protected void tickDeath() {

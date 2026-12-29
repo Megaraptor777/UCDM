@@ -51,7 +51,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * the ground or in somebody's pockets, it heals with it. What a skill leaves in
  * the world is a {@link PenasydSpellEntity}; what it takes out of a hand is kept by {@link PenasydTheft}.
  */
-public class PenasydEntity extends Monster {
+public class PenasydEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.PENASYD, deathAnimation); }
@@ -832,7 +832,7 @@ public class PenasydEntity extends Monster {
         if (!burning() || !prey(attacker)) return;
         Vec3 chest = position().add(0, 3.7, 0), to = attacker.getBoundingBox().getCenter().subtract(chest);
         for (int i = 1; i <= 8; i++) { Vec3 at = chest.add(to.scale(i / 8.0)); server.sendParticles(LightAreaEffects.GOLD, at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0); }
-        attacker.hurt(damageSources().indirectMagic(this, this), scaledDamage(skill("burning_runes"))); playSound(SoundEvents.BELL_BLOCK, 2.5F, 0.6F);
+        PrimordialEnergy.hurt(attacker, damageSources().indirectMagic(this, this), scaledDamage(skill("burning_runes")), Release.METAL); playSound(SoundEvents.BELL_BLOCK, 2.5F, 0.6F);
     }
     @Override public boolean hasLineOfSight(Entity target) { return BossTargeting.canSee(this, target); }
     @Override public boolean canBeAffected(MobEffectInstance effect) { return !Config.PENASYD.passive("immunities") && super.canBeAffected(effect); }

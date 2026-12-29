@@ -328,7 +328,7 @@ public class UlliemurusEntity extends Animal {
                 double ground = ground(way.x, way.z, far);
                 if (Double.isNaN(ground) || victim.getY() - ground > 0.4 || victim.getY() - ground < -1.1) continue;
                 victim.invulnerableTime = 0;
-                if (!victim.hurt(damageSources().mobAttack(UlliemurusEntity.this), STOMP_DAMAGE)) continue;
+                if (!PrimordialEnergy.hurt(victim, damageSources().mobAttack(UlliemurusEntity.this), STOMP_DAMAGE, Release.EARTH)) continue;
                 victim.push(way.x * 1.2, 0.8, way.z * 1.2); victim.hurtMarked = true;
                 if (victim instanceof net.minecraft.server.level.ServerPlayer player) player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
             }

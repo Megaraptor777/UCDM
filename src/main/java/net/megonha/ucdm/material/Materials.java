@@ -126,21 +126,21 @@ public final class Materials {
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> MEGANIUM_ARMOR = ARMOR_MATERIALS.register("meganium",
             () -> armor("meganium", 4, 9, 7, 4, 15, SoundEvents.ARMOR_EQUIP_DIAMOND, 3, 0, () -> Ingredient.of(Materials.MEGANIUM.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ADAMANTITE_ARMOR = ARMOR_MATERIALS.register("adamantite",
-            () -> armor("adamantite", 4, 10, 8, 4, 16, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.5F, 0.1F, () -> Ingredient.of(Materials.ADAMANTITE_INGOT.get())));
+            () -> armor("adamantite", 5, 10, 8, 5, 18, SoundEvents.ARMOR_EQUIP_NETHERITE, 4, 0.1F, () -> Ingredient.of(Materials.ADAMANTITE_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> PLATINUM_ARMOR = ARMOR_MATERIALS.register("platinum",
-            () -> armor("platinum", 5, 10, 8, 5, 17, SoundEvents.ARMOR_EQUIP_NETHERITE, 4, 0.1F, () -> Ingredient.of(Materials.PLATINUM_INGOT.get())));
+            () -> armor("platinum", 6, 11, 9, 6, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, 5, 0.12F, () -> Ingredient.of(Materials.PLATINUM_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> TITANIUM_ARMOR = ARMOR_MATERIALS.register("titanium",
-            () -> armor("titanium", 5, 11, 8, 5, 18, SoundEvents.ARMOR_EQUIP_NETHERITE, 4.5F, 0.1F, () -> Ingredient.of(Materials.TITANIUM_INGOT.get())));
+            () -> armor("titanium", 7, 13, 10, 7, 22, SoundEvents.ARMOR_EQUIP_NETHERITE, 6, 0.14F, () -> Ingredient.of(Materials.TITANIUM_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> COBALT_ARMOR = ARMOR_MATERIALS.register("cobalt",
-            () -> armor("cobalt", 5, 10, 8, 5, 17, SoundEvents.ARMOR_EQUIP_NETHERITE, 4, 0.1F, () -> Ingredient.of(Materials.COBALT_INGOT.get())));
+            () -> armor("cobalt", 6, 11, 9, 6, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, 5, 0.12F, () -> Ingredient.of(Materials.COBALT_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> TUNGSTEN_ARMOR = ARMOR_MATERIALS.register("tungsten",
-            () -> armor("tungsten", 5, 11, 9, 5, 19, SoundEvents.ARMOR_EQUIP_NETHERITE, 5, 0.15F, () -> Ingredient.of(Materials.TUNGSTEN_INGOT.get())));
+            () -> armor("tungsten", 8, 15, 12, 8, 25, SoundEvents.ARMOR_EQUIP_NETHERITE, 7.5F, 0.16F, () -> Ingredient.of(Materials.TUNGSTEN_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> CALIFORNIUM_ARMOR = ARMOR_MATERIALS.register("californium",
-            () -> armor("californium", 5, 11, 10, 5, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, 5, 0.15F, () -> Ingredient.of(Materials.CALIFORNIUM_INGOT.get())));
+            () -> armor("californium", 9, 18, 14, 9, 28, SoundEvents.ARMOR_EQUIP_NETHERITE, 9, 0.18F, () -> Ingredient.of(Materials.CALIFORNIUM_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ULTRACARBON_ARMOR = ARMOR_MATERIALS.register("ultracarbon",
-            () -> armor("ultracarbon", 5, 12, 10, 5, 21, SoundEvents.ARMOR_EQUIP_NETHERITE, 5.5F, 0.2F, () -> Ingredient.of(Materials.ULTRACARBON_INGOT.get())));
+            () -> armor("ultracarbon", 11, 20, 16, 11, 30, SoundEvents.ARMOR_EQUIP_NETHERITE, 11, 0.21F, () -> Ingredient.of(Materials.ULTRACARBON_INGOT.get())));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> NIOBIUM_ARMOR = ARMOR_MATERIALS.register("niobium",
-            () -> armor("niobium", 6, 12, 10, 6, 22, SoundEvents.ARMOR_EQUIP_NETHERITE, 6, 0.25F, () -> Ingredient.of(Materials.NIOBIUM_INGOT.get())));
+            () -> armor("niobium", 13, 24, 20, 13, 32, SoundEvents.ARMOR_EQUIP_NETHERITE, 14, 0.25F, () -> Ingredient.of(Materials.NIOBIUM_INGOT.get())));
     private static ArmorMaterial armor(String name, int helmet, int chestplate, int leggings, int boots, int enchantment, Holder<net.minecraft.sounds.SoundEvent> sound,
                                        float toughness, float knockbackResistance, java.util.function.Supplier<Ingredient> repair) {
         var defense = new EnumMap<ArmorItem.Type, Integer>(ArmorItem.Type.class);
@@ -151,8 +151,8 @@ public final class Materials {
                 toughness, knockbackResistance);
     }
     /** Durability multipliers (diamond is 33, netherite 37). */
-    static final int MEGANIUM_DURABILITY = 40, ADAMANTITE_DURABILITY = 42, PLATINUM_DURABILITY = 45, TITANIUM_DURABILITY = 48,
-            COBALT_DURABILITY = 45, TUNGSTEN_DURABILITY = 52, CALIFORNIUM_DURABILITY = 56, ULTRACARBON_DURABILITY = 60, NIOBIUM_DURABILITY = 66;
+    static final int MEGANIUM_DURABILITY = 40, ADAMANTITE_DURABILITY = 48, PLATINUM_DURABILITY = 56, TITANIUM_DURABILITY = 66,
+            COBALT_DURABILITY = 56, TUNGSTEN_DURABILITY = 80, CALIFORNIUM_DURABILITY = 100, ULTRACARBON_DURABILITY = 130, NIOBIUM_DURABILITY = 180;
 
     // --- blocks ---
     public static final DeferredBlock<DropExperienceBlock> MEGANIUM_ORE = BLOCKS.register("meganium_ore", () -> new DropExperienceBlock(UniformInt.of(3, 7),

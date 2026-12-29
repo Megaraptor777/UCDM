@@ -65,7 +65,7 @@ import org.joml.Vector3f;
  * fires; fire burns his moss and stops his healing; below half his health his mane blooms and his skills combine.
  * Every blow happens where and when the model shows it (Recursos/lushfiend, {@link ModelPaths}).
  */
-public class LushfiendEntity extends Monster {
+public class LushfiendEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.LUSHFIEND, deathAnimation); }
     @Override protected SoundEvent getDeathSound() { return UCDM.LUSHFIEND_DEATH.get(); }

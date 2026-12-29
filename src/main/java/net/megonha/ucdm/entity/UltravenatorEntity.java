@@ -101,7 +101,7 @@ public class UltravenatorEntity extends MegaloraptorEntity {
             Vec3 center = at.add(0, 0.4, 0);
             for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(TRAIL_RADIUS), e -> e.isAlive() && !(e instanceof MegaloraptorEntity) && !(e instanceof Player p && (p.isCreative() || p.isSpectator()))
                     && server.clip(new ClipContext(center, e.position().add(0, e.getBbHeight() * 0.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS))
-                if (victim.hurt(damageSources().mobAttack(this), TRAIL_DAMAGE)) { victim.push(0, 0.3, 0); victim.hurtMarked = true; }   // whoever stands on it is hurt once, not by every bit of it
+                if (PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), TRAIL_DAMAGE, Release.MEGALO)) { victim.push(0, 0.3, 0); victim.hurtMarked = true; }   // whoever stands on it is hurt once, not by every bit of it
             server.sendParticles(GOLD, at.x, at.y + 0.6, at.z, 10, 0.3, 0.5, 0.3, 0); server.sendParticles(RED, at.x, at.y + 0.4, at.z, 8, 0.5, 0.3, 0.5, 0);
             server.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 1, 0, 0, 0, 0);
             server.playSound(null, at.x, at.y, at.z, UCDM.ULTRAVENATOR_TRAIL.get(), SoundSource.HOSTILE, 0.7F, 0.9F + random.nextFloat() * 0.3F);

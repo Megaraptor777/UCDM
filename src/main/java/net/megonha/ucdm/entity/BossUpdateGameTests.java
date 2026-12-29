@@ -49,11 +49,11 @@ public class BossUpdateGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "boss_update_ultracarbon")
     public static void ultracarbonHasItsNumbersAndKeepsEnchantments(GameTestHelper helper) {
-        int[] defense = {5, 12, 10, 5};
+        int[] defense = {11, 20, 16, 11};
         Item[] armor = {Materials.ULTRACARBON_HELMET.get(), Materials.ULTRACARBON_CHESTPLATE.get(), Materials.ULTRACARBON_LEGGINGS.get(), Materials.ULTRACARBON_BOOTS.get()};
         for (int i = 0; i < 4; i++) {
             ArmorItem piece = (ArmorItem) armor[i];
-            helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 5.5F && piece.getMaterial().value().knockbackResistance() == 0.2F, piece + " has its numbers");
+            helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 11 && piece.getMaterial().value().knockbackResistance() == 0.21F, piece + " has its numbers");
         }
         Item[] tools = {Materials.ULTRACARBON_SWORD.get(), Materials.ULTRACARBON_SHOVEL.get(), Materials.ULTRACARBON_PICKAXE.get(), Materials.ULTRACARBON_AXE.get(), Materials.ULTRACARBON_HOE.get()};
         double[] damage = {60, 58.5, 58, 62, 1};

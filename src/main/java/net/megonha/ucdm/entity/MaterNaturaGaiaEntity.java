@@ -45,7 +45,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class MaterNaturaGaiaEntity extends Monster {
+public class MaterNaturaGaiaEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() {
@@ -174,6 +174,7 @@ public class MaterNaturaGaiaEntity extends Monster {
 
     /** Its bite, for the echo of light Monochromatic calls. */
     void echoBite() { entityData.set(ATTACK, BITE); }
+    @Override public int cast() { return entityData.get(CAST); }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (CAST.equals(key) && entityData.get(CAST) != 0) castStarted = tickCount;

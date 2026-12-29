@@ -1135,6 +1135,9 @@ public class UCDM {
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.XalthurionRules::fearfulBlow);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.XalthurionRules::servantDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, net.megonha.ucdm.entity.Onslaught::pierce);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, net.megonha.ucdm.entity.PrimordialEnergy::resist);   // after what armour let through, before the caps
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, net.megonha.ucdm.entity.PrimordialEnergy::begins);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.PrimordialEnergy::ends);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, net.megonha.ucdm.entity.UniversalRules::percentDamage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.UniversalRules::damageCap);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, net.megonha.ucdm.entity.UniversalRules::finiteDamage);

@@ -56,7 +56,7 @@ import org.joml.Vector3f;
  * placed, until something hurts it. Then it fights with the Cryogenic Blade, blizzards, fear, an ice rink, grabs and the
  * Glacial Slam (the blade raised overhead and driven into the ground, freezing it).
  */
-public class VankyuEntity extends Monster {
+public class VankyuEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.VANKYU, deathAnimation); }
@@ -125,6 +125,7 @@ public class VankyuEntity extends Monster {
     public boolean hasBlade() { return entityData.get(BLADE); }
     public boolean isAlert() { return entityData.get(ALERT); }
     public boolean isChanneling() { return entityData.get(CAST) != 0; }
+    @Override public int cast() { return entityData.get(CAST); }
     public boolean isGrabbing() { return entityData.get(CAST) == GRAB; }
     /** Raising the blade overhead and bringing it down on the ground (the blade is in its hands for the whole move). */
     public boolean isSlamming() { return entityData.get(CAST) == GLACIAL_SLAM; }
@@ -152,7 +153,7 @@ public class VankyuEntity extends Monster {
         level().broadcastEntityEvent(this, (byte) 4);
         if (!hasBlade()) return victim.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
         victim.invulnerableTime = 0;
-        boolean hit = victim.hurt(damageSources().mobAttack(this), skill("cryo_blade") * BLADE_MULTIPLIER);
+        boolean hit = PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), skill("cryo_blade") * BLADE_MULTIPLIER, Release.ICE);
         if (hit) victim.igniteForSeconds(8);
         bladeEffects();
         return hit;
@@ -207,7 +208,7 @@ public class VankyuEntity extends Monster {
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0) cooldowns[i]--;
         if (globalCooldown > 0) globalCooldown--;
         if (sprintAttackCooldown > 0) sprintAttackCooldown--;
-        tickBlade(); tickBlizzard(server); tickRink(server); tickThaw(); freezeWater(server);
+        tickBlade(); PrimordialEnergy.during(Release.ICE, () -> tickBlizzard(server)); tickRink(server); tickThaw(); freezeWater(server);
         LivingEntity target = getTarget(); pursuit.update(this, target);
         entityData.set(ALERT, target != null || isChanneling());
         if (BossTargeting.afraid(this)) { endCast(); return; }

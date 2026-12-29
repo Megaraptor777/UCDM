@@ -13,7 +13,7 @@ public class ThermojurassicVenomEffect extends MobEffect {
     public ThermojurassicVenomEffect() { super(MobEffectCategory.HARMFUL, 0xE0641E); }
 
     @Override public boolean applyEffectTick(LivingEntity entity, int amplifier) {
-        entity.hurt(entity.damageSources().magic(), DAMAGE);
+        PrimordialEnergy.hurt(entity, entity.damageSources().magic(), DAMAGE, Release.POISON);
         return true;
     }
     @Override public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {

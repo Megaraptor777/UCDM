@@ -60,6 +60,7 @@ public class UCDMClient {
                 net.minecraft.client.renderer.Sheets.addWoodType(net.megonha.ucdm.block.BananaWood.WOOD)));
         NeoForge.EVENT_BUS.addListener(ZasworderClientPayloads::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PrimordialOxidation::tooltip);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.entity.PrimordialEnergy::tooltip);
         NeoForge.EVENT_BUS.addListener(SlashVisualRenderer::tick);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.XalthurionMind::input);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.XalthurionMind::tick);

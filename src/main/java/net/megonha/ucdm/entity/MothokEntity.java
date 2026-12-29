@@ -57,7 +57,7 @@ import org.joml.Vector3f;
  * Mothok, the Elder of Hostility. Found asleep in the middle of its ancient cave; once woken by damage it hunts like
  * any other boss, and goes back to sleep at its lair after 30 s without prey.
  */
-public class MothokEntity extends Monster {
+public class MothokEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.MOTHOK, deathAnimation); }
@@ -121,6 +121,7 @@ public class MothokEntity extends Monster {
     public boolean isHunting() { return entityData.get(HUNTING); }
     public boolean inFury() { return entityData.get(FURY); }
     public boolean isChanneling() { return entityData.get(CAST) != 0; }
+    @Override public int cast() { return entityData.get(CAST); }
     /** In the air during the Ferocious Leap (the renderer tilts the body along the jump). */
     public boolean isAirborne() { return entityData.get(AIRBORNE); }
     /** Puts Mothok to sleep where it stands; that spot becomes the lair it returns to. */

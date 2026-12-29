@@ -80,7 +80,7 @@ import org.joml.Vector3f;
  * he takes root to drink. Out of sight he becomes a tree. Fire dries him. Every blow happens where and when the model shows it
  * (Recursos/dryoskel, {@link ModelPaths}).
  */
-public class DryoskelEntity extends Monster {
+public class DryoskelEntity extends Monster implements Releases.Caster {
     /** Death: he falls like a felled tree (see BossDeath). */
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.DRYOSKEL, deathAnimation); }

@@ -343,7 +343,7 @@ public class ShogallaEntity extends Monster {
                 if (body.distanceToSqr(mouth.add(way.normalize().scale(along))) > wide * wide) continue;
                 if (Jets.fireStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
-                if (victim.hurt(damageSources().mobAttack(this), FLAME_DAMAGE)) hit++;
+                if (PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), FLAME_DAMAGE, Release.FIRE)) hit++;
                 victim.igniteForSeconds(5);
                 break;
             }

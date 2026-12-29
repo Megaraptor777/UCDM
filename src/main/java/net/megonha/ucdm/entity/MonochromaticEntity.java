@@ -56,7 +56,7 @@ import org.joml.Vector3f;
  * stretched out to prey that is far or high; whatever he does, his body lies where his chest passed ({@link SerpentTrail}). His blows and skills happen at the moment of the model's own
  * animations (Recursos/monochromatic/animacoes.py): the hitboxes follow the body and the beams leave from his hands ({@link ModelPaths}).
  */
-public class MonochromaticEntity extends Monster {
+public class MonochromaticEntity extends Monster implements Releases.Caster {
     public static final float SCALE = 3;
     /** Death: arches, goes limp from head to tail and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
@@ -164,6 +164,7 @@ public class MonochromaticEntity extends Monster {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(SHIELD, false); builder.define(CROWN_STATE, CROWN_RESTING); builder.define(GROUND, false); }
     @Override protected void registerGoals() { }
+    @Override public int cast() { return entityData.get(CAST); }
     public boolean isCastingBeam() { return entityData.get(CAST) == CHROMATIC; }
     public boolean isShielded() { return entityData.get(SHIELD); }
     public boolean isConjuringPrism() { return entityData.get(CAST) == PRISM; }
@@ -280,7 +281,7 @@ public class MonochromaticEntity extends Monster {
         if (glareTicks > 0) { if (tickCount % 5 == 0) blindLookingCreatures(server); glareTicks--; }
         setGlowingTag(shieldTicks > 0 || glareTicks > 0);
         LightAreaEffects.breakBatch(server, this, destruction, 512);
-        tickSky(server); tickColourless(server); tickSpears(server);
+        tickSky(server); PrimordialEnergy.during(Release.LIGHT, () -> { tickColourless(server); tickSpears(server); });
         if (meleeCooldown > 0) meleeCooldown--;
         if (globalCooldown > 0) globalCooldown--;
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0) cooldowns[i]--;
@@ -465,7 +466,7 @@ public class MonochromaticEntity extends Monster {
     }
     private void reflect(DamageSource source, float amount) {
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == this || !attacker.isAlive() || !canAffect(attacker)) return;
-        attacker.hurt(damageSources().thorns(this), Math.min(amount * Config.MONOCHROMATIC.skill("shield_reflect_percent") / 100, attacker.getMaxHealth() / 2));
+        PrimordialEnergy.hurt(attacker, damageSources().thorns(this), Math.min(amount * Config.MONOCHROMATIC.skill("shield_reflect_percent") / 100, attacker.getMaxHealth() / 2), Release.LIGHT);
         playSound(SoundEvents.SHIELD_BLOCK, 2, 0.6F);
     }
     void activateShield(int ticks) { shadeTicks = 0; shieldTicks = ticks; entityData.set(SHIELD, true); setGlowingTag(true); }

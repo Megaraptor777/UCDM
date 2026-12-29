@@ -71,7 +71,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * among false villagers. At half his health the seal of the elders binds him for a while, and he breaks it; near the end he calls the Five Signs.
  * Every blow happens where and when the model shows it (Recursos/xalthurion, {@link ModelPaths}).
  */
-public class XalthurionEntity extends Monster implements BloodCaster {
+public class XalthurionEntity extends Monster implements BloodCaster, Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     public static final int DEATH_TICKS = 120, DEATH_SINKS = 92;
     @Override protected void tickDeath() {

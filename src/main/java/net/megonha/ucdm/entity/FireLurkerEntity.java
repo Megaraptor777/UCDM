@@ -296,7 +296,7 @@ public class FireLurkerEntity extends ElementalLurkerEntity {
                 if (Breath.walled(this, mouth, victim)) break;
                 if (Jets.fireStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
-                if (victim.hurt(damageSources().mobAttack(this), BREATH_DAMAGE)) hit++;
+                if (PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), BREATH_DAMAGE, Release.FIRE)) hit++;
                 victim.igniteForSeconds(5);
                 break;
             }

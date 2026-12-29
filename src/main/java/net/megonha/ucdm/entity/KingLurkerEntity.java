@@ -67,7 +67,7 @@ import org.joml.Vector3f;
  * upon them, bursts, calls his soldiers, gives orders nobody had better disobey, stings, ties his life to his children's,
  * walls the fight in and crowns an heir. Every blow happens where and when the model shows it (Recursos/king_lurker, {@link ModelPaths}).
  */
-public class KingLurkerEntity extends Monster {
+public class KingLurkerEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.KING_LURKER, deathAnimation); }
     @Override protected SoundEvent getDeathSound() { return UCDM.KING_LURKER_ROAR.get(); }

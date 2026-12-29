@@ -84,11 +84,11 @@ public class OreUpdateFiveGameTests {
                     tool + " deals " + damage[i] + " with 35000 uses, got " + damage(tool));
         }
         helper.assertTrue(new ItemStack(Materials.CALIFORNIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 250, "Efficiency 250");
-        int[] defense = {5, 11, 10, 5};
+        int[] defense = {9, 18, 14, 9};
         String[] armor = {"helmet", "chestplate", "leggings", "boots"};
         for (int i = 0; i < 4; i++) {
             ArmorItem piece = (ArmorItem) item("californium_" + armor[i]);
-            helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 5 && piece.getMaterial().value().knockbackResistance() == 0.15F, piece + " has its numbers");
+            helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 9 && piece.getMaterial().value().knockbackResistance() == 0.18F, piece + " has its numbers");
         }
         var level = helper.getLevel();
         var sharpness = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);

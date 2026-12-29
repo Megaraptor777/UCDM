@@ -582,6 +582,19 @@ public class DatabaseScreen extends Screen {
             small(g, value, sx + colW - 8 - (int) (font.width(value) * 0.75F), sy + 2, TEXT);
         }
         y += (compact ? stats.length : (stats.length + 1) / 2) * 11 + 6;
+        // What its primordial energy turns into, if it has any to spend.
+        var releases = net.megonha.ucdm.entity.Releases.of(specimen.type().get());
+        if (!releases.isEmpty()) {
+            y = heading(g, Component.translatable("database.ucdm.section.releases"), x + pad, y, inner);
+            int rx = x + pad;
+            for (var release : releases) {
+                Component label = Component.translatable("release.ucdm." + release.id()); int chipW = (int) (font.width(label) * 0.75F) + 6;
+                if (rx + chipW > x + w - pad) { rx = x + pad; y += 12; }
+                boolean bright = (release.color >> 16 & 255) * 0.3 + (release.color >> 8 & 255) * 0.59 + (release.color & 255) * 0.11 > 140;
+                chip(g, label, rx, y, 0xFF000000 | release.color, bright ? 0xFF1B2733 : 0xFFFFFFFF); rx += chipW + 4;
+            }
+            y += 15;
+        }
 
         for (String section : new String[]{"origin", "behavior", "abilities", "defenses"}) y = section(g, section, id, x + pad, y, inner);
         // Drops.

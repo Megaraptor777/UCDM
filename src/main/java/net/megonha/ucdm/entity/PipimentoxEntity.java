@@ -96,7 +96,7 @@ public class PipimentoxEntity extends Monster {
     /** Every blow sets the victim on fire for 7 seconds; sometimes, instead of hitting again, it grabs. */
     @Override public boolean doHurtTarget(Entity target) {
         if (target instanceof LivingEntity victim && grabCooldown <= 0 && random.nextInt(3) == 0 && canGrab(victim)) { grab(victim); return true; }
-        boolean hit = super.doHurtTarget(target);
+        boolean hit = PrimordialEnergy.as(Release.FIRE, () -> super.doHurtTarget(target));
         if (hit) {
             target.igniteForSeconds(BURN_SECONDS);
             if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY(0.5), target.getZ(), 14, 0.3, 0.5, 0.3, 0.04);

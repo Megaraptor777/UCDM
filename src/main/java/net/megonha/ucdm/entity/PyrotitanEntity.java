@@ -75,7 +75,7 @@ import org.joml.Vector3f;
  * <p>Every blow and skill has its own animation (Recursos/pyrotitan/animacoes.py), and acts where and when the model does: his
  * punches land as the fist arrives, the fire leaves his palms, the boulder follows his hands. ModelPaths knows where they are.
  */
-public class PyrotitanEntity extends Monster {
+public class PyrotitanEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.PYROTITAN, deathAnimation); }
     @Override protected SoundEvent getDeathSound() { return UCDM.PYROTITAN_DEATH.get(); }
@@ -616,7 +616,7 @@ public class PyrotitanEntity extends Monster {
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(AURA_RADIUS + 2),
                 e -> BossTargeting.validVictim(this, e) && e.getBoundingBox().getCenter().distanceTo(center) <= AURA_RADIUS + e.getBbWidth() / 2)) {
             victim.invulnerableTime = 0;
-            if (victim.hurt(damageSources().onFire(), skill("thermal_aura"))) victim.igniteForSeconds(4);
+            if (PrimordialEnergy.hurt(victim, damageSources().onFire(), skill("thermal_aura"), Release.FIRE)) victim.igniteForSeconds(4);
         }
         BlockPos middle = BlockPos.containing(center);
         int r = (int) AURA_RADIUS, changed = 0;
@@ -1445,7 +1445,7 @@ public class PyrotitanEntity extends Monster {
                     e -> BossTargeting.validVictim(this, e) && !geyser.struck.contains(e.getUUID()) && e.position().subtract(at).horizontalDistance() <= GEYSER_RADIUS + e.getBbWidth() / 2)) {
                 geyser.struck.add(victim.getUUID());
                 victim.invulnerableTime = 0;
-                if (!victim.hurt(damageSources().mobAttack(this), skill("volcanic_column") * MULTIPLIER[geyser.fire])) continue;
+                if (!PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), skill("volcanic_column") * MULTIPLIER[geyser.fire], Release.FIRE)) continue;
                 touch(victim, 8);
                 if (BossCategory.of(victim) == null) launch(victim, new Vec3(0, 1.35, 0));
             }

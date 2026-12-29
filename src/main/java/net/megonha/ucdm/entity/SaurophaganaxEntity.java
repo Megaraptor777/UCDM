@@ -58,7 +58,7 @@ import org.joml.Vector3f;
  * jaws and hurls it (Scorching Fire: it erases everything in its path until it burns out) and, with Mayfly, gathers the
  * wind around it, runs so fast it vanishes and strikes its prey from every side at once in a storm of red blurs.
  */
-public class SaurophaganaxEntity extends Monster {
+public class SaurophaganaxEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.SAUROPHAGANAX, deathAnimation); }
     @Override protected SoundEvent getDeathSound() { return UCDM.SAUROPHAGANAX_DEATH.get(); }

@@ -287,7 +287,7 @@ public class MegaloraptorEntity extends Monster {
         Vec3 center = isDeadOrDying() ? onWorld("peito") : chest(); double radius = burstRadius();
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius + 1), e -> victim(e) && gapFrom(center, e) < radius && clear(center, e))) {
             victim.invulnerableTime = 0;
-            if (!victim.hurt(damageSources().mobAttack(this), burstDamage())) continue;
+            if (!PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), burstDamage(), Release.MEGALO)) continue;
             Vec3 away = victim.position().subtract(center).multiply(1, 0, 1); away = away.lengthSqr() < 1e-4 ? dashDirection : away.normalize();
             victim.push(away.x * 0.9, 0.45, away.z * 0.9); victim.hurtMarked = true;
         }

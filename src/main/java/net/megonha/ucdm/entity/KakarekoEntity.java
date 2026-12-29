@@ -67,7 +67,7 @@ import org.joml.Vector3f;
  * It never rests, and nobody knows what comes next (see {@link Whim}). Its blows are struck on the move, and its skills go where its prey is heading (see {@link Onslaught}). What a skill leaves in the world is a {@link KakarekoSpellEntity}; what it does to the minds of
  * its prey is {@link NightmareFear}.
  */
-public class KakarekoEntity extends Monster {
+public class KakarekoEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.KAKAREKO, deathAnimation); }

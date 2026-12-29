@@ -220,7 +220,7 @@ public class SpeedonEntity extends Monster {
         entityData.set(STRUCK, victim.getId()); struckTicks = BOLT_TICKS;
         playSound(UCDM.SPEEDON_BOLT.get(), 1, 0.95F + random.nextFloat() * 0.15F);
         victim.invulnerableTime = 0;
-        if (victim.hurt(damageSources().lightningBolt(), BOLT_DAMAGE)) victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHOCK_TICKS, 1), this);
+        if (PrimordialEnergy.hurt(victim, damageSources().lightningBolt(), BOLT_DAMAGE, Release.THUNDER)) victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHOCK_TICKS, 1), this);
         server.sendParticles(ParticleTypes.ELECTRIC_SPARK, victim.getX(), victim.getY(0.5), victim.getZ(), 24, 0.35, 0.5, 0.35, 0.25);
     }
     @Override public boolean hurt(DamageSource source, float amount) { return !source.is(DamageTypes.LIGHTNING_BOLT) && super.hurt(source, amount); }

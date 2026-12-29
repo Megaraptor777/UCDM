@@ -157,7 +157,7 @@ public class AmalgamEntity extends Monster {
                 && (e instanceof Player player ? !player.isCreative() && !player.isSpectator() : e instanceof Mob))) {
             double distance = victim.distanceTo(shell);
             if (distance > radius) continue;
-            victim.hurt(damageSources().explosion(shell, this), mortarDamage() * (float) (1 - distance / radius * 0.5));
+            PrimordialEnergy.hurt(victim, damageSources().explosion(shell, this), mortarDamage() * (float) (1 - distance / radius * 0.5), Release.BLOOD);
             Vec3 away = victim.position().subtract(at);
             if (away.lengthSqr() > 1.0E-4) { away = away.normalize(); victim.setDeltaMovement(victim.getDeltaMovement().add(away.x, 0.5, away.z)); victim.hurtMarked = true; }
         }

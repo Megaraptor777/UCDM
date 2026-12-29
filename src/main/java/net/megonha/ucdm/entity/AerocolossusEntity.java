@@ -74,7 +74,7 @@ import org.joml.Vector3f;
  * <p>Every blow and skill has its own animation (Recursos/aerocolossus/animacoes.py), and acts where and when the model does:
  * ModelPaths knows where its jaws, its claws, its eye and its tail are.
  */
-public class AerocolossusEntity extends Monster {
+public class AerocolossusEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.AEROCOLOSSUS, deathAnimation); if (level() instanceof ServerLevel server && BossDeath.ticks(this) == 2) calm(server); }
     @Override protected SoundEvent getDeathSound() { return UCDM.AEROCOLOSSUS_DEATH.get(); }
@@ -295,7 +295,7 @@ public class AerocolossusEntity extends Monster {
         if (meleeCooldown > 0) meleeCooldown--;
         if (boomCooldown > 0) boomCooldown--;
         if (!bursts.isEmpty()) tickBursts(server);
-        if (!blades.isEmpty()) tickBlades(server);
+        if (!blades.isEmpty()) PrimordialEnergy.during(Release.WIND, () -> tickBlades(server));
         if (storming()) tickStorm(server);
         BossTargeting.validateCurrent(this);
         if (tickCount % 20 == 0) BossTargeting.acquire(this, server);

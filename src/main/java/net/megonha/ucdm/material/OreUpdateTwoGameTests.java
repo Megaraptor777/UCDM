@@ -50,8 +50,8 @@ public class OreUpdateTwoGameTests {
             }
             helper.assertTrue(new ItemStack(tools.get(set).get(2)).getDestroySpeed(Blocks.STONE.defaultBlockState()) == speed[set], "Efficiency " + speed[set]);
         }
-        int[][] defense = {{5, 10, 8, 5}, {5, 11, 8, 5}};
-        float[] toughness = {4, 4.5F}, knockback = {0.1F, 0.1F};
+        int[][] defense = {{6, 11, 9, 6}, {7, 13, 10, 7}};
+        float[] toughness = {5, 6}, knockback = {0.12F, 0.14F};
         List<List<Item>> armor = List.of(
                 List.of(Materials.PLATINUM_HELMET.get(), Materials.PLATINUM_CHESTPLATE.get(), Materials.PLATINUM_LEGGINGS.get(), Materials.PLATINUM_BOOTS.get()),
                 List.of(Materials.TITANIUM_HELMET.get(), Materials.TITANIUM_CHESTPLATE.get(), Materials.TITANIUM_LEGGINGS.get(), Materials.TITANIUM_BOOTS.get()));

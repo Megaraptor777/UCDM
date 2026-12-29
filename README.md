@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.102.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.103.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.102.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.102.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.103.0**) e uma atualização
+Versão atual: **0.103.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.103.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.104.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2210,6 +2210,79 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## Energia primordial e armaduras que valem a pena — versão 0.103.0
+
+**Energia primordial** é a energia absoluta por trás de todo superpoder do UCDM. Cada ataque agora é de um destes dois tipos:
+- **Físico** (garra, mordida, soco, lâmina): só a armadura protege.
+- **Liberação primordial** (fogo, sangue, laser): a armadura corta primeiro, e a **Resistência Primordial** corta o que sobrou. É um corte à
+  parte, que passa do limite de 80% do Minecraft.
+
+**As armaduras** estavam a 1 ou 2 pontos uma da outra. Agora cada metal é bem melhor que o anterior em tudo:
+
+| Metal | Capacete / peitoral / calças / botas | Total | Resistência total | Primordial | Contra os tipos favoritos | Durabilidade |
+|---|---|---|---|---|---|---|
+| Megânio | 4 / 9 / 7 / 4 | 24 | 12 | – | – | 40 |
+| Adamantita | 5 / 10 / 8 / 5 | 26 → **28** | 14 → **16** | – | – | 42 → **48** |
+| Platina e cobalto | 6 / 11 / 9 / 6 | 28 → **32** | 16 → **20** | – | – | 45 → **56** |
+| Titânio | 7 / 13 / 10 / 7 | 29 → **37** | 18 → **24** | **10%** | **25%**: Água | 48 → **66** |
+| Tungstênio | 8 / 15 / 12 / 8 | 30 → **43** | 20 → **30** | **20%** | **35%**: Água e Fogo | 52 → **80** |
+| Califórnio | 9 / 18 / 14 / 9 | 31 → **50** | 20 → **36** | **30%** | **45%**: Água, Fogo e Luz | 56 → **100** |
+| Ultracarbono | 11 / 20 / 16 / 11 | 32 → **58** | 22 → **44** | **40%** | **55%**: Água, Fogo, Luz e Terra | 60 → **130** |
+| Nióbio | 13 / 24 / 20 / 13 | 34 → **70** | 24 → **56** | **50%** | **65%**: Água, Fogo, Luz, Terra e Trovão | 66 → **180** |
+
+- Cada peça dá um quarto da resistência do conjunto, e dá para misturar metais. Ninguém passa de **85%**.
+- **Cada metal guarda o que o anterior resistia** e ganha um tipo novo.
+- Resistência a repulsão por peça: 0,1 / 0,12 / 0,14 / 0,16 / 0,18 / 0,21 / 0,25. A encantabilidade é a mesma das ferramentas de cada metal.
+- Quando a armadura segura energia, ela solta faíscas da cor do tipo e um tinido. A dica do item mostra as porcentagens.
+- A Resistência Primordial só reduz **dano**: puxões, paralisias e venenos continuam pegando. O dano por segundo do veneno conta como Veneno.
+
+**Os 19 tipos, em seis grupos** (para as armaduras de chefe, no futuro, resistirem a um grupo inteiro):
+
+| Grupo | Tipos |
+|---|---|
+| Extremos | Fogo, Gelo, Água |
+| Céu | Trovão, Vento, Som |
+| Terra Viva | Terra, Planta, Veneno, Metal |
+| Astral | Luz, Sombra, Gravidade |
+| Corpo | Sangue, Megalo, Doce |
+| Essência | Ego, Caos, Alma |
+
+**Megalo** é a liberação mais forte de todas: fortifica o usuário, cria barreiras, explode áreas e solta feixes. Doce, Ego, Caos e Alma ainda não têm usuários.
+
+**Quem usa o quê** (o bestiário mostra em cada página):
+
+| Criatura | Tipo de cada habilidade | O que é físico |
+|---|---|---|
+| Rocket Tyrant | Sombra | golpes |
+| Kakareko | Sombra | golpes, investidas e o bote da Morte Falsa |
+| Penasyd | Metal: lanças, feixes, teia, estátua, moedas, runas. Terra: tempestade, verme, funil, olho. Som: Voz da Ganância | golpes |
+| Vankyu | Gelo, inclusive a Lâmina Criogênica | golpes sem a lâmina |
+| Scathrax | Sangue | golpes e Rasante |
+| Dryoskel | Planta. Veneno: jato e esporos | golpes, balanço, tronco e emboscada |
+| Zasworder | Metal | golpes |
+| Mothok | Terra: espinhos. Sangue: Vale do Sangue | golpes e Salto Feroz |
+| Lushfiend | Terra: mãos, rochas, placas, esmeralda. Planta: cipós, musgo, raízes, flores. Veneno: esporos | golpes e balanço |
+| King Lurker | Trovão: Raio Gama. Veneno: Ferrão Real. Megalo: Explosão Monstruosa, Decreto e Barreira | golpes e Salto Temporal |
+| Xal'Thurion | Sombra. Gravidade: Telecinese e Peso da Mente. Veneno e Gelo: dois dos Cinco Sinais | golpes e Destrinchar |
+| Lord Golem | Terra. Luz: raio ocular | golpes e Tatu Escalado |
+| Made In Sauron | Fogo. Trovão: choques. Gravidade: puxão e empurrão. Terra: tremor | golpes, salto e investida |
+| Nexus Drake, drones e Electronite | Trovão, só nos lasers e raios | todo o resto |
+| Gaia | Luz: raio solar. Planta: Bomba Floral | golpes e voo |
+| Monochromatic | Luz | mordida, coroa e chicote |
+| Pyrotitan | Fogo. Terra: Martelo Sísmico | golpes, Punho Pistão e chifrada |
+| Aerocolossus | Vento. Luz: Asas de Aço e raio ocular. Som: grito. Metal: penas | golpes, broca e Rapina |
+| Saurophaganax | Fogo | golpes e Mayfly |
+| Sageki | Sangue. Sombra: Cortes Dimensionais | golpes, corrida e salto |
+| Megaloraptor e Ultravenator | Megalo: a explosão do dash e o rastro | mordida e garras |
+| Fire Lurker, Boongalong, Shogalla, Pipimentox | Fogo: sopros, bolas de fogo e o soco ardido | mordidas e investidas |
+| Ice Lurker, Mogger, Sukito | Gelo: sopro, neve e gelo arremessados | mordidas e socos |
+| Turcrab, Speedon, Bogaras | Água: jato. Trovão: raio e choque | mordidas e pinça |
+| Terrachio, Ulliemurus, Arkarnis | Terra: lama, impacto e pisada. Som: Investida Sônica | o resto |
+| Amalgam | Sangue: morteiro | tentáculos |
+| Grim, Jumpy e Giga Lurker, Sauronyx, Rusted, Snakarrot, Gigahorn, Megahorn | Veneno: cuspes e o dano do veneno | mordidas e garras |
+
+A classificação inteira fica em `Releases.java`, uma linha por chefe. As regras ficam em `PrimordialEnergy.java`.
+
 ## O caos de volta, e o Dryoskel com sete habilidades novas — versão 0.102.0
 
 A graça do UCDM sempre foi ser um desafio, mesmo que isso custe o equilíbrio do jogo. Esta versão desfaz os nerfs das 0.96.0 a 0.101.0
@@ -2238,8 +2311,8 @@ nos cinco chefes sinistros e nas armas. As habilidades novas ficaram, e agora ta
 - Kakareko: 4 a 7 clones com o dano dele, que usam raio, tornado e passo.
 - Penasyd: come ouro do seu inventário, transforma em ouro também o que os jogadores deixam cair, e a teia fere a cada vez que se entra nela.
 - Scathrax: regenera 6 por segundo, rouba toda a cura por 10 s e levanta até 4 Exangues.
-- **Armas, ferramentas e arcos de metal e os dois sabres** têm os números de antes da 0.97.0. As **armaduras** continuam com os da 0.97.0,
-  porque o Minecraft nunca deixa a armadura cortar mais de 80% do dano.
+- **Armas, ferramentas e arcos de metal e os dois sabres** têm os números de antes da 0.97.0. As **armaduras** continuaram com os da 0.97.0,
+  porque o Minecraft nunca deixa a armadura cortar mais de 80% do dano (mudaram na 0.103.0).
 
 **O que ainda acaba com uma habilidade, sem atordoar:** 60 de dano faz o Scathrax soltar quem ele drena e o Dryoskel parar a Absorção; três
 golpes quebram a taça do Brinde, a Boca, a Forca e os espinhos; um golpe despedaça a lança gigante; matar o morto preso pelo fio acaba com
@@ -2484,6 +2557,8 @@ para os outros demônios do Pentágono.
 - **Configuração** (`ucdm-bosses.toml`, `rocket_tyrant`): `negative_pulse`, `grave_hands`, `grave_hands_hold`,
   `bone_wall_health`, `bone_wall_seconds`, `offering_heal`, `negative_orb` e `orb_return`.
 - A textura das mãos e dos ossos é própria: `Recursos/boss_update/gerar_textura_das_habilidades.py`.
+
+> As armas voltaram ao que eram na 0.102.0, e as armaduras têm números novos na **0.103.0**.
 
 **Metais mais fracos**, para combinarem com os dois primeiros degraus da hierarquia (Bosses Comuns e Pentágono). O megânio e
 a Lâmina da Extinção não mudaram.
@@ -4268,7 +4343,7 @@ limite de dano dos chefes.
   `ucdm:arkarnis_claw`), também com a textura da Legacy; as presas que já existem nos
   mundos viram garras sozinhas.
 
-> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.103.0.
 
 **Arcos de metal** (3 lingotes + 3 linhas, no formato do arco). A flecha
 totalmente puxada tira cerca de 70% da espada do mesmo metal; os arcos aceitam os
@@ -4282,7 +4357,7 @@ encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
 | Ultracarbono | 42 | Perfuração: puxa 25% mais rápido; flechas atravessam até 3 criaturas |
 | Nióbio | 56 | Sobrecarga: segurado puxado por mais 1 s, a flecha solta uma descarga de 28 de dano num raio de 3 blocos (recarga de 2 s e 5 de durabilidade) |
 
-> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.103.0.
 
 **Sabres de drops de monstros comuns:**
 
@@ -4475,7 +4550,7 @@ comprimento) e hitbox de 4 × 5 blocos.
     faíscas. Se os resíduos não forem retirados em **10 s**, os 8 blocos se despedaçam numa explosão forte
     (potência 10) que deixa uma **nuvem radioativa** (veneno e wither) por 30 s. Tirar resíduo a tempo cancela tudo.
 - **Resíduo Nuclear** (item): carregar no inventário envenena e enfraquece a cada 2 s (não no criativo). Jogue fora.
-- **Equipamento de nióbio**, todo resistente a fogo e épico (a armadura segue a tabela da versão 0.97.0):
+- **Equipamento de nióbio**, todo resistente a fogo e épico (a armadura segue a tabela da versão 0.103.0):
   - ferramentas com **80.000 de durabilidade** e **eficiência 600**: espada **80** de dano, pá **78,5**,
     picareta **78**, machado **82** e enxada **1**;
   - armadura: capacete **50**, peitoral **120**, calças **110** e botas **50** de armadura, todas com **40** de
@@ -5274,7 +5349,7 @@ Uma liga de califórnio, carbono, netherita e diamante.
   - Só pode ser construída com a **Planta** (consumida na receita), junto com califórnio, blocos de califórnio, o
     Combinador Nuclear, um lingote de netherita e blocos de diamante.
 
-> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.103.0.
 
 **Equipamento:** é feito na bancada **por cima do equipamento de califórnio**, mantendo encantamentos, nome e
 desgaste.
@@ -5965,7 +6040,7 @@ Os **itens de califórnio** são feitos **por cima dos de tungstênio** na mesa 
 lingotes de califórnio na mesma quantidade que a própria peça leva), **mantendo os encantamentos**, o nome, o
 acabamento e o desgaste:
 
-> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.103.0.
 
 | | Califórnio |
 | --- | --- |
@@ -6030,7 +6105,7 @@ Um metal do **Nether**, azul-profundo: o minério fica na **netherrack**, de y 3
 detritos ancestrais** da netherita, e só sai com picareta de **adamantita ou melhor**. Dá cobalto bruto (Fortuna e
 Toque Suave funcionam), que vira lingote na fornalha; o triturador também o transforma em pó. Os itens de cobalto têm
 **os mesmos números dos de platina** (8000 usos, eficiência 40; dano 20 / 18,5 / 18 / 22 / 1; armadura 9 / 15 / 13 / 9,
-resistência 8 e 0,2 de resistência a repulsão por peça; números da época; a armadura atual está na seção da versão 0.97.0), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
+resistência 8 e 0,2 de resistência a repulsão por peça; números da época; a armadura atual está na seção da versão 0.103.0), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
 é feito na mesa de trabalho com **varas de fibra de carbono**.
 
 ### Tungstênio
@@ -6048,7 +6123,7 @@ Não é minerado: é **fabricado** no **Compressor de Tungstênio**, uma prensa 
   lingotes de tungstênio quantos a própria peça leva (espada 2, pá 1, picareta 3, machado 3, enxada 2, capacete 5,
   peitoral 8, calças 7, botas 4). A peça **mantém os encantamentos**, o nome, o acabamento da armadura e o desgaste.
 
-> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.103.0.
 
 | | Tungstênio |
 | --- | --- |
@@ -6119,7 +6194,7 @@ das da **netherita**, recoloridas pelo brilho de cada pixel (sem os detalhes da 
 a platina em **verde-água** e o titânio em **rosa-choque**, inclusive o lingote. O script é
 `Recursos/update2/gerar_texturas.py`.
 
-> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.103.0.
 
 | | Platina | Titânio |
 | --- | --- | --- |

@@ -55,11 +55,11 @@ public class OreUpdateSixGameTests {
                     tool + " deals " + damage[i] + " with 80000 uses, got " + damage(tool));
         }
         helper.assertTrue(new ItemStack(Materials.NIOBIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 600, "Efficiency 600");
-        int[] defense = {6, 12, 10, 6};
+        int[] defense = {13, 24, 20, 13};
         String[] armor = {"helmet", "chestplate", "leggings", "boots"};
         for (int i = 0; i < 4; i++) {
             ArmorItem piece = (ArmorItem) item("niobium_" + armor[i]);
-            helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 6 && piece.getMaterial().value().knockbackResistance() == 0.25F, piece + " has its numbers");
+            helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 14 && piece.getMaterial().value().knockbackResistance() == 0.25F, piece + " has its numbers");
         }
         helper.assertTrue(item("niobium_nugget") != net.minecraft.world.item.Items.AIR && Materials.NIOBIUM_BLOCK.get() != null, "Niobium has a nugget and a block");
         var level = helper.getLevel();
@@ -157,9 +157,9 @@ public class OreUpdateSixGameTests {
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update6_worn_gear")
     public static void gearWornPastItsNewLifeDoesNotBreak(GameTestHelper helper) {
         ItemStack pick = new ItemStack(Materials.NIOBIUM_PICKAXE.get()), chest = new ItemStack(Materials.TITANIUM_CHESTPLATE.get()), fresh = new ItemStack(Materials.NIOBIUM_SWORD.get()), diamond = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
-        pick.set(DataComponents.DAMAGE, 40000); chest.set(DataComponents.DAMAGE, 1000); fresh.set(DataComponents.DAMAGE, 100); diamond.set(DataComponents.DAMAGE, 5000);
+        pick.set(DataComponents.DAMAGE, 40000); chest.set(DataComponents.DAMAGE, 1100); fresh.set(DataComponents.DAMAGE, 100); diamond.set(DataComponents.DAMAGE, 5000);
         helper.assertTrue(!WornGear.mend(pick) && pick.getDamageValue() == 40000 && pick.getMaxDamage() == 80000, "Tools last as long as they always did: " + pick.getDamageValue() + "/" + pick.getMaxDamage());
-        helper.assertTrue(WornGear.mend(chest) && chest.getDamageValue() == 1000 * (16 * 48) / (16 * 75), "As worn as it was, in proportion: " + chest.getDamageValue());
+        helper.assertTrue(WornGear.mend(chest) && chest.getDamageValue() == 1100 * (16 * 66) / (16 * 75), "As worn as it was, in proportion: " + chest.getDamageValue());
         helper.assertTrue(!WornGear.mend(fresh) && fresh.getDamageValue() == 100 && !WornGear.mend(diamond) && !WornGear.mend(chest), "Nothing else is touched, nor twice");
         helper.succeed();
     }

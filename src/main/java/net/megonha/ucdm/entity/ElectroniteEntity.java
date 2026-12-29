@@ -63,7 +63,7 @@ import org.joml.Vector3f;
  * an unstoppable charge and an electromagnetic pulse. The arsenal drains its energy, which it recovers by standing still
  * to recharge; recharging too long overloads it, doubling its damage and stretching its reach by 20%.
  */
-public class ElectroniteEntity extends Monster {
+public class ElectroniteEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.ELECTRONITE, deathAnimation); }

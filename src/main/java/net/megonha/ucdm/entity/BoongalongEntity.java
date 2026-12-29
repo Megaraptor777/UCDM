@@ -439,7 +439,7 @@ public class BoongalongEntity extends Monster {
                 if (Breath.walled(this, mouth, victim)) break;
                 if (Jets.fireStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
-                victim.hurt(damageSources().mobAttack(this), FLAME_DAMAGE);
+                PrimordialEnergy.hurt(victim, damageSources().mobAttack(this), FLAME_DAMAGE, Release.FIRE);
                 victim.igniteForSeconds(5);
                 break;
             }

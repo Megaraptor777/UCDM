@@ -351,7 +351,7 @@ public class TurcrabEntity extends Animal {
         if (hit != prey) return false;   // who stands in between only shields it
         if (Jets.stopped(hit, from)) return false;
         hit.invulnerableTime = 0;   // the jet goes through the moment of invulnerability after a hit
-        boolean hurt = hit.hurt(damageSources().mobAttack(this), JET_DAMAGE);
+        boolean hurt = PrimordialEnergy.hurt(hit, damageSources().mobAttack(this), JET_DAMAGE, Release.WATER);
         Vec3 way = jetWay(); hit.push(way.x * 0.04, 0, way.z * 0.04);
         return hurt;
     }

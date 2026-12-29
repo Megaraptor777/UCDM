@@ -321,7 +321,7 @@ public class BogarasEntity extends Monster {
         for (LivingEntity target : victims) {
             if (!Jets.shielded(target, from, SHIELD_WEAR)) {
                 target.invulnerableTime = 0;   // the bite that came with it does not swallow it
-                target.hurt(damageSources().mobAttack(this), SHOCK_DAMAGE);
+                PrimordialEnergy.hurt(target, damageSources().mobAttack(this), SHOCK_DAMAGE, Release.THUNDER);
                 paralyse(target);
             }
             arc(server, target, from, target.position().add(0, target.getBbHeight() * 0.5, 0), 8);

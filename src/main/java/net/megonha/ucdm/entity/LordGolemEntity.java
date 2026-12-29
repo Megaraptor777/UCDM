@@ -62,7 +62,7 @@ import org.joml.Vector3f;
  * rolls through everything like an armadillo, bursts in a cyan Ideal Explosion, raises giant Ideal Spikes under its
  * foes and rips a huge chunk out of the ground or a wall to hurl at them.
  */
-public class LordGolemEntity extends Monster {
+public class LordGolemEntity extends Monster implements Releases.Caster {
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.LORD_GOLEM, deathAnimation); }
     @Override protected SoundEvent getDeathSound() { return UCDM.LORD_GOLEM_DEATH.get(); }

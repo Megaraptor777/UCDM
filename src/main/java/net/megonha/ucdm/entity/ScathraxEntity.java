@@ -70,7 +70,7 @@ import org.joml.Vector3f;
  * hurts twice. He never runs from a player, but
  * against another boss that is stronger he fights from afar ({@link ScathraxTactics}). Every blow happens where and when the model shows it (Recursos/scathrax, {@link ModelPaths}).
  */
-public class ScathraxEntity extends Monster implements BloodCaster {
+public class ScathraxEntity extends Monster implements BloodCaster, Releases.Caster {
     /** Death: he falls on his back and sinks while the blood pours out (see BossDeath). */
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.SCATHRAX, deathAnimation); }
@@ -418,7 +418,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
     }
     /** What burns more than it strikes: nobody is thrown about by it. */
     boolean scald(LivingEntity victim, String skill) {
-        Vec3 motion = victim.getDeltaMovement(); victim.invulnerableTime = 0; boolean hit = harm(victim, skill(skill));
+        Vec3 motion = victim.getDeltaMovement(); victim.invulnerableTime = 0; boolean hit = PrimordialEnergy.as(Release.BLOOD, () -> harm(victim, skill(skill)));
         victim.setDeltaMovement(motion); victim.hurtMarked = false; return hit;
     }
     @Override public boolean doHurtTarget(Entity target) { return target instanceof LivingEntity victim && BossTargeting.validVictim(this, victim) && harm(victim, claw()); }
@@ -876,7 +876,7 @@ public class ScathraxEntity extends Monster implements BloodCaster {
             Vec3 offset = victim.getBoundingBox().getCenter().subtract(origin);
             double forward = offset.dot(direction), across = Math.abs(offset.dot(blade)), thick = Math.abs(offset.dot(normal));
             if (forward < 0 || forward > length || across > halfWidth + victim.getBbWidth() / 2 || thick > 1.2 + victim.getBbHeight() / 2) continue;
-            victim.invulnerableTime = 0; harm(victim, skill("blood_slash"));
+            victim.invulnerableTime = 0; PrimordialEnergy.as(Release.BLOOD, () -> harm(victim, skill("blood_slash")));
         }
         int cut = 0;   // like Zasworder's cuts, the blade carves a thin slice through the terrain
         for (double d = 1; d <= length && cut < 60; d += 0.6)

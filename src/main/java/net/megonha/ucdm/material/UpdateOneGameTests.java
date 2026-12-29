@@ -51,7 +51,7 @@ public class UpdateOneGameTests {
         }
         helper.assertTrue(new ItemStack(Materials.MEGANIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 15
                 && new ItemStack(Materials.ADAMANTITE_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 25, "Efficiency 15 and 25");
-        int[][] defense = {{4, 9, 7, 4}, {4, 10, 8, 4}};
+        int[][] defense = {{4, 9, 7, 4}, {5, 10, 8, 5}};
         List<List<Item>> armor = List.of(
                 List.of(Materials.MEGANIUM_HELMET.get(), Materials.MEGANIUM_CHESTPLATE.get(), Materials.MEGANIUM_LEGGINGS.get(), Materials.MEGANIUM_BOOTS.get()),
                 List.of(Materials.ADAMANTITE_HELMET.get(), Materials.ADAMANTITE_CHESTPLATE.get(), Materials.ADAMANTITE_LEGGINGS.get(), Materials.ADAMANTITE_BOOTS.get()));
@@ -59,7 +59,7 @@ public class UpdateOneGameTests {
             for (int piece = 0; piece < 4; piece++) {
                 ArmorItem item = (ArmorItem) armor.get(set).get(piece);
                 helper.assertTrue(item.getDefense() == defense[set][piece], item + " gives " + defense[set][piece] + " armor, got " + item.getDefense());
-                helper.assertTrue(item.getToughness() == (set == 0 ? 3 : 3.5F), item + " toughness");
+                helper.assertTrue(item.getToughness() == (set == 0 ? 3 : 4), item + " toughness");
                 helper.assertTrue(item.getMaterial().value().knockbackResistance() == (set == 0 ? 0 : 0.1F), item + " knockback resistance");
             }
         helper.succeed();

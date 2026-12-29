@@ -68,7 +68,7 @@ import org.joml.Vector3f;
  * summoning, the Hematophagous Transfiguration, the Perfect Defense, the Bizarre Amalgam and, as his last act, the
  * Ideal Form: a sealed sphere of indestructible bloodbone in which he grows stronger and bone spikes never stop.
  */
-public class SagekiEntity extends Monster implements BloodCaster {
+public class SagekiEntity extends Monster implements BloodCaster, Releases.Caster {
     /** The renderer draws the model 1.22 times its size: three quarters of Made In Sauron as drawn. */
     public static final float SCALE = 1.22F;
     public static final int DOMAIN_RADIUS = 20, DOMAIN_TICKS = 600, PUDDLE_TICKS = 70, SHELL_CLOSE_TICKS = 40;

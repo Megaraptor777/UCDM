@@ -333,7 +333,7 @@ public class ArkarnisEntity extends Monster {
         double gone = position().subtract(from).dot(ahead);
         for (LivingEntity victim : inTheWay(server, gone)) if (struck.add(victim)) {
             Vec3 aside = BodyPart.offset(yBodyRot, local(victim.position()).x < 0 ? -0.45 : 0.45, 0, 1); victim.invulnerableTime = 0;
-            if (doHurtTarget(victim)) shove(victim, aside, 1.2, 0.4);
+            if (PrimordialEnergy.as(Release.SOUND, () -> doHurtTarget(victim))) shove(victim, aside, 1.2, 0.4);
             playSound(UCDM.ARKARNIS_CRASH.get(), 1.2F, 1.15F * pitch());
         }
         double room = room(ahead, speed);

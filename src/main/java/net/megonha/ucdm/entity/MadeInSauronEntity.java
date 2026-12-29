@@ -65,13 +65,13 @@ import net.minecraft.world.phys.Vec3;
  * all fours, as it also lands, dashes, breathes fire and brings the ground down. The gait follows the ground it covers. Head,
  * neck and tail have hitboxes of their own, wherever the animation under way has them (see ModelPaths).
  */
-public class MadeInSauronEntity extends Monster {
+public class MadeInSauronEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final net.minecraft.world.entity.AnimationState deathAnimation = new net.minecraft.world.entity.AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.SAURON, deathAnimation); }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return net.megonha.ucdm.UCDM.SAURON_DEATH.get(); }
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(MadeInSauronEntity.class, EntityDataSerializers.INT);
-    private static final int FLAME = 1, FIREBALLS = 2, QUAKE = 3, PULL = 4, PUSH = 5, THUNDER = 6, METEORS = 7, LEAP = 8, DASH = 9, ABILITIES = 10,
+    static final int FLAME = 1, FIREBALLS = 2, QUAKE = 3, PULL = 4, PUSH = 5, THUNDER = 6, METEORS = 7, LEAP = 8, DASH = 9, ABILITIES = 10,
             DAZED = 10;   // not a skill: what a dash into something too dense leaves it
     /** The renderer draws the model 2.15 times its size: some 16 blocks from the snout to the tip of the tail, 8 up to the horns. */
     public static final float SCALE = 2.15F;

@@ -329,7 +329,7 @@ public class IceLurkerEntity extends ElementalLurkerEntity {
                 if (Breath.walled(this, mouth, victim)) break;
                 if (Jets.iceStopped(victim, mouth)) break;
                 victim.invulnerableTime = 0;
-                victim.hurt(chill, BREATH_DAMAGE * (warm(victim) ? 0.5F : 1));
+                PrimordialEnergy.hurt(victim, chill, BREATH_DAMAGE * (warm(victim) ? 0.5F : 1), Release.ICE);
                 Breath.freeze(victim, 40);
                 break;
             }

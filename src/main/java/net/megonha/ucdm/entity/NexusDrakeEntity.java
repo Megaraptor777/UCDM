@@ -52,7 +52,7 @@ import org.joml.Vector3f;
  * pulse and hides behind a cyan shield that turns every blow back on whoever struck it. It regenerates far faster than
  * the Elders, is immune to its own skills and drinks energy beams instead of being hurt by them.
  */
-public class NexusDrakeEntity extends Monster {
+public class NexusDrakeEntity extends Monster implements Releases.Caster {
     private static final EntityDataAccessor<Integer> CAST = SynchedEntityData.defineId(NexusDrakeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> WEAPON = SynchedEntityData.defineId(NexusDrakeEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AIM = SynchedEntityData.defineId(NexusDrakeEntity.class, EntityDataSerializers.INT);

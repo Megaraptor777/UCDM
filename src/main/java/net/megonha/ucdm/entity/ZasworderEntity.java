@@ -67,7 +67,7 @@ import org.joml.Vector3f;
  * on the beat of it: the blades hurt when they pass, the cuts leave from them. At 40% of his life rust begins to run down his
  * body: he moves faster and his cuts come in pairs.
  */
-public class ZasworderEntity extends Monster {
+public class ZasworderEntity extends Monster implements Releases.Caster {
     /** Death: staggers, collapses and sinks while its element pours out (see BossDeath). */
     public final AnimationState deathAnimation = new AnimationState();
     @Override protected void tickDeath() { BossDeath.tick(this, BossDeath.Style.ZASWORDER, deathAnimation); }
@@ -245,7 +245,7 @@ public class ZasworderEntity extends Monster {
         BossTargeting.validateCurrent(this);
         if (tickCount % 20 == 0) { heal(Config.ZASWORDER.regeneration()); BossTargeting.acquire(this, server); }
         if (Config.ZASWORDER.passive("oxidation") && tickCount % 5 == 0) PrimordialOxidation.touchingItems(this);
-        tickRings(server);
+        PrimordialEnergy.during(Release.METAL, () -> tickRings(server));
         processCuts(server);
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0) cooldowns[i] = Math.max(0, cooldowns[i] - (furious && tickCount % 2 == 0 ? 2 : 1));
         if (globalCooldown > 0) globalCooldown--;
