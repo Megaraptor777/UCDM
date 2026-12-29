@@ -179,4 +179,16 @@ public class DryoskelFightGameTests {
         floor(helper); var boss = boss(helper, 32, 24, false); var tag = new net.minecraft.nbt.CompoundTag(); tag.putBoolean("Mazed", true);
         boss.readAdditionalSaveData(tag); var saved = new net.minecraft.nbt.CompoundTag(); boss.addAdditionalSaveData(saved); helper.assertTrue(saved.getBoolean("Mazed"), "Kept in the save"); boss.discard(); helper.succeed();
     }
+    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "dryoskel_maze_chunks")
+    public static void fireSpreadsFromOneChunkToTheNext(GameTestHelper helper) {
+        floor(helper); var boss = boss(helper, 32, 12, false); var level = helper.getLevel(); var pairs = new java.util.ArrayList<DryoskelThornsEntity[]>();
+        for (int i = 0; i < 16; i++) {   // one of them has a border of a chunk between the two
+            var two = new DryoskelThornsEntity[3]; for (int j = 0; j < 3; j++) { two[j] = DryoskelSpellEntity.cast(level, UCDM.DRYOSKEL_THORNS.get(), boss, helper.absoluteVec(new Vec3(20 + i + (j == 2 ? 11 : j * 5), 2, 20 + i * 2)), 240); two[j].setup(true); } pairs.add(two);
+        }
+        helper.runAfterDelay(25, () -> pairs.forEach(two -> two[0].light(true)));
+        helper.runAfterDelay(38, () -> {
+            boolean all = pairs.stream().allMatch(two -> two[1].litAt() >= 0), far = pairs.stream().anyMatch(two -> two[2].litAt() >= 0); boss.discard(); pairs.forEach(two -> { for (var each : two) each.discard(); });
+            helper.assertTrue(all, "Whoever stands beside it burns too, wherever that is"); helper.assertTrue(!far, "But not one further away"); helper.succeed();
+        });
+    }
 }

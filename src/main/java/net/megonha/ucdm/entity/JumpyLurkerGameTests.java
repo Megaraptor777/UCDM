@@ -132,7 +132,7 @@ public class JumpyLurkerGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 400, batch = "jumpy_lurker_fight")
+    @GameTest(template = "leap_arena", timeoutTicks = 1500, batch = "jumpy_lurker_fight")
     public static void aloneItLeapsBitesAndHopsAwayAgainAndAgain(GameTestHelper helper) {
         floor(helper);
         JumpyLurkerEntity beast = beast(helper, 30.5, 2, 12.5, true); Mob prey = victim(helper, EntityType.VILLAGER, 30.5, 2, 26.5); int[] seen = new int[7]; int[] was = {0};

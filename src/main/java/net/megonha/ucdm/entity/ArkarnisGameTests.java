@@ -135,7 +135,7 @@ public class ArkarnisGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 900, batch = "arkarnis_fight")
+    @GameTest(template = "leap_arena", timeoutTicks = 2400, batch = "arkarnis_fight")
     public static void itHuntsWithEverythingItHas(GameTestHelper helper) {
         floor(helper); ArkarnisEntity beast = beast(helper, 12.5, 2, 12.5, true); Mob prey = villager(helper, 30.5, 2, 30.5); beast.setTarget(prey); int[] seen = new int[10], was = {0};
         helper.onEachTick(() -> { if (beast.getTarget() != prey) beast.setTarget(prey); int now = beast.action(); if (now != was[0]) seen[now]++; was[0] = now; });

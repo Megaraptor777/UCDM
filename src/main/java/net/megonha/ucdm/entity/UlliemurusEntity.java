@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import net.megonha.ucdm.UCDM;
 import net.megonha.ucdm.network.PyrotitanShakePayload;
 import net.minecraft.core.BlockPos;
@@ -481,8 +481,8 @@ public class UlliemurusEntity extends Animal {
     }
 
     // --- client: what the renderer needs ---
-    /** Called where a foot of an adult comes down, for the tremor (set by the renderer). */
-    public static Consumer<Vec3> footfall = at -> { };
+    /** Called where a foot of an adult comes down, or all of it, and how hard, for the tremor (set by the renderer). */
+    public static BiConsumer<Vec3, Float> tremor = (at, force) -> { };
     public int actionStarted = -100, callStarted = -100, browseStarted = -100;
     private int shown;
     private float stride, strideO, pace, paceO, gait, gaitO, browse, browseO, neck, neckO;
@@ -538,11 +538,12 @@ public class UlliemurusEntity extends Animal {
             else if (ground.getRenderShape() != RenderShape.INVISIBLE) level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x + x, y, at.z + z, x * 0.15, 0.1, z * 0.15);
             if (!wet && !isBaby() && i % 4 == 0) level().addParticle(ParticleTypes.POOF, at.x + x, y, at.z + z, x * 0.04, 0.02, z * 0.04);
         }
-        if (!isBaby()) footfall.accept(at);
+        if (!isBaby()) tremor.accept(at, Mth.lerp(gait, 0.22F, 0.38F));
     }
     /** It takes its time to fall. */
     @Override protected void tickDeath() {
         deathTime++;
+        if (level().isClientSide && deathTime == 18 && !isBaby()) tremor.accept(position(), 0.8F);
         if (level().isClientSide && deathTime == 18) level().playLocalSound(getX(), getY(), getZ(), SoundEvents.GENERIC_BIG_FALL, SoundSource.NEUTRAL, 2, 0.5F, false);
         if (deathTime < 36 || level().isClientSide || isRemoved()) return;
         level().broadcastEntityEvent(this, (byte) 60);

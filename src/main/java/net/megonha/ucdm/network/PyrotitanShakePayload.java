@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The ground shaking under Pyrotitan's blows (the Nuclear Dive, the Seismic Hammer, the boulder and the Supernova): the
+ * The ground shaking under the big ones (Pyrotitan's blows, the Giga Lurker's steps, the Shogalla's roar...): the
  * camera of every player within {@code radius} blocks of {@code center} trembles for {@code ticks}, harder the closer.
  */
 public record PyrotitanShakePayload(Vec3 center, float radius, float strength, int ticks) implements CustomPacketPayload {
@@ -22,5 +22,10 @@ public record PyrotitanShakePayload(Vec3 center, float radius, float strength, i
             buffer.writeFloat(value.radius); buffer.writeFloat(value.strength); buffer.writeVarInt(value.ticks);
         }
     };
+    /** How far the camera of who stands that far away turns, in degrees, as it strikes: a step is felt, a blow throws it about. */
+    public float degrees(double distance) {
+        double near = distance / radius;
+        return near >= 1 ? 0 : (float) (9 * Math.pow(strength, 0.75) * (1 - near * near));
+    }
     @Override public Type<PyrotitanShakePayload> type() { return TYPE; }
 }

@@ -197,4 +197,12 @@ public class GigaLurkerGameTests {
         for (String name : List.of("venom_flask", "giga_lurker_trumpet")) { var recipe = level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, name)); helper.assertTrue(recipe.isPresent() && recipe.get().value().getResultItem(level.registryAccess()).is(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(UCDM.MODID, name))), "There is a recipe for " + name); }
         helper.runAfterDelay(30, () -> { helper.assertTrue(flask.isRemoved() && mob.hasEffect(MobEffects.POISON) && mob.getHealth() < 1000, "It breaks, and the pool poisons: " + mob.getHealth()); helper.succeed(); });
     }
+
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "giga_lurker_tremor")
+    public static void theTremorsAreFelt(GameTestHelper helper) {
+        var step = new net.megonha.ucdm.network.PyrotitanShakePayload(Vec3.ZERO, 20.8F, 0.22F, 9); var blow = new net.megonha.ucdm.network.PyrotitanShakePayload(Vec3.ZERO, 64, 1.6F, 30);
+        helper.assertTrue(step.degrees(8) > 2 && step.degrees(8) < 4, "A step turns the camera more than two degrees: " + step.degrees(8));
+        helper.assertTrue(blow.degrees(15) > 3 * step.degrees(8) && blow.degrees(50) < blow.degrees(15), "A blow far more, the more the closer: " + blow.degrees(15));
+        helper.assertTrue(step.degrees(20.8) == 0 && blow.degrees(80) == 0, "And nothing past its reach"); helper.succeed();
+    }
 }

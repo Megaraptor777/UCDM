@@ -232,9 +232,9 @@ public class KakarekoGameTests {
         var boss = kakareko(helper, new BlockPos(32, 2, 32)); var level = helper.getLevel(); boss.clone(level);
         helper.runAtTickTime(4, () -> {
             var clone = level.getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(20), KakarekoEntity::isClone).get(0); clone.setNoAi(true);
-            var victim = pig(helper, new BlockPos(2, 2, 2)); victim.setPos(clone.getX(), clone.getY(), clone.getZ() + 3); clone.setTarget(victim); clone.tickCount = 40;
+            var victim = pig(helper, new BlockPos(2, 2, 2)); victim.setPos(clone.getX(), clone.getY(), clone.getZ() + 3); clone.setYRot(0); clone.setYBodyRot(0); clone.setYHeadRot(0); clone.setTarget(victim); clone.tickCount = 40;   // facing it
             helper.assertTrue(clone.doHurtTarget(victim), "A clone does strike");
-            helper.runAfterDelay(20, () -> {   // the slam, the slowest of them, lands on the sixteenth tick
+            helper.runAfterDelay(30, () -> {   // the slam, the slowest of them, hangs in the air before it comes down
                 helper.assertTrue(lost(victim) >= 75 && lost(victim) % 75 == 0, "Its blows take 75 each; lost " + lost(victim));
                 boss.invulnerableTime = 0; boss.hurt(level.damageSources().mobAttack(victim), 5);
                 helper.assertTrue(level.getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(40), copy -> copy.isClone() && !copy.isRemoved()).size() >= 4, "The copies fight on, whoever is struck");

@@ -39,7 +39,7 @@ public class ShogallaRenderer extends MobRenderer<ShogallaEntity, BbEntityModel<
 
     public ShogallaRenderer(EntityRendererProvider.Context context) {
         super(context, new BbEntityModel<>(id("bbmodel/shogalla.json"), ShogallaRenderer::animate), 4);
-        ShogallaEntity.tremor = (at, force) -> CameraShake.receive(new PyrotitanShakePayload(at, 9 + force * 30, force, 8));
+        ShogallaEntity.tremor = (at, force) -> CameraShake.receive(new PyrotitanShakePayload(at, 14 + force * 36, force, 9));
         addLayer(new RenderLayer<>(this) {
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, ShogallaEntity beast, float swing, float amount, float partial, float age, float yaw, float pitch) {
                 if (beast.isInvisible()) return;

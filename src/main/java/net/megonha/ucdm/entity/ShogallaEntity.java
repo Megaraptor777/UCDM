@@ -551,7 +551,7 @@ public class ShogallaEntity extends Monster {
         boolean wet = isInWater();
         level().playLocalSound(at.x, at.y, at.z, wet ? SoundEvents.GENERIC_SPLASH : UCDM.SHOGALLA_STEP.get(), SoundSource.HOSTILE, wet ? 0.8F : 2, wet ? 0.45F : 1, false);
         raise(at, 18, wet);
-        tremor.accept(at, charging() ? 0.24F : 0.16F);
+        tremor.accept(at, charging() ? 0.4F : 0.24F);
     }
     private void raise(Vec3 at, int count, boolean wet) {
         double y = wet ? getY() + getFluidHeight(FluidTags.WATER) : at.y + 0.1;
@@ -570,7 +570,7 @@ public class ShogallaEntity extends Monster {
             boolean chest = deathTime == FALLS;
             for (String name : chest ? new String[]{"peito", "colo"} : new String[]{"cabeca"}) { Vec3 at = onWorld(point(name)); raise(new Vec3(at.x, getY(), at.z), 30, isInWater()); }
             level().playLocalSound(getX(), getY(), getZ(), UCDM.SHOGALLA_FALL.get(), SoundSource.HOSTILE, chest ? 4 : 2, chest ? 1 : 1.3F, false);
-            tremor.accept(position(), chest ? 0.6F : 0.3F);
+            tremor.accept(position(), chest ? 0.9F : 0.5F);
         }
         if (deathTime < DEATH_TICKS || level().isClientSide || isRemoved()) return;
         level().broadcastEntityEvent(this, (byte) 60);

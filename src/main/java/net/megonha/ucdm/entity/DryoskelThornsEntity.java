@@ -47,7 +47,10 @@ public class DryoskelThornsEntity extends DryoskelSpellEntity {
         if (tickCount == 1) { playSound(SoundEvents.SWEET_BERRY_BUSH_PLACE, 1.4F, 0.5F); bits(server, Blocks.ROOTED_DIRT, position().add(0, 0.2, 0), 14, east() ? 1.6 : 0.3, 0.1); }
         if (litAt() >= 0) {
             int since = tickCount - litAt(); server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.4, getZ(), 6, east() ? 1.4 : 0.3, 0.9, east() ? 0.3 : 1.4, 0.02);
-            if (since == 8 && spreads) for (DryoskelThornsEntity near : server.getEntitiesOfClass(DryoskelThornsEntity.class, getBoundingBox().inflate(0.4), t -> t != this && t.caster == caster)) near.light(false);
+            if (since == 8 && spreads) {   // (the game only looks for the middle of an entity two blocks further than asked, and theirs may be in the next chunk, further than that)
+                AABB beside = getBoundingBox().inflate(0.4);
+                for (DryoskelThornsEntity near : server.getEntitiesOfClass(DryoskelThornsEntity.class, beside.inflate(LONG), t -> t != this && t.caster == caster && t.getBoundingBox().intersects(beside))) near.light(false);
+            }
             return;
         }
         if (tickCount < RISE) return;

@@ -25,7 +25,7 @@ public class UlliemurusRenderer extends MobRenderer<UlliemurusEntity, BbEntityMo
     public UlliemurusRenderer(EntityRendererProvider.Context context) {
         super(context, new BbEntityModel<>(id("bbmodel/ulliemurus.json"), UlliemurusRenderer::animate), 3.2F);
         adult = model; young = new BbEntityModel<>(id("bbmodel/ulliemurus_baby.json"), UlliemurusRenderer::animate);
-        UlliemurusEntity.footfall = at -> CameraShake.receive(new PyrotitanShakePayload(at, 11, 0.16F, 7));
+        UlliemurusEntity.tremor = (at, force) -> CameraShake.receive(new PyrotitanShakePayload(at, 13 + force * 36, force, 9));
     }
 
     static void animate(UlliemurusEntity beast, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {

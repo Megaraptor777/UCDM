@@ -5,12 +5,12 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.104.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.104.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.104.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.104.1**), cada atualização
+Versão atual: **0.104.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.104.2**), cada atualização
 importante soma 1 no segundo (próxima importante: **0.105.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
@@ -2210,6 +2210,25 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## A tela treme de verdade — versão 0.104.1
+
+A tremida da tela existia, mas era tão fraca que ninguém via: um passo do Giga Lurker girava a câmera 0,36°. Agora ela é bem mais forte em **todos** os
+que tremem o chão: Giga Lurker, Shogalla, Ulliemurus, Pyrotitan, Aerocolossus e Dryoskel. Quanto mais perto, mais forte.
+
+| O que treme (no pico, de perto) | Antes | Agora |
+|---|---|---|
+| Passos do Giga Lurker, do Shogalla e do Ulliemurus | até 0,4° | cerca de **2°** |
+| Ulliemurus correndo | até 0,4° | quase **4°** |
+| Rugido do Giga Lurker | 1° | quase **6°** |
+| Queda do Shogalla ao morrer | 1° | quase **6°** |
+
+- **Shogalla e Ulliemurus** tremem o chão de mais longe (cerca de 20 blocos nos passos) e mais ainda na investida ou na corrida. O Ulliemurus adulto
+  também treme o chão ao cair morto. Filhotes de Ulliemurus não tremem.
+- Tremidas que chegam juntas **se somam**; antes, uma forte apagava as fracas.
+- A conta perdia precisão em mundos com muitas horas de jogo. Corrigido.
+- A opção **Efeitos de distorção** do Minecraft (em Acessibilidade) diminui ou desliga a tremida.
+- **Labirinto de espinhos do Dryoskel:** o fogo às vezes não passava para a parede vizinha, quando ela estava em outro chunk. Agora sempre passa.
+
 ## Giga Lurker refeito — versão 0.104.0
 
 O Giga Lurker foi refeito do zero no Blockbench a partir da imagem de referência: 329 cubos, 70 ossos e 17 animações novas. Tem seis patas,
@@ -3447,7 +3466,7 @@ vida**, **40 de dano** no golpe e **50** na pisada. O filhote agora tem **propor
 - **Atravessa rios** andando pelo fundo, sem pular nem ser levado. Só nada se a água cobrir a cabeça.
 - **Filhote assustado:** ferido, corre para trás do adulto mais próximo, e os adultos vão atrás do agressor. Sozinho, foge.
 - **O corpo inteiro pode ser atingido:** pescoço, cabeça e cauda também contam, e não só o tronco.
-- **Passos pesados:** cada pata levanta terra (ou água) e, perto de um adulto, a tela treme de leve.
+- **Passos pesados:** cada pata levanta terra (ou água) e, perto de um adulto, a tela treme (bem mais forte desde a 0.104.1).
 - **Carne de Ulliemurus** (4–8 por Ulliemurus, mais com Pilhagem) no lugar da carne de boi: crua, mata 4 de fome; assada na fornalha, no defumador ou na
   fogueira, **14**. Se ele morrer queimando, ela já cai assada.
 - `Recursos/ulliemurus/` guarda a referência e os scripts que geram os dois modelos, a pele, as animações e os ícones da carne. Os sons são do próprio
