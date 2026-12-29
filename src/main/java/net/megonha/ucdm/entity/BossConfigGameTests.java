@@ -18,7 +18,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(UCDM.MODID)
 @PrefixGameTestTemplate(false)
 public class BossConfigGameTests {
-    private static void loadConfig(GameTestHelper helper) {
+    static void loadConfig(GameTestHelper helper) {
         // Also support test launchers that do not load SERVER configs before executing the suite.
         if (!Config.SPEC.isLoaded()) net.neoforged.fml.config.ConfigTracker.INSTANCE.loadConfigs(
                 net.neoforged.fml.config.ModConfig.Type.SERVER,

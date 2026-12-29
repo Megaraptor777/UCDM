@@ -2,6 +2,7 @@ package net.megonha.ucdm.entity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -36,9 +37,8 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * Rocket Tyrant's necromancy: what he raises from the dead and the dark doppelgangers of those he killed.
  * <ul>
  *   <li>The world remembers, for three minutes, every vanilla monster or animal that dies (bosses aside). When he casts
- *   Necromancy he first raises those that died within 32 blocks of him, then completes the four with the same ones as
- *   always: a zombie, a skeleton, a husk and a spider.</li>
- *   <li>Raised, they have half their health and are 20% slower; they climb out of the ground for a second and a half
+ *   Necromancy he first raises those that died within 32 blocks of him, then completes the 4 to 8 with random kinds.</li>
+ *   <li>Raised, they have half their health, deal 50% more damage and are 20% slower; they climb out of the ground for a second and a half
  *   before they can do anything, carry the mark of his necromancy (the client draws them translucent, in black and
  *   white), fight his prey (the bond of Dryoskel's minions: shared prey, no friendly fire, withering away once he is
  *   gone), vanish after 10 s without prey and leave neither items nor experience.</li>
@@ -50,11 +50,14 @@ public final class RocketNecromancy {
     static final String IDLE = "UcdmNecroIdle", RISING = "UcdmNecroRising";
     public static final int MEMORY = 3600, RANGE = 32, IDLE_LIMIT = 200, RISE = 30;
     private static final ResourceLocation HEALTH = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "necromancy_health"),
+            DAMAGE = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "necromancy_damage"),
             SPEED = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "necromancy_speed");
     record Corpse(EntityType<?> type, Vec3 pos, long time) { }
     private static final Map<ServerLevel, Deque<Corpse>> CORPSES = new WeakHashMap<>();
-    /** What he raises when there are not enough of the dead around, always in this order. */
-    static final List<EntityType<?>> POOL = List.of(EntityType.ZOMBIE, EntityType.SKELETON, EntityType.HUSK, EntityType.SPIDER);
+    /** What he raises when there are not enough of the dead around: vanilla monsters and animals that can fight. */
+    static final List<EntityType<?>> POOL = List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.SKELETON, EntityType.STRAY, EntityType.SPIDER,
+            EntityType.CAVE_SPIDER, EntityType.ZOMBIE_VILLAGER, EntityType.CREEPER, EntityType.BOGGED, EntityType.WITHER_SKELETON,
+            EntityType.WOLF, EntityType.POLAR_BEAR, EntityType.FOX, EntityType.PANDA, EntityType.COW, EntityType.PIG, EntityType.SHEEP);
 
     /** Whether a creature of this kind can be raised: a vanilla monster or animal, not a boss nor one driven by a "brain". */
     static boolean raisable(Entity entity) {
@@ -120,11 +123,6 @@ public final class RocketNecromancy {
     /** The dead have nothing left to give: no items, no experience. */
     public static void drops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) { if (event.getEntity().hasEffect(BossUpdate.NECROMANCY)) event.setCanceled(true); }
     public static void experience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) { if (event.getEntity().hasEffect(BossUpdate.NECROMANCY)) event.setCanceled(true); }
-    /** A shadow strikes with the weapon its player died with, but never harder than the necromancer lets it. */
-    public static void shadowBlow(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof DoppelgangerEntity)
-            event.setAmount(Math.min(event.getAmount(), net.megonha.ucdm.Config.ROCKET_TYRANT.skill("doppelganger_damage_cap")));
-    }
     static void vanish(Mob mob, ServerLevel server) {
         server.sendParticles(ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY() + mob.getBbHeight() * 0.5, mob.getZ(), 20, mob.getBbWidth() * 0.4, mob.getBbHeight() * 0.3, mob.getBbWidth() * 0.4, 0.02);
         server.sendParticles(ParticleTypes.SOUL, mob.getX(), mob.getY() + mob.getBbHeight() * 0.5, mob.getZ(), 8, 0.3, 0.4, 0.3, 0.03);
@@ -133,9 +131,9 @@ public final class RocketNecromancy {
     }
 
     // --- Necromancy ---
-    /** Raises four around the necromancer: first the recent dead nearby, then the usual ones; returns how many rose. */
+    /** Raises 4 to 8 around the necromancer: first the recent dead nearby, then random kinds; returns how many rose. */
     static int raise(RocketTyrantEntity rocket, ServerLevel server, LivingEntity target) {
-        int count = Math.round(rocket.skill("raised_count")), raised = 0;
+        int count = Math.round(rocket.skill("raised_count")) + rocket.getRandom().nextInt(5), raised = 0;
         long now = server.getGameTime();
         List<EntityType<?>> kinds = new ArrayList<>();
         Deque<Corpse> corpses = CORPSES.getOrDefault(server, new ArrayDeque<>());
@@ -146,11 +144,12 @@ public final class RocketNecromancy {
             if (corpse.pos().distanceTo(rocket.position()) > RANGE || !seen.add(corpse.type())) continue;
             kinds.add(corpse.type()); it.remove();
         }
-        for (EntityType<?> type : POOL) { if (kinds.size() >= count) break; if (seen.add(type)) kinds.add(type); }
-        for (int i = 0; kinds.size() < count; i++) kinds.add(POOL.get(i % POOL.size()));
+        List<EntityType<?>> pool = new ArrayList<>(POOL);
+        Collections.shuffle(pool, new java.util.Random(rocket.getRandom().nextLong()));
+        for (EntityType<?> type : pool) { if (kinds.size() >= count) break; if (seen.add(type)) kinds.add(type); }
         for (int i = 0; i < kinds.size(); i++) {
             if (!(kinds.get(i).create(server) instanceof Mob mob) || !raisable(mob)) continue;
-            double angle = Math.toRadians(rocket.getYRot() + 45) + i * Math.PI * 2 / kinds.size(), radius = 3;   // at the four corners around him
+            double angle = i * Math.PI * 2 / kinds.size() + rocket.getRandom().nextDouble() * 0.4, radius = 2.5 + rocket.getRandom().nextDouble() * 2.5;
             Vec3 around = rocket.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
             Vec3 spot = BossMovement.beside(server, mob, around);
             mob.moveTo(spot.x, spot.y, spot.z, rocket.getRandom().nextFloat() * 360, 0);
@@ -165,11 +164,13 @@ public final class RocketNecromancy {
         rocket.playSound(SoundEvents.SOUL_ESCAPE.value(), 3, 0.5F);
         return raised;
     }
-    /** Half their health, 20% slower, his mark, his prey, and a way to fight even for those born grazing. */
+    /** Half their health, 50% more damage, 20% slower, his mark, his prey, and a way to fight even for those born grazing. */
     static void bind(Mob mob, RocketTyrantEntity rocket, LivingEntity target) {
         mob.getPersistentData().putUUID(DryoskelRules.MASTER, rocket.getUUID());
         var health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) health.addPermanentModifier(new AttributeModifier(HEALTH, rocket.skill("raised_health_percent") / 100 - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        var damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (damage != null) damage.addPermanentModifier(new AttributeModifier(DAMAGE, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         var speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.addPermanentModifier(new AttributeModifier(SPEED, -0.2, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         mob.setHealth(mob.getMaxHealth());
@@ -181,7 +182,7 @@ public final class RocketNecromancy {
 
     /**
      * A risen animal's attack: it walks at its prey and strikes it (with its own attack if it has one, else a blow
-     * as strong as its size).
+     * as strong as its size), 50% harder, like everything he raises.
      */
     static class StrikeGoal extends Goal {
         private final PathfinderMob mob;
@@ -201,7 +202,7 @@ public final class RocketNecromancy {
                 cooldown = 20;
                 mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                 var attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
-                float damage = attack != null ? (float) attack.getValue() : 2 + mob.getBbWidth() * 2;
+                float damage = attack != null ? (float) attack.getValue() : (2 + mob.getBbWidth() * 2) * 1.5F;
                 prey.hurt(mob.damageSources().mobAttack(mob), damage);
             }
         }

@@ -56,14 +56,14 @@ public class BossUpdateGameTests {
             helper.assertTrue(piece.getDefense() == defense[i] && piece.getToughness() == 5.5F && piece.getMaterial().value().knockbackResistance() == 0.2F, piece + " has its numbers");
         }
         Item[] tools = {Materials.ULTRACARBON_SWORD.get(), Materials.ULTRACARBON_SHOVEL.get(), Materials.ULTRACARBON_PICKAXE.get(), Materials.ULTRACARBON_AXE.get(), Materials.ULTRACARBON_HOE.get()};
-        double[] damage = {23, 21.5, 21, 25, 1};
+        double[] damage = {60, 58.5, 58, 62, 1};
         for (int i = 0; i < tools.length; i++) {
             ItemStack stack = new ItemStack(tools[i]);
             double[] total = {1};
             stack.getAttributeModifiers().forEach(EquipmentSlot.MAINHAND, (attribute, modifier) -> { if (attribute.is(Attributes.ATTACK_DAMAGE)) total[0] += modifier.amount(); });
-            helper.assertTrue(Math.abs(total[0] - damage[i]) < 0.01 && stack.getMaxDamage() == 5000, tools[i] + " deals " + damage[i] + " and lasts 5000 uses, got " + total[0] + "/" + stack.getMaxDamage());
+            helper.assertTrue(Math.abs(total[0] - damage[i]) < 0.01 && stack.getMaxDamage() == 50000, tools[i] + " deals " + damage[i] + " and lasts 50000 uses, got " + total[0] + "/" + stack.getMaxDamage());
         }
-        helper.assertTrue(new ItemStack(Materials.ULTRACARBON_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 27, "Efficiency 27");
+        helper.assertTrue(new ItemStack(Materials.ULTRACARBON_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 400, "Efficiency 400");
         var level = helper.getLevel();
         var sharpness = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
         ItemStack sword = new ItemStack(Materials.CALIFORNIUM_SWORD.get()); sword.enchant(sharpness, 5);
@@ -101,10 +101,10 @@ public class BossUpdateGameTests {
     public static void rocketTyrantNumbersAndFirstStepOfTheHierarchy(GameTestHelper helper) {
         floor(helper);
         var boss = rocket(helper, new BlockPos(32, 2, 32));
-        helper.assertTrue(boss.getMaxHealth() == 500 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 14 && boss.getArmorValue() == 6
+        helper.assertTrue(boss.getMaxHealth() == 500 && boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 25 && boss.getArmorValue() == 6
                 && Math.abs(boss.getAttributeValue(Attributes.MOVEMENT_SPEED) - 0.42) < 1e-6 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1
                 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) == 1.5,
-                "Rocket Tyrant: 500 health, 14 damage, 6 armor, 0.42 speed, full knockback resistance, 128 tracking, 1.5 reach");
+                "Rocket Tyrant: 500 health, 25 damage, 6 armor, 0.42 speed, full knockback resistance, 128 tracking, 1.5 reach");
         helper.assertTrue(BossCategory.of(boss) == BossCategory.COMMON_BOSSES && UniversalRules.tier(boss) == 0 && Math.abs(UniversalRules.percent(0) - 0.5) < 1e-6,
                 "The first step of the hierarchy, with half a percent of its victim's health per hit");
         var sources = helper.getLevel().damageSources();
@@ -121,29 +121,30 @@ public class BossUpdateGameTests {
         return player;
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 640, batch = "boss_update_order")
-    public static void hisFightAlwaysRunsInTheSameOrder(GameTestHelper helper) {
+    /** Left to himself, for half a minute: what he does next cannot be told, and he never stops doing something. */
+    private static void drawn(GameTestHelper helper, float health) {
         floor(helper);
         var boss = rocket(helper, new BlockPos(32, 2, 32));
-        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> boss.setNoAi(false));
-        var player = hardy(helper, new BlockPos(32, 2, 38));
-        var casts = new java.util.ArrayList<Integer>(); var hurtInRest = new boolean[1]; var lost = new float[]{0, 1000};
+        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> { boss.setHealth(boss.getMaxHealth() * health); boss.setNoAi(false); });
+        var player = hardy(helper, new BlockPos(32, 2, 38)); player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1e6); player.setHealth(1e6F);
+        var casts = new java.util.ArrayList<Integer>(); int[] idle = {0, 0};
         helper.onEachTick(() -> {
-            if (boss.isRemoved()) return;
-            for (Mob mob : helper.getLevel().getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(40), mob -> DryoskelRules.serves(mob, boss))) mob.setNoAi(true);   // only his own blows are measured here
-            int cast = boss.cast();
+            if (boss.isRemoved() || boss.isNoAi()) return;
+            for (Mob mob : helper.getLevel().getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(40), mob -> DryoskelRules.serves(mob, boss))) mob.setNoAi(true);
+            int cast = boss.cast(); idle[0] = cast == 0 ? idle[0] + 1 : 0; idle[1] = Math.max(idle[1], idle[0]);
             if (cast != 0 && (casts.isEmpty() || casts.get(casts.size() - 1) != cast)) casts.add(cast);
-            if (cast == RocketTyrantEntity.REST && player.getHealth() < lost[1]) hurtInRest[0] = true;
-            if (casts.size() <= 6) lost[0] += Math.max(0, lost[1] - player.getHealth());
-            lost[1] = player.getHealth();
-            if (casts.size() < 7) return;
-            helper.assertTrue(casts.equals(List.of(RocketTyrantEntity.BLOWS, RocketTyrantEntity.PULSE, RocketTyrantEntity.RAY, RocketTyrantEntity.WALL, RocketTyrantEntity.NECROMANCY, RocketTyrantEntity.REST, RocketTyrantEntity.BLOWS)),
-                    "Blows, pulse, ray, wall, necromancy, rest and round again, got " + casts);
-            helper.assertTrue(!hurtInRest[0], "He strikes nobody while he rests");
-            helper.assertTrue(lost[0] > 40 && lost[0] <= 14 + 14 + 18 + 8 + 18 + 0.1F, "A whole round on someone who never moves takes 72 before armour, took " + lost[0]);
+        });
+        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD + 600, () -> {
+            com.mojang.logging.LogUtils.getLogger().info("[draw] rocket {}", casts);
+            helper.assertTrue(casts.contains(RocketTyrantEntity.BLOWS) && new java.util.HashSet<>(casts).size() >= 5, "Blows and a good many skills, got " + casts);
+            helper.assertTrue(idle[1] <= 40, "He never rests: he stood idle for " + idle[1] + " ticks");
             boss.discard(); player.discard(); helper.succeed();
         });
     }
+    @GameTest(template = "leap_arena", timeoutTicks = 720, batch = "boss_update_draw")
+    public static void hisFightIsDrawnByLotWithoutRest(GameTestHelper helper) { drawn(helper, 1); }
+    @GameTest(template = "leap_arena", timeoutTicks = 720, batch = "boss_update_draw_wounded")
+    public static void nearDeathHisFightIsDrawnByLotTheSame(GameTestHelper helper) { drawn(helper, 0.25F); }
 
     @GameTest(template = "leap_arena", timeoutTicks = 320, batch = "boss_update_necromancy")
     public static void necromancyRaisesTheDeadFirst(GameTestHelper helper) {
@@ -155,22 +156,22 @@ public class BossUpdateGameTests {
         var player = ElectroniteGameTests.player(helper, new BlockPos(10, 2, 10));
         int raised = RocketNecromancy.raise(boss, level, player);
         var risen = level.getEntitiesOfClass(Mob.class, new AABB(boss.blockPosition()).inflate(12), mob -> DryoskelRules.serves(mob, boss));
-        helper.assertTrue(raised == 4 && risen.size() == 4 && boss.minions(level) == 4, "Always four, got " + raised + "/" + risen.size());
-        helper.assertTrue(risen.stream().map(Mob::getType).collect(java.util.stream.Collectors.toSet()).equals(java.util.Set.of(EntityType.SHEEP, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.HUSK)),
-                "The sheep that died beside him, and the usual ones: " + risen);
+        helper.assertTrue(raised >= 4 && raised <= 8 && risen.size() == raised && boss.minions(level) == raised, "Four to eight, got " + raised + "/" + risen.size());
+        helper.assertTrue(risen.stream().anyMatch(mob -> mob.getType() == EntityType.SHEEP) && risen.stream().map(Mob::getType).distinct().count() == risen.size(), "The sheep that died beside him, and all of different kinds: " + risen);
         for (Mob mob : risen) {
             // vanilla makes 5% of the zombies "leaders", with extra health of their own
             mob.getAttribute(Attributes.MAX_HEALTH).removeModifier(net.minecraft.resources.ResourceLocation.withDefaultNamespace("leader_zombie_bonus"));
+            mob.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(net.minecraft.resources.ResourceLocation.withDefaultNamespace("baby"));   // and some are babies, which run faster
             double base = mob.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
-            helper.assertTrue(mob.hasEffect(BossUpdate.NECROMANCY) && !mob.isBaby() && Math.abs(mob.getMaxHealth() - base * 0.5) < 0.01
+            helper.assertTrue(mob.hasEffect(BossUpdate.NECROMANCY) && Math.abs(mob.getMaxHealth() - base * 0.5) < 0.01
                     && mob.getAttributeValue(Attributes.MOVEMENT_SPEED) < mob.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue(), mob + " is marked, has half its health and is slower");
             var damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
-            if (damage != null) helper.assertTrue(damage.getModifier(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "necromancy_damage")) == null, mob + " hits no harder than it did alive");
+            if (damage != null) helper.assertTrue(Math.abs(damage.getValue() - damage.getBaseValue() * 1.5) < 0.01, mob + " hits 50% harder");
             helper.assertTrue(mob.isNoAi() && RocketNecromancy.rising(mob) > 0, mob + " is still climbing out of the ground");
         }
         helper.runAfterDelay(RocketNecromancy.RISE + 3, () -> {
             helper.assertTrue(risen.stream().noneMatch(Mob::isNoAi), "A second and a half later they are up");
-            var husk = risen.stream().filter(mob -> mob.getType() == EntityType.HUSK).findFirst().orElseThrow();
+            var husk = risen.stream().filter(mob -> mob.getType() != EntityType.SHEEP).findFirst().orElseThrow();
             husk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND)); husk.setDropChance(EquipmentSlot.MAINHAND, 2);
             var around = husk.getBoundingBox().inflate(6);
             int before = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, around).size();   // the wool of the sheep, which died alive
@@ -185,22 +186,19 @@ public class BossUpdateGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "boss_update_broken_spell")
-    public static void aBlowBreaksTheNecromancy(GameTestHelper helper) {
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "boss_update_unbroken_spell")
+    public static void noBlowBreaksTheNecromancy(GameTestHelper helper) {
         floor(helper);
         var level = helper.getLevel();
         var boss = helper.spawn(BossUpdate.ROCKET_TYRANT.get(), new BlockPos(32, 2, 32));
         var player = hardy(helper, new BlockPos(32, 2, 40));
         helper.runAfterDelay(5, () -> { boss.setTarget(player); boss.begin(RocketTyrantEntity.NECROMANCY); });
-        helper.runAfterDelay(20, () -> {
-            boss.hurt(level.damageSources().magic(), 1);
-            helper.assertTrue(boss.cast() == RocketTyrantEntity.NECROMANCY, "Harm that nobody dealt does not break it");
+        for (int t = 12; t < 40; t += 6) helper.runAfterDelay(t, () -> {
             boss.invulnerableTime = 0; boss.hurt(level.damageSources().playerAttack(player), 5);
-            helper.assertTrue(boss.cast() == RocketTyrantEntity.BROKEN, "A blow does");
+            helper.assertTrue(boss.cast() == RocketTyrantEntity.NECROMANCY, "Nothing stops him, doing " + boss.cast());
         });
-        helper.runAfterDelay(20 + RocketTyrantEntity.BROKEN_CAST + 4, () -> helper.assertTrue(boss.cast() == RocketTyrantEntity.REST, "And leaves him spent at once, doing " + boss.cast()));
         helper.runAfterDelay(75, () -> {
-            helper.assertTrue(boss.minions(level) == 0, "Nobody rose");
+            helper.assertTrue(boss.minions(level) >= 4, "They rose all the same, " + boss.minions(level));
             boss.discard(); player.discard(); helper.succeed();
         });
     }
@@ -214,14 +212,12 @@ public class BossUpdateGameTests {
             boss.setHealth(100); boss.setYRot(0); boss.setYBodyRot(0); boss.setXRot(0); boss.setTarget(player);
             Vec3 lane = boss.hand();
             player.setPos(lane.x, player.getY(), player.getZ());
-            float drained = boss.ray(helper.getLevel(), true);
-            helper.assertTrue(Math.abs(drained - 2) < 0.01, "2 per pulse; drained " + drained);
-            helper.assertTrue(boss.ray(helper.getLevel(), false) == 0, "Nothing between pulses");
-            player.invulnerableTime = 20;
-            helper.assertTrue(boss.ray(helper.getLevel(), true) > 0, "Every pulse, invulnerability or not");
-            helper.assertTrue(Math.abs(boss.getHealth() - 102) < 0.1F, "He heals by half of what he drains, now " + boss.getHealth());
+            float drained = boss.ray(helper.getLevel());
+            helper.assertTrue(Math.abs(drained - 3) < 0.01, "3 per tick; drained " + drained);
+            helper.assertTrue(boss.ray(helper.getLevel()) > 0, "Every tick, invulnerability or not");
+            helper.assertTrue(Math.abs(boss.getHealth() - 106) < 0.1F, "He heals by all he drains, now " + boss.getHealth());
             player.setPos(lane.x + 1.5, player.getY(), player.getZ());
-            helper.assertTrue(boss.ray(helper.getLevel(), true) == 0, "It goes straight: a step aside is out of it");
+            helper.assertTrue(boss.ray(helper.getLevel()) == 0, "It goes straight: a step aside is out of it");
             boss.discard(); player.discard(); helper.succeed();
         });
     }
@@ -241,7 +237,7 @@ public class BossUpdateGameTests {
         });
         helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD + 85, () -> {
             float lost = 1000 - runner.getHealth();
-            helper.assertTrue(lost <= 6, "Running aside, most of its nine pulses miss; lost " + lost);
+            helper.assertTrue(lost <= 60, "Running aside, two thirds of it miss at least; lost " + lost + " of 180");
             boss.discard(); runner.discard(); helper.succeed();
         });
     }
@@ -266,13 +262,13 @@ public class BossUpdateGameTests {
         helper.assertTrue(boss.spawnDoppelgangers(level, player) == 0, "Never two shadows at once");
         var pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(20, 2, 20));
         pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200); pig.setHealth(200);
-        copy.doHurtTarget(pig);
-        helper.assertTrue(pig.getHealth() < 200 && pig.getHealth() >= 190, "It strikes with a niobium sword, but takes 10 at most: " + (200 - pig.getHealth()));
-        pig.discard(); copy.discard(); boss.discard(); player.discard(); other.discard(); helper.succeed();
+        helper.runAfterDelay(3, () -> { copy.doHurtTarget(pig);
+        helper.assertTrue(200 - pig.getHealth() > 50, "It strikes as hard as the niobium sword it carries: " + (200 - pig.getHealth()));
+        pig.discard(); copy.discard(); boss.discard(); player.discard(); other.discard(); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "boss_update_one_shadow")
-    public static void aBeatenShadowStaysDownForTheWholeFight(GameTestHelper helper) {
+    public static void theShadowComesBackWithEveryNewFight(GameTestHelper helper) {
         floor(helper);
         var level = helper.getLevel();
         var boss = helper.spawn(BossUpdate.ROCKET_TYRANT.get(), new BlockPos(32, 2, 32));
@@ -286,7 +282,7 @@ public class BossUpdateGameTests {
         });
         helper.runAfterDelay(130, () -> { player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); boss.setTarget(player); });
         helper.runAfterDelay(150, () -> {
-            helper.assertTrue(level.getEntitiesOfClass(DoppelgangerEntity.class, boss.getBoundingBox().inflate(40)).isEmpty(), "Once beaten, it does not come back in the same fight");
+            helper.assertTrue(level.getEntitiesOfClass(DoppelgangerEntity.class, boss.getBoundingBox().inflate(40)).size() == 1, "Beaten, it comes back as soon as he fights again");
             boss.discard(); player.discard(); helper.succeed();
         });
     }
@@ -322,12 +318,14 @@ public class BossUpdateGameTests {
         var boss = helper.spawn(BossUpdate.ROCKET_TYRANT.get(), new BlockPos(8, 2, 8));
         var player = hardy(helper, new BlockPos(12, 2, 8));
         Vec3 totem = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(8, 2, 8)));
+        BossConfigGameTests.loadConfig(helper); var leash = net.megonha.ucdm.Config.ROCKET_TYRANT.skills.get("leash"); double was = leash.get(); leash.set(48.0);   // the arena is too small for the whole of it
         helper.runAfterDelay(4, () -> {
             boss.setHealth(200); boss.setTarget(player);
             player.setPos(totem.x + 45, totem.y, totem.z + 45);   // 63 blocks from the totem
             boss.setPos(totem.x + 40, totem.y, totem.z + 40);
         });
         helper.runAfterDelay(240, () -> {
+            leash.set(was);
             helper.assertTrue(boss.getTarget() == null && boss.position().distanceTo(totem) < 3, "He gave them up and went home, " + boss.position().distanceTo(totem) + " from it");
             helper.assertTrue(boss.getHealth() > 280, "And heals there, now " + boss.getHealth());
             boss.discard(); player.discard(); helper.succeed();
@@ -364,26 +362,6 @@ public class BossUpdateGameTests {
     }
 
     // --- 0.97.0: the skills of necromancy and negative energy ---
-    @GameTest(template = "leap_arena", timeoutTicks = 800, batch = "boss_update_second_half")
-    public static void theSecondHalfBringsTheHandsTheOfferingAndTheOrb(GameTestHelper helper) {
-        floor(helper);
-        var boss = rocket(helper, new BlockPos(32, 2, 32));
-        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> { boss.setHealth(100); boss.setNoAi(false); });
-        var player = hardy(helper, new BlockPos(32, 2, 38));
-        var casts = new java.util.ArrayList<Integer>();
-        helper.onEachTick(() -> {
-            if (boss.isRemoved()) return;
-            for (Mob mob : helper.getLevel().getEntitiesOfClass(Mob.class, boss.getBoundingBox().inflate(40), mob -> DryoskelRules.serves(mob, boss))) mob.setNoAi(true);
-            int cast = boss.cast();
-            if (cast != 0 && (casts.isEmpty() || casts.get(casts.size() - 1) != cast)) casts.add(cast);
-            if (casts.size() < 9) return;
-            helper.assertTrue(casts.equals(List.of(RocketTyrantEntity.BLOWS, RocketTyrantEntity.PULSE, RocketTyrantEntity.HANDS, RocketTyrantEntity.RAY, RocketTyrantEntity.WALL,
-                    RocketTyrantEntity.NECROMANCY, RocketTyrantEntity.OFFERING, RocketTyrantEntity.ORB, RocketTyrantEntity.REST)), "The whole order of the second half, got " + casts);
-            helper.assertTrue(boss.minions(helper.getLevel()) == 3, "One of the four paid with its soul, " + boss.minions(helper.getLevel()) + " left");
-            boss.discard(); player.discard(); helper.succeed();
-        });
-    }
-
     @GameTest(template = "leap_arena", timeoutTicks = 160, batch = "boss_update_pulse")
     public static void aJumpClearsTheNegativePulse(GameTestHelper helper) {
         floor(helper);
@@ -396,7 +374,7 @@ public class BossUpdateGameTests {
             helper.getLevel().addFreshEntity(RocketSpellEntity.cast(BossUpdate.NEGATIVE_PULSE.get(), boss, boss.position(), 0, NegativePulseEntity.RUN + NegativePulseEntity.FADE));
             helper.runAfterDelay(4, () -> helper.assertTrue(standing.getHealth() == 1000, "It has to get there first"));
             helper.runAfterDelay(NegativePulseEntity.RUN + 8, () -> {
-                helper.assertTrue(Math.abs(standing.getHealth() - 992) < 0.01, "8 to whoever stands on the ground, once: " + standing.getHealth());
+                helper.assertTrue(Math.abs(standing.getHealth() - 975) < 0.01, "25 to whoever stands on the ground, once: " + standing.getHealth());
                 helper.assertTrue(jumping.getHealth() == 1000 && far.getHealth() == 1000, "Nothing to who is off the ground or beyond ten blocks");
                 boss.discard(); standing.discard(); jumping.discard(); far.discard(); helper.succeed();
             });
@@ -417,11 +395,11 @@ public class BossUpdateGameTests {
                 quick.setPos(at.x + 3, at.y, at.z);
             });
             helper.runAfterDelay(GraveHandsEntity.WARNING + 4, () -> {
-                helper.assertTrue(Math.abs(slow.getHealth() - 994) < 0.01 && GraveHandsEntity.holds(slow) && slow.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "6, and held: " + slow.getHealth());
+                helper.assertTrue(Math.abs(slow.getHealth() - 982) < 0.01 && GraveHandsEntity.holds(slow) && slow.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "18, and held: " + slow.getHealth());
                 helper.assertTrue(quick.getHealth() == 1000 && !GraveHandsEntity.holds(quick), "Who left the circle is free");
             });
             helper.runAfterDelay(GraveHandsEntity.WARNING + 34, () -> {
-                helper.assertTrue(!GraveHandsEntity.holds(slow) && slow.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0 && slow.getHealth() > 993.9, "Let go a second and a half later, hurt only once");
+                helper.assertTrue(!GraveHandsEntity.holds(slow) && slow.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0 && slow.getHealth() > 981.9, "Let go a second and a half later, hurt only once");
                 boss.discard(); slow.discard(); quick.discard(); helper.succeed();
             });
         });
@@ -458,7 +436,7 @@ public class BossUpdateGameTests {
             boss.setTarget(player); boss.setHealth(300);
             var first = RocketSpellEntity.cast(BossUpdate.NEGATIVE_ORB.get(), boss, boss.palms(), 0, 60); level.addFreshEntity(first); first.release(player);
             helper.runAfterDelay(60, () -> {
-                helper.assertTrue(first.isRemoved() && Math.abs(player.getHealth() - 990) < 0.01, "It reaches who stands still and takes 10: " + player.getHealth());
+                helper.assertTrue(first.isRemoved() && Math.abs(player.getHealth() - 970) < 0.01, "It reaches who stands still and takes 30: " + player.getHealth());
                 var second = RocketSpellEntity.cast(BossUpdate.NEGATIVE_ORB.get(), boss, boss.palms(), 0, 60); level.addFreshEntity(second); second.release(player);
                 helper.runAfterDelay(15, () -> {
                     helper.assertTrue(!second.hurt(level.damageSources().mobAttack(boss), 5) && second.state() == NegativeOrbEntity.HUNTING, "His own side does not send it back");
@@ -467,7 +445,7 @@ public class BossUpdateGameTests {
                     helper.runAfterDelay(20, () -> {
                         float lost = before - boss.getHealth();
                         helper.assertTrue(second.isRemoved() && lost > 21 && lost <= 25, "25 to him (less a second of healing), lost " + lost);
-                        helper.assertTrue(player.getHealth() > 989.9, "And nothing more to them");
+                        helper.assertTrue(player.getHealth() > 969.9, "And nothing more to them");
                         boss.discard(); player.discard(); helper.succeed();
                     });
                 });
@@ -481,14 +459,14 @@ public class BossUpdateGameTests {
         var level = helper.getLevel();
         var boss = helper.spawn(BossUpdate.ROCKET_TYRANT.get(), new BlockPos(32, 2, 32));
         var player = hardy(helper, new BlockPos(32, 2, 44));
-        boss.setNoAi(true); RocketNecromancy.raise(boss, level, player);
+        boss.setNoAi(true); int[] raised = {RocketNecromancy.raise(boss, level, player)};
         int[] fed = {0}; float[] before = {0};
         helper.runAfterDelay(RocketNecromancy.RISE + 3, () -> {
             boss.setHealth(100); boss.setTarget(player); boss.offer(level, player); before[0] = boss.getHealth();
             helper.assertTrue(boss.cast() == RocketTyrantEntity.OFFERING && boss.offeredSoul() instanceof Mob one && one.isNoAi(), "One of them stands still, its soul leaving it");
         });
         helper.runAfterDelay(RocketNecromancy.RISE + 3 + RocketTyrantEntity.OFFERING_DRAW + 2, () -> {
-            helper.assertTrue(boss.minions(level) == 3 && boss.getHealth() >= before[0] + 25, "It is gone, and he healed 25: " + boss.getHealth());
+            helper.assertTrue(boss.minions(level) == raised[0] - 1 && boss.getHealth() >= before[0] + 50, "It is gone, and he healed 50: " + boss.getHealth());
             fed[0] = 1;
         });
         helper.runAfterDelay(RocketNecromancy.RISE + 3 + RocketTyrantEntity.OFFERING_DRAW + RocketTyrantEntity.OFFERING_AFTER + 4, () -> {
@@ -496,7 +474,7 @@ public class BossUpdateGameTests {
             var soul = (Mob) boss.offeredSoul();
             helper.assertTrue(soul != null, "Another is offered");
             helper.runAfterDelay(15, () -> soul.hurt(level.damageSources().playerAttack(player), 1000));
-            helper.runAfterDelay(18, () -> helper.assertTrue(boss.cast() == RocketTyrantEntity.BROKEN && boss.getHealth() < before[0] + 5, "Killed in time, it gives him nothing: " + boss.cast()));
+            helper.runAfterDelay(18, () -> helper.assertTrue(boss.cast() != RocketTyrantEntity.OFFERING && boss.getHealth() < before[0] + 5, "Killed in time, it gives him nothing: " + boss.cast()));
             helper.runAfterDelay(50, () -> {
                 helper.assertTrue(fed[0] == 1 && boss.getHealth() < before[0] + 8, "Nor later");
                 boss.discard(); player.discard(); helper.succeed();

@@ -56,7 +56,7 @@ public class DryoskelGameTests {
         floor(helper);
         var boss = dryoskel(helper, new BlockPos(32, 2, 32), false);
         var pig = pig(helper, new BlockPos(34, 2, 32), 500);
-        helper.assertTrue(boss.doHurtTarget(pig) && pig.hasEffect(MobEffects.POISON), "Every blow poisons");
+        helper.assertTrue(boss.doHurtTarget(pig) && pig.hasEffect(MobEffects.POISON) && pig.getEffect(MobEffects.POISON).getAmplifier() == 1 && pig.getEffect(MobEffects.POISON).getDuration() == 120, "Every blow poisons: Poison II for six seconds, not " + pig.getEffect(MobEffects.POISON));
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(40, 2, 32));
         zombie.setTarget(boss);
         helper.assertTrue(zombie.getTarget() == null, "A monster with less than 100 health never targets Dryoskel");
@@ -71,8 +71,10 @@ public class DryoskelGameTests {
         floor(helper);
         var boss = dryoskel(helper, new BlockPos(32, 2, 32), false);
         var skeleton = helper.spawnWithNoFreeWill(EntityType.SKELETON, new BlockPos(20, 2, 20));
-        var arrow = new Arrow(helper.getLevel(), skeleton, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
-        helper.assertTrue(!boss.hurt(boss.damageSources().arrow(arrow, skeleton), 20) && boss.isDodging(), "Projectiles never land: it dodges");
+        for (int i = 0; i < 12; i++) {
+            var arrow = new Arrow(helper.getLevel(), skeleton, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+            helper.assertTrue(!boss.hurt(boss.damageSources().arrow(arrow, skeleton), 20) && boss.isDodging(), "Projectiles never land: it dodges");
+        }
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(36, 2, 32));
         int landed = 0, swings = 400;
         for (int i = 0; i < swings; i++) { boss.invulnerableTime = 0; if (boss.hurt(boss.damageSources().mobAttack(zombie), 1)) landed++; }
@@ -108,6 +110,8 @@ public class DryoskelGameTests {
     private static List<DryoskelGrowthEntity> growths(GameTestHelper helper, DryoskelEntity boss, int kind) {
         return helper.getLevel().getEntitiesOfClass(DryoskelGrowthEntity.class, new AABB(boss.blockPosition()).inflate(40), g -> g.kind() == kind && g.serves(boss) && !g.withering());
     }
+    /** That much, and what little the poison and his thirst for every animal around him add to it. */
+    private static boolean took(Pig pig, float of, float damage) { float lost = of - pig.getHealth(); return lost >= damage && lost <= damage + 6; }
     private static void cut(Entity thing, LivingEntity striker, int blows) { for (int i = 0; i < blows; i++) { thing.tickCount += 5; thing.hurt(thing.damageSources().mobAttack(striker), 6); } }
 
     @GameTest(template = "leap_arena", timeoutTicks = 170, batch = "dryoskel_minions")
@@ -123,10 +127,9 @@ public class DryoskelGameTests {
         helper.assertTrue(pods.getFirst().isRemoved(), "Two blows break a pod");
         helper.runAfterDelay(DryoskelGrowthEntity.HATCH + 8 * 5 + 5, () -> {
             var minions = helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(boss.blockPosition()).inflate(20), m -> DryoskelRules.serves(m, boss));
-            // A creeper blows itself up, a vex or an enderman is soon out of the arena: one of them may already be gone.
-            helper.assertTrue(minions.size() <= count - 1 && minions.size() >= count - 2 && growths(helper, boss, DryoskelGrowthEntity.POD).isEmpty(), "Every pod but the broken one opened, expected " + (count - 1) + ", found " + minions.size());
-            var kinds = new HashSet<EntityType<?>>(); minions.forEach(m -> kinds.add(m.getType()));
-            helper.assertTrue(kinds.size() == minions.size(), "All of different kinds");
+            helper.assertTrue(minions.size() == count - 1 && growths(helper, boss, DryoskelGrowthEntity.POD).isEmpty(), "Every pod but the broken one opened, expected " + (count - 1) + ", found " + minions.size());
+            for (Mob minion : minions) helper.assertTrue(DryoskelRules.JUNGLE.stream().anyMatch(type -> type.get() == minion.getType()) && minion.getMaxHealth() >= minion.getAttribute(Attributes.MAX_HEALTH).getBaseValue() * 1.99
+                    && minion.getAttributeValue(Attributes.ATTACK_DAMAGE) >= minion.getAttribute(Attributes.ATTACK_DAMAGE).getBaseValue() * 1.99, "Only of the jungle, twice as tough and as strong: " + minion.getType() + " " + minion.getMaxHealth() + " " + minion.getAttributeValue(Attributes.ATTACK_DAMAGE));
             Mob first = minions.get(0), second = minions.get(1);
             for (Mob minion : minions)   // every one of them: monsters with their own "brain" or immune to effects are never called
                 helper.assertTrue(minion.hasEffect(UCDM.DRYOSKEL_CONTROL) && minion.getTarget() == pig, "Marked as controlled and hunting Dryoskel's prey: " + minion.getType());
@@ -158,7 +161,7 @@ public class DryoskelGameTests {
             float before = pig.getHealth();
             boss.wildVines(helper.getLevel(), pig);
             helper.assertTrue(!helper.getLevel().getEntitiesOfClass(DryoskelVineEntity.class, new AABB(boss.blockPosition()).inflate(16)).isEmpty(), "Vines burst out");
-            helper.runAfterDelay(26, () -> {
+            helper.runAfterDelay(34, () -> {
                 helper.assertTrue(pig.getHealth() < before, "The vines hurt their victim");
                 boss.discard(); pig.discard(); helper.succeed();
             });
@@ -172,9 +175,10 @@ public class DryoskelGameTests {
         var boss = dryoskel(helper, new BlockPos(28, 2, 32), false);
         var pig = pig(helper, new BlockPos(46, 11, 32), 100);
         double startY = boss.getY();
-        helper.assertTrue(boss.startSwing(helper.getLevel(), pig), "A vine is thrown up to the ledge");
+        helper.assertTrue(boss.startSwing(helper.getLevel(), pig), "A vine is thrown up to the ledge"); double[] landed = {99};
+        helper.onEachTick(() -> { if (!boss.isRemoved() && boss.getY() >= startY + 8 && !boss.isSwinging()) landed[0] = Math.min(landed[0], boss.position().distanceTo(pig.position())); });   // after that he fights on, wherever he likes
         helper.runAfterDelay(62, () -> {
-            helper.assertTrue(boss.getY() >= startY + 8 && !boss.isSwinging() && boss.position().distanceTo(pig.position()) < 6, "It swings up next to its prey, y " + boss.getY());
+            helper.assertTrue(landed[0] < 6, "It swings up next to its prey, " + landed[0] + " from it, y " + boss.getY());
             boss.discard(); pig.discard(); helper.succeed();
         });
     }
@@ -242,11 +246,11 @@ public class DryoskelGameTests {
         boss.setTarget(pig); boss.startAttack(DryoskelEntity.CLAW, pig);
         helper.runAfterDelay(DryoskelEntity.ATTACK_HIT[DryoskelEntity.CLAW] - 2, () -> helper.assertTrue(pig.getHealth() == 2000, "Nothing before the claws arrive"));
         helper.runAfterDelay(26, () -> {
-            helper.assertTrue(pig.getHealth() <= 1910 && pig.getHealth() > 1900 && behind.getHealth() == 2000, "One claw: 90, only ahead; lost " + (2000 - pig.getHealth()));
+            helper.assertTrue(took(pig, 2000, 90) && behind.getHealth() >= 1999, "One claw: 90, only ahead; lost " + (2000 - pig.getHealth()));
             pig.setPos(helper.absoluteVec(new Vec3(32.5, 2, 35.5))); pig.setHealth(2000); boss.startAttack(DryoskelEntity.SLAM, pig);
         });
         helper.runAfterDelay(62, () -> {
-            helper.assertTrue(pig.getHealth() < 1880, "Both hands together: 1.4 times that; lost " + (2000 - pig.getHealth()));
+            helper.assertTrue(took(pig, 2000, 126), "Both hands together: 126; lost " + (2000 - pig.getHealth()));
             helper.assertTrue(!pig.hasEffect(UCDM.PLANTED_SEED), "Two blows plant nothing yet");
             pig.setPos(helper.absoluteVec(new Vec3(32.5, 2, 35.5))); boss.startAttack(DryoskelEntity.CLAW, pig);
         });
@@ -255,13 +259,13 @@ public class DryoskelGameTests {
             boss.setYRot(0); boss.setYBodyRot(0); boss.startAttack(DryoskelEntity.BACK, null);
         });
         helper.runAfterDelay(118, () -> {
-            helper.assertTrue(behind.getHealth() < 2000, "The sweep behind him reaches who is behind him");
+            helper.assertTrue(2000 - behind.getHealth() >= 72 && 2000 - behind.getHealth() <= 82, "The sweep behind him reaches who is behind him");
             boss.discard(); pig.discard(); behind.discard(); helper.succeed();
         });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 200, batch = "dryoskel_eyes")
-    public static void everyEyeStruckShutTakesATenthOfHisDodgesAndNoneLeftLetsArrowsIn(GameTestHelper helper) {
+    public static void fourEyesStruckShutLetArrowsInButNeverStunHim(GameTestHelper helper) {
         floor(helper);
         var boss = facing(helper, new BlockPos(32, 2, 32));
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(32, 2, 35));
@@ -269,6 +273,7 @@ public class DryoskelGameTests {
         for (int i = 0; i < 60 && boss.openEyes() == 4; i++) { boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(zombie), 1); }
         helper.assertTrue(boss.isShut(0) && boss.openEyes() == 3, "A blow right on an eye shuts it, open: " + boss.openEyes());
         for (int i = 1; i < 4; i++) boss.shut(i);
+        helper.assertTrue(boss.openEyes() == 0 && boss.cast() == 0, "All four shut, and he is not stunned, doing " + boss.cast());
         var arrow = new Arrow(helper.getLevel(), zombie, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
         boss.invulnerableTime = 0;
         helper.assertTrue(!boss.sidesteps() && boss.hurt(boss.damageSources().arrow(arrow, zombie), 5), "Blind, arrows hit him too");
@@ -279,18 +284,24 @@ public class DryoskelGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "dryoskel_scythe")
-    public static void theScytheSparesOnlyWhoStandsAgainstHim(GameTestHelper helper) {
+    @GameTest(template = "leap_arena", timeoutTicks = 130, batch = "dryoskel_scythe")
+    public static void theHarvestCutsHighOrLow(GameTestHelper helper) {
         floor(helper);
-        var boss = facing(helper, new BlockPos(32, 2, 32));
-        var still = pig(helper, new BlockPos(32, 2, 38), 2000); var jumping = pig(helper, new BlockPos(28, 3, 36), 2000); jumping.setNoGravity(true); var close = pig(helper, new BlockPos(33, 2, 34), 2000); var far = pig(helper, new BlockPos(32, 2, 43), 2000);
-        boss.setTarget(still); boss.begin(DryoskelEntity.SCYTHE, 0);
-        helper.runAfterDelay(19, () -> helper.assertTrue(still.getHealth() == 2000, "Nothing before the sweep"));
-        helper.runAfterDelay(34, () -> {
-            helper.assertTrue(still.getHealth() < 2000 && jumping.getHealth() < 2000, "It takes who stands still and who jumps");
-            helper.assertTrue(close.getHealth() == 2000 && far.getHealth() == 2000, "Against his body, or out of reach, it does not");
-            boss.discard(); still.discard(); jumping.discard(); close.discard(); far.discard(); helper.succeed();
+        var boss = facing(helper, new BlockPos(32, 2, 32)); var standing = man(helper, new BlockPos(32, 2, 38)); var low = helper.spawnWithNoFreeWill(EntityType.CAVE_SPIDER, new BlockPos(29, 2, 37)); low.getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000); low.setHealth(2000); low.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1); var jumping = man(helper, new BlockPos(35, 3, 37)); jumping.setNoGravity(true); var far = man(helper, new BlockPos(32, 2, 44));
+        boss.setTarget(standing); boss.begin(DryoskelEntity.SCYTHE, 0); int high = 0; for (int i = 0; i < 3; i++) if (boss.highSweep(i)) high++; int above = high; var stay = java.util.Map.of(standing, standing.position(), low, low.position(), jumping, jumping.position()); helper.onEachTick(() -> stay.forEach((who, at) -> { if (!who.isRemoved()) { who.setPos(at); who.setDeltaMovement(Vec3.ZERO); } }));
+        helper.assertTrue(above == 1 || above == 2, "Never the same blade three times, high ones: " + above);
+        helper.runAfterDelay(16, () -> helper.assertTrue(standing.getHealth() == 2000, "Nothing before the first sweep"));
+        helper.runAfterDelay(110, () -> {
+            helper.assertTrue(standing.getHealth() == 2000 - 360, "Three sweeps of 120 for whoever stands still, lost " + (2000 - standing.getHealth()));
+            helper.assertTrue(low.getHealth() == 2000 - 120 * (3 - above), "Whoever is low is only cut by the lower blade, lost " + (2000 - low.getHealth()) + " of " + (3 - above));
+            helper.assertTrue(jumping.getHealth() == 2000 - 120 * above, "Whoever is in the air, only by the upper one, lost " + (2000 - jumping.getHealth()) + " of " + above);
+            helper.assertTrue(far.getHealth() == 2000 && boss.cast() == 0, "Out of reach, nothing"); boss.discard(); standing.discard(); low.discard(); jumping.discard(); far.discard(); helper.succeed();
         });
+    }
+    /** As tall as a player. */
+    static net.minecraft.world.entity.monster.Zombie man(GameTestHelper helper, BlockPos pos) {
+        var man = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, pos); man.getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000); man.setHealth(2000); man.getAttribute(Attributes.ARMOR).setBaseValue(0); man.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        man.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE_BUTTON)); return man;
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "dryoskel_spores")
@@ -357,7 +368,7 @@ public class DryoskelGameTests {
         helper.runAfterDelay(45, () -> {
             var sprouts = growths(helper, boss, DryoskelGrowthEntity.SPROUT);
             helper.assertTrue(sprouts.size() == 1 && sprouts.getFirst().prey() == pig, "Only the dry one sprouts, got " + sprouts.size());
-            helper.assertTrue(pig.getHealth() < 2000 && washed.getHealth() == 2000 && boss.getHealth() > 610, "It feeds on its host for him, health " + boss.getHealth());
+            helper.assertTrue(pig.getHealth() < 2000 && washed.getHealth() == 2000 && boss.getHealth() > 603, "It feeds on its host for him, health " + boss.getHealth());
             boss.discard(); pig.discard(); washed.discard(); helper.succeed();
         });
     }
@@ -376,11 +387,11 @@ public class DryoskelGameTests {
             helper.assertBlockPresent(Blocks.AIR, new BlockPos(35, 3, 32)); helper.assertBlockPresent(Blocks.AIR, new BlockPos(36, 6, 32)); helper.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(29, 3, 32));
         });
         helper.runAfterDelay(52, () -> {
-            helper.assertTrue(pig.getHealth() <= 5000 - 100, "The club lands, lost " + (5000 - pig.getHealth()));
+            helper.assertTrue(took(pig, 5000, 120), "The club lands: 120, lost " + (5000 - pig.getHealth()));
             pig.setPos(helper.absoluteVec(new Vec3(32.5, 2, 52.5)));
         });
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(boss.heldLog() == null && pig.getHealth() <= 5000 - 190, "Out of reach, it is thrown; lost " + (5000 - pig.getHealth()));
+            helper.assertTrue(boss.heldLog() == null && 5000 - pig.getHealth() >= 220 && 5000 - pig.getHealth() <= 240, "Out of reach, it is thrown; lost " + (5000 - pig.getHealth()));
             DryoskelRegrowth.hurry(helper.getLevel());
         });
         helper.runAfterDelay(150, () -> {
@@ -397,7 +408,7 @@ public class DryoskelGameTests {
             helper.assertTrue(boss.isDisguised() && boss.cast() == DryoskelEntity.TREE, "He stands as a tree");
             var pig = pig(helper, new BlockPos(32, 2, 35), 2000);
             helper.runAfterDelay(16, () -> {
-                helper.assertTrue(!boss.isDisguised() && pig.getHealth() <= 2000 - 130, "Whoever comes near is struck, lost " + (2000 - pig.getHealth()));
+                helper.assertTrue(!boss.isDisguised() && took(pig, 2000, 135), "Whoever comes near is struck, lost " + (2000 - pig.getHealth()));
                 boss.discard(); pig.discard(); helper.succeed();
             });
         });
@@ -420,7 +431,7 @@ public class DryoskelGameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 160, batch = "dryoskel_spring")
-    public static void cuttingTheFourRootsOfHisLastSpringBringsHimDown(GameTestHelper helper) {
+    public static void cuttingTheFourRootsOfHisLastSpringEndsIt(GameTestHelper helper) {
         floor(helper);
         var boss = facing(helper, new BlockPos(32, 2, 32)); boss.setHealth(300); var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(32, 2, 60));
         boss.begin(DryoskelEntity.ROOT_IN, 0);
@@ -428,22 +439,21 @@ public class DryoskelGameTests {
             var roots = growths(helper, boss, DryoskelGrowthEntity.ROOT);
             helper.assertTrue(boss.isRooted() && roots.size() == 4 && boss.rootsLeft() == 4 && boss.getHealth() > 315, "Four roots feed him, health " + boss.getHealth());
             roots.forEach(root -> cut(root, zombie, 4));
-            helper.assertTrue(boss.cast() == DryoskelEntity.STAGGER && !boss.sidesteps(), "Without them he falls");
-            float before = boss.getHealth(); boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(zombie), 40);
-            helper.assertTrue(before - boss.getHealth() > 45, "and is hurt half as much again, lost " + (before - boss.getHealth()));
+            helper.assertTrue(boss.cast() == DryoskelEntity.ROOT_OUT && !boss.isRooted(), "Without them he comes out of the ground, doing " + boss.cast());
             boss.discard(); zombie.discard(); helper.succeed();
         });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "dryoskel_interrupt")
-    public static void enoughDamageBreaksTheAbsorption(GameTestHelper helper) {
+    public static void enoughDamageStopsTheAbsorption(GameTestHelper helper) {
         floor(helper);
-        var boss = facing(helper, new BlockPos(32, 2, 32)); for (int i = 0; i < 4; i++) boss.shut(i); boss.endCast();
+        var boss = facing(helper, new BlockPos(32, 2, 32)); for (int i = 0; i < 4; i++) boss.shut(i);
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(32, 2, 35));
         boss.begin(DryoskelEntity.ABSORB, 0);
         helper.runAfterDelay(20, () -> {
+            boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(zombie), 20); helper.assertTrue(boss.cast() == DryoskelEntity.ABSORB, "A few blows are not enough");
             for (int i = 0; i < 4 && boss.cast() == DryoskelEntity.ABSORB; i++) { boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(zombie), 40); }
-            helper.assertTrue(boss.cast() == DryoskelEntity.STAGGER && !boss.isOvercharged(), "Sixty damage while he drinks brings him down");
+            helper.assertTrue(boss.cast() == 0 && !boss.isOvercharged(), "Sixty of damage and he stops drinking, but nothing else, doing " + boss.cast());
             boss.discard(); zombie.discard(); helper.succeed();
         });
     }
@@ -455,7 +465,7 @@ public class DryoskelGameTests {
         boss.wildVines(helper.getLevel(), pig);
         var vines = helper.getLevel().getEntitiesOfClass(DryoskelVineEntity.class, pig.getBoundingBox().inflate(5));
         helper.assertTrue(vines.size() >= 2, "They come up beside the prey, got " + vines.size());
-        helper.runAfterDelay(30, () -> {
+        helper.runAfterDelay(32, () -> {
             float held = pig.getHealth(); helper.assertTrue(held < 2000, "It squeezes");
             vines.stream().filter(v -> !v.isRemoved()).forEach(v -> cut(v, friend, 3));
             helper.runAfterDelay(10, () -> {
@@ -473,7 +483,7 @@ public class DryoskelGameTests {
         helper.assertTrue(boss.startSwing(helper.getLevel(), pig), "Something to hang from: he swings");
         double[] top = {0}; for (int t = 1; t < 70; t++) helper.runAfterDelay(t, () -> top[0] = Math.max(top[0], boss.getY()));
         helper.runAfterDelay(75, () -> {
-            helper.assertTrue(!boss.isSwinging() && boss.distanceTo(pig) < 7 && pig.getHealth() <= 2000 - 90 && !boss.isNoGravity(), "He drops on his prey, distance " + boss.distanceTo(pig) + ", lost " + (2000 - pig.getHealth()));
+            helper.assertTrue(!boss.isSwinging() && boss.distanceTo(pig) < 7 && took(pig, 2000, 110) && !boss.isNoGravity(), "He drops on his prey, distance " + boss.distanceTo(pig) + ", lost " + (2000 - pig.getHealth()));
             boss.setPos(helper.absoluteVec(new Vec3(16.5, 2, 32.5))); boss.endCast(); pig.setPos(helper.absoluteVec(new Vec3(40.5, 2, 32.5)));
             for (int y = 2; y < 22; y++) for (int z = 20; z < 45; z++) helper.setBlock(new BlockPos(28, y, z), Blocks.STONE);
             helper.assertTrue(!boss.startSwing(helper.getLevel(), pig), "but never through a wall");

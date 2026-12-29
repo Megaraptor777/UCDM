@@ -50,27 +50,23 @@ import org.joml.Vector3f;
  * power would not lay the continent waste. Touch the rock and the seal breaks. He is the Common Boss, the first step of
  * the cosmic hierarchy of UCDM.
  * <p>
- * His fight always runs in the same order, and everything in it is announced:
- * <ol>
- *   <li>Three blows, struck on the run: right, left and, after holding it back, a stronger one with both hands.</li>
+ * He never rests, and nobody knows what comes next (see {@link Whim}):
+ * <ul>
+ *   <li>Blows, struck on the run: right, left and, after holding it back, a stronger one with both hands.</li>
  *   <li>Negative Pulse: he curls up for a moment and lets go a ring that runs along the ground ({@link NegativePulseEntity}).</li>
- *   <li>Hands of the Grave, below half his health: the ground under his prey ({@link GraveHandsEntity}).</li>
+ *   <li>Hands of the Grave: the ground under his prey ({@link GraveHandsEntity}).</li>
  *   <li>Absorption Ray: he gathers it for a moment, then sweeps a black and purple beam slowly after his prey; whoever it
- *   touches is drained, and he heals by part of it. Running aside escapes it.</li>
- *   <li>Necromancy: with none of his dead left he raises a wall of bones before him ({@link BoneRibEntity}) and then four
- *   more of them (see {@link RocketNecromancy}). A blow while he calls them breaks the spell.</li>
- *   <li>Offering, below half his health: for two seconds he draws the soul out of one of his dead, and heals. Kill it
- *   first and he is left spent.</li>
- *   <li>Negative Orb, below half his health: it drifts after his prey, and a blow sends it back ({@link NegativeOrbEntity}).</li>
- *   <li>Rest: he bends over, spent, for three seconds. That is the time to strike.</li>
- * </ol>
- * The Shadow Portal only cuts in when his prey is far or hidden: the pool he will rise from opens behind them a second
- * before he does. Below half his health the order is the same, with quicker blows; below 30% they are
- * quicker still and he rests for less time. Whoever eats in his face is struck at once (see {@link Onslaught}).
+ *   touches is drained every tick, and he heals by all of it. Running aside escapes it.</li>
+ *   <li>A wall of bones before him ({@link BoneRibEntity}).</li>
+ *   <li>Necromancy: four to eight of the dead (see {@link RocketNecromancy}).</li>
+ *   <li>Offering: for two seconds he draws the soul out of one of his dead, and heals, unless somebody kills it first.</li>
+ *   <li>Negative Orb: it drifts after his prey, and a blow sends it back ({@link NegativeOrbEntity}).</li>
+ * </ul>
+ * The Shadow Portal cuts in when his prey is far or hidden: the pool he will rise from opens behind them a second before
+ * he does. Whoever eats in his face is struck at once, and hurt he hurries (see {@link Onslaught}).
  * <p>
- * One of the players he killed comes back at the start of the next fight (see {@link DoppelgangerEntity}). Prey that
- * runs too far from his totem is given up: he goes back to it and heals. He is immune to potions, falls, cacti and his
- * own skills.
+ * The players he killed come back at the start of a fight (see {@link DoppelgangerEntity}). Prey that runs too far from his
+ * totem is given up: he goes back to it and heals. He is immune to potions, falls, cacti and his own skills.
  */
 public class RocketTyrantEntity extends Monster {
     public final AnimationState deathAnimation = new AnimationState();
@@ -88,39 +84,39 @@ public class RocketTyrantEntity extends Monster {
     private static final EntityDataAccessor<Vector3f> ROCK = SynchedEntityData.defineId(RocketTyrantEntity.class, EntityDataSerializers.VECTOR3);
     /** The one of his dead whose soul he is drawing, 0 for none. */
     private static final EntityDataAccessor<Integer> OFFERED = SynchedEntityData.defineId(RocketTyrantEntity.class, EntityDataSerializers.INT);
-    public static final int NECROMANCY = 1, RAY = 2, PORTAL = 3, BLOWS = 4, REST = 5, EMERGE = 6, BROKEN = 7, HANDS = 8, WALL = 9, OFFERING = 10, ORB = 11, PULSE = 12, SNATCH = 13;
-    /** The order of the fight, always the same; the hands, the offering and the orb join it below half his health. */
-    private static final int[] ORDER = {BLOWS, PULSE, HANDS, RAY, WALL, NECROMANCY, OFFERING, ORB, REST};
+    public static final int NECROMANCY = 1, RAY = 2, PORTAL = 3, BLOWS = 4, EMERGE = 6, HANDS = 8, WALL = 9, OFFERING = 10, ORB = 11, PULSE = 12, SNATCH = 13;
+    /** The skills he draws from (see {@link Whim}). */
+    private static final int[] SKILLS = {PULSE, HANDS, RAY, WALL, NECROMANCY, OFFERING, ORB};
     /** Ticks of warning before each thing lands (a fifth less in the second half, but never under 0.7 seconds for a skill), and how long each lasts after it. */
     public static final int BLOW_PREP = 9, HEAVY_PREP = 18, BLOW_AFTER = 4, HEAVY_AFTER = 14, SHORTEST = 14;
     /** The blow for whoever eats before him: the tick he leaps, and the one it lands. */
     public static final int SNATCH_GO = Onslaught.ALARM_TICKS, SNATCH_AT = SNATCH_GO + 7;
     /** How near he gets to strike, and how far aside of straight ahead his fists still reach: the quick blows, and the heavy one. */
     private static final double ARMS_LENGTH = 1.4, LANE = 0.7, HEAVY_LANE = 0.95, OPENS = 4;
-    public static final int RAY_PREP = 14, RAY_LOCK = 6, RAY_FIRE = 40, RAY_PULSE = 5, RAY_AFTER = 8;
+    public static final int RAY_PREP = 14, RAY_LOCK = 6, RAY_FIRE = 60, RAY_AFTER = 8;
     public static final int NECRO_PREP = 40, NECRO_AFTER = 14;
     public static final int PORTAL_SINK = 8, PORTAL_EXIT = 12, PORTAL_UNDER = 20, PORTAL_JUMP = 28, PORTAL_RISE = 32, PORTAL_CAST = 46;
-    public static final int EMERGE_CAST = 40, BROKEN_CAST = 16;
+    public static final int EMERGE_CAST = 40;
     public static final int PULSE_PREP = 14, PULSE_AFTER = 12, HANDS_PREP = GraveHandsEntity.WARNING, HANDS_AFTER = 18, WALL_PREP = 10, WALL_AFTER = 10;
     public static final int OFFERING_DRAW = 40, OFFERING_AFTER = 10, ORB_PREP = 17, ORB_AFTER = 12;
     /** He breathes this long between two moves, and holds back this long after rising from a portal. */
     static final int BREATH = Onslaught.BREATH, AFTER_PORTAL = 20;
-    /** A step he cannot carry out (prey out of reach) is skipped after this long. */
-    private static final int STEP_LIMIT = 160;
-    static final int PORTAL_COOLDOWN = 160, FLED_AFTER = 100;
+    static final int PORTAL_COOLDOWN = 160, NECRO_COOLDOWN = 600, FLED_AFTER = 100;
+    /** With so many of his dead around him he raises no more. */
+    static final int HORDE = 4;
     /** How fast the ray follows its prey: so many degrees per tick at most, and never more blocks per tick than this where they are. Running aside is faster. */
     static final float RAY_TURN = 1; static final double RAY_SWEEP = 0.17;
     public static final double TRACKING = 128, RAY_RANGE = 32;
     public static final int MAX_DOPPELGANGERS = 8;
 
     private final ServerBossEvent bossBar = new ServerBossEvent(getName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
-    private int castTicks, pause = 30, step, stepTicks, portalCooldown, hiddenTicks, fightIdle = 100, strayTicks, snatchCooldown;
+    private int castTicks, pause = 30, turn = Whim.BLOWS, turnTicks, portalCooldown, necroCooldown, hiddenTicks, fightIdle = 100, strayTicks, snatchCooldown;
     private final Lead lead = new Lead();
     /** The totem (or wherever he first stood): he does not stray far from it. */
     private Vec3 home;
     /** The pool he will rise from. */
     private Vec3 exit;
-    private boolean returning, recovering, shadowReady;
+    private boolean returning, recovering;
     @Nullable private Mob offered;
     @Nullable private NegativeOrbEntity orb;
     /** What the client was drawing before the present move, to blend from it. */
@@ -130,7 +126,7 @@ public class RocketTyrantEntity extends Monster {
 
     public RocketTyrantEntity(EntityType<? extends Monster> type, Level level) { super(type, level); setPersistenceRequired(); xpReward = 400; Config.initialize(this); }
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 500).add(Attributes.ATTACK_DAMAGE, 14)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 500).add(Attributes.ATTACK_DAMAGE, 25)
                 .add(Attributes.ARMOR, 6).add(Attributes.MOVEMENT_SPEED, 0.42).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.FOLLOW_RANGE, TRACKING).add(Attributes.ENTITY_INTERACTION_RANGE, 1.5).add(Attributes.STEP_HEIGHT, 1);
     }
@@ -166,7 +162,6 @@ public class RocketTyrantEntity extends Monster {
     public Vec3 palms() { return position().add(0, 1.3, 0).add(Vec3.directionFromRotation(0, yBodyRot).scale(0.95)); }
     /** The one of his dead whose soul he is drawing. */
     @Nullable public Entity offeredSoul() { int id = entityData.get(OFFERED); return cast() == OFFERING && id != 0 ? level().getEntity(id) : null; }
-    public int restTicks() { return Onslaught.rest(skill("rest_seconds"), Onslaught.pressed(this)); }
     /** How deep in his portal he is, 0 to 1. */
     public static float sunk(float t) {
         if (t < PORTAL_SINK || t >= PORTAL_RISE + 12) return 0;
@@ -188,6 +183,7 @@ public class RocketTyrantEntity extends Monster {
         bossBar.setName(getDisplayName()); bossBar.setProgress(getHealth() / getMaxHealth());
         if (tickCount % 20 == 0) heal(Config.ROCKET_TYRANT.regeneration());
         if (portalCooldown > 0) portalCooldown--;
+        if (necroCooldown > 0) necroCooldown--;
         if (snatchCooldown > 0) snatchCooldown--;
         if (tickCount % 20 == 0 && !isNoAi() && cast() != EMERGE && !returning) hunt(server);
         LivingEntity target = getTarget();
@@ -195,33 +191,32 @@ public class RocketTyrantEntity extends Monster {
         if (target != null && (!target.isAlive() || !BossTargeting.validVictim(this, target) || distanceTo(target) > TRACKING)) { setTarget(null); target = null; }
         if (target == null) { alone(server); return; }
         recovering = false; lead.watch(target, tickCount);
-        if (fightIdle >= 100 && shadowReady && cast() != EMERGE && spawnDoppelgangers(server, target) > 0) shadowReady = false;   // a new fight: one of the fallen comes back
-        fightIdle = 0;
+        if (fightIdle >= 100 && cast() != EMERGE) spawnDoppelgangers(server, target);   // a new fight: the fallen come back
+        if (cast() != EMERGE) fightIdle = 0;
         hiddenTicks = hasLineOfSight(target) ? 0 : hiddenTicks + 1;
         if (cast() != 0) { castTicks++; tickCast(server, target); return; }
         if (isNoAi()) return;
         if (snatchCooldown == 0 && pause <= BREATH && Onslaught.feeds(this, target, skill("punish_range"))) { begin(SNATCH); return; }   // nobody eats in his face
         if (pause > 0) { pause--; return; }
-        stepTicks++;
         if (portalCooldown == 0 && (distanceTo(target) > skill("portal_distance") || hiddenTicks > 60)) { begin(PORTAL); return; }
-        switch (ORDER[step]) {
-            case BLOWS -> { if (within(target, OPENS) && hiddenTicks == 0) begin(BLOWS); else if (stepTicks > STEP_LIMIT) next(); }
-            case RAY -> { if (hiddenTicks == 0) begin(RAY); else if (stepTicks > STEP_LIMIT) next(); }
-            case WALL, NECROMANCY -> { if (minions(server) == 0) begin(ORDER[step]); else next(); }   // only once the last of them has fallen
-            case PULSE -> begin(PULSE);
-            case HANDS, ORB -> { if (!wounded() || stepTicks > STEP_LIMIT) next(); else if (hiddenTicks == 0) begin(ORDER[step]); }
-            case OFFERING -> {   // the risen need a moment to stand up
-                if (!wounded() || stepTicks > STEP_LIMIT || minions(server) == 0) { next(); return; }
-                offer(server, target);
-            }
-            default -> begin(REST);
+        switch (turn) {
+            case Whim.BLOWS -> { if (within(target, OPENS) && hiddenTicks == 0) begin(BLOWS); else if (++turnTicks > Whim.PATIENCE) next(); }
+            case NECROMANCY -> { if (necroCooldown == 0 && minions(server) < HORDE) begin(NECROMANCY); else instead(); }
+            case OFFERING -> { if (soul(server, target) != null) offer(server, target); else instead(); }
+            case PULSE, WALL -> begin(turn);
+            default -> { if (hiddenTicks == 0) begin(turn); else instead(); }
         }
     }
-    private void next() { step = (step + 1) % ORDER.length; stepTicks = 0; }
+    void next() { turn = Whim.next(random, turn, SKILLS); turnTicks = 0; }
+    /** What it drew cannot be done now: something else at once, and no walking about in the meantime. */
+    private void instead() { turn = Whim.other(random, turn, SKILLS); turnTicks = 0; }
+    /** What he has drawn. */
+    int now() { return turn; }
+    void goTo(int what) { turn = what; turnTicks = 0; }
     /** Nobody to fight: he finishes what needs no prey, goes back to his totem and, if they ran from him, heals there. */
     private void alone(ServerLevel server) {
         fightIdle++; strayTicks = 0;
-        if (cast() == PORTAL || cast() == REST || cast() == EMERGE || cast() == BROKEN) { castTicks++; tickCast(server, null); return; }
+        if (cast() == PORTAL || cast() == EMERGE) { castTicks++; tickCast(server, null); return; }
         if (cast() != 0) endCast();
         if (isNoAi()) return;
         if (pause > 0) pause--;
@@ -244,7 +239,7 @@ public class RocketTyrantEntity extends Monster {
         setTarget(null); getPersistentData().remove("UcdmRevealedAggressor");
         for (Mob mob : server.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(TRACKING), mob -> mob.isAlive() && DryoskelRules.serves(mob, this))) RocketNecromancy.vanish(mob, server);
         if (cast() != 0 && cast() != PORTAL) endCast();
-        recovering = true; step = 0; stepTicks = 0; strayTicks = 0; fightIdle = 100; portalCooldown = 0; shadowReady = !fallen.isEmpty();
+        recovering = true; goTo(Whim.BLOWS); strayTicks = 0; fightIdle = 100; portalCooldown = 0;
     }
     /** The count starts over as soon as the client learns of a new move, so that no frame is drawn with the old one. */
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
@@ -261,10 +256,6 @@ public class RocketTyrantEntity extends Monster {
         if (cast() == RAY && castTicks < prep(RAY_PREP)) {   // the dark gathering in his hand
             Vec3 hand = hand(), off = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize().scale(1.2);
             level().addParticle(ParticleTypes.REVERSE_PORTAL, hand.x + off.x, hand.y + off.y, hand.z + off.z, -off.x * 0.09, -off.y * 0.09, -off.z * 0.09);
-        }
-        if (cast() == REST && castTicks % 14 == 4) {
-            Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
-            for (int i = 0; i < 3; i++) level().addParticle(ParticleTypes.WHITE_SMOKE, getX() + ahead.x * 0.6, getY() + 1.35, getZ() + ahead.z * 0.6, ahead.x * 0.05, -0.02, ahead.z * 0.05);
         }
         if (random.nextInt(5) == 0 && !untouchable()) level().addParticle(ParticleTypes.SMOKE, getRandomX(0.5), getRandomY(), getRandomZ(0.5), 0, 0.02, 0);
     }
@@ -291,17 +282,15 @@ public class RocketTyrantEntity extends Monster {
         entityData.set(CAST, ability); castTicks = 0; exit = null;
         getNavigation().stop();
         switch (ability) {
-            case NECROMANCY -> playSound(SoundEvents.EVOKER_CAST_SPELL, 3, 0.5F);
+            case NECROMANCY -> { necroCooldown = NECRO_COOLDOWN; playSound(SoundEvents.EVOKER_CAST_SPELL, 3, 0.5F); }
             case RAY -> playSound(SoundEvents.EVOKER_PREPARE_ATTACK, 2.5F, 0.5F);
             case PORTAL -> { portalCooldown = PORTAL_COOLDOWN; playSound(SoundEvents.ENDERMAN_TELEPORT, 2, 0.4F); }
-            case REST -> playSound(SoundEvents.HUSK_AMBIENT, 1.5F, 0.5F);
             case PULSE -> playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 2.5F, 0.5F);
             case HANDS -> playSound(SoundEvents.EVOKER_CAST_SPELL, 3, 0.4F);
             case WALL -> playSound(SoundEvents.EVOKER_PREPARE_WOLOLO, 2, 0.45F);
             case OFFERING -> playSound(SoundEvents.SOUL_ESCAPE.value(), 3, 0.45F);
             case ORB -> playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 2.5F, 0.7F);
             case SNATCH -> { snatchCooldown = Onslaught.SNATCH_EVERY; if (level() instanceof ServerLevel server) Onslaught.alarm(server, this); playSound(SoundEvents.HUSK_HURT, 2.5F, 0.45F); }
-            case BROKEN -> { playSound(SoundEvents.EVOKER_HURT, 2.5F, 0.45F); playSound(SoundEvents.SOUL_ESCAPE.value(), 3, 0.5F); }
             default -> { }
         }
     }
@@ -311,8 +300,7 @@ public class RocketTyrantEntity extends Monster {
         if (ended == OFFERING) free();
         entityData.set(CAST, 0); castTicks = 0; pause = ended == PORTAL ? AFTER_PORTAL : BREATH;
         if (ended == PORTAL) { returning = false; hiddenTicks = 0; }
-        else if (ended == BROKEN) { step = ORDER.length - 1; stepTicks = 0; pause = 0; }   // a broken spell leaves him spent at once
-        else if (ended == ORDER[step]) next();
+        else if (ended == (turn == Whim.BLOWS ? BLOWS : turn)) next();
         setXRot(0);
     }
     private void tickCast(ServerLevel server, @Nullable LivingEntity target) {
@@ -357,8 +345,6 @@ public class RocketTyrantEntity extends Monster {
                 if (castTicks == ORB_PREP && orb != null && orb.isAlive()) { orb.release(target, lead.in(target, 20)); orb = null; playSound(SoundEvents.WITHER_SHOOT, 1.5F, 0.5F); }
                 if (castTicks >= ORB_PREP + ORB_AFTER) endCast();
             }
-            case REST -> { if (castTicks >= restTicks()) endCast(); }
-            case BROKEN -> { if (castTicks >= BROKEN_CAST) endCast(); }
             case EMERGE -> tickEmerge(server);
             default -> endCast();
         }
@@ -405,7 +391,7 @@ public class RocketTyrantEntity extends Monster {
     /** For two seconds the soul leaves that body for his hand. Whoever kills it before that leaves him with nothing. */
     private void tickOffering(ServerLevel server) {
         if (castTicks <= OFFERING_DRAW) {
-            if (offered == null || !offered.isAlive()) { begin(BROKEN); return; }
+            if (offered == null || !offered.isAlive()) { endCast(); return; }   // whoever kills it first leaves him with nothing
             Vec3 soul = offered.getBoundingBox().getCenter(), way = palms().subtract(soul);
             turn(soul, getEyePosition(), 15);
             if (castTicks % 2 == 0) server.sendParticles(ParticleTypes.SOUL, soul.x, soul.y, soul.z, 0, way.x, way.y, way.z, 0.045);
@@ -492,21 +478,20 @@ public class RocketTyrantEntity extends Monster {
         else if (t >= 0 && t <= RAY_FIRE) {
             if (t == 0) EnergyBeams.startSound(this, 0.6F);
             turn(centre, hand(), (float) Math.min(RAY_TURN, Math.toDegrees(RAY_SWEEP / Math.max(1, centre.distanceTo(hand())))));
-            ray(server, t % RAY_PULSE == 0);
+            ray(server);
         }
         if (t == RAY_FIRE + 1) EnergyBeams.stopSound(this);
         if (t >= RAY_FIRE + RAY_AFTER) endCast();
     }
     /**
-     * One tick of the Absorption Ray, straight ahead from his hand up to the first wall. On its pulses it hurts whoever it
-     * crosses, through invulnerability, and heals him by part of what it took. Returns the health drained.
+     * One tick of the Absorption Ray, straight ahead from his hand up to the first wall. It hurts whoever it crosses, through
+     * invulnerability, and heals him by what it took. Returns the health drained.
      */
-    float ray(ServerLevel server, boolean pulse) {
+    float ray(ServerLevel server) {
         Vec3 from = hand(), to = from.add(Vec3.directionFromRotation(getXRot(), getYRot()).scale(RAY_RANGE));
         to = server.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
         PacketDistributor.sendToPlayersNear(server, null, getX(), getY(), getZ(), 96,
                 new ElectroniteArcPayload(getId(), ElectroniteArcPayload.ABSORB_BEAM, ElectroniteArcPayload.ROCKET_HAND, -1, from, to, 3));
-        if (!pulse) return 0;
         float drained = 0;
         final Vec3 end = to;
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1), this::prey)) {
@@ -574,21 +559,19 @@ public class RocketTyrantEntity extends Monster {
         fallen.removeIf(tag -> tag.getUUID("Id").equals(player.getUUID()));
         fallen.add(record);
         while (fallen.size() > MAX_DOPPELGANGERS) fallen.remove(0);
-        shadowReady = true;
         playSound(SoundEvents.SOUL_ESCAPE.value(), 2, 0.4F);
         server.sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
     }
     public int remembered() { return fallen.size(); }
     /**
-     * At the start of a fight, one of those he killed comes back at his side as a dark copy: that of the player he is
-     * fighting or, failing that, the last one he killed who is not around. Only one, once per fight.
+     * At the start of a fight, the dark copies of those he killed come back at his side: the copy of the player he is
+     * fighting, and those of players who are not around (one of each, never two at once).
      */
     int spawnDoppelgangers(ServerLevel server, LivingEntity target) {
-        if (!server.getEntitiesOfClass(DoppelgangerEntity.class, getBoundingBox().inflate(TRACKING), copy -> copy.isAlive() && DryoskelRules.serves(copy, this)).isEmpty()) return 0;
-        List<CompoundTag> order = new ArrayList<>(fallen); java.util.Collections.reverse(order);
-        order.sort(java.util.Comparator.comparing(record -> !record.getUUID("Id").equals(target.getUUID())));   // their own shadow first
-        for (CompoundTag record : order) {
+        int spawned = 0;
+        for (CompoundTag record : fallen) {
             UUID id = record.getUUID("Id");
+            if (!server.getEntitiesOfClass(DoppelgangerEntity.class, getBoundingBox().inflate(TRACKING), copy -> copy.isAlive() && id.equals(copy.original())).isEmpty()) continue;
             Player original = server.getPlayerByUUID(id);
             boolean theirFight = target.getUUID().equals(id), absent = original == null || original.distanceToSqr(this) > TRACKING * TRACKING;
             if (!theirFight && !absent) continue;
@@ -604,10 +587,10 @@ public class RocketTyrantEntity extends Monster {
             copy.forceAddEffect(new MobEffectInstance(BossUpdate.NECROMANCY, MobEffectInstance.INFINITE_DURATION, 0, false, false), this);
             copy.setTarget(target); RocketNecromancy.rise(copy, server);
             server.addFreshEntity(copy);
-            playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 3, 0.4F);
-            return 1;
+            spawned++;
         }
-        return 0;
+        if (spawned > 0) playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 3, 0.4F);
+        return spawned;
     }
 
     // --- Damage, passives and sounds ---
@@ -618,7 +601,6 @@ public class RocketTyrantEntity extends Monster {
         if (Config.ROCKET_TYRANT.passive("immunities") && (source.is(DamageTypes.FALL) || source.is(DamageTypes.CACTUS) || source.is(DamageTypes.SWEET_BERRY_BUSH))) return false;
         boolean hit = super.hurt(source, damage);
         if (hit) BossTargeting.revealAggressor(this, source);
-        if (hit && isAlive() && !level().isClientSide && attacker instanceof LivingEntity && cast() == NECROMANCY && castTicks < prep(NECRO_PREP)) begin(BROKEN);   // the dead go back to sleep
         return hit;
     }
     @Override public boolean isPickable() { return super.isPickable() && !untouchable(); }
@@ -637,16 +619,15 @@ public class RocketTyrantEntity extends Monster {
     @Override public void stopSeenByPlayer(ServerPlayer player) { super.stopSeenByPlayer(player); bossBar.removePlayer(player); }
     @Override public void remove(RemovalReason reason) { bossBar.removeAllPlayers(); super.remove(reason); }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag); tag.putInt("Step", step); tag.putBoolean("ShadowReady", shadowReady); tag.putBoolean("Recovering", recovering);
+        super.addAdditionalSaveData(tag); tag.putBoolean("Recovering", recovering);
         if (home != null) { tag.putDouble("HomeX", home.x); tag.putDouble("HomeY", home.y); tag.putDouble("HomeZ", home.z); }
         ListTag list = new ListTag(); list.addAll(fallen); tag.put("Fallen", list);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        step = Mth.clamp(tag.getInt("Step"), 0, ORDER.length - 1); recovering = tag.getBoolean("Recovering");
+        recovering = tag.getBoolean("Recovering");
         if (tag.contains("HomeX")) home = new Vec3(tag.getDouble("HomeX"), tag.getDouble("HomeY"), tag.getDouble("HomeZ"));
         fallen.clear();
         for (Tag record : tag.getList("Fallen", Tag.TAG_COMPOUND)) fallen.add((CompoundTag) record);
-        shadowReady = tag.contains("ShadowReady") ? tag.getBoolean("ShadowReady") : !fallen.isEmpty();
     }
 }

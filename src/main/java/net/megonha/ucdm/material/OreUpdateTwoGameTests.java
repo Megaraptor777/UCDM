@@ -34,9 +34,9 @@ public class OreUpdateTwoGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update2_gear")
     public static void platinumAndTitaniumGearHaveTheirNumbers(GameTestHelper helper) {
-        double[][] damage = {{14, 12.5, 12, 16, 1}, {16, 13.5, 13, 18, 1}};
-        int[] uses = {3200, 3600};
-        float[] speed = {18, 20};
+        double[][] damage = {{20, 18.5, 18, 22, 1}, {30, 27.5, 27, 32, 1}};
+        int[] uses = {8000, 12500};
+        float[] speed = {40, 80};
         List<List<Item>> tools = List.of(
                 List.of(Materials.PLATINUM_SWORD.get(), Materials.PLATINUM_SHOVEL.get(), Materials.PLATINUM_PICKAXE.get(), Materials.PLATINUM_AXE.get(), Materials.PLATINUM_HOE.get()),
                 List.of(Materials.TITANIUM_SWORD.get(), Materials.TITANIUM_SHOVEL.get(), Materials.TITANIUM_PICKAXE.get(), Materials.TITANIUM_AXE.get(), Materials.TITANIUM_HOE.get()));

@@ -14,8 +14,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Web of Greed: its threads creep over the ground for a second and a half and then draw tight, cutting once whoever stands on
- * them. What is left of it only sticks: whoever walks on it is slow, and a jump is free of it. It never touches items.
+ * Web of Greed: its threads creep over the ground for a second and a half and then draw tight, cutting whoever stands on
+ * them, and again whoever comes back to it. It sticks: whoever walks on it is slow, and a jump is free of it. It never touches items.
  */
 public class GreedWebEntity extends PenasydSpellEntity {
     private static final ResourceLocation STUCK = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "greed_web");
@@ -50,7 +50,9 @@ public class GreedWebEntity extends PenasydSpellEntity {
         stuck.removeIf(victim -> { if (now.contains(victim)) return false; free(victim); return true; });
         for (LivingEntity victim : now) {
             var speed = victim.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (stuck.add(victim) && speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(STUCK, -0.45, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            if (!stuck.add(victim)) continue;
+            if (tickCount > WARNING) caster.wound(victim, "greed_web");   // it cuts again whoever steps on it again
+            if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(STUCK, -0.45, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
     /** How high the ground is at that place of the web, for whoever draws it. */

@@ -62,15 +62,6 @@ public class BloodPoolEntity extends Entity implements Owned {
         float next = radius() * factor;
         if (next < 0.35F) discard(); else entityData.set(RADIUS, next);
     }
-    /** How much there is for Scathrax to drink in it. */
-    private float blood;
-    void fill(float blood) { this.blood = blood; }
-    /** Drained by Scathrax: the pool shrinks and finally dries up. Returns how much of it he got. */
-    float drink(float most) {
-        float got = Math.min(blood, most); blood -= got;
-        if (blood <= 0.01F) discard(); else entityData.set(RADIUS, radius() * (float) Math.sqrt(blood / (blood + got)));
-        return got;
-    }
 
     @Override public void tick() {
         super.tick();

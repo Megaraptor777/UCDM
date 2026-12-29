@@ -160,12 +160,12 @@ barra("pe", "artelho_t1", p(136, 671, 538), p(135, 670, 557), 2.8, 2.7, (.3, .2)
 # =================================== a Foice de Duas Lâminas: cresce do antebraço direito e só aparece durante o golpe ==================================
 NA_IMAGEM = len(cubos)                                               # daqui em diante nada está na imagem
 _e, _w = pt(-124, 368, 558), pt(-143, 510, 492); _u = (_w - _e) / np.linalg.norm(_w - _e); _f = V(0, 0, -1) - _u * -_u[2]; _f /= np.linalg.norm(_f); _p = np.cross(_f, _u); _p *= -np.sign(_p[0])        # ao longo do braço, para o lado do polegar e para dentro da palma
-osso("foice", "mao_d", _w); osso("foice_raiz", "ante_d", _w - _u * 5)
+osso("foice", "mao_d", _w); osso("foice_raiz", "ante_d", _w - _u * 5); osso("fio_a", "foice", _w); osso("fio_b", "foice", _w)      # cada lâmina no seu osso: na Colheita só uma delas brilha
 barra("foice", "haste", _w - _u * 3 - _p * 6.5, _w - _u * 3 + _p * 11.5, 3.0, 3.4, par=False, frente=_f, tex=(3, 18, 3), tipo="cabo"); barra("foice_raiz", "raiz", _w - _u * 24 - _p * 4.2 - _f * 1.5, _w - _u * 1.5 - _p * 5.2, 2.4, 3.0, par=False, frente=_f, tex=(2, 22, 3), tipo="cabo")
 for k, o in enumerate((-5.5, 10.5)):
     q = _w - _u * 3 + _p * o - _f * .6
     for i, (g, n, l) in enumerate(((-24, 13, 6.4), (-6, 13, 7.4), (14, 12, 6.6), (34, 11, 5.2), (54, 10, 3.2))):
-        g = math.radians(g); d = _u * math.cos(g) + _f * math.sin(g); h = _f * math.cos(g) - _u * math.sin(g); q2 = q + d * n; barra("foice", f"lamina{k}{i}", q2, q, 2.4 - .45 * i, l, (0, 1.6 if i else 0), par=False, frente=h, tex=(1, round(n + (1.6 if i else 0)), max(2, round(l))), tipo="lamina"); q = q2
+        g = math.radians(g); d = _u * math.cos(g) + _f * math.sin(g); h = _f * math.cos(g) - _u * math.sin(g); q2 = q + d * n; barra("fio_" + "ab"[k], f"lamina{k}{i}", q2, q, 2.4 - .45 * i, l, (0, 1.6 if i else 0), par=False, frente=h, tex=(1, round(n + (1.6 if i else 0)), max(2, round(l))), tipo="lamina"); q = q2
 
 
 # ================================================= sem faces no mesmo plano ===============================================

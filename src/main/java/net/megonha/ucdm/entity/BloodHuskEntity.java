@@ -57,7 +57,7 @@ public class BloodHuskEntity extends Monster {
         CompoundTag tag = new CompoundTag(); var damage = victim.getAttribute(Attributes.ATTACK_DAMAGE);
         tag.putString("Type", BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString());
         tag.putFloat("Width", victim.getBbWidth()); tag.putFloat("Height", victim.getDimensions(Pose.STANDING).height());
-        tag.putFloat("Health", Mth.clamp(victim.getMaxHealth() * 0.4F, 10, 40)); tag.putFloat("Damage", Mth.clamp(damage == null ? 4 : (float) damage.getValue(), 4, 8));
+        tag.putFloat("Health", Mth.clamp(victim.getMaxHealth() * 0.4F, 10, 120)); tag.putFloat("Damage", Mth.clamp(damage == null ? 4 : (float) damage.getValue(), 4, 20));
         if (victim instanceof Player player) { tag.putUUID("Player", player.getUUID()); tag.putString("PlayerName", player.getGameProfile().getName()); }
         if (victim.isBaby()) tag.putBoolean("Baby", true);
         return tag;

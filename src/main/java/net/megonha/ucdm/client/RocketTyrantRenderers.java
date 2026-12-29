@@ -131,20 +131,6 @@ public final class RocketTyrantRenderers {
                     head.xRot = key(t, 0, head.xRot, 7, 0.35F, rise, 0.5F, rise + 9, 0, over, head.xRot);
                     legs(0, 0, 0.05F);
                 }
-                case RocketTyrantEntity.REST -> {   // bent double, hands on his knees, his whole back heaving
-                    float over = entity.restTicks(), down = key(t, 0, 0, 7, 1, over - 9, 1, over, 0), breath = Mth.sin(t * 0.42F) * down;
-                    torso(0, down * 1.15F + breath * 0.12F);
-                    arms(down * -0.62F - breath * 0.05F, 0, down * 0.12F, down * -0.62F - breath * 0.05F, 0, down * -0.12F);
-                    head.xRot = Mth.lerp(down, head.xRot, 0.62F) - breath * 0.13F; head.yRot *= 1 - down * 0.8F;
-                    legs(-0.12F * down, 0.05F * down, 0.12F * down);
-                }
-                case RocketTyrantEntity.BROKEN -> {   // the spell bursts in his hands and throws him back
-                    float over = RocketTyrantEntity.BROKEN_CAST;
-                    torso(key(t, 0, 0, 4, 0.35F, over, 0.1F), key(t, 0, 0, 5, 0, over, 0.8F));
-                    arms(key(t, 0, -1.6F, 4, -0.9F, over, -0.3F), 0, key(t, 0, 0.6F, 4, 1.6F, over, 0.2F), key(t, 0, -1.6F, 4, -1.2F, over, -0.3F), 0, key(t, 0, -0.6F, 4, -1.4F, over, -0.2F));
-                    head.xRot = key(t, 0, -0.2F, 4, -0.7F, over, 0.4F); head.yRot = 0;
-                    legs(key(t, 0, 0, 4, -0.5F, over, 0), key(t, 0, 0, 4, 0.4F, over, 0), 0.06F);
-                }
                 case RocketTyrantEntity.EMERGE -> {   // he forces the rock open from within, steps down and straightens up
                     float walk = key(t, 12, 0, 16, 1, 26, 1, 30, 0), step = Mth.sin(t * 0.75F) * 0.55F * walk;
                     torso(0, key(t, 0, 0.8F, 12, 0.5F, 24, 0.35F, 34, 0));

@@ -33,7 +33,7 @@ public class GoldSpearEntity extends Entity implements Owned {
     /** Ticks since a hand called it. */
     private int held;
     private UUID owner;
-    private float damage = 10;
+    private float damage = 30;
     public GoldSpearEntity(EntityType<? extends GoldSpearEntity> type, Level level) { super(type, level); setNoGravity(true); }
     public void setOwner(PenasydEntity penasyd) { owner = penasyd.getUUID(); damage = penasyd.scaledDamage(PenasydEntity.skill("gold_spear")); }
     public boolean hasPenasydOwner() { return owner != null; }

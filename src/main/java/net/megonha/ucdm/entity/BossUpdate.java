@@ -86,7 +86,6 @@ public final class BossUpdate {
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::startTracking);
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::drops);
         NeoForge.EVENT_BUS.addListener(RocketNecromancy::experience);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, RocketNecromancy::shadowBlow);
     }
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(ROCKET_TYRANT.get(), RocketTyrantEntity.createAttributes().build());

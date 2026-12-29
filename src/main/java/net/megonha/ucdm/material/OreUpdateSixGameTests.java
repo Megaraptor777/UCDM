@@ -47,14 +47,14 @@ public class OreUpdateSixGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update6_gear")
     public static void niobiumGearHasItsNumbersAndIsCraftedOnUltracarbon(GameTestHelper helper) {
-        double[] damage = {26, 24.5, 24, 28, 1};
+        double[] damage = {80, 78.5, 78, 82, 1};
         String[] tools = {"sword", "shovel", "pickaxe", "axe", "hoe"};
         for (int i = 0; i < 5; i++) {
             Item tool = item("niobium_" + tools[i]);
-            helper.assertTrue(Math.abs(damage(tool) - damage[i]) < 1e-4 && new ItemStack(tool).getMaxDamage() == 6000 && new ItemStack(tool).has(DataComponents.FIRE_RESISTANT),
-                    tool + " deals " + damage[i] + " with 6000 uses, got " + damage(tool));
+            helper.assertTrue(Math.abs(damage(tool) - damage[i]) < 1e-4 && new ItemStack(tool).getMaxDamage() == 80000 && new ItemStack(tool).has(DataComponents.FIRE_RESISTANT),
+                    tool + " deals " + damage[i] + " with 80000 uses, got " + damage(tool));
         }
-        helper.assertTrue(new ItemStack(Materials.NIOBIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 30, "Efficiency 30");
+        helper.assertTrue(new ItemStack(Materials.NIOBIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 600, "Efficiency 600");
         int[] defense = {6, 12, 10, 6};
         String[] armor = {"helmet", "chestplate", "leggings", "boots"};
         for (int i = 0; i < 4; i++) {
@@ -153,14 +153,14 @@ public class OreUpdateSixGameTests {
         });
     }
 
-    /** 0.97.0: a tool worn past its new, shorter life keeps the share of it that it had left. */
+    /** 0.97.0: armour worn past its new, shorter life keeps the share of it that it had left; tools have all of theirs. */
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update6_worn_gear")
     public static void gearWornPastItsNewLifeDoesNotBreak(GameTestHelper helper) {
         ItemStack pick = new ItemStack(Materials.NIOBIUM_PICKAXE.get()), chest = new ItemStack(Materials.TITANIUM_CHESTPLATE.get()), fresh = new ItemStack(Materials.NIOBIUM_SWORD.get()), diamond = new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
         pick.set(DataComponents.DAMAGE, 40000); chest.set(DataComponents.DAMAGE, 1000); fresh.set(DataComponents.DAMAGE, 100); diamond.set(DataComponents.DAMAGE, 5000);
-        helper.assertTrue(WornGear.mend(pick) && pick.getDamageValue() == 3000, "Half worn before, half worn now: " + pick.getDamageValue());
-        helper.assertTrue(WornGear.mend(chest) && chest.getDamageValue() == 1000 * (16 * 48) / (16 * 75), "The same for armour: " + chest.getDamageValue());
-        helper.assertTrue(!WornGear.mend(fresh) && fresh.getDamageValue() == 100 && !WornGear.mend(diamond) && !WornGear.mend(pick), "Nothing else is touched, nor twice");
+        helper.assertTrue(!WornGear.mend(pick) && pick.getDamageValue() == 40000 && pick.getMaxDamage() == 80000, "Tools last as long as they always did: " + pick.getDamageValue() + "/" + pick.getMaxDamage());
+        helper.assertTrue(WornGear.mend(chest) && chest.getDamageValue() == 1000 * (16 * 48) / (16 * 75), "As worn as it was, in proportion: " + chest.getDamageValue());
+        helper.assertTrue(!WornGear.mend(fresh) && fresh.getDamageValue() == 100 && !WornGear.mend(diamond) && !WornGear.mend(chest), "Nothing else is touched, nor twice");
         helper.succeed();
     }
 }

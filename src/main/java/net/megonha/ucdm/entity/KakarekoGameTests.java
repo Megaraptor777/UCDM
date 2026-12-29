@@ -32,7 +32,7 @@ public class KakarekoGameTests {
     public static void attributesAndImmunities(GameTestHelper helper) {
         var boss = kakareko(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 950 && boss.getHealth() == 950 && boss.getArmorValue() == 6, "Kakareko requires 950 health and 6 armor");
-        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 22 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == KakarekoEntity.SPEED
+        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 75 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == KakarekoEntity.SPEED
                 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Kakareko attributes");
         helper.assertTrue(Math.abs(boss.getBbWidth() - 2.4F) < 0.01 && Math.abs(boss.getBbHeight() - 6F) < 0.01, "The box must fit its upright half");
         helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && !boss.hurt(boss.damageSources().cactus(), 100)
@@ -45,11 +45,11 @@ public class KakarekoGameTests {
     public static void clonesSplitAroundAndBreakAtTheFirstHit(GameTestHelper helper) {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(32, 2, 32));
-        boss.goTo(KakarekoEntity.AMONG); boss.clone(helper.getLevel());
+        boss.clone(helper.getLevel());
         helper.runAtTickTime(3, () -> {
             var all = helper.getLevel().getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(20));
             long clones = all.stream().filter(KakarekoEntity::isClone).count();
-            helper.assertTrue(clones == KakarekoEntity.CLONES && clones == 4, "Kakareko must split into four clones, got " + clones);
+            helper.assertTrue(clones >= 4 && clones <= 7, "Kakareko must split into four to seven clones, got " + clones);
             var clone = all.stream().filter(KakarekoEntity::isClone).findFirst().orElseThrow();
             clone.hurt(helper.getLevel().damageSources().generic(), 1);
             helper.assertTrue(clone.isRemoved(), "A clone must vanish when it takes any damage");
@@ -65,13 +65,13 @@ public class KakarekoGameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "kakareko_fuel")
-    public static void nightmareFuelComesOnlyFromPlayers(GameTestHelper helper) {
+    public static void anyDeathFeedsIt(GameTestHelper helper) {
         var boss = kakareko(helper, new BlockPos(32, 2, 32)); var victim = pig(helper, new BlockPos(36, 2, 32)); var player = ElectroniteGameTests.player(helper, new BlockPos(28, 2, 32));
         boss.setHealth(100); victim.setHealth(1);
         victim.hurt(helper.getLevel().damageSources().mobAttack(boss), 10);
-        helper.assertTrue(!victim.isAlive() && boss.getHealth() == 100, "The death of an animal must not feed it, has " + boss.getHealth());
+        helper.assertTrue(!victim.isAlive() && boss.getHealth() == 176, "Even the death of an animal gives it 8% of its health back, has " + boss.getHealth());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(player, helper.getLevel().damageSources().mobAttack(boss)));
-        helper.assertTrue(boss.getHealth() == 176, "That of a player gives it 8% of its health back, has " + boss.getHealth());
+        helper.assertTrue(boss.getHealth() == 252, "And that of a player, has " + boss.getHealth());
         player.discard(); helper.succeed();
     }
 
@@ -83,8 +83,8 @@ public class KakarekoGameTests {
         tornado.setup(boss, new Vec3(1, 0, 0), KakarekoEntity.skill("terror_storm")); tornado.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(24, 2, 32))));
         helper.getLevel().addFreshEntity(tornado);
         double ground = helper.absolutePos(new BlockPos(30, 2, 32)).getY();
-        helper.succeedWhen(() -> helper.assertTrue(victim.getHealth() == 970 && victim.getY() > ground + 1,
-                "Tornado must deal exactly 30 damage once and fling the victim upward"));
+        helper.succeedWhen(() -> helper.assertTrue(victim.getHealth() == 900 && victim.getY() > ground + 1,
+                "Tornado must deal exactly 100 damage once and fling the victim upward"));
     }
 
     /** One moment it is over there; the next, beside its prey, and not a block of the world has changed. */
@@ -126,12 +126,12 @@ public class KakarekoGameTests {
     public static void blowsLandWithTheirAnimation(GameTestHelper helper) {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(32, 2, 32)); var victim = pig(helper, new BlockPos(32, 2, 35)); boss.setTarget(victim);
-        String[] animations = {"garra", "garra_m", "mordida", "esmagar"}; int[] hits = {7, 7, 7, 20}; float[] hurts = {22, 22, 26, 30}; float[] left = {1000};
+        String[] animations = {"garra", "garra_m", "mordida", "esmagar"}; int[] blows = {KakarekoEntity.CLAW, -KakarekoEntity.CLAW, KakarekoEntity.BITE, KakarekoEntity.SLAM}; int[] hits = {7, 7, 7, 20}; float[] hurts = {75, 75, 75, 75}; float[] left = {1000};
         for (int i = 0; i < 4; i++) {
             int blow = i, start = 5 + i * 32;
             helper.runAtTickTime(start, () -> {
                 victim.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(32, 2, 35)))); victim.invulnerableTime = 0;
-                helper.assertTrue(boss.doHurtTarget(victim) && animations[blow].equals(boss.animation()), "Blow " + blow + " must be " + animations[blow] + ", is " + boss.animation());
+                boss.attack(blows[blow]); helper.assertTrue(animations[blow].equals(boss.animation()), "Blow " + blow + " must be " + animations[blow] + ", is " + boss.animation());
                 helper.assertTrue(!boss.doHurtTarget(victim), "One blow at a time");
             });
             helper.runAtTickTime(start + hits[blow] - 2, () -> helper.assertTrue(victim.getHealth() == left[0], animations[blow] + " must not hurt before it lands"));
@@ -149,7 +149,7 @@ public class KakarekoGameTests {
         helper.runAtTickTime(12, () -> helper.assertTrue(victim.getHealth() == 1000 && "olhar_laser".equals(boss.animation()), "It must charge for 0.7 s first"));
         helper.runAtTickTime(60, () -> {
             Vec3 eye = boss.eyeEmitter(1).subtract(boss.position()), ahead = Vec3.directionFromRotation(0, boss.yBodyRot);
-            helper.assertTrue(victim.getHealth() < 1000 && boss.isFiringLaser(), "The beam must burn its target");
+            helper.assertTrue(victim.getHealth() < 5000 && boss.isFiringLaser(), "The beam must burn its target");
             helper.assertTrue(eye.y > 4.5 && eye.y < 6 && eye.dot(ahead) > 1 && eye.dot(ahead) < 2.6, "The eye must lean over the front legs, is " + eye);
             var parts = boss.getParts();
             Vec3 head = parts[0].position().subtract(boss.position()), rump = parts[1].position().subtract(boss.position());
@@ -157,7 +157,8 @@ public class KakarekoGameTests {
             float health = boss.getHealth();
             helper.assertTrue(parts[1].hurt(helper.getLevel().damageSources().generic(), 20) && boss.getHealth() < health, "Hitting the hindquarters must hurt it");
         });
-        helper.runAtTickTime(105, () -> helper.assertTrue(victim.getHealth() == 960, "Ten pulses of 4 for whoever stands still, not one every tick; has " + victim.getHealth()));
+        helper.runAtTickTime(20, () -> victim.getAttribute(Attributes.MAX_HEALTH).setBaseValue(5000)); helper.runAtTickTime(21, () -> victim.setHealth(5000));
+        helper.runAtTickTime(105, () -> helper.assertTrue(5000 - victim.getHealth() >= 1050 && 5000 - victim.getHealth() <= 1215, "15 every tick from whoever stands still; took " + (5000 - victim.getHealth())));
         helper.runAtTickTime(118, () -> { helper.assertTrue(!boss.isChanneling() && boss.animation() == null, "The laser must be over"); helper.succeed(); });
     }
 
@@ -194,18 +195,21 @@ public class KakarekoGameTests {
     }
     private static double lost(Pig pig) { return 1000 - pig.getHealth(); }
 
-    /** Every skill has its place in one of the two orders, and it never goes on for more than eight steps without a rest. */
-    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "kakareko_order")
-    public static void theOrderHoldsEverySkill(GameTestHelper helper) {
-        var all = new java.util.HashSet<Integer>();
-        for (int[] order : KakarekoEntity.ORDER) {
-            int since = 0;
-            for (int move : order) { all.add(move); since = move == KakarekoEntity.REST ? 0 : since + 1; helper.assertTrue(since <= 6, "Too long without a rest"); }
-            helper.assertTrue(order[order.length - 1] == KakarekoEntity.REST, "It ends with a rest");
-        }
-        for (int skill : new int[]{KakarekoEntity.LASER, KakarekoEntity.TORNADO, KakarekoEntity.CLONING, KakarekoEntity.CHARGE, KakarekoEntity.HYPNOSIS, KakarekoEntity.FALL, KakarekoEntity.DARK, KakarekoEntity.EYES, KakarekoEntity.DAGGER, KakarekoEntity.TAR})
-            helper.assertTrue(all.contains(skill), "Skill " + skill + " is nowhere in the order");
-        helper.succeed();
+    /** Left to itself, for half a minute: what it does next cannot be told, and it never stops doing something. */
+    @GameTest(template = "leap_arena", timeoutTicks = 720, batch = "kakareko_draw")
+    public static void itsFightIsDrawnByLotWithoutRest(GameTestHelper helper) {
+        floor(helper); var boss = helper.spawn(UCDM.KAKAREKO.get(), new BlockPos(32, 2, 28)); var victim = pig(helper, new BlockPos(32, 2, 34)); victim.setInvulnerable(true); boss.setTarget(victim);
+        var casts = new java.util.ArrayList<Integer>(); int[] idle = {0, 0}, blows = {0}, chasing = {0, 0};
+        helper.onEachTick(() -> {
+            if (boss.isRemoved()) return; int cast = boss.cast(); String doing = boss.animation(); boolean still = cast == 0 && doing == null && victim.onGround(), near = victim.hasLineOfSight(boss) && victim.distanceTo(boss) < 20;
+            idle[0] = still && near ? idle[0] + 1 : 0; idle[1] = Math.max(idle[1], idle[0]);   // running after somebody hidden or far away is no rest
+            chasing[0] = still && !near ? chasing[0] + 1 : 0; chasing[1] = Math.max(chasing[1], chasing[0]); if (cast == 0 && doing != null) blows[0]++;
+            if (cast != 0 && (casts.isEmpty() || casts.get(casts.size() - 1) != cast)) casts.add(cast);
+        });
+        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD + 600, () -> {
+            com.mojang.logging.LogUtils.getLogger().info("[draw] kakareko {} idle {} chasing {}", casts, idle[1], chasing[1]);
+            helper.assertTrue(blows[0] > 20 && new java.util.HashSet<>(casts).size() >= 3, "Blows and a good many skills, got " + casts); helper.assertTrue(idle[1] <= Whim.PATIENCE + 20, "It never rests: it stood idle for " + idle[1] + " ticks"); boss.discard(); helper.succeed();
+        });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 130, batch = "kakareko_laser_dodge")
@@ -216,49 +220,48 @@ public class KakarekoGameTests {
         var hider = pig(helper, new BlockPos(48, 2, 40)); var other = kakareko(helper, new BlockPos(48, 2, 26)); other.setTarget(hider); other.begin(KakarekoEntity.LASER);
         helper.onEachTick(() -> { if (boss.isChanneling() && runner.getX() < helper.absolutePos(new BlockPos(42, 2, 34)).getX()) runner.setPos(runner.getX() + 0.28, runner.getY(), runner.getZ()); });
         helper.runAtTickTime(104, () -> {
-            helper.assertTrue(lost(runner) <= 8, "Running aside, most of its pulses miss; lost " + lost(runner));
+            helper.assertTrue(lost(runner) <= 300, "Running aside, most of it misses; lost " + lost(runner));
             helper.assertTrue(lost(hider) == 0, "Even a wall of earth stops it; lost " + lost(hider));
             helper.succeed();
         });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 190, batch = "kakareko_clone_blows")
-    public static void onlyTheTrueOneEndsTheTrick(GameTestHelper helper) {
+    public static void strikingTheTrueOneEndsNothing(GameTestHelper helper) {
         floor(helper);
-        var boss = kakareko(helper, new BlockPos(32, 2, 32)); var level = helper.getLevel(); boss.goTo(KakarekoEntity.AMONG); boss.clone(level);
+        var boss = kakareko(helper, new BlockPos(32, 2, 32)); var level = helper.getLevel(); boss.clone(level);
         helper.runAtTickTime(4, () -> {
             var clone = level.getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(20), KakarekoEntity::isClone).get(0); clone.setNoAi(true);
             var victim = pig(helper, new BlockPos(2, 2, 2)); victim.setPos(clone.getX(), clone.getY(), clone.getZ() + 3); clone.setTarget(victim); clone.tickCount = 40;
             helper.assertTrue(clone.doHurtTarget(victim), "A clone does strike");
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(lost(victim) >= 11 && lost(victim) % 11 == 0, "Its blows take 11 each; lost " + lost(victim));
+            helper.runAfterDelay(20, () -> {   // the slam, the slowest of them, lands on the sixteenth tick
+                helper.assertTrue(lost(victim) >= 75 && lost(victim) % 75 == 0, "Its blows take 75 each; lost " + lost(victim));
                 boss.invulnerableTime = 0; boss.hurt(level.damageSources().mobAttack(victim), 5);
-                helper.assertTrue(level.getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(40), copy -> copy.isClone() && !copy.isRemoved()).isEmpty(), "One blow on the true one and the rest are gone");
-                helper.assertTrue(boss.cast() == KakarekoEntity.REST && "descanso".equals(boss.animation()), "And it is spent, " + boss.animation());
+                helper.assertTrue(level.getEntitiesOfClass(KakarekoEntity.class, boss.getBoundingBox().inflate(40), copy -> copy.isClone() && !copy.isRemoved()).size() >= 4, "The copies fight on, whoever is struck");
+                helper.assertTrue(!boss.isChanneling() && boss.animation() == null, "And it is not stunned, " + boss.animation()); victim.discard(); helper.succeed();
             });
-            helper.runAfterDelay(74, () -> { helper.assertTrue(!boss.isChanneling(), "For three seconds"); victim.discard(); helper.succeed(); });
         });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "kakareko_charge")
-    public static void chargeHurtsWhoStandsAndStunsItAgainstAWall(GameTestHelper helper) {
+    public static void chargeHurtsWhoStandsAndNoWallStunsIt(GameTestHelper helper) {
         floor(helper);
         var boss = live(helper, new BlockPos(14, 2, 24)); var victim = pig(helper, new BlockPos(26, 2, 24)); boss.setTarget(victim);
-        double[] first = {0}; int[] ran = {0};
+        double[] first = {0}; int[] ran = {0}; boolean[] over = {false};
         helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD, () -> boss.begin(KakarekoEntity.CHARGE));
         int began = PyrotitanGameTests.SPAWN_SHIELD;
         helper.onEachTick(() -> {
-            if ("investida".equals(boss.animation())) ran[0]++;
+            if ("investida".equals(boss.animation())) ran[0]++; if (helper.getTick() > PyrotitanGameTests.SPAWN_SHIELD + 60 && "raspar".equals(boss.animation())) over[0] = true;
             if (boss.galloping()) boss.tickCount = WallBreaking.INTERVAL * 20 - boss.getId() % WallBreaking.INTERVAL - 1;   // always on the tick heavyweights break walls: not this one, not now
         });
         helper.runAfterDelay(began + 12, () -> helper.assertTrue(lost(victim) == 0 && "raspar".equals(boss.animation()), "It scrapes the ground for 0.7 s first"));
-        helper.runAfterDelay(began + 42, () -> { first[0] = lost(victim); helper.assertTrue(first[0] == 28, "Whoever is still in its way is run over once, for 28; lost " + first[0]); });
+        helper.runAfterDelay(began + 42, () -> { first[0] = lost(victim); helper.assertTrue(first[0] == 100, "Whoever is still in its way is run over once, for 100; lost " + first[0]); });
         helper.runAfterDelay(began + 44, () -> {   // the next one straight into a wall
             for (int z = 16; z <= 48; z++) for (int y = 2; y <= 9; y++) helper.setBlock(new BlockPos(48, y, z), Blocks.STONE);
             boss.teleportTo(helper.absoluteVec(new Vec3(40, 2, 36)).x, boss.getY(), helper.absoluteVec(new Vec3(40, 2, 36)).z); victim.setPos(helper.absoluteVec(new Vec3(52, 2, 36))); boss.begin(KakarekoEntity.CHARGE);
         });
         helper.runAfterDelay(began + 90, () -> {
-            helper.assertTrue(boss.cast() == KakarekoEntity.DIZZY && "tonto".equals(boss.animation()), "Into a wall, it is stunned: " + boss.animation() + " at " + helper.relativeVec(boss.position()));
+            helper.assertTrue(over[0], "Into a wall, it just stops and scrapes the ground for the next one: " + boss.animation() + " at " + helper.relativeVec(boss.position()));
             helper.assertTrue(ran[0] > 10, "It did run"); boss.discard(); helper.succeed();
         });
     }
@@ -270,7 +273,7 @@ public class KakarekoGameTests {
         helper.onEachTick(() -> { looks.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, boss.eyeEmitter(1)); turned.setYRot(0); turned.setYHeadRot(0); turned.setXRot(0); });
         helper.runAtTickTime(26, () -> helper.assertTrue(lost(looks) == 0, "There is a second and a half to look away"));
         helper.runAtTickTime(35, () -> {
-            helper.assertTrue(lost(looks) == 10 && KakarekoEntity.holds(looks) && looks.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "Whoever looks takes 10 and cannot move; lost " + lost(looks));
+            helper.assertTrue(lost(looks) == 40 && KakarekoEntity.holds(looks) && looks.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "Whoever looks takes 40 and cannot move; lost " + lost(looks));
             helper.assertTrue(lost(turned) == 0 && !KakarekoEntity.holds(turned), "Whoever looks away does not");
         });
         helper.runAtTickTime(68, () -> { helper.assertTrue(!KakarekoEntity.holds(looks), "And it wears off in a second and a half"); helper.succeed(); });
@@ -285,7 +288,7 @@ public class KakarekoGameTests {
         helper.runAtTickTime(17, () -> helper.assertTrue(top[0] < 1, "The hole takes a second to open"));
         helper.runAtTickTime(100, () -> {
             helper.assertTrue(top[0] > 8 && victim.getY() < ground + 1, "They come out of the sky and back to the ground, highest " + top[0]);
-            helper.assertTrue(lost(victim) == 14, "And it takes 14, the fall itself nothing; lost " + lost(victim));
+            helper.assertTrue(lost(victim) == 50, "And it takes 50, the fall itself nothing; lost " + lost(victim));
             helper.assertTrue(lost(beside) == 0, "Outside the circle nothing happens"); helper.succeed();
         });
     }
@@ -309,8 +312,8 @@ public class KakarekoGameTests {
             var last = eyes.stream().max(java.util.Comparator.comparingInt(NightmareEyeEntity::fires)).orElseThrow();
             helper.assertTrue(last.hurt(level.damageSources().mobAttack(victim), 1) && last.isRemoved(), "One blow bursts one");
         });
-        helper.runAtTickTime(70, () -> helper.assertTrue(lost(victim) == 16, "One at a time, a second apart: two shots by now; lost " + lost(victim)));
-        helper.runAtTickTime(160, () -> { helper.assertTrue(lost(victim) == 40, "The five that are left take 8 each from whoever stands still; lost " + lost(victim)); helper.assertTrue(!boss.isChanneling(), "And it is over with the last of them"); helper.succeed(); });
+        helper.runAtTickTime(70, () -> helper.assertTrue(lost(victim) == 60, "One at a time, a second apart: two shots by now; lost " + lost(victim)));
+        helper.runAtTickTime(160, () -> { helper.assertTrue(lost(victim) == 150, "The five that are left take 30 each from whoever stands still; lost " + lost(victim)); helper.assertTrue(!boss.isChanneling(), "And it is over with the last of them"); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "kakareko_dagger")
@@ -318,9 +321,9 @@ public class KakarekoGameTests {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(32, 2, 20)); var victim = pig(helper, new BlockPos(32, 2, 30)); boss.setTarget(victim); boss.begin(KakarekoEntity.DAGGER);
         helper.runAtTickTime(12, () -> helper.assertTrue(helper.getLevel().getEntitiesOfClass(CurvedDaggerEntity.class, boss.getBoundingBox().inflate(4)).size() == 1 && lost(victim) == 0, "It is in its hand first"));
-        helper.runAtTickTime(34, () -> helper.assertTrue(lost(victim) == 16, "16 on the way out; lost " + lost(victim)));
+        helper.runAtTickTime(34, () -> helper.assertTrue(lost(victim) == 60, "60 on the way out; lost " + lost(victim)));
         helper.runAtTickTime(95, () -> {
-            helper.assertTrue(lost(victim) == 32, "And 16 on the way back; lost " + lost(victim));
+            helper.assertTrue(lost(victim) == 120, "And 60 on the way back; lost " + lost(victim));
             helper.assertTrue(!boss.isChanneling() && helper.getLevel().getEntitiesOfClass(CurvedDaggerEntity.class, boss.getBoundingBox().inflate(40)).isEmpty(), "Caught and put away"); helper.succeed();
         });
     }
@@ -333,7 +336,7 @@ public class KakarekoGameTests {
         helper.onEachTick(() -> { if (boss.cast() == KakarekoEntity.DARK && boss.phase() > 0) { places.add(boss.phase()); if ("bote".equals(boss.animation())) helper.assertTrue(!boss.isInvisible(), "Its eye can always be seen"); } });
         helper.runAfterDelay(began + 30, () -> helper.assertTrue(lost(victim) == 0, "It crouches before it leaps"));
         helper.runAfterDelay(began + 126, () -> {
-            helper.assertTrue(places.size() == 3 && lost(victim) == 60, "Three lunges of 20 for whoever stands still; lost " + lost(victim));
+            helper.assertTrue(places.size() == 3 && lost(victim) == 225, "Three lunges of 75 for whoever stands still; lost " + lost(victim));
             helper.assertTrue(boss.cast() != KakarekoEntity.DARK, "And the light comes back"); boss.discard(); helper.succeed();
         });
     }
@@ -344,25 +347,25 @@ public class KakarekoGameTests {
         var boss = live(helper, new BlockPos(32, 2, 22)); var victim = pig(helper, new BlockPos(32, 2, 34)); boss.setTarget(victim); int began = PyrotitanGameTests.SPAWN_SHIELD; float[] was = {0};
         helper.runAfterDelay(began, () -> boss.setHealth(370));
         helper.runAfterDelay(began + 70, () -> {
-            helper.assertTrue(boss.cast() == KakarekoEntity.FEIGN && boss.wounded() && boss.isAlive(), "Below 40% it drops as if dead: " + boss.animation());
+            helper.assertTrue(boss.cast() == KakarekoEntity.FEIGN && boss.isAlive(), "Below 40% it drops as if dead: " + boss.animation());
             was[0] = boss.getHealth(); boss.invulnerableTime = 0; boss.hurt(helper.getLevel().damageSources().generic(), 20);
             helper.assertTrue(was[0] - boss.getHealth() > 25, "Caught playing dead it takes twice as much, took " + (was[0] - boss.getHealth()));
         });
         helper.runAfterDelay(began + 135, () -> {
-            helper.assertTrue(lost(victim) == 30, "Then it rises behind them and strikes for 30; lost " + lost(victim));
+            helper.assertTrue(lost(victim) == 110, "Then it rises behind them and strikes for 110; lost " + lost(victim));
             helper.assertTrue(boss.cast() != KakarekoEntity.FEIGN, "And never again"); boss.discard(); helper.succeed();
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "kakareko_broken_nightmare")
-    public static void aBlowBreaksTheNightmare(GameTestHelper helper) {
+    @GameTest(template = "leap_arena", timeoutTicks = 80, batch = "kakareko_unbroken_nightmare")
+    public static void noBlowBreaksTheNightmare(GameTestHelper helper) {
         floor(helper);
         var boss = kakareko(helper, new BlockPos(32, 2, 22)); var victim = pig(helper, new BlockPos(32, 2, 34)); boss.setTarget(victim); boss.begin(KakarekoEntity.NIGHTMARE);
-        helper.runAtTickTime(25, () -> {
-            helper.assertTrue(boss.cast() == KakarekoEntity.NIGHTMARE, "It takes two seconds to drag them in"); boss.invulnerableTime = 0; boss.hurt(helper.getLevel().damageSources().mobAttack(victim), 5);
-            helper.assertTrue(boss.cast() == KakarekoEntity.BROKEN && "quebrado".equals(boss.animation()) && boss.nightmares() == 1, "One blow breaks it, and that nightmare is lost");
+        for (int t = 10; t < 36; t += 8) helper.runAtTickTime(t, () -> {
+            boss.invulnerableTime = 0; boss.hurt(helper.getLevel().damageSources().mobAttack(victim), 5);
+            helper.assertTrue(boss.cast() == KakarekoEntity.NIGHTMARE && "pesadelo".equals(boss.animation()), "Struck, it goes on dragging them in: " + boss.animation());
         });
-        helper.runAtTickTime(70, () -> { helper.assertTrue(!boss.isChanneling(), "It recovers after two seconds"); helper.succeed(); });
+        helper.runAtTickTime(40, helper::succeed);
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 60, batch = "kakareko_fragments")

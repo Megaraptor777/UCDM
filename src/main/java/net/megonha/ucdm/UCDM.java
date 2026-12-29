@@ -615,6 +615,15 @@ public class UCDM {
     public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelTrunkEntity>> DRYOSKEL_TRUNK = ENTITIES.register("dryoskel_trunk",
             () -> EntityType.Builder.<net.megonha.ucdm.entity.DryoskelTrunkEntity>of(net.megonha.ucdm.entity.DryoskelTrunkEntity::new, MobCategory.MISC).sized(1.2F, 1.2F)
                     .clientTrackingRange(16).updateInterval(1).build("ucdm:dryoskel_trunk"));
+    /** What else his skills leave in the world for a while; none of it is ever saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelMarkEntity>> DRYOSKEL_MARK = greed("dryoskel_mark", net.megonha.ucdm.entity.DryoskelMarkEntity::new, 1, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelMawEntity>> DRYOSKEL_MAW = greed("dryoskel_maw", net.megonha.ucdm.entity.DryoskelMawEntity::new, 3.4F, 2.7F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelRootsEntity>> DRYOSKEL_ROOTS = greed("dryoskel_roots", net.megonha.ucdm.entity.DryoskelRootsEntity::new, 1, 0.5F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelNooseEntity>> DRYOSKEL_NOOSE = greed("dryoskel_noose", net.megonha.ucdm.entity.DryoskelNooseEntity::new, 1.2F, 5.6F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelGrassEntity>> DRYOSKEL_GRASS = greed("dryoskel_grass", net.megonha.ucdm.entity.DryoskelGrassEntity::new, 1, 1);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelBeastEntity>> DRYOSKEL_BEAST = greed("dryoskel_beast", net.megonha.ucdm.entity.DryoskelBeastEntity::new, 1.2F, 1.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelDecoyEntity>> DRYOSKEL_DECOY = greed("dryoskel_decoy", net.megonha.ucdm.entity.DryoskelDecoyEntity::new, 2.6F, 6.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<net.megonha.ucdm.entity.DryoskelThornsEntity>> DRYOSKEL_THORNS = greed("dryoskel_thorns", net.megonha.ucdm.entity.DryoskelThornsEntity::new, 5, 3);
     public static final DeferredItem<DeferredSpawnEggItem> DRYOSKEL_EGG = ITEMS.register("dryoskel_spawn_egg",
             () -> new DeferredSpawnEggItem(DRYOSKEL, 0xFFFFFF, 0xFFFFFF, new Item.Properties()));
     public static final DeferredItem<Item> DRYOSKEL_TOTEM = ITEMS.register("dryoskel_totem", () -> new net.megonha.ucdm.item.BossTrophyItem(new Item.Properties().fireResistant()));
@@ -1147,7 +1156,7 @@ public class UCDM {
     }
 
     private void payloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("24");
+        var registrar = event.registrar("25");
         registrar.playToClient(net.megonha.ucdm.network.GoldChallengePromptPayload.TYPE, net.megonha.ucdm.network.GoldChallengePromptPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> net.megonha.ucdm.client.ZasworderClientPayloads.openGoldChallenge()));
         registrar.playToServer(net.megonha.ucdm.network.GoldChallengeAnswerPayload.TYPE, net.megonha.ucdm.network.GoldChallengeAnswerPayload.STREAM_CODEC,

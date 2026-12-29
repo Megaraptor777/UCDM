@@ -25,23 +25,24 @@ public final class Config {
             new Object[]{"chromatic_beam", 100, "solar_explosion", 1500, "stellar_meteor", 2000, "prism_beam", 60, "prism_ricochet", 650, "mirror_health", 60,
                     "colorless_flash", 600, "light_spear", 350, "crown_health", 800, "shield_reflect_percent", 25},
             "solar_regeneration", "beam_absorption", "supremacy");
-    // armor_pierce: the part (%) of everything these four do that no armour nor enchantment stops; punish_range: how near them nobody eats in peace. See Onslaught.
-    /** Its claws are the base damage. The beam counts per pulse (ten of them) and the spears one by one; on the sand of a desert everything is multiplied. */
-    public static final BossSettings PENASYD = boss("penasyd", 1000, 22, 8, 2,
-            new Object[]{"scissors", 24, "bite", 26, "tail", 30, "sandstorm", 18, "gold_spear", 10, "gold_beam", 4, "greed_web", 15, "sand_worm", 24, "greed_heal", 80, "kings_lance", 22,
-                    "golden_breath", 10, "statue_seconds", 1.5, "sand_funnel", 16, "fools_gold", 14, "spear_rain", 14, "burning_runes", 8, "eye_of_the_storm", 4, "theft_seconds", 15,
-                    "rest_seconds", 3, "sand_bonus", 1.2, "armor_pierce", 25, "punish_range", 8},
-            "gold_absorption", "desert_bonus", "midas_touch");
-    /** Its claws are the base damage. The laser counts per pulse (ten of them) and the dagger per pass; inside the nightmare every skill is multiplied. */
-    public static final BossSettings KAKAREKO = boss("kakareko", 950, 22, 6, 2,
-            new Object[]{"bite", 26, "slam", 30, "eye_laser", 4, "terror_storm", 30, "clone_blow", 11, "charge", 28, "curved_dagger", 16, "hypnosis", 10, "hypnosis_hold", 1.5,
-                    "endless_fall", 14, "lights_out", 20, "night_eye", 8, "tar_seconds", 5, "ambush", 30, "rest_seconds", 3, "nightmare_multiplier", 1.5, "armor_pierce", 25, "punish_range", 8}, "nightmare_fuel");
+    // armor_pierce: the part (%) of everything these bosses do that no armour nor enchantment stops, none unless asked for; punish_range: how near them nobody eats in peace. See Onslaught.
+    /** Its claws are the base damage. The beam counts per tick and the spears one by one; in a desert everything is multiplied. */
+    public static final BossSettings PENASYD = boss("penasyd", 1000, 80, 8, 2,
+            new Object[]{"scissors", 80, "bite", 80, "tail", 80, "sandstorm", 50, "gold_spear", 30, "gold_beam", 8, "greed_web", 100, "sand_worm", 85, "kings_lance", 80,
+                    "golden_breath", 35, "statue_seconds", 1.5, "sand_funnel", 55, "fools_gold", 50, "spear_rain", 50, "burning_runes", 30, "eye_of_the_storm", 15,
+                    "theft_seconds", 15, "sand_bonus", 1.5, "armor_pierce", 0, "punish_range", 8}, "gold_absorption", "desert_bonus", "midas_touch");
+    /** Its claws are the base damage. The laser counts per tick and the dagger per pass; inside the nightmare every skill is multiplied. */
+    public static final BossSettings KAKAREKO = boss("kakareko", 950, 75, 6, 2,
+            new Object[]{"bite", 75, "slam", 75, "eye_laser", 15, "terror_storm", 100, "clone_blow", 75, "charge", 100, "curved_dagger", 60, "hypnosis", 40,
+                    "hypnosis_hold", 1.5, "endless_fall", 50, "lights_out", 75, "night_eye", 30, "tar_seconds", 5, "ambush", 110, "nightmare_multiplier", 5,
+                    "armor_pierce", 0, "punish_range", 8}, "nightmare_fuel");
     public static final BossSettings VANKYU = boss("vankyu", 1350, 95, 12, 2,
             new Object[]{"cryo_blade", 100, "mystic_blizzard", 85, "weakness_crush", 60, "frozen_ninja", 75, "glacial_slam", 150}, "temperature_blessing", "temperature_absorption", "frost_walk");
     public static final BossSettings DRYOSKEL = boss("dryoskel", 1250, 90, 10, 4,
-            new Object[]{"wild_vine", 45, "vine_squeeze", 4, "poison_jet", 11, "absorption_heal", 3, "absorption_break", 60, "swing_kick", 110, "scythe", 120, "spores", 5, "spore_blast", 50,
-                    "trap", 9, "swarm", 4, "planted_seed", 8, "tree_club", 120, "tree_throw", 100, "dry_wood", 15, "spring_heal", 4},
-            "poison_touch", "plant_absorption", "supernatural_sense", "monstrous_supremacy", "planted_seed", "disguise", "dry_bark");
+            new Object[]{"sweep", 72, "slam", 126, "ambush", 135, "wild_vine", 45, "vine_squeeze", 4, "poison_jet", 11, "absorption_heal", 3, "absorption_break", 60,
+                    "swing_kick", 110, "scythe", 120, "spores", 5, "spore_blast", 50, "trap", 9, "swarm", 4, "planted_seed", 8, "tree_club", 120, "tree_throw", 100,
+                    "dry_wood", 15, "maw", 18, "hungry_roots", 70, "false_tree", 45, "hunt", 80, "noose", 55, "thorns", 22, "spring_heal", 4, "armor_pierce", 0,
+                    "punish_range", 8}, "poison_touch", "plant_absorption", "supernatural_sense", "monstrous_supremacy", "planted_seed", "disguise", "dry_bark");
     public static final BossSettings MOTHOK = boss("mothok", 2000, 200, 20, 4,
             new Object[]{"territorial_spikes", 150, "thorn_barrage", 50, "blood_valley", 20, "ferocious_leap", 300},
             "adaptation", "life_steal", "berserk", "carrion_scent");
@@ -55,12 +56,12 @@ public final class Config {
                     "taser", 1, "shockwave_grenade", 1, "refrigerator", 600, "no_brakes", 750, "leap_impact", 450,
                     "grenade_power", 2.5, "tnt_power", 4, "bomb_power", 5, "missile_power", 6},
             "solar_panels", "beam_absorption", "overload");
-    /** His claw is the base damage. The jet counts per pulse (ten of them) and the drain per sip (eight); a pool heals its absorption in all. */
-    public static final BossSettings SCATHRAX = boss("scathrax", 1100, 22, 10, 3,
-            new Object[]{"peck", 26, "both_claws", 30, "wings", 16, "blood_spikes", 18, "blood_jet", 4, "blood_slash", 16, "blood_spear", 10, "great_spear", 30, "tentacle_grab", 8, "pool_absorption", 20,
-                    "portal_dive", 26, "glide", 28, "drain", 4, "drain_blows", 3, "cocoon_return", 18, "frenzy_heal", 5, "heart_break", 60, "tentacle_health", 20, "duel", 22, "astral_map", 18, "panic", 16,
-                    "open_wound", 10, "toast_heal", 80, "toast_blows", 3, "bat_bite", 6, "transfusion", 3, "black_tide", 4, "rest_seconds", 3, "armor_pierce", 25, "punish_range", 8},
-            "black_blood_absorption", "contamination", "husks", "blood_scent", "thirst_frenzy", "evasion");
+    /** His claw is the base damage. The jet counts per tick, the drain per sip and the pool absorption per second for each pool. */
+    public static final BossSettings SCATHRAX = boss("scathrax", 1100, 85, 10, 6,
+            new Object[]{"peck", 98, "both_claws", 106, "wings", 51, "blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250,
+                    "tentacle_grab", 7, "pool_absorption", 30, "portal_dive", 100, "glide", 80, "drain", 12, "drain_break", 60, "cocoon_return", 200, "frenzy_heal", 15,
+                    "tentacle_health", 20, "duel", 85, "astral_map", 70, "panic", 60, "open_wound", 40, "toast_heal", 80, "toast_blows", 3, "bat_bite", 25, "transfusion", 12,
+                    "black_tide", 15, "armor_pierce", 0, "punish_range", 8}, "black_blood_absorption", "contamination", "husks", "blood_scent", "thirst_frenzy", "evasion");
     public static final BossSettings NEXUS_DRAKE = boss("nexus_drake", 3600, 360, 30, 25,
             new Object[]{"light_step", 60, "turret", 5, "hammer", 240, "saw", 15, "scythe", 80, "tail_slam", 300, "laser", 25,
                     "drone_gun", 2, "drone_beam", 4, "drone_self_destruct", 45, "reflect_fraction", 0.5},
@@ -90,11 +91,11 @@ public final class Config {
                     "bone_spikes", 500, "domain_spikes", 300, "amalgam_mortar", 60, "pool_absorption", 60, "hematophagy_percent", 10,
                     "domain_bonus_percent", 30, "puddle_speed", 1.65, "bone_max_health", 100, "transfigure_max_health", 50},
             "blood_absorption", "hematophagy", "supersonic_flight", "chupacabra_court", "perfect_defense");
-    /** The Common Boss. The ray counts per pulse (nine of them); the rest are what his dead, his portal and his leash go by. */
-    public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 14, 6, 1,
-            new Object[]{"heavy_blow", 18, "absorption_ray", 2, "absorption_heal_percent", 50, "raised_count", 4, "raised_health_percent", 50,
-                    "doppelganger_damage_cap", 10, "portal_distance", 20, "leash", 48, "rest_seconds", 3, "negative_pulse", 8, "grave_hands", 6, "grave_hands_hold", 1.5,
-                    "bone_wall_health", 12, "bone_wall_seconds", 6, "offering_heal", 25, "negative_orb", 10, "orb_return", 25, "armor_pierce", 20, "punish_range", 8});
+    /** The Common Boss. The ray counts per tick; up to four more than raised_count rise; the rest are what his dead, his portal and his leash go by. */
+    public static final BossSettings ROCKET_TYRANT = boss("rocket_tyrant", 500, 25, 6, 1,
+            new Object[]{"heavy_blow", 35, "absorption_ray", 3, "absorption_heal_percent", 100, "raised_count", 4, "raised_health_percent", 50, "portal_distance", 14,
+                    "leash", 128, "negative_pulse", 25, "grave_hands", 18, "grave_hands_hold", 1.5, "bone_wall_health", 12, "bone_wall_seconds", 6, "offering_heal", 50,
+                    "negative_orb", 30, "orb_return", 25, "armor_pierce", 0, "punish_range", 8});
     public static final ModConfigSpec.DoubleValue ELECTRONITE_CHANNELING_THROWS, ELECTRONITE_OVERLOAD_CHANCE;
     public static final ModConfigSpec.DoubleValue FIREBALL_POWER;
     public static final ModConfigSpec.DoubleValue METEOR_POWER;
@@ -216,32 +217,44 @@ public final class Config {
         if (event.getEntity() instanceof LivingEntity boss) apply(boss, false);
     }
     /**
-     * 0.58.0 raised some of Made In Sauron's numbers, and a file from before would keep the old ones for ever: those still at
-     * the old default move to the new one, once. Numbers the user chose stay.
+     * When the default numbers of a boss change, a file from before would keep the old ones for ever: those still at the old
+     * default move to the new one, once. Numbers the user chose stay.
      */
     public static void upgrade(ModConfigEvent.Loading event) {
         if (event.getConfig().getSpec() != SPEC || !SPEC.isLoaded()) return;
-        if (ROCKET_REVISION.get() < 1) {   // 0.96.0 lowered his blow, and his ray went from every tick to nine pulses
-            raise(ROCKET_TYRANT.baseDamage, 25); raise(ROCKET_TYRANT.skills.get("absorption_ray"), 3);
-            ROCKET_REVISION.set(1); SPEC.save();
+        // From 0.96.0 to 0.101.0 the numbers of these four had been lowered; UCDM is meant to be a challenge, and they are back.
+        if (ROCKET_REVISION.get() < 2) {
+            raise(ROCKET_TYRANT.baseDamage, 14);
+            raiseAll(ROCKET_TYRANT, "heavy_blow", 18, "absorption_ray", 2, "absorption_heal_percent", 50, "portal_distance", 20, "leash", 48, "negative_pulse", 8,
+                    "grave_hands", 6, "offering_heal", 25, "negative_orb", 10, "armor_pierce", 20);
+            ROCKET_REVISION.set(2); SPEC.save();
         }
-        if (KAKAREKO_REVISION.get() < 1) {   // 0.98.0: a planned fight, with blows and skills that a well armoured player survives
-            raise(KAKAREKO.baseDamage, 75); raise(KAKAREKO.skills.get("eye_laser"), 15); raise(KAKAREKO.skills.get("terror_storm"), 100);
-            KAKAREKO_REVISION.set(1); SPEC.save();
+        if (KAKAREKO_REVISION.get() < 2) {
+            raise(KAKAREKO.baseDamage, 22);
+            raiseAll(KAKAREKO, "bite", 26, "slam", 30, "eye_laser", 4, "terror_storm", 30, "clone_blow", 11, "charge", 28, "curved_dagger", 16, "hypnosis", 10,
+                    "endless_fall", 14, "lights_out", 20, "night_eye", 8, "ambush", 30, "nightmare_multiplier", 1.5, "armor_pierce", 25);
+            KAKAREKO_REVISION.set(2); SPEC.save();
         }
-        if (PENASYD_REVISION.get() < 1) {   // 0.99.0: the same for Penasyd
-            raise(PENASYD.baseDamage, 80); raise(PENASYD.skills.get("sandstorm"), 50); raise(PENASYD.skills.get("gold_spear"), 30); raise(PENASYD.skills.get("gold_beam"), 8); raise(PENASYD.skills.get("greed_web"), 100);
-            PENASYD_REVISION.set(1); SPEC.save();
+        if (PENASYD_REVISION.get() < 2) {
+            raise(PENASYD.baseDamage, 22);
+            raiseAll(PENASYD, "scissors", 24, "bite", 26, "tail", 30, "sandstorm", 18, "gold_spear", 10, "gold_beam", 4, "greed_web", 15, "sand_worm", 24,
+                    "kings_lance", 22, "golden_breath", 10, "sand_funnel", 16, "fools_gold", 14, "spear_rain", 14, "burning_runes", 8, "eye_of_the_storm", 4,
+                    "sand_bonus", 1.2, "armor_pierce", 25);
+            PENASYD_REVISION.set(2); SPEC.save();
         }
-        if (SCATHRAX_REVISION.get() < 1) {   // and 0.100.0 for Scathrax
-            raise(SCATHRAX.baseDamage, 85); raise(SCATHRAX.regeneration, 6); Object[] old = {"blood_spikes", 90, "blood_jet", 10, "blood_slash", 75, "blood_spear", 50, "great_spear", 250, "tentacle_grab", 7, "pool_absorption", 30, "glide", 80, "drain", 12, "cocoon_return", 200, "frenzy_heal", 15};
-            for (int i = 0; i < old.length; i += 2) raise(SCATHRAX.skills.get((String) old[i]), (Integer) old[i + 1]);
-            SCATHRAX_REVISION.set(1); SPEC.save();
+        if (SCATHRAX_REVISION.get() < 2) {
+            raise(SCATHRAX.baseDamage, 22); raise(SCATHRAX.regeneration, 3);
+            raiseAll(SCATHRAX, "peck", 26, "both_claws", 30, "wings", 16, "blood_spikes", 18, "blood_jet", 4, "blood_slash", 16, "blood_spear", 10, "great_spear", 30,
+                    "tentacle_grab", 8, "pool_absorption", 20, "portal_dive", 26, "glide", 28, "drain", 4, "cocoon_return", 18, "frenzy_heal", 5, "duel", 22,
+                    "astral_map", 18, "panic", 16, "open_wound", 10, "bat_bite", 6, "transfusion", 3, "black_tide", 4, "armor_pierce", 25);
+            SCATHRAX_REVISION.set(2); SPEC.save();
         }
         if (SAURON_REVISION.get() >= 1) return;
         raise(SAURON.baseDamage, 300); raise(SAURON.skills.get("flamethrower"), 15); raise(SAURON.skills.get("fireball_hit"), 6);
         SAURON_REVISION.set(1);
         SPEC.save();
     }
+    /** Every one of these skills still at the number given next to its name goes to its default. */
+    static void raiseAll(BossSettings boss, Object... numbers) { for (int i = 0; i < numbers.length; i += 2) raise(boss.skills.get((String) numbers[i]), ((Number) numbers[i + 1]).doubleValue()); }
     public static void raise(ModConfigSpec.DoubleValue value, double old) { if (value.get() == old) value.set(value.getDefault()); }
 }

@@ -74,12 +74,11 @@ import org.joml.Vector3f;
 
 /**
  * Dryoskel, the Demon of the Deadly Jungle (Pentagon Demon, just below Vankyu): a hooded, antlered body of bark and roots with four
- * knots that see. He drinks the life out of every plant and animal around him (the jungle grows back, see {@link DryoskelRegrowth}),
- * poisons whatever he touches and sidesteps every projectile and four blows in ten, until the eyes on his chest and shoulders are
- * struck shut. He claws, slams and sweeps, drives his hand into the ground so that vines come up under his prey, swings on them, sprays
- * venom, breathes spores that burn, sows traps, seeds and root pods full of monsters, lets out the insects of his hollow back, grows a
- * scythe of two blades, one under the other, and tears trees out of the ground. Out of sight he becomes one of them; dying, he takes
- * root. Fire dries him. Every blow happens where and when the model shows it (Recursos/dryoskel, {@link ModelPaths}).
+ * knots that see. He drinks the life out of the plants around him (the jungle grows back, see {@link DryoskelRegrowth}) poisons
+ * whatever he touches and sidesteps every projectile and four blows in ten, until the eyes on his chest and shoulders are struck shut.
+ * He never rests, and nobody knows what comes next (see {@link Whim}). At half health he raises a maze of thorns, and under a third of it
+ * he takes root to drink. Out of sight he becomes a tree. Fire dries him. Every blow happens where and when the model shows it
+ * (Recursos/dryoskel, {@link ModelPaths}).
  */
 public class DryoskelEntity extends Monster {
     /** Death: he falls like a felled tree (see BossDeath). */
@@ -91,6 +90,8 @@ public class DryoskelEntity extends Monster {
             DODGE = SynchedEntityData.defineId(DryoskelEntity.class, EntityDataSerializers.INT);
     /** Which of his four knots are shut, a bit for each of {@link #KNOTS}. */
     private static final EntityDataAccessor<Integer> SHUT = SynchedEntityData.defineId(DryoskelEntity.class, EntityDataSerializers.INT);
+    /** Which sweeps of the Harvest cut with the upper blade, a bit for each. */
+    private static final EntityDataAccessor<Integer> HARVEST = SynchedEntityData.defineId(DryoskelEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> OVERCHARGED = SynchedEntityData.defineId(DryoskelEntity.class, EntityDataSerializers.BOOLEAN);
     /** The tree in his arms: its trunk and its leaves. */
     private static final EntityDataAccessor<Optional<BlockState>> LOG = SynchedEntityData.defineId(DryoskelEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE), LEAF = SynchedEntityData.defineId(DryoskelEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE);
@@ -99,14 +100,17 @@ public class DryoskelEntity extends Monster {
     public static final float SCALE = 1.21F;
     // --- Skills ---
     public static final int ABSORB = 1, VINES = 2, SUMMON = 3, JET = 4, SWING = 5, SCYTHE = 6, SPORES = 7, TRAPS = 8, SWARM = 9, TREE_PULL = 10, TREE_CLUB = 11, TREE_AGAIN = 12, TREE_THROW = 13, TREE_IN = 14, TREE = 15,
-            AMBUSH = 16, SHAKE = 17, ROOT_IN = 18, ROOTED = 19, ROOT_OUT = 20, STAGGER = 21, ARRIVE = 22, SWING_FLY = 23, SWING_KICK = 24, FLINCH = 25, ABILITY_COUNT = 26;
+            AMBUSH = 16, SHAKE = 17, ROOT_IN = 18, ROOTED = 19, ROOT_OUT = 20, ARRIVE = 22, SWING_FLY = 23, SWING_KICK = 24, MAW = 27, ROOTS = 28, FALSE_IN = 29, FALSE_TREES = 30,
+            HUNT = 31, NOOSE = 32, MAZE = 33, ABILITY_COUNT = 34;
     private static final String[] ANIMATION = {null, "skill_absorb", "skill_vines", "skill_summon", "skill_jet", "swing_throw", "skill_scythe", "skill_spores", "skill_traps", "skill_swarm", "tree_pull", "tree_club", "tree_club", "tree_throw",
-            "tree_in", "tree", "ambush", "shake_fire", "root_in", "rooted", "root_out", "stagger", "arrive", "swing", "swing_kick", "flinch"};
-    private static final int[] LENGTH = {0, 100, 48, 44, 72, 12, 46, 50, 34, 40, 32, 28, 28, 24, 24, 600, 24, 32, 26, 300, 22, 80, 140, 0, 0, 12};
-    static final int ABSORB_RADIUS = 15, ABSORB_START = 12, ABSORB_END = 78, OVERCHARGE_PLANTS = 30, OVERCHARGE_TICKS = 300, VINES_AT = 14, SUMMON_AT = 24, JET_START = 15, JET_END = 65, SCYTHE_START = 21, SCYTHE_END = 28,
-            TRAPS_AT = 19, RIP_AT = 25, CLUB_AT = 12, THROW_AT = 11, AMBUSH_AT = 9, SHAKE_OUT = 24, ROPE_AT = 7, KICK_TICKS = 9, OUT_OF_THE_GROUND = 92, RISES = 52;
-    static final int[] SPORES_AT = {20, 27, 34, 40}, SWARMS_AT = {14, 20, 26};
-    static final double JET_RANGE = 24, MELEE_DODGE = 0.1, SENSE_RANGE = 32, SCYTHE_REACH = 7.5, SCYTHE_SAFE = 3.1, CLUB_REACH = 9.6, AMBUSH_REACH = 5.6, HANG = 9.6;
+            "tree_in", "tree", "ambush", "shake_fire", "root_in", "rooted", "root_out", null, "arrive", "swing", "swing_kick", null,
+            null, "skill_maw", "skill_roots", "tree_in", "tree", "skill_hunt", "skill_noose", "skill_maze"};
+    private static final int[] LENGTH = {0, 100, 48, 44, 72, 12, 90, 50, 34, 40, 32, 28, 28, 24, 24, 240, 24, 32, 26, 300, 22, 0, 140, 0, 0, 0, 0, 52, 62, 24, 160, 190, 60, 44};
+    static final int ABSORB_RADIUS = 15, ABSORB_START = 12, ABSORB_END = 78, OVERCHARGE_PLANTS = 30, OVERCHARGE_TICKS = 300, VINES_AT = 14, SUMMON_AT = 24, JET_START = 15, JET_END = 65, SWEEP = 7,
+            TRAPS_AT = 19, RIP_AT = 25, CLUB_AT = 12, THROW_AT = 11, AMBUSH_AT = 9, SHAKE_OUT = 24, ROPE_AT = 7, KICK_TICKS = 9, KICK_KNOWN = 5, MAW_AT = 10, NOOSE_AT = 14, GRASS_AT = 10, MAZE_AT = 22, OUT_OF_THE_GROUND = 92, RISES = 52;
+    static final int[] SPORES_AT = {20, 29, 38}, SWEEPS = {26, 46, 66}, STOMPS = {14, 30, 46};
+    static final int SWARM_AT = 14, FALSE_COUNT = 4;
+    static final double JET_RANGE = 24, MELEE_DODGE = 0.1, SENSE_RANGE = 32, SCYTHE_REACH = 7.5, FALSE_RING = 7.5, KICK_REACH = 3.4, CLUB_REACH = 9.6, AMBUSH_REACH = 5.6, HANG = 9.6;
     static final int EYE_SHUT = 160, MAX_TRAPS = 8, BURN_BEFORE_SHAKING = 100, WET_BARK = 200, SEED_WINDOW = 160, HIDE_AFTER = 120;
     /** The four knots that see: right and left of his chest, right and left shoulder. */
     public static final String[] KNOTS = {"olho_pd", "olho_pe", "olho_od", "olho_oe"};
@@ -118,14 +122,30 @@ public class DryoskelEntity extends Monster {
     static final DustParticleOptions VENOM = new DustParticleOptions(new Vector3f(0.35F, 0.9F, 0.15F), 1.6F), SAP = new DustParticleOptions(new Vector3f(0.25F, 0.55F, 0.12F), 1.2F);
     private static final ResourceLocation OVERCHARGE_SPEED = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "dryoskel_overcharge");
 
+    // --- The fight ---
+    /** The skills he draws from. */
+    static final int[] SKILLS = {ABSORB, VINES, SUMMON, JET, SWING, SCYTHE, SPORES, TRAPS, SWARM, TREE_PULL, MAW, ROOTS, FALSE_TREES, HUNT, NOOSE, MAZE};
+    /** He breathes this long between two moves. */
+    private static final int BREATH_BETWEEN = Onslaught.BREATH;
+    private static final double MAZE_UNDER = 0.5, SPRING_UNDER = 0.3;
+    private int turn = Whim.BLOWS, turnTicks, combo, most = 3, hiddenTicks;
+    private boolean mazed;
+    private int snatchIn, snatchCooldown; private boolean snatching;
+    private final Tempo castClock = new Tempo(), attackClock = new Tempo(); private int castSteps, attackSteps;
+    private final Lead lead = new Lead();
+
     // --- Physical attacks ---
     public static final int CLAW = 1, SLAM = 2, BACK = 3;
     private static final int[] ATTACK_LENGTH = {0, 22, 32, 26};
     static final int[] ATTACK_HIT = {0, 11, 16, 12};
     /** How far from the middle of his body his claws, both hands together and the sweep behind him reach. */
     public static final double CLAW_REACH = 4.8, SLAM_REACH = 5.8, BACK_REACH = 5.3;
+    private static final double CLAW_HALF = 0.5, SLAM_HALF = 0.9;
+    /** How near his prey has to be for a first blow (he walks into it) and for the ones that follow, and how near he comes. */
+    private static final double OPENS = 6, FOLLOWS = 7.5, ARMS = 3.2;
     private final Set<Entity> struck = new HashSet<>();
-    private int attackTicks, attackCooldown, backCooldown;
+    private int attackTicks, backCooldown;
+    private boolean clawSide;
 
     private final BodyPart head = new BodyPart(this, 1.6F, 1.7F);
     private final BodyPart[] parts = {head};
@@ -142,6 +162,8 @@ public class DryoskelEntity extends Monster {
     private List<BlockPos> absorbQueue = new ArrayList<>();
     private int absorbed, rootsLeft;
     private float absorbDamage;
+    private final Map<UUID, Integer> pricked = new HashMap<>();
+    private DryoskelMarkEntity mark;
     private BlockPos tree;
     private double sweep;
     private List<Vec3> swingPath = List.of();
@@ -162,7 +184,7 @@ public class DryoskelEntity extends Monster {
                 .add(Attributes.FOLLOW_RANGE, BossTargeting.TRACKING_RANGE).add(Attributes.STEP_HEIGHT, 2);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(ATTACK, 0); builder.define(DODGE, 0); builder.define(SHUT, 0); builder.define(OVERCHARGED, false); builder.define(LOG, Optional.empty()); builder.define(LEAF, Optional.empty());
+        super.defineSynchedData(builder); builder.define(CAST, 0); builder.define(ATTACK, 0); builder.define(DODGE, 0); builder.define(SHUT, 0); builder.define(HARVEST, 0); builder.define(OVERCHARGED, false); builder.define(LOG, Optional.empty()); builder.define(LEAF, Optional.empty());
     }
     @Override protected PathNavigation createNavigation(Level level) { return new BossGroundNavigation(this, level); }
     @Override protected void registerGoals() {
@@ -182,16 +204,33 @@ public class DryoskelEntity extends Monster {
     /** 1 when the attack goes as animated (the right claw), -1 mirrored. */
     public int side() { return entityData.get(ATTACK) < 0 ? -1 : 1; }
     public int dodgeKind() { return entityData.get(DODGE); }
-    boolean free() { return cast() == 0 && attack() == 0 && dodgeKind() == 0; }
-    public int castTicks() { return level().isClientSide ? cast() == 0 ? 0 : tickCount - castStarted : castTicks; }
-    /** After Massive Absorption with enough plants: double skill damage and 50% more speed for 15 s. */
+    boolean free() { return cast() == 0 && attack() == 0 && dodgeKind() == 0 && snatchIn == 0; }
+    public int castTicks() { return level().isClientSide ? cast() == 0 ? 0 : castClock.ticks() : castTicks; }
+    public float castAge(float partial) { return cast() == 0 ? partial : castClock.age(partial, castPace()); }
+    /** How fast the skill under way goes: through a second of warning in 0.7. */
+    private float castPace() {
+        int t = castTicks();
+        return switch (cast()) {
+            case VINES -> t < VINES_AT; case SUMMON -> t < SUMMON_AT; case SCYTHE -> t < SWEEPS[0]; case SPORES -> t < SPORES_AT[0]; case TRAPS -> t < TRAPS_AT; case SWARM -> t < SWARM_AT; case TREE_PULL -> t < RIP_AT;
+            default -> false;
+        } ? Onslaught.QUICK : 1;
+    }
+    /** And the attack: the heavy one is held back for a moment, and all the others recover at once. */
+    private float attackPace() {
+        int kind = attack(), t = level().isClientSide ? attackClock.ticks() : attackTicks;
+        return (kind == SLAM && t >= 9 && t < 12 ? 0.4F : t >= ATTACK_HIT[kind] && kind != SLAM ? 1.6F : 1) * (Onslaught.pressed(this) ? Onslaught.HURRY : 1);
+    }
+    private void tickClocks() { castSteps = cast() == 0 ? 0 : castClock.tick(castPace()); attackSteps = attack() == 0 ? 0 : attackClock.tick(attackPace()); }
+    /** After Massive Absorption with enough plants: double damage and 50% more speed for 15 s. */
     public boolean isOvercharged() { return entityData.get(OVERCHARGED); }
-    float skill(String name) { return raw(name) * (isOvercharged() ? 2 : 1); }
+    float skill(String name) { return raw(name) * more(); }
+    private float more() { return isOvercharged() ? 2 : 1; }
+    private float claw() { return (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * more(); }
     /** The same, whether he is overcharged or not: what is done to him, or what heals him. */
     static float raw(String name) { return Config.DRYOSKEL.skill(name); }
     static boolean passive(String name) { return Config.DRYOSKEL.passive(name); }
     /** Standing among the trees as one more of them. */
-    public boolean isDisguised() { return cast() == TREE_IN || cast() == TREE; }
+    public boolean isDisguised() { int cast = cast(); return cast == TREE_IN || cast == TREE || cast == FALSE_IN || cast == FALSE_TREES; }
     public boolean isRooted() { return cast() == ROOT_IN || cast() == ROOTED; }
     public boolean isShut(int knot) { return (entityData.get(SHUT) & 1 << knot) != 0; }
     public int openEyes() { return 4 - Integer.bitCount(entityData.get(SHUT) & 15); }
@@ -207,8 +246,9 @@ public class DryoskelEntity extends Monster {
     /** How far into the animation from {@link #acting()} he is, in ticks. */
     public int actingTicks() {
         if (dodgeKind() != 0) return level().isClientSide ? tickCount - dodgeStarted : DODGE_LENGTH[dodgeKind()] - dodgeTicks;
-        return attack() != 0 ? level().isClientSide ? tickCount - attackStarted : attackTicks : castTicks();
+        return attack() != 0 ? level().isClientSide ? attackClock.ticks() : attackTicks : castTicks();
     }
+    public float actingAge(float partial) { return dodgeKind() != 0 ? tickCount - dodgeStarted + partial : attack() != 0 ? attackClock.age(partial, attackPace()) : castAge(partial); }
     private Vec3 onModel(String point) {
         String animation = acting();
         return animation != null ? PATHS.at(animation, point, actingTicks()) : PATHS.at("idle", point, tickCount);
@@ -279,6 +319,7 @@ public class DryoskelEntity extends Monster {
         return victims(far, e -> { double w = e.getBbWidth() / 2, d = ahead(e) * flatDistance(e); return d >= -0.4 && d <= far + w && Math.abs(toTheRight(e)) <= half + w; });
     }
     private boolean withinReach(LivingEntity target) { return beside(target) && flatDistance(target) <= CLAW_REACH - 0.4 + target.getBbWidth() / 2; }
+    private boolean opens(LivingEntity target) { return beside(target) && flatDistance(target) <= (combo > 0 ? FOLLOWS : OPENS) + target.getBbWidth() / 2; }
     /** Leaves, logs and other plants never stop his claws: only stone, earth and the like do. */
     private boolean clearAttackPath(LivingEntity target) {
         BlockHitResult hit = level().clip(new ClipContext(position().add(0, 2, 0), target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
@@ -289,37 +330,62 @@ public class DryoskelEntity extends Monster {
         if (!beside(target)) return 0;
         double half = target.getBbWidth() / 2, distance = flatDistance(target), ahead = ahead(target);
         if (ahead < 0.1 && backCooldown == 0 && distance <= BACK_REACH - 0.6 + half) return BACK;
-        if (ahead < 0.7 || distance > CLAW_REACH - 0.4 + half) return 0;
+        if (ahead < 0.7 || !opens(target)) return 0;
         return random.nextInt(4) == 0 ? SLAM : CLAW;
     }
+    /** Whether this is the time for blows. */
+    private boolean striking() { return turn == Whim.BLOWS && combo < most; }
     /** Strikes with whatever reaches the target, or turns to it when it is near enough; true if a blow began. */
     boolean strikeNow(LivingEntity target) {
-        if (!free() || attackCooldown > 0 || !BossTargeting.validVictim(this, target) || !withinReach(target) || !clearAttackPath(target)) return false;
+        if (!free() || !striking() || !BossTargeting.validVictim(this, target) || !opens(target) || !clearAttackPath(target)) return false;
         int kind = chooseAttack(target);
         if (kind == 0) { turnTo(target, 14); return false; }
         startAttack(kind, target); return true;
     }
-    /** Begins a physical attack; one claw alone is the one on the side his target (if any) is. */
+    /** Begins a physical attack; the claws take turns. */
     void startAttack(int kind, @Nullable LivingEntity target) {
-        attackTicks = 0; struck.clear(); getNavigation().stop();
-        entityData.set(ATTACK, kind == CLAW && (target == null ? random.nextBoolean() : toTheRight(target) < 0 || Math.abs(toTheRight(target)) < 0.6 && random.nextBoolean()) ? -kind : kind);
+        attackTicks = 0; attackClock.start(); struck.clear(); getNavigation().stop();
+        if (kind == CLAW) clawSide = !clawSide;
+        entityData.set(ATTACK, kind == CLAW && !clawSide ? -kind : kind);
         playSound(kind == SLAM ? SoundEvents.WARDEN_ATTACK_IMPACT : SoundEvents.ZOGLIN_ATTACK, 2, 0.5F); creak(0.7F);
     }
     private void creak(float pitch) { playSound(SoundEvents.WOODEN_DOOR_OPEN, 1.6F, pitch * 0.6F); }
+    /** He walks into his blows, and turns after his prey less and less until, for the last moment, he does not any more. */
     private void tickAttack(ServerLevel server) {
-        int kind = attack(), hit = ATTACK_HIT[kind], t = ++attackTicks; LivingEntity target = getTarget();
-        if (kind != BACK && target != null && t < hit - 2) turnTo(target, 12);
-        if (t == hit) switch (kind) {
-            case CLAW -> { for (LivingEntity victim : lane(CLAW_REACH, 1.9)) wound(victim, 1, BodyPart.offset(yBodyRot, -0.4 * side(), 0, 0.2), 0.12); rip(server, side() > 0 ? "garra_d" : "garra_e"); }
+        int kind = attack(), left = ATTACK_HIT[kind] - attackTicks; LivingEntity target = getTarget(); Vec3 stride = Vec3.ZERO;
+        if (kind != BACK && target != null && left > 0) {
+            float turn = Onslaught.turn(left, kind == SLAM); if (turn > 0) turnTo(target, turn);
+            if (!isNoAi()) stride = Onslaught.advance(this, target, ARMS + target.getBbWidth() / 2, snatching ? Onslaught.SNATCH : Onslaught.STRIDE);
+        }
+        setDeltaMovement(stride.x, getDeltaMovement().y, stride.z);
+        for (int i = attackSteps; i > 0 && attack() == kind; i--) stepAttack(server, target, kind, ++attackTicks);
+    }
+    private void stepAttack(ServerLevel server, @Nullable LivingEntity target, int kind, int t) {
+        if (t == ATTACK_HIT[kind]) switch (kind) {
+            case CLAW -> { for (LivingEntity victim : lane(CLAW_REACH, CLAW_HALF)) wound(victim, claw(), BodyPart.offset(yBodyRot, -0.3 * side(), 0, 0.15), 0.1); rip(server, side() > 0 ? "garra_d" : "garra_e"); }
             case SLAM -> {
-                for (LivingEntity victim : lane(SLAM_REACH, 2.3)) wound(victim, 1.4F, BodyPart.offset(yBodyRot, 0, 0, 0.5), 0.45);
+                for (LivingEntity victim : lane(SLAM_REACH, SLAM_HALF)) wound(victim, skill("slam"), BodyPart.offset(yBodyRot, 0, 0, 0.5), 0.4);
                 Vec3 at = local(0, 0.2, 5); earth(server, at, 60, 1.3); shake(server, at, 18, 0.6F, 9); playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.6F);
             }
-            case BACK -> { for (LivingEntity victim : victims(BACK_REACH, e -> ahead(e) < 0.35 && flatDistance(e) <= BACK_REACH + e.getBbWidth() / 2)) wound(victim, 0.8F, away(position(), victim).scale(1.3), 0.4); rip(server, "garra_d"); }
+            case BACK -> { for (LivingEntity victim : victims(BACK_REACH, e -> ahead(e) < 0.35 && flatDistance(e) <= BACK_REACH + e.getBbWidth() / 2)) wound(victim, skill("sweep"), away(position(), victim).scale(1.3), 0.4); rip(server, "garra_d"); }
             default -> { }
         }
         if (t < ATTACK_LENGTH[kind]) return;
-        entityData.set(ATTACK, 0); attackTicks = 0; attackCooldown = 5; if (kind == BACK) backCooldown = 40;
+        entityData.set(ATTACK, 0); attackTicks = 0; if (kind == BACK) backCooldown = 40;
+        if (snatching) { snatching = false; globalCooldown = BREATH_BETWEEN; return; }
+        if (++combo >= most) globalCooldown = BREATH_BETWEEN;
+        else if (target != null && !isNoAi() && target.isAlive()) strikeNow(target);   // the next one at once
+    }
+    /** Whoever eats or drinks in front of him gets half a second of warning, and then his claw, however far they thought they were. */
+    private boolean punish(ServerLevel server, @Nullable LivingEntity target) {
+        if (snatchIn == 0) {
+            if (snatchCooldown > 0 || isNoAi() || !free() || target == null || !Onslaught.feeds(this, target, raw("punish_range"))) return false;
+            snatchIn = Onslaught.ALARM_TICKS; snatchCooldown = Onslaught.SNATCH_EVERY; getNavigation().stop(); Onslaught.alarm(server, this); playSound(SoundEvents.WARDEN_ANGRY, 3, 0.6F); return true;
+        }
+        if (target != null) turnTo(target, 20);
+        setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (--snatchIn == 0) { startAttack(CLAW, target); snatching = true; }
+        return true;
     }
     private void rip(ServerLevel server, String claw) {
         Vec3 at = onWorld(claw);
@@ -330,11 +396,11 @@ public class DryoskelEntity extends Monster {
         Vec3 out = victim.position().subtract(from).multiply(1, 0, 1);
         return out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
     }
-    /** A share of his base damage, once per blow, and the throw that goes with it. Three of these in a row leave a seed behind. */
-    private void wound(LivingEntity victim, float share, Vec3 push, double up) {
+    /** Once per blow, and the throw that goes with it. Three of these in a row leave a seed behind. */
+    private void wound(LivingEntity victim, float damage, Vec3 push, double up) {
         if (!struck.add(victim)) return;
         chaseTicks = 0; victim.invulnerableTime = 0;
-        if (!harm(victim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * share)) return;
+        if (!harm(victim, damage)) return;
         victim.push(push.x, up, push.z); victim.hurtMarked = true; sow(victim);
     }
     private void sow(LivingEntity victim) {
@@ -356,23 +422,30 @@ public class DryoskelEntity extends Monster {
         if (hit && passive("poison_touch")) victim.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 1), this);
         return hit;
     }
-    @Override public boolean doHurtTarget(Entity target) { return target instanceof LivingEntity victim && BossTargeting.validVictim(this, victim) && harm(victim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE)); }
+    /** A wall of thorns is no worse than its neighbour. */
+    boolean pricks(LivingEntity victim) { Integer before = pricked.get(victim.getUUID()); if (before != null && tickCount - before < 20) return false; pricked.put(victim.getUUID(), tickCount); return true; }
+    Vec3 ahead(LivingEntity target, double ticks) { return lead.in(target, ticks); }
+    /** He goes through his own thorns. */
+    @Override public boolean canCollideWith(Entity other) { return !(other instanceof DryoskelThornsEntity) && super.canCollideWith(other); }
+    @Override public boolean doHurtTarget(Entity target) { return target instanceof LivingEntity victim && BossTargeting.validVictim(this, victim) && harm(victim, claw()); }
 
     // --- Main loop ---
     @Override public void tick() {
         if (!free()) { getNavigation().stop(); getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0); }
-        if ((isCasting() || attack() != 0) && !isSwinging() && !(cast() == TREE_PULL && castTicks < 10)) setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (isCasting() && !isSwinging() && !strides() && !(cast() == TREE_PULL && castTicks < 10)) setDeltaMovement(0, getDeltaMovement().y, 0);
+        if (level().isClientSide) tickClocks();
         super.tick();
         if (level().isClientSide) { clientTick(); return; }
+        tickClocks();
         if (!isAlive()) { pursuit.clear(); return; }
         ServerLevel server = (ServerLevel) level();
-        bossBar.setName(getDisplayName()); bossBar.setProgress(getHealth() / getMaxHealth()); bossBar.setVisible(cast() != TREE);
+        bossBar.setName(getDisplayName()); bossBar.setProgress(getHealth() / getMaxHealth()); bossBar.setVisible(cast() != TREE && cast() != FALSE_TREES);
         if (cast() == ARRIVE) { castTicks++; tickArrival(server); return; }
         if (tickCount % 20 == 0) heal(Config.DRYOSKEL.regeneration());
         if (!isNoAi() && fall.lands(this, isInWater() || isInLava() || isSwinging() || dodgeTicks > 0) && cast() == 0) land(server);
         if (overchargeTicks > 0 && --overchargeTicks == 0) setOvercharged(false);
         if (dodgeCooldown > 0) dodgeCooldown--;
-        if (attackCooldown > 0) attackCooldown--;
+        if (snatchCooldown > 0) snatchCooldown--;
         if (backCooldown > 0) backCooldown--;
         for (int i = 0; i < 4; i++) if (eyes[i] > 0 && --eyes[i] == 0) { entityData.set(SHUT, entityData.get(SHUT) & ~(1 << i)); playSound(SoundEvents.SLIME_BLOCK_PLACE, 1.5F, 0.7F); }
         tickFire(server);
@@ -384,19 +457,18 @@ public class DryoskelEntity extends Monster {
         BossTargeting.validateCurrent(this);
         for (int i = 1; i < cooldowns.length; i++) if (cooldowns[i] > 0) cooldowns[i]--;
         if (globalCooldown > 0) globalCooldown--;
-        LivingEntity target = getTarget(); pursuit.update(this, target);
-        if (BossTargeting.afraid(this)) { endCast(); entityData.set(ATTACK, 0); return; }
+        LivingEntity target = getTarget(); pursuit.update(this, target); lead.watch(target, tickCount);
+        if (BossTargeting.afraid(this)) { endCast(); entityData.set(ATTACK, 0); snatching = false; snatchIn = 0; return; }
         if (attack() != 0) { tickAttack(server); return; }
-        if (isCasting()) { tickCast(server, target); return; }
-        if (dodgeTicks > 0 || isNoAi()) return;
+        if (isCasting()) { snatchIn = 0; approach(target); int cast = cast(); for (int i = castSteps; i > 0 && cast() == cast; i--) tickCast(server, target); return; }
+        if (dodgeTicks > 0 || isNoAi() || punish(server, target)) return;
         if (burning >= BURN_BEFORE_SHAKING) { begin(SHAKE, 0); return; }
         if (hides(target)) { begin(TREE_IN, 900); return; }
         if (target == null) { prowl(); return; }
         idleTicks = 0; chaseTicks++;
         breakthrough(server, target);
-        if (getHealth() < getMaxHealth() * 0.3F && ready(ROOT_IN) && onGround() && burning == 0) { begin(ROOT_IN, 3000); return; }
-        if (globalCooldown > 0 || tickCount % 10 != 0) return;
-        if (BossTargeting.validVictim(this, target)) chooseAbility(server, target);
+        if (globalCooldown > 0 || !BossTargeting.validVictim(this, target)) return;
+        fight(server, target);
     }
     private void land(ServerLevel server) {
         BlockState ground = server.getBlockState(getOnPos());
@@ -406,54 +478,85 @@ public class DryoskelEntity extends Monster {
 
     // --- Ability selection ---
     private boolean ready(int ability) { return cooldowns[ability] == 0; }
-    private record Choice(int ability, int cooldown, float weight) { }
-    private void chooseAbility(ServerLevel server, LivingEntity target) {
-        double distance = flatDistance(target), height = target.getY() - getY(); boolean visible = hasLineOfSight(target), clear = BossTargeting.canSee(this, target), level = Math.abs(height) < 4;
-        if (ready(SWING) && (height > 4 && distance < 24 || distance > 12 && distance < 34 && random.nextInt(3) == 0) && startSwing(server, target)) return;
-        List<Choice> choices = new ArrayList<>();
-        if (ready(ABSORB)) choices.add(new Choice(ABSORB, 600, getHealth() < getMaxHealth() * 0.7F ? 4 : 0.7F));
-        if (ready(JET) && clear && distance <= JET_RANGE - 4 && distance > 3) choices.add(new Choice(JET, 240, 3));
-        if (ready(VINES) && visible && distance <= 18) choices.add(new Choice(VINES, 200, 3));
-        if (ready(SUMMON) && DryoskelRules.minionCount(this, server) < 3) choices.add(new Choice(SUMMON, 900, 1.6F));
-        if (ready(SCYTHE) && clear && level && distance >= SCYTHE_SAFE && distance <= SCYTHE_REACH - 0.5) choices.add(new Choice(SCYTHE, 220, 5));
-        if (ready(SPORES) && clear && distance <= 9 && level) choices.add(new Choice(SPORES, 320, 2.5F));
-        if (ready(TRAPS) && visible && distance <= 20 && growths(server, DryoskelGrowthEntity.TRAP, 48) <= MAX_TRAPS - 4) choices.add(new Choice(TRAPS, 300, 2.5F));
-        if (ready(SWARM) && visible && distance >= 5 && distance <= 28) choices.add(new Choice(SWARM, 400, 2.2F));
-        if (ready(TREE_PULL) && clear && distance >= 4 && distance <= 26 && (tree = findTree(server)) != null) choices.add(new Choice(TREE_PULL, 260, 4));
-        if (choices.isEmpty() || random.nextFloat() > 0.75F) return;
-        float roll = 0; for (Choice choice : choices) roll += choice.weight;
-        roll *= random.nextFloat();
-        for (Choice choice : choices) if ((roll -= choice.weight) <= 0) { begin(choice.ability, choice.cooldown); return; }
+    void next() { turn = Whim.next(random, turn, SKILLS); turnTicks = 0; combo = 0; most = Whim.blows(random); }
+    /** What it drew cannot be done now: something else at once, and no walking about in the meantime. */
+    private void instead() { turn = Whim.other(random, turn, SKILLS); turnTicks = 0; }
+    /** What he has drawn. */
+    int now() { return turn; }
+    void goTo(int what) { turn = what; turnTicks = 0; combo = 0; }
+    /** Its turn is over once that is: a skill in several parts is one. */
+    private void past(int ended) {
+        int skill = switch (ended) { case SWING_FLY, SWING_KICK -> SWING; case TREE_CLUB, TREE_AGAIN, TREE_THROW -> TREE_PULL; case FALSE_IN, AMBUSH -> FALSE_TREES; default -> ended; };
+        if (skill != 0 && skill == turn) next();
     }
+    private void fight(ServerLevel server, LivingEntity target) {
+        double distance = distanceTo(target), height = target.getY() - getY(); hiddenTicks = BossTargeting.canSee(this, target) ? 0 : hiddenTicks + 1;
+        if (!mazed && getHealth() <= getMaxHealth() * MAZE_UNDER && onGround() && distance < 24) { mazed = true; begin(MAZE, 900); return; }
+        if (getHealth() <= getMaxHealth() * SPRING_UNDER && ready(ROOT_IN) && onGround() && burning == 0) { begin(ROOT_IN, 3000); return; }
+        if (ready(SWING) && (height > 4 && distance < 26 || distance > 20 && distance < 36 || hiddenTicks > 60 && distance < 36) && startSwing(server, target)) return;   // nobody is out of his reach
+        if (turn == Whim.BLOWS) { if (combo >= most || ++turnTicks > Whim.PATIENCE) next(); return; }
+        boolean can = switch (turn) {
+            case ABSORB -> ready(ABSORB);
+            case SUMMON -> ready(SUMMON) && DryoskelRules.minionCount(this, server) < 3;
+            case SWING -> hiddenTicks == 0 && ready(SWING);
+            case TREE_PULL -> (tree = findTree(server)) != null;
+            case MAZE -> mazed && ready(MAZE) && onGround();
+            default -> true;
+        };
+        if (can && turn == SWING) { if (!startSwing(server, target)) instead(); }
+        else if (can && (turn == ABSORB || hiddenTicks == 0 && distance <= range(turn))) begin(turn == FALSE_TREES ? FALSE_IN : turn, switch (turn) { case ABSORB -> 600; case SUMMON, MAZE -> 900; default -> 0; });
+        else if (!can || ++turnTicks > Whim.PATIENCE) instead();   // for the short ones he comes nearer first
+    }
+    /** From how far away he starts each skill. */
+    private static double range(int skill) { return switch (skill) { case SCYTHE -> 8; case SPORES -> 9; case HUNT, ROOTS -> 17; case VINES, NOOSE, JET -> 18; case MAW, TRAPS, FALSE_TREES -> 20; default -> 26; }; }
     void begin(int ability, int cooldown) {
         entityData.set(ATTACK, 0); entityData.set(DODGE, 0); attackTicks = dodgeTicks = 0;
-        entityData.set(CAST, ability); castTicks = 0; cooldowns[ability] = Math.max(cooldowns[ability], cooldown);
+        entityData.set(CAST, ability); castTicks = 0; castClock.start(); snatching = false; cooldowns[ability] = Math.max(cooldowns[ability], cooldown);
         struck.clear(); jetAim[0] = jetAim[1] = null; absorbDamage = 0;
+        if (ability == SCYTHE) entityData.set(HARVEST, 1 + random.nextInt(6));   // never the same blade three times
         getNavigation().stop(); setDeltaMovement(0, getDeltaMovement().y, 0);
         switch (ability) {
-            case SUMMON, ROOT_IN -> playSound(SoundEvents.WARDEN_ROAR, 3, 0.55F);
+            case SUMMON, ROOT_IN, MAZE -> playSound(SoundEvents.WARDEN_ROAR, 3, 0.55F);
+            case MAW, HUNT -> playSound(SoundEvents.WARDEN_ANGRY, 3, 0.5F);
             case ABSORB -> playSound(SoundEvents.WARDEN_SONIC_CHARGE, 3, 0.5F);
-            case SCYTHE, TREE_PULL, TREE_IN, STAGGER -> creak(0.8F);
+            case SCYTHE, TREE_PULL, TREE_IN, FALSE_IN, ROOTS, NOOSE -> creak(0.8F);
             default -> { }
         }
     }
     /** The skill is over and nothing of it is left to undo. */
-    private void finish(int rest) { entityData.set(CAST, 0); castTicks = 0; globalCooldown = Math.max(globalCooldown, rest); }
+    private void finish(int rest) { int ended = cast(); entityData.set(CAST, 0); castTicks = 0; globalCooldown = Math.max(globalCooldown, rest); past(ended); }
+    /** The skill goes on to its next part. */
+    private void turnInto(int ability) { entityData.set(CAST, ability); castTicks = 0; castClock.start(); }
     void endCast() {
         regrow(); absorbQueue.clear();
         if (isSwinging()) letGo();
         if (heldLog() != null) dropTree();
-        entityData.set(CAST, 0); castTicks = 0; globalCooldown = 20;
+        int ended = cast(); entityData.set(CAST, 0); castTicks = 0; globalCooldown = BREATH_BETWEEN; past(ended);
+    }
+    /** The skills he walks into as he does into his blows. */
+    private boolean strides() { int cast = cast(); return cast == TREE_CLUB || cast == TREE_AGAIN || cast == SCYTHE || cast == AMBUSH; }
+    private void approach(@Nullable LivingEntity target) {
+        if (!strides()) return;
+        int t = castTicks, left = 0; Vec3 stride = Vec3.ZERO;
+        switch (cast()) { case SCYTHE -> { for (int at : SWEEPS) if (t < at) { left = at - t; break; } else if (t <= at + SWEEP) break; } case AMBUSH -> left = AMBUSH_AT - t; default -> left = CLUB_AT - t; }
+        if (target != null && left > 0) {
+            float turn = Onslaught.turn(left, false); if (turn > 0) turnTo(target, turn);
+            double arms = switch (cast()) { case SCYTHE -> 4.4; case AMBUSH -> 3; default -> 6; } + target.getBbWidth() / 2;
+            if (!isNoAi()) stride = Onslaught.advance(this, target, arms, cast() == AMBUSH ? Onslaught.SNATCH : Onslaught.STRIDE);
+        }
+        setDeltaMovement(stride.x, getDeltaMovement().y, stride.z);
     }
     private void tickCast(ServerLevel server, LivingEntity target) {
         int ability = cast(), t = ++castTicks;
         switch (ability) {
             case SWING, SWING_FLY, SWING_KICK -> { tickSwing(server, target); return; }
             case ABSORB -> { tickAbsorb(server); return; }
-            case TREE_IN -> { if (t >= LENGTH[TREE_IN]) { entityData.set(CAST, TREE); castTicks = 0; } return; }
+            case TREE_IN -> { if (t >= LENGTH[TREE_IN]) turnInto(TREE); return; }
+            case FALSE_IN -> { if (t >= LENGTH[FALSE_IN]) hideAmongFalseTrees(server, target); return; }
+            case FALSE_TREES -> { if (t % 45 == 20) playSound(SoundEvents.AZALEA_LEAVES_STEP, 1.2F, 0.6F); if (t >= LENGTH[FALSE_TREES]) wake(target); return; }
             case TREE -> { tickDisguise(server); return; }
             case ROOT_IN, ROOTED, ROOT_OUT -> { tickRoots(server, target); return; }
-            case STAGGER, FLINCH -> { if (t >= LENGTH[ability]) finish(8); return; }
+            case MAZE -> { if (t == MAZE_AT) growMaze(server, target == null ? position() : target.position()); if (t >= LENGTH[MAZE]) finish(BREATH_BETWEEN); return; }
             case SHAKE -> {
                 if (t % 3 == 0 && t < SHAKE_OUT) { server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 4, getZ(), 24, 1, 1.8, 1, 0.18); server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.JUNGLE_LEAVES.defaultBlockState()), getX(), getY() + 5, getZ(), 16, 1.2, 1, 1.2, 0.2); playSound(SoundEvents.AZALEA_LEAVES_BREAK, 2.5F, 0.6F); }
                 if (t == SHAKE_OUT) { clearFire(); burning = 0; wetBark = WET_BARK; playSound(SoundEvents.FIRE_EXTINGUISH, 3, 0.6F); server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 3.5, getZ(), 50, 1, 2, 1, 0.04); }
@@ -461,17 +564,17 @@ public class DryoskelEntity extends Monster {
             }
             case AMBUSH -> {
                 if (t == AMBUSH_AT) {
-                    for (LivingEntity victim : victims(AMBUSH_REACH, e -> flatDistance(e) <= AMBUSH_REACH + e.getBbWidth() / 2 && ahead(e) > -0.2)) smite(victim, (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5F, away(position(), victim).scale(0.6), 0.4);
+                    for (LivingEntity victim : victims(AMBUSH_REACH, e -> flatDistance(e) <= AMBUSH_REACH + e.getBbWidth() / 2 && ahead(e) > -0.2)) smite(victim, skill("ambush"), away(position(), victim).scale(0.6), 0.4);
                     Vec3 at = local(0, 0.2, 4); earth(server, at, 60, 1.4); shake(server, at, 24, 0.8F, 12); playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, 0.55F);
                 }
-                if (t >= LENGTH[AMBUSH]) finish(10); return;
+                if (t >= LENGTH[AMBUSH]) finish(BREATH_BETWEEN); return;
             }
             case TREE_PULL -> { tickPull(server, target); return; }
             case TREE_CLUB, TREE_AGAIN, TREE_THROW -> { tickTree(server, target); return; }
             default -> { }
         }
         if (target == null || !target.isAlive()) { endCast(); return; }
-        if (ability != SCYTHE || t < SCYTHE_START - 5) turnTo(target, ability == JET ? 9 : 14);
+        if (!strides()) turnTo(target, ability == JET ? 9 : ability == ROOTS && stomping(t) ? 3 : 14);
         switch (ability) {
             case VINES -> {
                 if (t == VINES_AT) { Vec3 hand = onWorld("garra_d"); earth(server, new Vec3(hand.x, getY() + 0.2, hand.z), 45, 0.6); shake(server, position(), 16, 0.4F, 8); playSound(SoundEvents.MACE_SMASH_GROUND, 3, 0.5F); wildVines(server, target); }
@@ -486,19 +589,33 @@ public class DryoskelEntity extends Monster {
                 if (t == JET_START) playSound(SoundEvents.WITCH_DRINK, 3, 0.5F);
                 if (t >= JET_START && t <= JET_END) { jets(server, target); if (t % 6 == 0) playSound(SoundEvents.LLAMA_SPIT, 1.6F, 0.5F); }
             }
-            case SCYTHE -> tickScythe(server, t);
+            case SCYTHE -> tickHarvest(server, t);
             case SPORES -> {
                 if (t < SPORES_AT[0] - 1 && t % 2 == 0) gather(server, onWorld("boca"));
                 for (int at : SPORES_AT) if (t == at) { Vec3 mouth = onWorld("boca"), way = onModel("boca"); double turn = Math.atan2(way.x, way.z) * 2.6; Vec3 to = mouth.add(BodyPart.offset(yBodyRot, Math.sin(turn) * 4.6, 0, Math.cos(turn) * 4.6)); to = new Vec3(to.x, DryoskelGrowthEntity.ground(server, new Vec3(to.x, getY(), to.z)).y + 1.4, to.z); DryoskelSporesEntity.breathe(server, this, mouth, to); playSound(SoundEvents.CAMEL_DASH, 2, 0.4F); }
             }
             case TRAPS -> { if (t == TRAPS_AT) sowTraps(server, target); }
             case SWARM -> {
-                for (int at : SWARMS_AT) if (t == at) { DryoskelSwarmEntity.release(server, this, target, onWorld("oco"), BodyPart.offset(yBodyRot, random.nextGaussian() * 0.1, 0.24, -0.26)); playSound(SoundEvents.BEE_LOOP_AGGRESSIVE, 2.5F, 0.8F); }
+                if (t == SWARM_AT) { DryoskelSwarmEntity.release(server, this, target, onWorld("oco"), BodyPart.offset(yBodyRot, random.nextGaussian() * 0.1, 0.24, -0.26)); playSound(SoundEvents.BEE_LOOP_AGGRESSIVE, 2.5F, 0.8F); }
             }
+            case MAW -> { if (t == MAW_AT) DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_MAW.get(), this, DryoskelGrowthEntity.ground(server, lead.in(target, DryoskelMawEntity.OPEN)), DryoskelMawEntity.OPEN + 10); }
+            case ROOTS -> {
+                for (int i = 0; i < STOMPS.length; i++) if (t == STOMPS[i]) {
+                    Vec3 foot = onWorld(i % 2 == 0 ? "pe_d" : "pe_e"), from = DryoskelGrowthEntity.ground(server, new Vec3(foot.x, getY(), foot.z)), to = lead.in(target, DryoskelRootsEntity.WAIT + flatDistance(target) / DryoskelRootsEntity.SPEED).subtract(from);
+                    var roots = DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_ROOTS.get(), this, from, 80); if (roots != null) roots.setup((float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90);
+                    earth(server, from.add(0, 0.2, 0), 40, 0.7); shake(server, from, 16, 0.5F, 8); playSound(SoundEvents.MACE_SMASH_GROUND, 3, 0.5F);
+                }
+            }
+            case NOOSE -> {
+                if (t < NOOSE_AT - 1 && t % 4 == 0) playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, 0.4F);
+                if (t == NOOSE_AT) DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_NOOSE.get(), this, DryoskelGrowthEntity.ground(server, lead.in(target, DryoskelNooseEntity.CLOSE)), DryoskelNooseEntity.CLOSE + 4);
+            }
+            case HUNT -> { if (t == GRASS_AT) DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_GRASS.get(), this, DryoskelGrowthEntity.ground(server, target.position()), DryoskelGrassEntity.LIFE); }
             default -> { endCast(); return; }
         }
-        if (cast() == ability && t >= LENGTH[ability]) finish(20);
+        if (cast() == ability && t >= LENGTH[ability]) finish(BREATH_BETWEEN);
     }
+    private static boolean stomping(int t) { for (int at : STOMPS) if (t >= at - 4 && t <= at) return true; return false; }
     List<LivingEntity> victimsAround(ServerLevel server, LivingEntity target, double radius, int max) {
         List<LivingEntity> list = new ArrayList<>(server.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(radius),
                 e -> e != target && BossTargeting.validVictim(this, e) && e.distanceToSqr(this) <= 24 * 24));
@@ -564,6 +681,52 @@ public class DryoskelEntity extends Monster {
         if (castTicks > 20 && castTicks % 2 == 0) for (LivingEntity near : victims(4, e -> flatDistance(e) < 4.8)) { wake(near); return; }
         if (castTicks % 90 == 40) playSound(SoundEvents.AZALEA_LEAVES_STEP, 1.2F, 0.6F);
         if (castTicks >= LENGTH[TREE] || castTicks % 40 == 0 && !someoneNear(72)) finish(0);
+    }
+    /** False Trees: he and three others just like him, all around his prey; he is the one that blinks. */
+    private void hideAmongFalseTrees(ServerLevel server, @Nullable LivingEntity target) {
+        if (target == null) { finish(BREATH_BETWEEN); return; }
+        List<Vec3> spots = new ArrayList<>(); double turn = Math.atan2(getZ() - target.getZ(), getX() - target.getX()) + Math.PI / 4;
+        for (int i = 0; i < FALSE_COUNT; i++) for (double far = FALSE_RING; far > 4; far -= 1.2) {
+            double angle = turn + i * Math.PI * 2 / FALSE_COUNT; Vec3 at = DryoskelGrowthEntity.ground(server, target.position().add(Math.cos(angle) * far, 0, Math.sin(angle) * far));
+            if (Math.abs(at.y - target.getY()) < 4 && !walled(server, at.add(0, 0.1, 0))) { spots.add(at); break; }
+        }
+        if (spots.size() < 2) { finish(BREATH_BETWEEN); return; }
+        leaves(server, position()); int mine = random.nextInt(spots.size());
+        for (int i = 0; i < spots.size(); i++) {
+            Vec3 at = spots.get(i); leaves(server, at); float yaw = (float) Math.toDegrees(Math.atan2(target.getZ() - at.z, target.getX() - at.x)) - 90;
+            if (i == mine) { setPos(at); setYRot(yaw); yBodyRot = yaw; setYHeadRot(yaw); hurtMarked = true; continue; }
+            var decoy = DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_DECOY.get(), this, at, LENGTH[FALSE_TREES] + 10); if (decoy != null) decoy.setYRot(yaw);
+        }
+        playSound(SoundEvents.AZALEA_LEAVES_PLACE, 4, 0.5F); turnInto(FALSE_TREES);
+    }
+    private static void leaves(Level level, Vec3 at) {
+        if (!(level instanceof ServerLevel server)) return;
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.JUNGLE_LEAVES.defaultBlockState()), at.x, at.y + 3.6, at.z, 260, 1.5, 2.6, 1.5, 0.15); server.sendParticles(VENOM, at.x, at.y + 3, at.z, 40, 1.4, 2.4, 1.4, 0);
+    }
+    /** Maze of Thorns: five cells by five around his prey, always with a way out on two sides. */
+    private static final int MAZE_CELLS = 5;
+    private void growMaze(ServerLevel server, Vec3 middle) {
+        int n = MAZE_CELLS; double cell = DryoskelThornsEntity.LONG * 2; boolean[][] seen = new boolean[n][n], east = new boolean[n][n + 1], south = new boolean[n + 1][n];   // walls to the west of a cell and to the north of it
+        for (boolean[] row : east) java.util.Arrays.fill(row, true); for (boolean[] row : south) java.util.Arrays.fill(row, true);
+        java.util.ArrayDeque<int[]> way = new java.util.ArrayDeque<>(); way.push(new int[]{n / 2, n / 2}); seen[n / 2][n / 2] = true;
+        while (!way.isEmpty()) {
+            int[] at = way.peek(); List<int[]> open = new ArrayList<>();
+            for (int[] d : new int[][]{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}) { int z = at[0] + d[0], x = at[1] + d[1]; if (z >= 0 && z < n && x >= 0 && x < n && !seen[z][x]) open.add(new int[]{z, x}); }
+            if (open.isEmpty()) { way.pop(); continue; }
+            int[] to = open.get(random.nextInt(open.size())); seen[to[0]][to[1]] = true;
+            if (to[0] == at[0]) east[at[0]][Math.max(at[1], to[1])] = false; else south[Math.max(at[0], to[0])][at[1]] = false;
+            way.push(to);
+        }
+        for (int i = 0; i < 4; i++) { if (random.nextBoolean()) east[random.nextInt(n)][1 + random.nextInt(n - 1)] = false; else south[1 + random.nextInt(n - 1)][random.nextInt(n)] = false; }
+        if (random.nextBoolean()) { east[random.nextInt(n)][0] = false; east[random.nextInt(n)][n] = false; } else { south[0][random.nextInt(n)] = false; south[n][random.nextInt(n)] = false; }
+        double x0 = middle.x - n * cell / 2, z0 = middle.z - n * cell / 2;
+        for (int z = 0; z < n; z++) for (int x = 0; x <= n; x++) if (east[z][x]) thorns(server, new Vec3(x0 + x * cell, middle.y, z0 + (z + 0.5) * cell), false);
+        for (int z = 0; z <= n; z++) for (int x = 0; x < n; x++) if (south[z][x]) thorns(server, new Vec3(x0 + (x + 0.5) * cell, middle.y, z0 + z * cell), true);
+        shake(server, position(), 36, 0.8F, 20); playSound(SoundEvents.WARDEN_EMERGE, 4, 0.6F); playSound(SoundEvents.ROOTED_DIRT_BREAK, 4, 0.4F);
+    }
+    private void thorns(ServerLevel server, Vec3 at, boolean east) {
+        Vec3 floor = DryoskelGrowthEntity.ground(server, at); if (Math.abs(floor.y - at.y) > 5) return;
+        var wall = DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_THORNS.get(), this, floor, DryoskelThornsEntity.LIFE); if (wall != null) wall.setup(east);
     }
     private void wake(@Nullable Entity near) {
         if (near != null) { setYRot((float) Math.toDegrees(Math.atan2(near.getZ() - getZ(), near.getX() - getX())) - 90); yBodyRot = getYRot(); setYHeadRot(getYRot()); }
@@ -641,7 +804,7 @@ public class DryoskelEntity extends Monster {
                 server.sendParticles(VENOM, getX(), getY() + 4.5, getZ(), 80, 1.6, 1.8, 1.6, 0.2); server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.JUNGLE_LEAVES.defaultBlockState()), getX(), getY() + 5.5, getZ(), 90, 1.6, 1.2, 1.6, 0.2);
             }
         }
-        if (t >= LENGTH[ABSORB]) finish(20);
+        if (t >= LENGTH[ABSORB]) finish(BREATH_BETWEEN);
     }
     /** Every plant block within the radius, nearest first. */
     static List<BlockPos> plantsAround(ServerLevel server, BlockPos center, int radius) {
@@ -681,7 +844,7 @@ public class DryoskelEntity extends Monster {
     }
 
     // --- Poison Jet ---
-    /** Two streams from his palms that trail behind whoever they follow and stop at what they meet; both on one body hurt it once a tick. */
+    /** Two streams from his palms that trail behind whoever they follow and stop at what they meet: both on one body hurt it once a tick. */
     void jets(ServerLevel server, LivingEntity target) {
         var victims = victimsAround(server, target, 10, 2);
         if (victims.size() == 2 && toTheRight(victims.get(0)) < toTheRight(victims.get(1))) victims = List.of(victims.get(1), victims.get(0));   // each hand the one on its side
@@ -689,7 +852,7 @@ public class DryoskelEntity extends Monster {
         for (int hand = 0; hand < 2; hand++) {
             LivingEntity victim = victims.get(Math.min(hand, victims.size() - 1));
             Vec3 from = palm(hand == 0), aim = victim.position().add(0, victim.getBbHeight() * 0.55, 0);
-            jetAim[hand] = jetAim[hand] == null || jetAim[hand].distanceToSqr(aim) > 10 * 10 ? aim : jetAim[hand].lerp(aim, 0.13);
+            jetAim[hand] = jetAim[hand] == null || jetAim[hand].distanceToSqr(aim) > 10 * 10 ? aim : jetAim[hand].lerp(aim, 0.1);
             Vec3 way = jetAim[hand].subtract(from).normalize(), end = from.add(way.scale(JET_RANGE));
             BlockHitResult block = server.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
@@ -706,21 +869,29 @@ public class DryoskelEntity extends Monster {
         }
     }
 
-    // --- Two-Bladed Scythe ---
-    /** It grows out of his forearm and sweeps everything ahead and beside him at the height of the chest and of the knees; only against his body is it safe. */
-    private void tickScythe(ServerLevel server, int t) {
+    // --- Harvest ---
+    /** Whether that sweep of the Harvest, the first being 0, cuts with the upper blade: whoever is no taller than somebody crouching is safe. The lower one is to be jumped. */
+    public boolean highSweep(int sweep) { return (entityData.get(HARVEST) & 1 << sweep) != 0; }
+    /** Which sweep comes next, or is under way. */
+    public int sweepAt(int t) { return t <= SWEEPS[0] + SWEEP ? 0 : t <= SWEEPS[1] + SWEEP ? 1 : 2; }
+    /** A scythe of two blades grows out of his forearm and sweeps all that is ahead and beside him, three times; only the blade that glows cuts. */
+    private void tickHarvest(ServerLevel server, int t) {
         if (t == 4) { playSound(SoundEvents.ROOTED_DIRT_BREAK, 3, 0.7F); playSound(SoundEvents.CAVE_VINES_PLACE, 3, 0.5F); }
-        if (t < 14 && t > 2) { Vec3 at = onWorld("foice_b").lerp(palm(true), 0.5); server.sendParticles(VENOM, at.x, at.y, at.z, 6, 0.6, 0.4, 0.6, 0.02); }
-        if (t == SCYTHE_START) { playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 4, 0.35F); playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 2, 0.6F); }
-        if (t < SCYTHE_START - 1 || t > SCYTHE_END) return;
-        Vec3 blade = onModel("foice_a"); double bearing = Math.toDegrees(Math.atan2(blade.x, blade.z)), from = t < SCYTHE_START ? bearing : sweep; sweep = bearing;
-        if (t < SCYTHE_START) return;
+        if (t < 14 && t > 2) { Vec3 at = onWorld("foice_b").lerp(palm(true), 0.5); server.sendParticles(SAP, at.x, at.y, at.z, 6, 0.6, 0.4, 0.6, 0.02); }
+        int at = sweepAt(t), start = SWEEPS[at]; boolean high = highSweep(at);
+        if (t == 6 || at > 0 && t == SWEEPS[at - 1] + SWEEP + 1) playSound(high ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.WARDEN_TENDRIL_CLICKS, 4, high ? 1.3F : 0.5F);   // told by ear too: high, low
+        if (t == start) { struck.clear(); playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 4, high ? 0.5F : 0.35F); playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 2, 0.6F); }
+        if (t < start - 1 || t > start + SWEEP) return;
+        String tip = high ? "foice_a" : "foice_b"; Vec3 blade = onModel(tip); double bearing = Math.toDegrees(Math.atan2(blade.x, blade.z)), from = t < start ? bearing : sweep; sweep = bearing;
+        if (t < start) return;
         for (LivingEntity victim : victims(SCYTHE_REACH, e -> e.getY() < getY() + 3.4)) {
-            double w = victim.getBbWidth() / 2, distance = flatDistance(victim), ahead = BodyPart.offset(yBodyRot, 0, 0, 1).dot(victim.position().subtract(position())), at = Math.toDegrees(Math.atan2(toTheRight(victim), ahead)), slack = Math.toDegrees(Math.atan2(w + 0.2, Math.max(1, distance)));
-            if (distance < SCYTHE_SAFE - w || distance > SCYTHE_REACH + w || at > from + slack || at < bearing - slack) continue;
-            smite(victim, skill("scythe"), BodyPart.offset(yBodyRot, -0.8, 0, 0.3), 0.3);
+            double w = victim.getBbWidth() / 2, distance = flatDistance(victim), ahead = BodyPart.offset(yBodyRot, 0, 0, 1).dot(victim.position().subtract(position())), way = Math.toDegrees(Math.atan2(toTheRight(victim), ahead)), slack = Math.toDegrees(Math.atan2(w + 0.2, Math.max(1, distance)));
+            if (distance > SCYTHE_REACH + w || way > from + slack || way < bearing - slack) continue;
+            double above = victim.onGround() ? 0 : victim.getY() - DryoskelGrowthEntity.ground(server, victim.position()).y;
+            if (high ? above + victim.getBbHeight() < 1.6 : above > 0.45) continue;   // crouched under it, or in the air over it
+            smite(victim, skill("scythe"), BodyPart.offset(yBodyRot, -0.3, 0, 0), 0.15);
         }
-        for (String tip : new String[]{"foice_a", "foice_b"}) { Vec3 at = onWorld(tip); server.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.3, 0.1, 0.3, 0); server.sendParticles(VENOM, at.x, at.y, at.z, 8, 0.5, 0.1, 0.5, 0.02); }
+        Vec3 point = onWorld(tip); server.sendParticles(ParticleTypes.SWEEP_ATTACK, point.x, point.y, point.z, 1, 0.3, 0.1, 0.3, 0); server.sendParticles(VENOM, point.x, point.y, point.z, 8, 0.5, 0.1, 0.5, 0.02);
     }
 
     // --- Woodland Traps ---
@@ -790,17 +961,17 @@ public class DryoskelEntity extends Monster {
     private void useTree(@Nullable LivingEntity target) {
         if (target != null && BossTargeting.validVictim(this, target)) {
             double distance = flatDistance(target);
-            if (clubs < 3 && beside(target) && distance <= CLUB_REACH - 1) { begin(++clubs % 2 == 1 ? TREE_CLUB : TREE_AGAIN, 0); return; }
+            if (clubs < 3 && beside(target) && distance <= CLUB_REACH + 1) { begin(++clubs % 2 == 1 ? TREE_CLUB : TREE_AGAIN, 0); return; }
             if (distance <= 42 && BossTargeting.canSee(this, target)) { begin(TREE_THROW, 0); return; }
         }
-        dropTree(); finish(15);
+        dropTree(); finish(BREATH_BETWEEN);
     }
     private void tickTree(ServerLevel server, LivingEntity target) {
         int t = castTicks, ability = cast(); BlockState log = heldLog();
-        if (target != null && t < (ability == TREE_THROW ? THROW_AT : CLUB_AT - 2)) turnTo(target, 12);
+        if (target != null && ability == TREE_THROW && t < THROW_AT) turnTo(target, 12);
         if (ability == TREE_THROW) {
             if (t == THROW_AT && log != null) {
-                Vec3 from = palm(true).add(0, 0.6, 0), aim = target != null ? target.position().add(target.getDeltaMovement().multiply(6, 0, 6)).add(0, 0.6, 0) : local(0, 0, 16);
+                Vec3 from = palm(true).add(0, 0.6, 0), aim = target != null ? lead.in(target, Math.max(6, flatDistance(target) / 1.35)).add(0, 0.6, 0) : local(0, 0, 16);
                 DryoskelTrunkEntity.hurl(server, this, log, heldLeaf(), from, aim); entityData.set(LOG, Optional.empty()); playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 3, 0.5F); playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 3, 0.4F);
             }
         } else if (t == CLUB_AT && log != null) {
@@ -810,7 +981,7 @@ public class DryoskelEntity extends Monster {
             if (clubs >= 3) dropTree();
         }
         if (t < LENGTH[ability]) return;
-        if (heldLog() != null) useTree(target); else finish(20);
+        if (heldLog() != null) useTree(target); else finish(BREATH_BETWEEN);
     }
     private void dropTree() {
         BlockState log = heldLog();
@@ -819,10 +990,10 @@ public class DryoskelEntity extends Monster {
     }
 
     // --- Last Spring ---
-    /** Rooted to the spot, with four roots around him feeding him while the jungle grows; cutting them all brings him down. */
+    /** Rooted to the spot, with four roots around him feeding him while the jungle grows; cutting them all tears him out of it. */
     private void tickRoots(ServerLevel server, LivingEntity target) {
         int t = castTicks;
-        if (cast() == ROOT_OUT) { if (t >= LENGTH[ROOT_OUT]) finish(15); return; }
+        if (cast() == ROOT_OUT) { if (t >= LENGTH[ROOT_OUT]) finish(BREATH_BETWEEN); return; }
         if (cast() == ROOT_IN) {
             if (t % 5 == 0) earth(server, position().add(0, 0.2, 0), 25, 1.5);
             if (t < LENGTH[ROOT_IN]) return;
@@ -834,7 +1005,7 @@ public class DryoskelEntity extends Monster {
                 root.setYRot((float) Math.toDegrees(Math.atan2(getZ() - floor.z, getX() - floor.x)) - 90); root.dirt(server, 50); rootsLeft++;
             }
             playSound(SoundEvents.ROOTED_DIRT_BREAK, 4, 0.4F); shake(server, position(), 24, 0.6F, 14);
-            entityData.set(CAST, ROOTED); castTicks = 0; return;
+            turnInto(ROOTED); return;
         }
         if (t % 40 == 1) { NatureGrowth.grow(server, blockPosition(), 10, 26, false); playSound(SoundEvents.AZALEA_LEAVES_PLACE, 3, 0.6F); server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1, getZ(), 40, 5, 1, 5, 0); }
         if (t % 70 == 35 && target != null && distanceTo(target) <= 18 && BossTargeting.validVictim(this, target)) wildVines(server, target);
@@ -844,10 +1015,9 @@ public class DryoskelEntity extends Monster {
     void rootCut() {
         if (cast() != ROOTED) return;
         playSound(SoundEvents.WARDEN_HURT, 3, 0.5F);
-        if (--rootsLeft <= 0) stagger();
+        if (--rootsLeft <= 0) begin(ROOT_OUT, 0);
     }
     int rootsLeft() { return cast() == ROOTED ? rootsLeft : 0; }
-    void stagger() { endCast(); entityData.set(ATTACK, 0); begin(STAGGER, 0); playSound(SoundEvents.WARDEN_HURT, 4, 0.4F); playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 2, 0.5F); }
 
     // --- Vine swing ---
     /**
@@ -890,6 +1060,7 @@ public class DryoskelEntity extends Monster {
         for (int i = 0; i < path.size(); i += 2) if (walled(server, path.get(i))) return false;
         if (walled(server, over) || walled(server, over.lerp(landing.add(0, 0.1, 0), 0.6)) || walled(server, landing.add(0, 0.1, 0))) return false;
         swingPath = path; swingAnchor = anchor; swingLanding = landing; kickFrom = null; begin(SWING, 160); turnTo(landing, 180);
+        mark = DryoskelSpellEntity.cast(server, UCDM.DRYOSKEL_MARK.get(), this, landing, 200); if (mark != null) mark.setup((float) KICK_REACH);
         return true;
     }
     /** Whether his body would be inside a wall there; leaves and undergrowth give way. */
@@ -909,26 +1080,26 @@ public class DryoskelEntity extends Monster {
         if (ability == SWING) {
             if (t == ROPE_AT) { playSound(SoundEvents.CAVE_VINES_PLACE, 3, 0.5F); playSound(SoundEvents.FISHING_BOBBER_THROW, 3, 0.4F); }
             if (t >= ROPE_AT) rope(server, palm(true).lerp(swingAnchor, Math.min(1, (t - ROPE_AT + 1) / 5.0)));
-            if (t >= LENGTH[SWING]) { setNoGravity(true); entityData.set(CAST, SWING_FLY); castTicks = 0; }
+            if (t >= LENGTH[SWING]) { setNoGravity(true); turnInto(SWING_FLY); }
             return;
         }
         if (ability == SWING_FLY) {
             Vec3 at = swingPath.get(Math.min(t, swingPath.size()) - 1); brush(server, at); setPos(at); turnTo(swingLanding, 14); rope(server, swingAnchor);
             if (t % 12 == 0) creak(0.9F);
-            if (t < swingPath.size()) return;
-            kickFrom = position();
-            if (target != null && target.position().distanceTo(swingLanding) < 7) {   // he comes down where they are now, if he can
-                Vec3 now = BossMovement.nearbyLanding(server, this, target.position());
-                if (now != null && now.y < kickFrom.y - 1 && !walled(server, now.add(0, 0.1, 0)) && !walled(server, kickFrom.lerp(now, 0.6))) swingLanding = now;
+            Vec3 end = swingPath.getLast();
+            if (t == Math.max(1, swingPath.size() - KICK_KNOWN) && target != null && target.position().distanceTo(swingLanding) < 7) {   // he comes down where they are now, if he can
+                Vec3 now = BossMovement.nearbyLanding(server, this, lead.in(target, KICK_KNOWN));
+                if (now != null && now.y < end.y - 1 && !walled(server, now.add(0, 0.1, 0)) && !walled(server, end.lerp(now, 0.6))) { swingLanding = now; if (mark != null) mark.moveOver(now); }
             }
-            entityData.set(CAST, SWING_KICK); castTicks = 0; playSound(SoundEvents.WARDEN_ROAR, 2, 0.9F); return;
+            if (t < swingPath.size()) return;
+            kickFrom = position(); turnInto(SWING_KICK); playSound(SoundEvents.WARDEN_ROAR, 2, 0.9F); return;
         }
         if (t <= KICK_TICKS) {
             double u = t / (double) KICK_TICKS; Vec3 at = kickFrom.lerp(swingLanding, u); at = new Vec3(at.x, Mth.lerp(u * u, kickFrom.y, swingLanding.y), at.z); brush(server, at); setPos(at); turnTo(swingLanding, 14);
             if (t < KICK_TICKS) return;
             letGo(); setOnGround(true); level().broadcastEntityEvent(this, BossFall.EVENT); land(server); earth(server, position().add(0, 0.2, 0), 60, 1.8);
-            for (LivingEntity victim : victims(3.4, e -> flatDistance(e) <= 3.4 + e.getBbWidth() / 2)) smite(victim, skill("swing_kick"), away(position(), victim).scale(1.1), 0.5);
-            finish(12);
+            for (LivingEntity victim : victims(KICK_REACH, e -> flatDistance(e) <= KICK_REACH + e.getBbWidth() / 2)) smite(victim, skill("swing_kick"), away(position(), victim).scale(1.1), 0.5);
+            finish(BREATH_BETWEEN);
         }
     }
     private void rope(ServerLevel server, Vec3 end) {
@@ -940,14 +1111,14 @@ public class DryoskelEntity extends Monster {
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(body.minX, body.minY, body.minZ), BlockPos.containing(body.maxX, body.maxY, body.maxZ))) if (server.getBlockState(pos).is(BlockTags.LEAVES)) drink(server, pos);
         regrow();
     }
-    private void letGo() { swingLanding = swingAnchor = kickFrom = null; swingPath = List.of(); setNoGravity(false); fallDistance = 0; }
+    private void letGo() { if (mark != null) mark.discard(); mark = null; swingLanding = swingAnchor = kickFrom = null; swingPath = List.of(); setNoGravity(false); fallDistance = 0; }
     public boolean isSwinging() { int cast = cast(); return cast == SWING || cast == SWING_FLY || cast == SWING_KICK; }
 
     // --- Supernatural Sense ---
     /** Whether he can step out of the way: with an eye open, on his feet and not busy being a tree. */
     boolean sidesteps() {
         int cast = cast();
-        return passive("supernatural_sense") && openEyes() > 0 && cast != STAGGER && cast != TREE && !(cast >= ROOT_IN && cast <= ROOT_OUT);
+        return passive("supernatural_sense") && openEyes() > 0 && cast != TREE && cast != FALSE_TREES && !(cast >= ROOT_IN && cast <= ROOT_OUT);
     }
     /** Projectiles heading for him are seen coming: he dodges before they arrive (impacts are also refused while he can see). */
     private void senseProjectiles(ServerLevel server) {
@@ -1002,7 +1173,6 @@ public class DryoskelEntity extends Monster {
         Vec3 at = onWorld(KNOTS[knot]);
         if (level() instanceof ServerLevel server) { server.sendParticles(VENOM, at.x, at.y, at.z, 30, 0.2, 0.2, 0.2, 0.05); server.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 16, 0.2, 0.2, 0.2, 0.4); }
         playSound(SoundEvents.SLIME_BLOCK_BREAK, 3, 0.6F); playSound(SoundEvents.PLAYER_ATTACK_CRIT, 2, 0.6F);
-        if (free()) begin(FLINCH, 0);
     }
 
     // --- Dry Wood ---
@@ -1068,14 +1238,15 @@ public class DryoskelEntity extends Monster {
             if (blow && !isSwinging() && random.nextDouble() < openEyes() * MELEE_DODGE) { dodgeFrom(null); return false; }   // a blow in ten for every open eye
         }
         if (source.is(DamageTypeTags.IS_FIRE) && passive("dry_bark")) { if (wetBark > 0) return false; damage = Math.max(damage * 2, raw("dry_wood")); }
-        if (cast() == STAGGER) damage *= 1.5F; else if (cast() == ROOTED) damage *= 1 - 0.15F * rootsLeft;
+        if (cast() == ROOTED) damage *= 1 - 0.15F * rootsLeft;
         int knot = blow ? knotStruck((LivingEntity) attacker) : -1; float before = getHealth();
         if (!super.hurt(source, damage)) return false;
         BossTargeting.revealAggressor(this, source);
         if (!isAlive()) return true;
         if (knot >= 0) shut(knot);
-        if (cast() == ABSORB && castTicks < ABSORB_END && (absorbDamage += before - getHealth()) >= raw("absorption_break")) stagger();
-        if (isDisguised()) { if (attacker != null && attacker.distanceToSqr(this) < 7 * 7) wake(attacker); else finish(0); }
+        if (cast() == ABSORB && castTicks < ABSORB_END && (absorbDamage += before - getHealth()) >= raw("absorption_break")) endCast();   // it hurt too much to go on drinking
+        if (cast() == FALSE_TREES && attacker != null) leaves(level(), position());   // found out
+        if (isDisguised() && cast() != FALSE_IN) { if (attacker != null && attacker.distanceToSqr(this) < 7 * 7) wake(attacker); else finish(0); }
         return true;
     }
     /** Supernatural Sense: within 32 blocks he feels his prey through leaves, trees and walls; further away he needs to see it. */
@@ -1109,7 +1280,7 @@ public class DryoskelEntity extends Monster {
     @Override public void remove(RemovalReason reason) { pursuit.clear(); if (!level().isClientSide) regrow(); bossBar.removeAllPlayers(); super.remove(reason); }
 
     // --- Client: what the renderer needs to keep the feet where the ground is ---
-    public int castStarted = -100, attackStarted = -100, dodgeStarted = -100, landStarted = -100, clearStarted = -100;
+    public int dodgeStarted = -100, landStarted = -100, clearStarted = -100;
     public boolean clearsLeft;
     final BossFall fall = new BossFall();
     private static final float WALK_STRIDE = PATHS.stride("walk"), RUN_STRIDE = PATHS.stride("run");
@@ -1128,7 +1299,14 @@ public class DryoskelEntity extends Monster {
     /** How far shut that knot is, from 0 to 1. */
     public float lid(int knot, float partial) { return Mth.lerp(partial, lidsO[knot], lids[knot]); }
     /** As a tree his eyes stay shut, and open for an instant now and then. */
-    public boolean blinksOpen() { return cast() == TREE && castTicks() > 40 && (castTicks() + getId() * 13) % 110 < 9; }
+    public boolean blinksOpen() { return !likeness && (cast() == TREE && castTicks() > 40 && (castTicks() + getId() * 13) % 110 < 9 || cast() == FALSE_TREES && castTicks() % 36 >= 14 && castTicks() % 36 < 22); }
+    /** Client: a likeness of him, never put in the world, that a false tree is drawn as: it stands as he does, but it does not blink. */
+    private boolean likeness;
+    static DryoskelEntity likeness(Level level) {
+        var him = UCDM.DRYOSKEL.get().create(level); if (him == null) return null;
+        him.likeness = true; him.entityData.set(CAST, FALSE_TREES); him.crown = him.crownO = him.acting = him.actingO = 1; java.util.Arrays.fill(him.lids, 1); java.util.Arrays.fill(him.lidsO, 1); return him;
+    }
+    void follow(Entity tree) { setPos(tree.position()); xo = xOld = getX(); yo = yOld = getY(); zo = zOld = getZ(); tickCount = tree.tickCount; setYRot(tree.getYRot()); yRotO = yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = tree.getYRot(); castClock.tick(1); }
     private void animateSteps() {
         strideO = stride; gaitO = gait; paceO = pace; actingO = acting; fallingO = falling; leafyO = leafy; crownO = crown;
         for (int i = 0; i < 4; i++) { lidsO[i] = lids[i]; lids[i] = Mth.approach(lids[i], isShut(i) || isDisguised() && !blinksOpen() ? 1 : 0, 0.34F); }
@@ -1144,7 +1322,7 @@ public class DryoskelEntity extends Monster {
         gait = Mth.approach(gait, moved > (gait > 0.5F ? 0.17F : 0.22F) ? 1 : 0, 0.2F);
         float before = stride;
         stride += moved / Mth.lerp(gait, WALK_STRIDE, RUN_STRIDE);
-        if (grounded && !busy && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) {   // a foot of roots comes down
+        if (grounded && (!busy || attack() != 0) && pace > 0.5F && (int) (before * 2) != (int) (stride * 2)) {   // a foot of roots comes down
             level().playLocalSound(getX(), getY(), getZ(), SoundEvents.ROOTS_STEP, SoundSource.HOSTILE, 1.6F, 0.5F, false);
             level().playLocalSound(getX(), getY(), getZ(), SoundEvents.RAVAGER_STEP, SoundSource.HOSTILE, 0.7F, 0.6F, false);
         }
@@ -1155,13 +1333,14 @@ public class DryoskelEntity extends Monster {
         else super.handleEntityEvent(id);
     }
     @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        if (distanceToSqr(x, y, z) > 64) moveTo(x, y, z, yaw, pitch);
+        if (distanceToSqr(x, y, z) > 64 || isDisguised()) moveTo(x, y, z, yaw, pitch);
         super.lerpTo(x, y, z, yaw, pitch, steps);
     }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (CAST.equals(key) && cast() != 0) castStarted = tickCount;
-        if (ATTACK.equals(key) && attack() != 0) attackStarted = tickCount;
+        if (castClock == null) return;   // still being built
+        if (level().isClientSide && CAST.equals(key) && cast() != 0) castClock.start();
+        if (level().isClientSide && ATTACK.equals(key) && attack() != 0) attackClock.start();
         if (DODGE.equals(key) && dodgeKind() != 0) dodgeStarted = tickCount;
     }
     private void clientTick() {
@@ -1178,14 +1357,14 @@ public class DryoskelEntity extends Monster {
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putIntArray("AbilityCooldowns", cooldowns); tag.putInt("GlobalCooldown", globalCooldown); tag.putInt("Overcharge", overchargeTicks);
+        tag.putIntArray("AbilityCooldowns", cooldowns); tag.putInt("GlobalCooldown", globalCooldown); tag.putInt("Overcharge", overchargeTicks); tag.putBoolean("Mazed", mazed);
         if (cast() == ARRIVE) tag.putInt("Arriving", castTicks);
         if (isSwinging() && swingLanding != null && cast() != SWING) { tag.putDouble("SwingX", swingLanding.x); tag.putDouble("SwingY", swingLanding.y); tag.putDouble("SwingZ", swingLanding.z); }
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         int[] saved = tag.getIntArray("AbilityCooldowns"); System.arraycopy(saved, 0, cooldowns, 0, Math.min(saved.length, cooldowns.length));
-        globalCooldown = tag.getInt("GlobalCooldown");
+        globalCooldown = tag.getInt("GlobalCooldown"); mazed = tag.getBoolean("Mazed");
         if (tag.getInt("Overcharge") > 0) { setOvercharged(true); overchargeTicks = tag.getInt("Overcharge"); }
         if (tag.contains("Arriving")) { entityData.set(CAST, ARRIVE); castTicks = tag.getInt("Arriving"); }
         if (tag.contains("SwingX")) { setPos(tag.getDouble("SwingX"), tag.getDouble("SwingY"), tag.getDouble("SwingZ")); setNoGravity(false); }

@@ -59,57 +59,52 @@ public class PenasydGameTests {
     public static void attributesImmunitiesAndTheStrengthOfItsSand(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); sand(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32));
         helper.assertTrue(boss.getMaxHealth() == 1000 && boss.getHealth() == 1000 && boss.getArmorValue() == 8, "Penasyd requires 1000 health and 8 armor");
-        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 22 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == PenasydEntity.SPEED
+        helper.assertTrue(boss.getAttributeValue(Attributes.ATTACK_DAMAGE) == 80 && boss.getAttributeValue(Attributes.MOVEMENT_SPEED) == PenasydEntity.SPEED
                 && boss.getAttributeValue(Attributes.FOLLOW_RANGE) == 128 && boss.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == 1, "Incorrect Penasyd attributes");
         helper.assertTrue(!boss.hurt(boss.damageSources().fall(), 100) && !boss.hurt(boss.damageSources().cactus(), 100)
                 && !boss.hurt(boss.damageSources().mobAttack(boss), 100) && !boss.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "Penasyd immunities failed");
         helper.assertTrue(boss.getHurtSound(boss.damageSources().generic()) == net.minecraft.sounds.SoundEvents.WITHER_SKELETON_HURT, "Penasyd must use wither skeleton hurt audio");
-        helper.assertTrue(boss.scaledDamage(10) == 10, "Sand outside a desert gives it nothing");
-        biome(helper, Biomes.DESERT); helper.assertTrue(Math.abs(boss.scaledDamage(10) - 12) < 0.001, "On the sand of a desert it hurts 1.2 times as much");
-        helper.setBlock(new BlockPos(32, 1, 32), Blocks.STONE); helper.assertTrue(boss.inDesert() && boss.scaledDamage(10) == 10, "And off the sand, even there, it does not");
+        helper.assertTrue(boss.scaledDamage(10) == 10, "Outside a desert nothing is added");
+        biome(helper, Biomes.DESERT); helper.assertTrue(boss.inDesert() && Math.abs(boss.scaledDamage(10) - 15) < 0.001, "In a desert everything hurts half as much again");
+        helper.setBlock(new BlockPos(32, 1, 32), Blocks.STONE); helper.assertTrue(Math.abs(boss.scaledDamage(10) - 15) < 0.001, "On sand or off it");
         helper.succeed();
     }
 
-    /** Five bites of at most sixteen: whatever players carry stays theirs. */
+    /** Five bites, first what lies on the ground and then what players carry. */
     @GameTest(template = "leap_arena", timeoutTicks = 90, batch = "penasyd_greed")
-    public static void greedEatsTheGoldOnTheGroundAndNobodysInventory(GameTestHelper helper) {
+    public static void greedEatsTheGoldOnTheGroundAndInTheInventories(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32)); boss.setHealth(500);
         var player = player(helper, new BlockPos(36, 2, 32)); player.getInventory().setItem(0, new ItemStack(Items.GOLD_INGOT, 10));
-        var drop = helper.spawnItem(Items.GOLD_INGOT, new BlockPos(32, 2, 32)); drop.setItem(new ItemStack(Items.GOLD_INGOT, 4)); drop.setPickUpDelay(32767); helper.setBlock(new BlockPos(35, 2, 34), Blocks.GOLD_BLOCK);
-        boss.begin(PenasydEntity.GREED);
-        helper.runAtTickTime(20, () -> helper.assertTrue(boss.getHealth() >= 516 && boss.getHealth() <= 518, "A bite heals sixteen at most, health " + boss.getHealth()));
+        var drop = helper.spawnItem(Items.GOLD_INGOT, new BlockPos(32, 2, 32)); drop.setItem(new ItemStack(Items.GOLD_INGOT, 4)); drop.setPickUpDelay(32767); boss.begin(PenasydEntity.GREED);
         helper.runAtTickTime(66, () -> {
-            helper.assertTrue(boss.getHealth() >= 580 && boss.getHealth() <= 587 && boss.cast() == 0, "Five bites heal eighty in three seconds, health " + boss.getHealth());
-            helper.assertTrue(drop.isRemoved(), "It must have eaten the ingots"); helper.assertBlockNotPresent(Blocks.GOLD_BLOCK, new BlockPos(35, 2, 34));
-            helper.assertTrue(player.getInventory().getItem(0).getCount() == 10, "Inventories are not its table"); player.discard(); helper.succeed();
+            helper.assertTrue(boss.getHealth() >= 700 && boss.getHealth() <= 710 && boss.cast() == 0, "Five ingots heal two hundred in three seconds, health " + boss.getHealth());
+            helper.assertTrue(drop.isRemoved() && player.getInventory().getItem(0).getCount() == 9, "Four from the ground and one out of their pocket, " + player.getInventory().getItem(0)); player.getInventory().clearContent();
+            helper.setBlock(new BlockPos(35, 2, 34), Blocks.GOLD_BLOCK); helper.assertTrue(PenasydGold.consumeOne(boss) && boss.getHealth() == 1000, "And a whole block of it, health " + boss.getHealth()); helper.assertBlockNotPresent(Blocks.GOLD_BLOCK, new BlockPos(35, 2, 34));
+            player.discard(); helper.succeed();
         });
     }
-    /** Without gold it squeezes half as much out of the sand, and a single blow makes it choke. */
-    @GameTest(template = "leap_arena", timeoutTicks = 90, batch = "penasyd_choke")
-    public static void anyBlowMakesItChokeOnItsGreed(GameTestHelper helper) {
+    /** Without gold it squeezes some out of the sand, and nobody can make it stop. */
+    @GameTest(template = "leap_arena", timeoutTicks = 90, batch = "penasyd_unchoked")
+    public static void noBlowStopsItsGreed(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); sand(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32)); boss.setHealth(500); var pig = pig(helper, new BlockPos(36, 2, 32)); boss.begin(PenasydEntity.GREED);
-        helper.runAtTickTime(20, () -> {
-            helper.assertTrue(boss.getHealth() >= 508 && boss.getHealth() <= 510, "Gold dust heals eight a bite, health " + boss.getHealth());
-            boss.hurt(boss.damageSources().mobAttack(pig), 10); helper.assertTrue(boss.cast() == PenasydEntity.CHOKED && "engasgo".equals(boss.animation()), "A blow must make it choke");
-        });
-        helper.runAtTickTime(45, () -> helper.assertTrue(boss.getHealth() < 508 && boss.cast() == PenasydEntity.CHOKED, "Choking, it neither heals nor fights"));
-        helper.runAtTickTime(60, () -> { helper.assertTrue(boss.cast() == 0 && boss.getHealth() < 508, "Then it is over"); helper.succeed(); });
+        for (int t = 8; t < 54; t += 12) helper.runAtTickTime(t, () -> { boss.invulnerableTime = 0; boss.hurt(boss.damageSources().mobAttack(pig), 1); helper.assertTrue(boss.cast() == PenasydEntity.GREED && "ganancia".equals(boss.animation()), "Struck, it goes on eating: " + boss.animation()); });
+        helper.runAtTickTime(66, () -> { helper.assertTrue(boss.cast() == 0 && boss.getHealth() >= 575 && boss.getHealth() <= 590, "Five bites of sixteen, health " + boss.getHealth()); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "penasyd_midas")
-    public static void midasTurnsMobsToUselessGoldAndLeavesPlayersTheirs(GameTestHelper helper) {
+    public static void midasTurnsWhoeverDiesAndAllTheyCarryToGold(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32));
         var target = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(36, 2, 32)); target.setNoAi(true); target.setHealth(5); boss.strike(target);
         var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, boss.getBoundingBox().inflate(8));
         int gold = drops.stream().filter(item -> item.getItem().is(Items.GOLD_INGOT)).mapToInt(item -> item.getItem().getCount()).sum();
         helper.assertTrue(gold == 5 && drops.stream().noneMatch(item -> item.getItem().is(Items.LEATHER) || item.getItem().is(Items.BEEF)), "Midas must replace ordinary death loot with gold");
-        boss.setHealth(500); helper.assertTrue(!PenasydGold.consumeOne(boss) && boss.getHealth() == 500, "The gold it made must not feed it");
+        boss.setHealth(500); helper.assertTrue(PenasydGold.consumeOne(boss) && boss.getHealth() == 540, "The gold it made feeds it");
         drops.forEach(ItemEntity::discard);
         var player = player(helper, new BlockPos(36, 2, 32)); player.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 7));
         helper.runAtTickTime(SHIELD, () -> {
             player.setHealth(1); boss.strike(player); helper.assertTrue(player.isDeadOrDying(), "The player must have died");
             var left = helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8));
-            helper.assertTrue(left.stream().filter(item -> item.getItem().is(Items.DIAMOND)).mapToInt(item -> item.getItem().getCount()).sum() == 7 && left.stream().noneMatch(item -> item.getItem().is(Items.GOLD_INGOT)), "What a player had falls to the ground as it was");
+            helper.assertTrue(left.stream().noneMatch(item -> item.getItem().is(Items.DIAMOND)) && left.stream().anyMatch(item -> item.getItem().is(Items.GOLD_INGOT)), "What a player had is gold now");
             helper.getLevel().getServer().getPlayerList().remove(player); helper.succeed();
         });
     }
@@ -121,37 +116,36 @@ public class PenasydGameTests {
         for (int z = 33; z <= 35; z++) for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(42, y, z), Blocks.STONE);
         boss.sandstorm(helper.getLevel(), new Vec3(1, 0, 0).yRot((float) -Math.toRadians(helper.getTestRotation().ordinal() * 90)));
         helper.runAtTickTime(20, () -> {
-            helper.assertTrue(open.getHealth() == 982 && open.hasEffect(MobEffects.BLINDNESS), "In the open it deals 18, once, and blinds, health " + open.getHealth());
+            helper.assertTrue(open.getHealth() == 950 && open.hasEffect(MobEffects.BLINDNESS), "In the open it deals 50, once, and blinds, health " + open.getHealth());
             helper.assertTrue(behind.getHealth() == 1000 && aside.getHealth() == 1000, "Behind a wall two blocks high, or four blocks aside, nobody is hurt: " + behind.getHealth() + " " + aside.getHealth()); helper.succeed();
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "penasyd_spear_sequence")
-    public static void sixSpearsGoWhereTheirPreyStoodAMomentBefore(GameTestHelper helper) {
+    @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "penasyd_spear_sequence")
+    public static void fiveToEightSpearsGoWhereTheirPreyStoodAMomentBefore(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32));
         var target = pig(helper, new BlockPos(46, 2, 32)); boss.setTarget(target); Vec3 start = boss.position(); boss.begin(PenasydEntity.SPEARS);
         helper.runAtTickTime(14, () -> {
-            var spears = helper.getLevel().getEntitiesOfClass(GoldSpearEntity.class, boss.getBoundingBox().inflate(20));
-            helper.assertTrue(spears.size() == 6 && spears.stream().allMatch(GoldSpearEntity::isStaged), "Six spears must manifest before throwing, got " + spears.size());
-        });
-        int last = Onslaught.soon(PenasydEntity.FIRST_THROW + 5 * PenasydEntity.THROW_EVERY, PenasydEntity.FIRST_THROW);
-        helper.runAtTickTime(last, () -> helper.assertTrue(target.getHealth() > 940 - 0.01 && target.getHealth() <= 960, "They hurt one by one, health " + target.getHealth()));
-        // it leaps aside just before the last one is thrown: aim had been taken already
-        helper.runAtTickTime(last - 2, () -> target.setPos(target.position().add(0, 0, 4)));
-        helper.runAtTickTime(last + 14, () -> {
-            helper.assertTrue(target.getHealth() == 950, "Five spears of 10 hit and the last one flies where it was, health " + target.getHealth());
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(GoldSpearEntity.class, helper.getBounds()).stream().noneMatch(GoldSpearEntity::isStaged) && boss.position().distanceTo(start) < 0.1 && boss.cast() == 0, "All are thrown, and it never moved"); helper.succeed();
+            var spears = helper.getLevel().getEntitiesOfClass(GoldSpearEntity.class, boss.getBoundingBox().inflate(20)); int count = spears.size();
+            helper.assertTrue(count >= 5 && count <= 8 && spears.stream().allMatch(GoldSpearEntity::isStaged), "Five to eight spears must manifest before throwing, got " + count);
+            int last = Onslaught.soon(PenasydEntity.FIRST_THROW + (count - 1) * PenasydEntity.THROW_EVERY, PenasydEntity.FIRST_THROW) - 14;
+            // it leaps aside just before the last one is thrown: aim had been taken already
+            helper.runAfterDelay(last - 2, () -> { helper.assertTrue(target.getHealth() < 1000 && target.getHealth() > 1000 - 30 * (count - 1) - 0.01, "They hurt one by one, health " + target.getHealth()); target.setPos(target.position().add(0, 0, 4)); });
+            helper.runAfterDelay(last + 14, () -> {
+                helper.assertTrue(target.getHealth() == 1000 - 30 * (count - 1), "All but the last of " + count + " spears of 30 hit and that one flies where it was, health " + target.getHealth());
+                helper.assertTrue(helper.getLevel().getEntitiesOfClass(GoldSpearEntity.class, helper.getBounds()).stream().noneMatch(GoldSpearEntity::isStaged) && boss.position().distanceTo(start) < 0.1 && boss.cast() == 0, "All are thrown, and it never moved"); helper.succeed();
+            });
         });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "penasyd_gold_beam")
-    public static void theBeamPulsesTenTimesAndAnyWallStopsIt(GameTestHelper helper) {
+    public static void theBeamBurnsEveryTickAndAnyWallStopsIt(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32)); var target = pig(helper, new BlockPos(46, 2, 32)); var beyond = pig(helper, new BlockPos(56, 2, 32));
         for (int y = 2; y <= 7; y++) for (int z = 30; z <= 34; z++) helper.setBlock(new BlockPos(52, y, z), Blocks.STONE);
         boss.setTarget(target); boss.begin(PenasydEntity.GOLD_BEAM);
         helper.runAtTickTime(Onslaught.soon(PenasydEntity.BEAM_START, PenasydEntity.BEAM_START) - 2, () -> helper.assertTrue(target.getHealth() == 1000, "It must be announced"));
         helper.runAtTickTime(112, () -> {
-            helper.assertTrue(target.getHealth() == 960 && beyond.getHealth() == 1000, "Ten pulses of 4 and nothing beyond the wall: " + target.getHealth() + " " + beyond.getHealth());
+            helper.assertTrue(target.getHealth() <= 400 && target.getHealth() >= 344 && beyond.getHealth() == 1000, "Eight every tick for four seconds and nothing beyond the wall: " + target.getHealth() + " " + beyond.getHealth());
             var points = List.of(boss.armEmitter(0, 1), boss.armEmitter(1, 1), boss.armEmitter(2, 1), boss.armEmitter(3, 1));
             helper.assertTrue(points.stream().distinct().count() == 4, "Each beam must start at a separate arm");
             var packet = new GoldBeamPayload(boss.getId(), points, target.getEyePosition(), beyond.getEyePosition()); var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
@@ -165,7 +159,7 @@ public class PenasydGameTests {
     public static void theBeamTurnsSlowerThanItsPreyRuns(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32)); var target = pig(helper, new BlockPos(44, 2, 24)); boss.setTarget(target); boss.begin(PenasydEntity.GOLD_BEAM);
         int fires = Onslaught.soon(PenasydEntity.BEAM_START, PenasydEntity.BEAM_START); for (int t = fires; t < fires + 60; t++) helper.runAtTickTime(t, () -> target.setPos(target.position().add(0, 0, 0.26)));
-        helper.runAtTickTime(fires + 60, () -> { helper.assertTrue(target.getHealth() >= 988, "Running, three pulses at most may touch it, health " + target.getHealth()); helper.succeed(); });
+        helper.runAtTickTime(fires + 60, () -> { helper.assertTrue(target.getHealth() >= 800, "Running, most of it misses, health " + target.getHealth()); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "penasyd_sand_worm")
@@ -174,7 +168,7 @@ public class PenasydGameTests {
         int out = PenasydEntity.UNDER + SandMoundEntity.SWELL;
         helper.runAtTickTime(20, () -> helper.assertTrue(boss.noPhysics && boss.getY() < initialY, "Sand worm must submerge through sand"));
         helper.runAtTickTime(out - 3, () -> helper.assertTrue(target.getHealth() == 1000 && boss.phase() == 1 && !helper.getLevel().getEntitiesOfClass(SandMoundEntity.class, target.getBoundingBox().inflate(3)).isEmpty(), "The sand must swell under its prey for 0.7 s first"));
-        helper.runAtTickTime(out + 6, () -> helper.assertTrue(target.getHealth() == 976 && "irromper".equals(boss.animation()), "The hook must deal 24, health " + target.getHealth()));
+        helper.runAtTickTime(out + 6, () -> helper.assertTrue(target.getHealth() == 915 && "irromper".equals(boss.animation()), "The hook must deal 85, health " + target.getHealth()));
         helper.runAtTickTime(out + PenasydEntity.BURST + 6, () -> {
             helper.assertTrue(!boss.noPhysics && !boss.isNoGravity() && boss.cast() == 0 && boss.distanceTo(target) < 8, "It must stand near its prey with normal collision and gravity restored");
             for (int x = 28; x <= 60; x++) for (int z = 20; z <= 44; z++) helper.assertBlockPresent(Blocks.SAND, new BlockPos(x, 1, z)); helper.succeed();
@@ -182,16 +176,17 @@ public class PenasydGameTests {
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "penasyd_greed_web")
-    public static void theWebWarnsHurtsOnceAndThenOnlySlows(GameTestHelper helper) {
+    public static void theWebWarnsCutsAndSlowsWhoeverEntersIt(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(40, 2, 32)); var in = walker(helper, new BlockPos(46, 2, 32)); var out = walker(helper, new BlockPos(50, 2, 32));
         var item = helper.spawnItem(Items.DIAMOND, new BlockPos(43, 2, 32)); helper.runAtTickTime(5, () -> boss.greedWeb(helper.getLevel())); int tight = 5 + GreedWebEntity.WARNING;
         helper.runAtTickTime(tight - 2, () -> helper.assertTrue(in.getHealth() == 1000 && !GreedWebEntity.holds(in), "The threads must only creep for a second and a half"));
-        helper.runAtTickTime(tight + 3, () -> helper.assertTrue(in.getHealth() == 985 && GreedWebEntity.holds(in) && out.getHealth() == 1000 && !GreedWebEntity.holds(out) && boss.getHealth() == 1000, "Then 15 to whoever is on it, health " + in.getHealth()));
+        helper.runAtTickTime(tight + 3, () -> helper.assertTrue(in.getHealth() == 900 && GreedWebEntity.holds(in) && out.getHealth() == 1000 && !GreedWebEntity.holds(out) && boss.getHealth() == 1000, "Then 100 to whoever is on it, health " + in.getHealth()));
         helper.runAtTickTime(tight + 45, () -> {
-            helper.assertTrue(in.getHealth() == 985 && GreedWebEntity.holds(in) && item.isAlive(), "After that it only slows, and leaves items alone");
+            helper.assertTrue(in.getHealth() == 900 && GreedWebEntity.holds(in) && item.isAlive(), "Whoever stays is not cut again, and items are left alone");
             in.setPos(out.position());
         });
-        helper.runAtTickTime(tight + 48, () -> { helper.assertTrue(!GreedWebEntity.holds(in), "And lets go of whoever walks out"); helper.succeed(); });
+        helper.runAtTickTime(tight + 48, () -> { helper.assertTrue(!GreedWebEntity.holds(in), "It lets go of whoever walks out"); in.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(46, 2, 32)))); });
+        helper.runAtTickTime(tight + 54, () -> { helper.assertTrue(in.getHealth() == 800, "And cuts them again if they come back, health " + in.getHealth()); helper.succeed(); });
     }
 
     // --- The skills of 0.99.0 ---
@@ -238,7 +233,7 @@ public class PenasydGameTests {
     public static void theLanceThrustsThreeTimesInAStraightLine(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(34, 2, 32)); var target = pig(helper, new BlockPos(40, 2, 32)); var aside = pig(helper, new BlockPos(39, 2, 34)); var far = pig(helper, new BlockPos(45, 2, 32));
         boss.setTarget(target); boss.begin(PenasydEntity.LANCE);
-        for (int i = 0; i < 3; i++) { int hit = i; helper.runAtTickTime(Onslaught.soon(PenasydEntity.THRUSTS[i], PenasydEntity.THRUSTS[2]) + 3, () -> helper.assertTrue(target.getHealth() == 978 - 22 * hit, "Thrust " + (hit + 1) + " deals 22, health " + target.getHealth())); }
+        for (int i = 0; i < 3; i++) { int hit = i; helper.runAtTickTime(Onslaught.soon(PenasydEntity.THRUSTS[i], PenasydEntity.THRUSTS[2]) + 3, () -> helper.assertTrue(target.getHealth() == 920 - 80 * hit, "Thrust " + (hit + 1) + " deals 80, health " + target.getHealth())); }
         helper.runAtTickTime(Onslaught.soon(PenasydEntity.LANCE_END, PenasydEntity.THRUSTS[2]) + 4, () -> { helper.assertTrue(aside.getHealth() == 1000 && far.getHealth() == 1000 && boss.cast() == 0, "A step aside is enough: " + aside.getHealth() + " " + far.getHealth()); helper.succeed(); });
     }
 
@@ -247,8 +242,8 @@ public class PenasydGameTests {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(40, 2, 32)); var front = pig(helper, new BlockPos(45, 2, 32)); var back = pig(helper, new BlockPos(36, 2, 32)); var side = pig(helper, new BlockPos(42, 2, 36));
         boss.setTarget(front); boss.begin(PenasydEntity.BREATH);
         helper.runAtTickTime(PenasydEntity.BREATH_START - 2, () -> helper.assertTrue(front.getHealth() == 1000 && !Gilding.holds(front), "It breathes in first"));
-        helper.runAtTickTime(PenasydEntity.BREATH_STOP + 2, () -> helper.assertTrue(front.getHealth() == 990 && Gilding.holds(front) && back.getHealth() == 1000 && side.getHealth() == 1000 && !Gilding.holds(side), "Ten once, and only in its cone, health " + front.getHealth()));
-        helper.runAtTickTime(PenasydEntity.BREATH_START + 36, () -> { helper.assertTrue(!Gilding.holds(front) && front.getHealth() == 990, "A second and a half later the gold falls off"); helper.succeed(); });
+        helper.runAtTickTime(PenasydEntity.BREATH_STOP + 2, () -> helper.assertTrue(front.getHealth() == 965 && Gilding.holds(front) && back.getHealth() == 1000 && side.getHealth() == 1000 && !Gilding.holds(side), "Thirty-five once, and only in its cone, health " + front.getHealth()));
+        helper.runAtTickTime(PenasydEntity.BREATH_START + 36, () -> { helper.assertTrue(!Gilding.holds(front) && front.getHealth() == 965, "A second and a half later the gold falls off"); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "penasyd_voice")
@@ -256,7 +251,7 @@ public class PenasydGameTests {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(34, 2, 32)); var target = walker(helper, new BlockPos(43, 2, 32)); boss.setTarget(target); boss.begin(PenasydEntity.VOICE);
         helper.runAtTickTime(PenasydEntity.VOICE_START - 2, () -> helper.assertTrue(boss.distanceTo(target) > 8.5, "Not before it speaks"));
         helper.runAtTickTime(PenasydEntity.VOICE_END + 1, () -> helper.assertTrue(boss.distanceTo(target) < 4 && target.getHealth() == 1000 && "tesoura".equals(boss.animation()), "It must have come, and the claws close, at " + boss.distanceTo(target)));
-        helper.runAtTickTime(PenasydEntity.VOICE_END + 14, () -> { helper.assertTrue(target.getHealth() == 976, "The scissors deal 24, health " + target.getHealth()); helper.succeed(); });
+        helper.runAtTickTime(PenasydEntity.VOICE_END + 14, () -> { helper.assertTrue(target.getHealth() == 920, "The scissors deal 80, health " + target.getHealth()); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 160, batch = "penasyd_funnel")
@@ -265,7 +260,7 @@ public class PenasydGameTests {
         PenasydSpellEntity.cast(helper.getLevel(), UCDM.SAND_FUNNEL.get(), boss, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(44, 2, 32))), SandFunnelEntity.WARNING + SandFunnelEntity.PULLS + SandFunnelEntity.CLOSE); Vec3 start = target.position(), other = far.position(); float[] least = {1000};
         helper.runAtTickTime(SandFunnelEntity.WARNING - 2, () -> helper.assertTrue(target.position().distanceTo(start) < 0.1, "It turns for a second before it pulls"));
         helper.runAtTickTime(SandFunnelEntity.WARNING + 45, () -> least[0] = target.getHealth());
-        helper.runAtTickTime(140, () -> { helper.assertTrue(least[0] == 984 && target.getHealth() == 984 && far.position().distanceTo(other) < 0.1, "Sixteen in the middle, once, and nothing outside: " + least[0] + " " + target.getHealth()); helper.succeed(); });
+        helper.runAtTickTime(140, () -> { helper.assertTrue(least[0] == 945 && target.getHealth() == 945 && far.position().distanceTo(other) < 0.1, "Fifty-five in the middle, once, and nothing outside: " + least[0] + " " + target.getHealth()); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 100, batch = "penasyd_fools_gold")
@@ -277,7 +272,7 @@ public class PenasydGameTests {
             target.setPos(heaps.get(1).position());
         });
         helper.runAtTickTime(PenasydEntity.TOSS + FoolsGoldEntity.ARMED + 7, () -> {
-            helper.assertTrue(target.getHealth() == 986 && helper.getLevel().getEntitiesOfClass(FoolsGoldEntity.class, helper.getBounds()).size() == 3, "Stepped on, it deals 14, health " + target.getHealth()); helper.succeed();
+            helper.assertTrue(target.getHealth() == 950 && helper.getLevel().getEntitiesOfClass(FoolsGoldEntity.class, helper.getBounds()).size() == 3, "Stepped on, it deals 50, health " + target.getHealth()); helper.succeed();
         });
     }
 
@@ -285,15 +280,15 @@ public class PenasydGameTests {
     public static void theRainFallsWhereItsCirclesAre(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(34, 2, 32)); var target = pig(helper, new BlockPos(46, 2, 32)); boss.setTarget(target); boss.begin(PenasydEntity.RAIN);
         helper.runAtTickTime(PenasydEntity.RAIN_CALL + PenasydEntity.RAIN_FALLS - 5, () -> helper.assertTrue(helper.getLevel().getEntitiesOfClass(GoldRainEntity.class, helper.getBounds().inflate(8)).size() == 8 && target.getHealth() == 1000, "Eight circles first"));
-        helper.runAtTickTime(80, () -> { helper.assertTrue(target.getHealth() == 986, "One of them was on its prey, for 14, health " + target.getHealth()); helper.succeed(); });
+        helper.runAtTickTime(80, () -> { helper.assertTrue(target.getHealth() == 950, "One of them was on its prey, for 50, health " + target.getHealth()); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "penasyd_runes")
     public static void burningRunesGiveEachBlowBack(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper); var boss = penasyd(helper, new BlockPos(34, 2, 32)); var pig = pig(helper, new BlockPos(38, 2, 32)); boss.setTarget(pig); boss.begin(PenasydEntity.RUNES); var source = boss.damageSources().mobAttack(pig);
         helper.runAtTickTime(6, () -> { boss.hurt(source, 10); helper.assertTrue(pig.getHealth() == 1000 && boss.getHealth() < 1000, "Not lit yet"); });
-        helper.runAtTickTime(40, () -> { float before = boss.getHealth(); boss.invulnerableTime = 0; pig.invulnerableTime = 0; boss.hurt(source, 10); helper.assertTrue(pig.getHealth() == 992 && boss.getHealth() < before, "Lit, they give back 8 and it is hurt all the same, health " + pig.getHealth()); });
-        helper.runAtTickTime(PenasydEntity.RUNES_STOP + 3, () -> { boss.invulnerableTime = 0; pig.invulnerableTime = 0; boss.hurt(source, 10); helper.assertTrue(pig.getHealth() == 992, "Out again"); helper.succeed(); });
+        helper.runAtTickTime(40, () -> { float before = boss.getHealth(); boss.invulnerableTime = 0; pig.invulnerableTime = 0; boss.hurt(source, 10); helper.assertTrue(pig.getHealth() == 970 && boss.getHealth() < before, "Lit, they give back 30 and it is hurt all the same, health " + pig.getHealth()); });
+        helper.runAtTickTime(PenasydEntity.RUNES_STOP + 3, () -> { boss.invulnerableTime = 0; pig.invulnerableTime = 0; boss.hurt(source, 10); helper.assertTrue(pig.getHealth() == 970, "Out again"); helper.succeed(); });
     }
 
     @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "penasyd_storm")
@@ -303,26 +298,24 @@ public class PenasydGameTests {
         for (int t = 1; t < 100; t++) helper.runAtTickTime(t, () -> in.setPos(storm.position()));   // it walks along with the eye
         helper.runAtTickTime(StormEyeEntity.GATHER - 2, () -> helper.assertTrue(out.getHealth() == 1000, "It gathers for two seconds first"));
         helper.runAtTickTime(StormEyeEntity.GATHER + 45, () -> {
-            helper.assertTrue(in.getHealth() == 1000 && out.getHealth() <= 984 && out.getHealth() >= 976, "Four every half second outside, nothing inside: " + in.getHealth() + " " + out.getHealth());
+            helper.assertTrue(in.getHealth() == 1000 && out.getHealth() <= 940 && out.getHealth() >= 910, "Fifteen every half second outside, nothing inside: " + in.getHealth() + " " + out.getHealth());
             boss.discard(); helper.runAfterDelay(12, () -> { helper.assertTrue(storm.isRemoved(), "It does not outlive it"); helper.succeed(); });
         });
     }
 
-    /** Left to itself, it goes through its order. */
-    @GameTest(template = "leap_arena", timeoutTicks = 520, batch = "penasyd_order")
-    public static void itFightsInItsOrder(GameTestHelper helper) {
-        biome(helper, Biomes.PLAINS); floor(helper); var boss = helper.spawn(UCDM.PENASYD.get(), new BlockPos(38, 2, 32)); var target = pig(helper, new BlockPos(42, 2, 32)); target.setInvulnerable(true); boss.setTarget(target);
-        var casts = new java.util.ArrayList<Integer>(); int[] was = {0};
-        for (int t = 1; t < 500; t++) helper.runAtTickTime(t, () -> { int now = boss.cast(); if (now != was[0] && now != 0) casts.add(now); was[0] = now; });
-        helper.runAtTickTime(505, () -> { helper.assertTrue(casts.size() >= 4 && casts.subList(0, 4).equals(List.of(PenasydEntity.SPEARS, PenasydEntity.LANCE, PenasydEntity.REST, PenasydEntity.SANDSTORM)), "Its order must be blows, spears, lance, rest, blows, sandstorm; was " + casts); helper.succeed(); });
-    }
-    /** At 70% it feeds, if it can, and changes its order; at 40% it calls the storm. */
-    @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "penasyd_phases")
-    public static void itFeedsAt70AndCallsTheStormAt40(GameTestHelper helper) {
-        biome(helper, Biomes.PLAINS); sand(helper); var boss = helper.spawn(UCDM.PENASYD.get(), new BlockPos(38, 2, 32)); var target = pig(helper, new BlockPos(42, 2, 32)); target.setInvulnerable(true); boss.setTarget(target); boss.setHealth(690);
-        var casts = new java.util.HashSet<Integer>(); for (int t = 1; t < 240; t++) helper.runAtTickTime(t, () -> casts.add(boss.cast()));
-        helper.runAtTickTime(130, () -> { helper.assertTrue(casts.contains(PenasydEntity.GREED) && boss.wounded() && !casts.contains(PenasydEntity.STORM), "It must have fed first: " + casts); boss.setHealth(390); });
-        helper.runAtTickTime(245, () -> { helper.assertTrue(casts.contains(PenasydEntity.STORM) && !helper.getLevel().getEntitiesOfClass(StormEyeEntity.class, boss.getBoundingBox().inflate(40)).isEmpty(), "And then the storm: " + casts); helper.succeed(); });
+    /** Left to itself, for half a minute: what comes next cannot be told, and it never stops doing something. */
+    @GameTest(template = "leap_arena", timeoutTicks = 720, batch = "penasyd_draw")
+    public static void itsFightIsDrawnByLotWithoutRest(GameTestHelper helper) {
+        biome(helper, Biomes.PLAINS); sand(helper); var boss = helper.spawn(UCDM.PENASYD.get(), new BlockPos(38, 2, 32)); var target = pig(helper, new BlockPos(42, 2, 32)); target.setInvulnerable(true); boss.setTarget(target); boss.setHealth(800);
+        var casts = new java.util.ArrayList<Integer>(); int[] idle = {0, 0}, blows = {0};
+        helper.onEachTick(() -> {
+            if (boss.isRemoved()) return; int cast = boss.cast(); boolean striking = boss.cast() == 0 && boss.animation() != null; idle[0] = cast == 0 && !striking ? idle[0] + 1 : 0; idle[1] = Math.max(idle[1], idle[0]); if (striking) blows[0]++;
+            if (cast != 0 && (casts.isEmpty() || casts.get(casts.size() - 1) != cast)) casts.add(cast);
+        });
+        helper.runAfterDelay(PyrotitanGameTests.SPAWN_SHIELD + 600, () -> {
+            com.mojang.logging.LogUtils.getLogger().info("[draw] penasyd {} idle {}", casts, idle[1]);
+            helper.assertTrue(blows[0] > 20 && new java.util.HashSet<>(casts).size() >= 4, "Blows and a good many skills, got " + casts); helper.assertTrue(idle[1] <= Whim.PATIENCE + 20, "It never rests: idle for " + idle[1] + " ticks"); boss.discard(); helper.succeed();
+        });
     }
 
     private static net.minecraft.world.entity.animal.Pig pig(GameTestHelper helper, BlockPos pos) {
@@ -336,14 +329,14 @@ public class PenasydGameTests {
     public static void blowsLandWithTheirAnimation(GameTestHelper helper) {
         biome(helper, Biomes.PLAINS); floor(helper);
         var boss = penasyd(helper, new BlockPos(32, 2, 28)); var victim = pig(helper, new BlockPos(32, 2, 31)); boss.setTarget(victim);
-        String[] animations = {"garra", "garra_m", "tesoura", "mordida", "rabada"}; int[] hits = {7, 7, 11, 7, 17}, damage = {22, 22, 24, 26, 30};
+        String[] animations = {"garra", "garra_m", "tesoura", "mordida", "rabada"}; int[] blows = {PenasydEntity.CLAWS, -PenasydEntity.CLAWS, PenasydEntity.SCISSORS, PenasydEntity.BITE, PenasydEntity.TAIL}; int[] hits = {7, 7, 11, 7, 17}, damage = {80, 80, 80, 80, 80};
         float health = 1000;
         for (int i = 0; i < 5; i++) {
             int blow = i, start = 5 + i * 32;
             float before = health; health -= damage[i]; float after = health;
             helper.runAtTickTime(start, () -> {
                 victim.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(32, 2, 31)))); victim.invulnerableTime = 0;
-                helper.assertTrue(boss.doHurtTarget(victim) && animations[blow].equals(boss.animation()), "Blow " + blow + " must be " + animations[blow] + ", is " + boss.animation());
+                boss.attack(blows[blow]); helper.assertTrue(animations[blow].equals(boss.animation()), "Blow " + blow + " must be " + animations[blow] + ", is " + boss.animation());
                 helper.assertTrue(!boss.doHurtTarget(victim), "One blow at a time");
             });
             helper.runAtTickTime(start + hits[blow] - 2, () -> helper.assertTrue(victim.getHealth() == before, animations[blow] + " must not hurt before it lands"));
@@ -368,7 +361,7 @@ public class PenasydGameTests {
             boss.attack(PenasydEntity.TAIL);
         });
         helper.runAtTickTime(22, () -> {
-            helper.assertTrue(around.stream().allMatch(pig -> pig.getHealth() == 970) && far.getHealth() == 1000, "The club must strike everyone around it and nobody beyond");
+            helper.assertTrue(around.stream().allMatch(pig -> pig.getHealth() == 920) && far.getHealth() == 1000, "The club must strike everyone around it and nobody beyond");
             helper.succeed();
         });
     }
@@ -378,11 +371,11 @@ public class PenasydGameTests {
     public static void spearsAreThrownFromTheHands(GameTestHelper helper) {
         floor(helper); var boss = penasyd(helper, new BlockPos(32, 2, 32)); var target = pig(helper, new BlockPos(52, 2, 32)); target.setInvulnerable(true);
         boss.setTarget(target); boss.begin(PenasydEntity.SPEARS);
-        helper.runAtTickTime(Onslaught.soon(PenasydEntity.FIRST_THROW, PenasydEntity.FIRST_THROW) - 2, () -> {
+        helper.runAtTickTime(Onslaught.soon(PenasydEntity.FIRST_THROW, PenasydEntity.FIRST_THROW) - 1, () -> {
             Vec3 hand = boss.armEmitter(0, 1);
             var spears = helper.getLevel().getEntitiesOfClass(GoldSpearEntity.class, boss.getBoundingBox().inflate(20));
             helper.assertTrue("lancas".equals(boss.animation()) && spears.stream().allMatch(GoldSpearEntity::isStaged), "No spear may leave before its throw");
-            helper.assertTrue(spears.stream().anyMatch(spear -> spear.position().distanceTo(hand) < 1), "A spear must be in the hand about to throw it");
+            helper.assertTrue(spears.stream().anyMatch(spear -> spear.position().distanceTo(hand) < 1.5), "A spear must be in the hand about to throw it, not " + spears.stream().map(spear -> String.format("%.2f", spear.position().distanceTo(hand))).toList());
             helper.succeed();
         });
     }

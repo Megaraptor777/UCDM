@@ -107,6 +107,10 @@ public class UCDMClient {
         bus.addListener(net.megonha.ucdm.client.ColorlessStatueRenderer::blockColours);
         bus.addListener(net.megonha.ucdm.client.ColorlessStatueRenderer::itemColours);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.DryoskelRenderers::tintMinions);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.megonha.ucdm.client.DryoskelSpellRenderers::hang);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.megonha.ucdm.client.DryoskelSpellRenderers::unhang);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.DryoskelSpellRenderers::tick);
+        NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.DryoskelSpellRenderers::camera);
         NeoForge.EVENT_BUS.addListener(net.megonha.ucdm.client.NecromancyRender::render);
     }
 
@@ -176,6 +180,14 @@ public class UCDMClient {
         event.registerEntityRenderer(UCDM.DRYOSKEL_SWARM.get(), net.megonha.ucdm.client.DryoskelRenderers.Swarm::new);
         event.registerEntityRenderer(UCDM.DRYOSKEL_TRUNK.get(), net.megonha.ucdm.client.DryoskelRenderers.Trunk::new);
         event.registerEntityRenderer(UCDM.DRYOSKEL_SPORES.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_MARK.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Mark::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_MAW.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Maw::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_ROOTS.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Roots::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_NOOSE.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Noose::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_GRASS.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Grass::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_BEAST.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Beast::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_DECOY.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Decoy::new);
+        event.registerEntityRenderer(UCDM.DRYOSKEL_THORNS.get(), net.megonha.ucdm.client.DryoskelSpellRenderers.Thorns::new);
         event.registerEntityRenderer(UCDM.KING_LURKER.get(), net.megonha.ucdm.client.KingLurkerRenderers.Boss::new);
         event.registerEntityRenderer(UCDM.KING_WORK.get(), net.megonha.ucdm.client.KingLurkerRenderers.Work::new);
         event.registerEntityRenderer(UCDM.KING_BARRIER.get(), net.megonha.ucdm.client.KingLurkerRenderers.Barrier::new);

@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.101.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.102.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.101.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.101.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.102.0**) e uma atualização
+Versão atual: **0.102.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.102.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.103.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -47,7 +47,7 @@ armadura têm seus tetos globais ampliados para suportar os limites configuráve
 | Zasworder | `rust_slash`, `jump_impact`, `jump_slash`, `primordial_slash`, `rising_cut`, `dread_cut`, `rust_harvest`, `counter_slash`, `cleave_rush` |
 | Gaia | `solar_beam`, `floral_bomb`, `song_contact` |
 | Monochromatic | `chromatic_beam`, `solar_explosion`, `stellar_meteor`, `prism_beam`, `prism_ricochet`, `colorless_flash`, `light_spear`; e, sem ser dano: `mirror_health` e `crown_health` (vida dos espelhos e da coroa) e `shield_reflect_percent` (quanto o Escudo Térmico devolve) |
-| Penasyd | `scissors`, `bite`, `tail`, `sandstorm`, `gold_spear`, `gold_beam`, `greed_web`, `sand_worm`, `kings_lance`, `golden_breath`, `sand_funnel`, `fools_gold`, `spear_rain`, `burning_runes`, `eye_of_the_storm`; e, sem ser dano: `greed_heal`, `statue_seconds`, `theft_seconds`, `rest_seconds` e `sand_bonus` |
+| Penasyd | `scissors`, `bite`, `tail`, `sandstorm`, `gold_spear`, `gold_beam`, `greed_web`, `sand_worm`, `kings_lance`, `golden_breath`, `sand_funnel`, `fools_gold`, `spear_rain`, `burning_runes`, `eye_of_the_storm`; e, sem ser dano: `statue_seconds`, `theft_seconds` e `sand_bonus` |
 
 Os feixes mantêm suas frequências originais; o dano é **por pulso**, e os quatro
 feixes de Penasyd compartilham um único acerto. O bônus de deserto é aplicado
@@ -91,15 +91,15 @@ Exemplo de trecho do arquivo:
 ```toml
 [penasyd]
 health = 1500.0
-base_damage = 30.0
+base_damage = 100.0
 armor = 12.0
 regeneration_per_second = 2.0
 
 [penasyd.skill_damage]
-sandstorm = 25.0
-gold_spear = 12.0
-gold_beam = 5.0
-greed_web = 20.0
+sandstorm = 70.0
+gold_spear = 40.0
+gold_beam = 10.0
+greed_web = 120.0
 
 [penasyd.passives]
 regeneration = true
@@ -167,8 +167,8 @@ própria espécie. Made In Sauron e Zasworder podem lutar um contra o outro.
 - **Outras criaturas:** são esquecidas depois de 10 s fora de vista, para o boss não ficar preso atrás de um animal numa caverna.
 - **Quem o feriu** é sempre lembrado, mesmo sem nunca ter sido visto. King Lurker, Lord Golem, Saurophaganax, Xalthurion,
   Pyrotitan e Aerocolossus não tinham essa regra.
-- Vale para os 20 bosses que usam `BossTargeting`. O Rocket Tyrant tem regra própria: mantém o alvo sem precisar vê-lo
-  e, desde a 0.96.0, só até 48 blocos do totem dele.
+- Vale para os 20 bosses que usam `BossTargeting`. O Rocket Tyrant tem regra própria: mantém o alvo sem precisar vê-lo,
+  até 128 blocos do totem dele.
 
 ### Alcance e limite de distância — versão 0.57.1
 
@@ -993,7 +993,7 @@ Penasyd é salvo em NBT.
 
 As duas telas de confirmação usam **painel opaco, fundo escurecido sem o blur
 padrão e texto centralizado com sombra e alto contraste**, para manter a pergunta
-e os botões legíveis. O protocolo de rede atual é **24** (desde a 0.101.0); use o mesmo JAR no
+e os botões legíveis. O protocolo de rede atual é **25** (desde a 0.102.0); use o mesmo JAR no
 cliente e no servidor.
 
 Disponível pelo ovo na aba criativa e pelos comandos:
@@ -1008,9 +1008,9 @@ Disponível pelo ovo na aba criativa e pelos comandos:
 | Atributo | Valor |
 | --- | --- |
 | Vida | 1.000 |
-| Dano corpo a corpo | Garras 22, tesoura 24, mordida 26, rabada 30 (80 em todos antes da 0.99.0); 1,2× na areia do deserto |
+| Dano corpo a corpo | 80 (120 no deserto) |
 | Armadura | 8 |
-| Velocidade | 8 blocos por segundo |
+| Velocidade | 0,45 |
 | Resistência à repulsão | 1 |
 | Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
@@ -1018,7 +1018,7 @@ Disponível pelo ovo na aba criativa e pelos comandos:
 | Caixa de colisão | 2,2 × 5,7 blocos, no tronco |
 | Partes do corpo | Cabeça, meio da cauda e clava têm caixas de acerto próprias, que seguem a animação |
 
-**Golpes:** em sequência, garras esquerdas, garras direitas, tesoura, mordida e rabada, sempre cinco por vez. O dano sai
+**Golpes:** em sequência, garras esquerdas, garras direitas, tesoura, mordida e rabada, sorteados. O dano sai
 no tique em que o golpe chega (0,35 s nas garras e na mordida, 0,4 s na tesoura, 0,7 s na rabada) e só se o alvo ainda estiver ao
 alcance: dá para esquivar. A rabada para o chefe no lugar, atinge todos num raio de 5 blocos, inclusive atrás dele, e os joga
 para fora.
@@ -1038,22 +1038,22 @@ indestrutíveis, inventários e o piso abaixo do plano entre ele e o alvo.
 ### Passivas
 
 - **Regeneração lenta:** cura 2 de vida por segundo.
-- **Ganância:** aos 70% e aos 35% da vida, para por 3 s e dá cinco mordidas no ouro caído no chão ou em blocos de ouro a até
-  8 blocos. Cada mordida cura no máximo 16, ou 80 ao todo. Sem ouro por perto, mas sobre areia, ele suga o pó de ouro dela e
-  cura metade. Um golpe o faz engasgar por 1,5 s. Nunca mexe no inventário de ninguém. A tag `ucdm:absorbable_gold` é
-  extensível por datapacks.
-- **Deserto:** com os pés na areia de um bioma da tag `ucdm:deserts` (que inclui `minecraft:desert` e a tag opcional
-  `c:is_desert`), tudo o que ele faz causa 1,2× mais dano. Fora da areia, mesmo no deserto, não.
-- **Toque de Midas:** as criaturas que ele mata viram uma pilha de lingotes de ouro no lugar dos drops: `4 + arredondamento para
-  cima(vida máxima da vítima / 100)`, limitada a 64. Esse ouro não o cura. Os itens dos jogadores caem normalmente no chão.
+- **Ganância:** abaixo de 85% da vida, entra no sorteio: para por 3 s e dá cinco mordidas em ouro. Procura itens no chão, depois
+  **inventários de jogadores** a até 12 blocos e blocos de ouro a até 8. Cada pepita cura 4; lingotes, 40; ferramentas e armaduras,
+  80; maçã dourada, 120; encantada, 320; blocos, 360. Sem ouro, mas sobre areia, suga o pó dela: 16 por mordida. Nenhum golpe a
+  interrompe. A tag `ucdm:absorbable_gold` é extensível por datapacks.
+- **Deserto:** num bioma da tag `ucdm:deserts` (que inclui `minecraft:desert` e a tag opcional `c:is_desert`), tudo o que ele faz
+  causa 50% mais dano.
+- **Toque de Midas:** tudo o que ele mata, **jogadores inclusive**, vira uma pilha de lingotes de ouro no lugar dos drops:
+  `4 + arredondamento para cima(vida máxima da vítima / 100)`, limitada a 64. Ele pode comer esse ouro.
 
 ### Habilidades e condições
 
-Desde a 0.99.0 nada é sorteado: ele segue uma ordem fixa. A ordem, os números e o jeito de escapar de cada habilidade estão na
-seção da versão 0.99.0. Tudo se configura em `ucdm-bosses.toml`, seção `penasyd`.
+Desde a **0.102.0** cada habilidade volta a ser sorteada, sem descanso, e as da 0.99.0 entram no sorteio. Os números atuais estão na
+seção da versão 0.102.0; o jeito de escapar de cada uma, na da 0.99.0. Tudo se configura em `ucdm-bosses.toml`, seção `penasyd`.
 
 Os feixes saem das quatro palmas, juntam-se num só e param em qualquer obstáculo.
-Monochromatic absorve sua energia como cura. O passo da luta é salvo com a entidade.
+Monochromatic absorve sua energia como cura.
 
 Desde **0.0.25**, as Lanças Douradas **orbitam Penasyd** enquanto aguardam o
 arremesso: giram num raio de 3,2 blocos (uma volta a cada ~1,4 s), em duas
@@ -1121,9 +1121,9 @@ Nenhuma animação antiga foi aproveitada:
 | Atributo | Valor |
 | --- | --- |
 | Vida | 950 |
-| Dano corpo a corpo | Garras 22, mordida 26, esmagar 30 (75 em todos antes da 0.98.0) |
+| Dano corpo a corpo | 75 |
 | Armadura | 6 |
-| Velocidade | 0,4305 (8 blocos por segundo) |
+| Velocidade | 0,47 |
 | Resistência à repulsão | 1 |
 | Rastreamento | 128 blocos |
 | Alcance corpo a corpo | 3 blocos além do corpo |
@@ -1131,7 +1131,7 @@ Nenhuma animação antiga foi aproveitada:
 | Caixa de colisão | 2,4 × 6 blocos, na metade de pé |
 | Partes do corpo | Cabeça e garupa têm caixas de acerto próprias, que seguem a animação |
 
-**Golpes:** em sequência, garra esquerda, garra direita, mordida e esmagar. O dano sai no tique
+**Golpes:** garra esquerda, garra direita, mordida e esmagar, sorteados. O dano sai no tique
 em que o golpe chega (0,35 s nas garras e na mordida, 0,8 s no esmagar) e só se o alvo ainda estiver ao alcance: dá para
 esquivar. O esmagar para o chefe no lugar, atinge todos num raio de 3,5 blocos à frente e os joga para cima.
 
@@ -1152,14 +1152,14 @@ reverberação. O gemido toca no máximo uma vez a cada 1,5 s.
 
 - **Regeneração Contínua:** 2 de vida por segundo.
 - **Imunidade às próprias habilidades.**
-- **Combustível de Pesadelo:** a morte de um **jogador** devolve **8% da vida máxima** (50% antes da 0.61.0; de qualquer
-  criatura antes da 0.98.0). Mortes causadas por clones alimentam o Kakareko original.
+- **Combustível de Pesadelo:** ao matar um alvo, recupera **8% da vida máxima** (50% antes da 0.61.0; só jogadores
+  da 0.98.0 à 0.101.0). Mortes causadas por clones alimentam o Kakareko original.
 - **Loucura:** ver a seção da versão 0.98.0.
 
 ### Habilidades
 
-Desde a 0.98.0 nada é sorteado: ele segue uma ordem fixa. A ordem, os números e o jeito de escapar de cada habilidade estão na
-seção da versão 0.98.0. Tudo se configura em `ucdm-bosses.toml`, seção `kakareko`.
+Desde a **0.102.0** cada habilidade volta a ser sorteada, sem descanso, e as da 0.98.0 entram no sorteio. Os números atuais estão na
+seção da versão 0.102.0; o jeito de escapar de cada uma, na da 0.98.0. Tudo se configura em `ucdm-bosses.toml`, seção `kakareko`.
 
 ### A dimensão do pesadelo
 
@@ -1176,7 +1176,7 @@ Desde a **0.33.0** o pesadelo nunca vem por acaso (antes havia 5% de chance a ca
 até o amanhecer com uma **Pelúcia de Kakareko** a até 4 blocos da cama (2 para cima ou para baixo) **e** um
 **Apanhador de Pesadelos** no inventário é sempre levado, ao acordar, à dimensão do
 pesadelo, onde o Kakareko aparece a 18 blocos. Nos primeiros **8 s** ele apenas
-se aproxima devagar, sem atacar; depois luta de verdade (com o bônus de 1,5× da
+se aproxima devagar, sem atacar; depois luta de verdade (com o bônus de 5× da
 dimensão). O pesadelo dura **45 s**:
 
 - **Clique com o botão direito no Kakareko segurando o Apanhador de Pesadelos:**
@@ -1198,8 +1198,8 @@ G G G
 - L: linha.
 
 Os GameTests cobrem atributos, tamanho, imunidades e posição do olho; clones
-(quatro, somem ao primeiro dano e junto com o original); Combustível de Pesadelo;
-tornado (30 de dano uma vez e arremesso para cima); Passo do Pesadelo (some, surge
+(4–7, somem ao primeiro dano e junto com o original); Combustível de Pesadelo;
+tornado (100 de dano uma vez e arremesso para cima); Passo do Pesadelo (some, surge
 perto do alvo e não mexe em nenhum bloco); e a arena e o
 retorno à posição salva. O servidor de GameTest não carrega dimensões de
 datapack, então a viagem para `ucdm:nightmare` e o pesadelo após dormir precisam
@@ -1829,7 +1829,7 @@ fumaça.
 
 ## Scathrax — Demônio do Sangue Negro (versão 0.0.51)
 
-> Refeito na versão 0.67.0 e com luta nova na **0.100.0**: veja "Scathrax: luta planejada". O que está abaixo é histórico.
+> Refeito na versão 0.67.0 e com habilidades novas na **0.100.0**; os números atuais estão na seção da versão **0.102.0**. O que está abaixo é histórico.
 
 Um vampiro negro, alto e esguio, criado para o mod a partir da arte de referência (modelo,
 textura e animações gerados juntos, sem z-fighting nem tamanhos fracionários):
@@ -2101,6 +2101,9 @@ uma faixa do espectro; e Nexus Drake branco com circuitos e um núcleo violeta.
 
 ## Dryoskel — Demônio da Selva Mortal (refeito na versão 0.68.0)
 
+> Desde a **0.102.0** ele tem sete habilidades novas, sorteia todas e nunca descansa: veja a seção dessa versão. As recargas da tabela
+> abaixo são da 0.68.0; hoje só esperam a Absorção (30 s), Lutem Por Mim e o Labirinto (45 s) e a Última Primavera (2,5 min).
+
 Um Demônio do Pentágono, logo abaixo de Vankyu em força. Foi refeito do zero a partir de uma imagem: um corpo de casca
 e raízes com **capuz e capa de folhas**, **galhada**, garras compridas, um coração em espiral no peito e **quatro nós
 que enxergam**, dois no peito e um em cada ombro. Tem **8 blocos** até a ponta dos galhos. Surge pela **Muda
@@ -2166,7 +2169,7 @@ O dano sai no instante em que as garras chegam, e só onde elas passam.
 - **Absorção Vegetal:** a cada 2 s seca uma planta perto dele e enfraquece os animais por perto, curando-se com isso.
 - **Madeira Seca:** fogo causa o **dobro do dano (no mínimo 15)** e corta toda a cura. Depois de 5 s ele se sacode,
   apaga e fica 10 s sem pegar fogo de novo.
-- **Virar Árvore:** quando perde você de vista por 6 s, uma copa de folhas brota em volta dele e ele fica imóvel como uma árvore, **sem barra de chefe**, por até 30 s.
+- **Virar Árvore:** quando perde você de vista por 6 s, uma copa de folhas brota em volta dele e ele fica imóvel como uma árvore, **sem barra de chefe**, por até 12 s.
   Quem chega a menos de 5 blocos leva 135. Os olhos piscam de vez em quando.
 - **Supremacia Monstruosa:** monstros com menos de 100 de vida fogem dele e nunca o escolhem como alvo.
 - **Sentido Sobrenatural:** dentro de 32 blocos sente a presa através de folhas, troncos e paredes.
@@ -2178,17 +2181,17 @@ baixo para cima, mesmo que você saia e entre no mundo. Se você construir no lu
 
 | Habilidade | Recarga | O que faz | Como escapar |
 | --- | --- | --- | --- |
-| Absorção Massiva | 30 s | Raízes saem dos pés e a mata seca em onda num raio de 15 blocos. Cada planta cura 3. Com 30 ou mais, folhas brotam nele e ele fica sobrecarregado por 15 s: 50% mais rápido e habilidades com o dobro do dano. | 60 de dano durante a absorção a interrompe e o derruba. |
+| Absorção Massiva | 30 s | Raízes saem dos pés e a mata seca em onda num raio de 15 blocos. Cada planta cura 3. Com 30 ou mais, folhas brotam nele e ele fica sobrecarregado por 15 s: 50% mais rápido e habilidades com o dobro do dano. | 60 de dano durante a absorção acaba com ela. Ele não cai. |
 | Cipó Selvagem | 10 s | Crava a mão no chão; a terra racha até as vítimas e brotam até 4 cipós que agarram (4 a cada 0,25 s), puxam ou chicoteiam (45). | Três golpes cortam um cipó, seus ou de um amigo. |
 | Balanço no Cipó | 8 s | A corda sai da palma, prende num teto ou na beira da plataforma, e ele balança sem atravessar paredes. Cai com os dois pés: 110. | Saia do ponto de queda. |
 | Lutem Por Mim | 45 s | Nascem **5 a 8 casulos de raiz**; cada um abre em 3 a 5 s com um monstro diferente, com o dobro de vida e dano. | Dois golpes quebram um casulo fechado. |
 | Jato de Veneno | 12 s | Um jato de cada palma por 2,5 s, em até 2 alvos: 11 por tick (uma vez por tick, mesmo com os dois jatos em você). | Seguem você com atraso: corra de lado. |
-| Foice de Duas Lâminas | 11 s | Cresce do braço dele, uma lâmina embaixo da outra, e varre a frente e os lados até 7,5 blocos: 120. Só existe durante o golpe. | Pular não adianta. Fique **colado nele**. |
+| Colheita (era a Foice de Duas Lâminas) | — | Três cortes de foice a até 7,5 blocos, 120 cada, altos ou baixos. | A lâmina que cresce avisa: agache no alto, pule o baixo. |
 | Sopro de Esporos | 16 s | Quatro nuvens saem do capuz e ficam 12 s no ar: 5 a cada meio segundo. | **Fogo as explode** (50), e a explosão também fere e queima o Dryoskel. |
 | Armadilhas da Mata | 15 s | Arremessa sementes que viram plantas carnívoras escondidas (até 8). Prendem por 2,5 s, com 9 a cada meio segundo. | Um olhinho verde as denuncia. Dois golpes as destroem. |
 | Enxame | 20 s | Três nuvens de insetos saem do oco das costas e perseguem: 4 a cada meio segundo. | Água, fogo ou uma tocha na mão as espanta. |
 | Tronco Arrancado | 13 s | Arranca uma árvore de verdade ao alcance dos braços, dá até três pancadas (120, quase 10 blocos) e a arremessa (100). Sem árvore por perto, não usa; postes e casas não contam. | Fique de lado; a pancada é estreita. |
-| Última Primavera | 2,5 min | Abaixo de 30% da vida ele se enraíza por até 15 s: a mata cresce em volta e **quatro raízes** o curam e o protegem. | Destrua as quatro (4 golpes cada): ele cai por 4 s e recebe 50% mais dano. |
+| Última Primavera | 2,5 min | Abaixo de 30% da vida ele se enraíza por até 15 s: a mata cresce em volta e **quatro raízes** o curam e o protegem. | Destrua as quatro (4 golpes cada): ele sai do chão na hora. |
 
 Danos em `ucdm-bosses.toml`, seção `dryoskel`. Passivas: `poison_touch`, `plant_absorption`, `supernatural_sense`,
 `monstrous_supremacy`, `planted_seed`, `disguise` e `dry_bark`.
@@ -2207,7 +2210,63 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
 
+## O caos de volta, e o Dryoskel com sete habilidades novas — versão 0.102.0
+
+A graça do UCDM sempre foi ser um desafio, mesmo que isso custe o equilíbrio do jogo. Esta versão desfaz os nerfs das 0.96.0 a 0.101.0
+nos cinco chefes sinistros e nas armas. As habilidades novas ficaram, e agora também têm dano astronômico.
+
+**A luta, nos cinco:**
+- **Tudo é sorteado** (`Whim`): qualquer habilidade pode vir depois de qualquer outra, com 2 a 5 golpes no meio. Não há ordem para decorar.
+- **Nada de descanso** e **nada de atordoamento**: nenhum golpe interrompe uma habilidade nem deixa o chefe tonto.
+- **Velocidade antiga** de volta (Kakareko 0,47, Penasyd 0,45, Scathrax 0,5).
+- **Feixes e jatos** ferem a **cada tick** de novo, mas continuam seguindo a presa devagar e parando nas paredes.
+- Dano que ignora armadura: desligado por padrão (`armor_pierce`, 0). Quem quiser mais dor pode ligar.
+- **Continuam da 0.101.0:** golpes em movimento, mira antecipada, avisos curtos, pressa abaixo de 30% da vida e o bote em quem come.
+
+**Dano de cada habilidade:**
+
+| Chefe | Golpes | Habilidades |
+|---|---|---|
+| Rocket Tyrant | 25; as duas mãos, 35 | Raio 3 por tick, Pulso 25, Mãos da Cova 18, Orbe 30, Oferenda cura 50 |
+| Kakareko | 75 | Laser 15 por tick, Tempestade 100, investidas 100, Adaga 60, Hipnose 40, Queda 50, Luzes Apagadas 75, Olhos 30, Morte Falsa 110; **5× no pesadelo** |
+| Penasyd | 80 | Feixes 8 por tick, Lanças 30 (5 a 8), Teia 100, Tempestade 50, Verme 85, Lança do Rei 80, Estátua 35, Funil 55, Ouro de Tolo 50, Chuva 50, Runas 30, Olho 15; 1,5× no deserto |
+| Scathrax | 85 (bicada 98, duas garras 106, asas 51) | Jato 10 por tick, Espetos 90, Cortes 75, Lanças 50, Lança gigante 250, Mergulho 100, Rasante 80, Dreno 12, Casulo até 200, Duelo 85, Mapa 70, Pânico 60, Ferida 40, Revoada 25, Transfusão 12, Maré 15 |
+| Dryoskel | 90 (pancada 126, para trás 72) | Jato 11 por tick, Cipó 45, Balanço 110, Colheita 3 × 120, Tronco 120 e 100, Emboscada 135, e as novas abaixo |
+
+**Voltou também:**
+- Rocket Tyrant: 4 a 8 mortos com 50% mais dano, cura total do raio, sombras sem limite de dano e perseguição até 128 blocos.
+- Kakareko: 4 a 7 clones com o dano dele, que usam raio, tornado e passo.
+- Penasyd: come ouro do seu inventário, transforma em ouro também o que os jogadores deixam cair, e a teia fere a cada vez que se entra nela.
+- Scathrax: regenera 6 por segundo, rouba toda a cura por 10 s e levanta até 4 Exangues.
+- **Armas, ferramentas e arcos de metal e os dois sabres** têm os números de antes da 0.97.0. As **armaduras** continuam com os da 0.97.0,
+  porque o Minecraft nunca deixa a armadura cortar mais de 80% do dano.
+
+**O que ainda acaba com uma habilidade, sem atordoar:** 60 de dano faz o Scathrax soltar quem ele drena e o Dryoskel parar a Absorção; três
+golpes quebram a taça do Brinde, a Boca, a Forca e os espinhos; um golpe despedaça a lança gigante; matar o morto preso pelo fio acaba com
+a Oferenda; destruir as quatro raízes tira o Dryoskel do chão.
+
+**Dryoskel, sete habilidades novas:**
+
+| Habilidade | O que faz | Como escapar |
+|---|---|---|
+| **Boca da Selva** | Uma flor gigante abre sob a presa e engole quem ficar: 18 a cada meio segundo, por 3 s | Sair de cima, ou três golpes, de dentro ou de um amigo |
+| **Raízes Famintas** | Três linhas de raízes com bocas correm pelo chão, uma de cada vez: 70 cada | O chão racha antes: saia da linha |
+| **Falsas Árvores** | Ele e três cópias cercam a presa como árvores | Bater na que **pisca**. Errar solta esporos (45); esperar 8 s, a emboscada (135) |
+| **A Caçada** | Capim alto cresce em volta e algo corre dentro dele: três saltos de 80 | Seguir o capim que se mexe e sair da frente |
+| **A Forca** | Um laço no chão pendura quem estiver dentro de cabeça para baixo: 55 | Sair do laço antes de fechar, ou três golpes |
+| **Labirinto de Espinhos** | A partir de metade da vida, paredes de espinhos que só ele atravessa: 22 por toque | Sempre há saída. Três golpes cortam uma parede, e fogo a queima. Dura 12 s |
+| **Colheita** | No lugar da foice: três cortes de 120, altos ou baixos, em ordem sorteada | Agachar no alto, pular o baixo. A lâmina e o som avisam |
+
+- Disfarçado de árvore, a **barra de chefe some**. Os olhos ainda piscam.
+- Os casulos de **Lutem Por Mim** agora só trazem monstros da selva: Arvoris, Killer Kazuo, Berinkong e Sauronyx.
+- **Configuração** (`ucdm-bosses.toml`): quem tinha os números padrão das versões anteriores recebe os novos sozinho. Números mudados à mão
+  são respeitados. Dryoskel ganhou `sweep`, `slam`, `ambush`, `vine_squeeze`, `maw`, `hungry_roots`, `false_tree`, `hunt`, `noose` e `thorns`.
+- **Protocolo de rede 25:** cliente e servidor precisam do mesmo JAR.
+- Os sons e os blocos usados nas habilidades são do próprio Minecraft (assets da Mojang), em outros tons.
+
 ## Chefes sinistros mais perigosos — versão 0.101.0
+
+> Parte desta seção mudou na **0.102.0**: não há mais descanso nem ordem fixa, e a perfuração vem desligada.
 
 Rocket Tyrant, Kakareko, Penasyd e Scathrax continuam com a luta planejada, na mesma ordem e com o mesmo dano de base, mas deixaram
 de ser fáceis de ignorar. As regras são as mesmas para os quatro (`Onslaught`, `Tempo` e `Lead`).
@@ -2239,6 +2298,8 @@ de ser fáceis de ignorar. As regras são as mesmas para os quatro (`Onslaught`,
 - **Configuração** (`ucdm-bosses.toml`): chaves novas `armor_pierce` (porcentagem) e `punish_range` (blocos; 0 desliga) nos quatro.
 
 ## Scathrax: luta planejada e oito habilidades novas — versão 0.100.0
+
+> A ordem fixa, os descansos, os atordoamentos e os números desta seção foram desfeitos na **0.102.0**.
 
 Menos dano, nada de sorteio e oito habilidades novas, todas com aviso e um jeito claro de escapar. O visual é o mesmo: o florete e a
 taça só aparecem durante as habilidades deles.
@@ -2296,6 +2357,8 @@ taça só aparecem durante as habilidades deles.
 
 ## Penasyd: luta planejada e nove habilidades novas — versão 0.99.0
 
+> A ordem fixa, os descansos, os atordoamentos e os números desta seção foram desfeitos na **0.102.0**.
+
 Menos dano, nada de sorteio e nove habilidades novas, todas com aviso e um jeito claro de escapar. O visual é o mesmo.
 
 **A ordem, sempre a mesma:**
@@ -2345,6 +2408,8 @@ Menos dano, nada de sorteio e nove habilidades novas, todas com aviso e um jeito
   Mojang, lido do próprio jogo). Os sons são os do jogo, em outros tons.
 
 ## Kakareko: luta planejada e dez habilidades de pesadelo — versão 0.98.0
+
+> A ordem fixa, os descansos, os atordoamentos e os números desta seção foram desfeitos na **0.102.0**.
 
 Menos dano, nada de sorteio e dez habilidades novas, todas com aviso e um jeito claro de escapar. Este nível de dano é a base
 para os outros demônios do Pentágono.
@@ -2398,6 +2463,8 @@ para os outros demônios do Pentágono.
 
 ## Rocket Tyrant: necromancia e energia negativa, e metais mais fracos — versão 0.97.0
 
+> A ordem fixa, os descansos, os atordoamentos e os números desta seção (menos os das armaduras) foram desfeitos na **0.102.0**.
+
 **Cinco habilidades novas**, todas com aviso, dano baixo e um jeito claro de escapar:
 
 | Habilidade | O que faz | Como escapar |
@@ -2448,6 +2515,8 @@ a Lâmina da Extinção não mudaram.
   proporção (uma picareta de nióbio com 40.000 de 80.000 usos gastos fica com 3.000 de 6.000).
 
 ## Rocket Tyrant: luta planejada — versão 0.96.0
+
+> A ordem fixa, os descansos, os atordoamentos e os números desta seção foram desfeitos na **0.102.0**.
 
 Menos dano, nada de sorteio: a luta segue sempre a mesma ordem e tudo o que ele faz é avisado antes.
 
@@ -3422,7 +3491,7 @@ Weapons, Mobs, Bosses, Food, Technology). Tudo fica em `UCDMTabs`, escrito em li
 
 ## Scathrax refeito — versão 0.67.0
 
-> Os números e o jeito de lutar desta seção mudaram na **0.100.0**; o corpo e as animações continuam os mesmos.
+> Os números desta seção mudaram na 0.100.0 e **voltaram na 0.102.0**; o corpo e as animações continuam os mesmos.
 
 Modelo, textura, animações e luta novos, feitos a partir da imagem de referência. Os antigos não são mais usados. Ele tem **7,5 blocos de
 altura** até a ponta da galhada, e as asas ficam **fechadas como uma capa**: só se abrem em algumas habilidades. Vida (1100) e dano (85)
@@ -4199,7 +4268,7 @@ limite de dano dos chefes.
   `ucdm:arkarnis_claw`), também com a textura da Legacy; as presas que já existem nos
   mundos viram garras sozinhas.
 
-> Números da época. Os atuais estão na seção da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
 
 **Arcos de metal** (3 lingotes + 3 linhas, no formato do arco). A flecha
 totalmente puxada tira cerca de 70% da espada do mesmo metal; os arcos aceitam os
@@ -4213,7 +4282,7 @@ encantamentos de arco, mudam de quadro ao puxar e dão zoom como o vanilla.
 | Ultracarbono | 42 | Perfuração: puxa 25% mais rápido; flechas atravessam até 3 criaturas |
 | Nióbio | 56 | Sobrecarga: segurado puxado por mais 1 s, a flecha solta uma descarga de 28 de dano num raio de 3 blocos (recarga de 2 s e 5 de durabilidade) |
 
-> Números da época. Os atuais estão na seção da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
 
 **Sabres de drops de monstros comuns:**
 
@@ -4406,7 +4475,7 @@ comprimento) e hitbox de 4 × 5 blocos.
     faíscas. Se os resíduos não forem retirados em **10 s**, os 8 blocos se despedaçam numa explosão forte
     (potência 10) que deixa uma **nuvem radioativa** (veneno e wither) por 30 s. Tirar resíduo a tempo cancela tudo.
 - **Resíduo Nuclear** (item): carregar no inventário envenena e enfraquece a cada 2 s (não no criativo). Jogue fora.
-- **Equipamento de nióbio**, todo resistente a fogo e épico (números da época; os atuais estão na seção da versão 0.97.0):
+- **Equipamento de nióbio**, todo resistente a fogo e épico (a armadura segue a tabela da versão 0.97.0):
   - ferramentas com **80.000 de durabilidade** e **eficiência 600**: espada **80** de dano, pá **78,5**,
     picareta **78**, machado **82** e enxada **1**;
   - armadura: capacete **50**, peitoral **120**, calças **110** e botas **50** de armadura, todas com **40** de
@@ -5153,36 +5222,32 @@ dano) valem para ele desde a 0.96.0.
 | Atributo | Valor |
 | --- | --- |
 | Vida | 500 |
-| Dano | 14 (o terceiro golpe causa 18) |
+| Dano | 25 (as duas mãos, 35) |
 | Armadura | 6 |
 | Velocidade | 0,42 |
 | Resistência a repulsão | 1 |
-| Distância máxima do totem | 48 blocos |
+| Distância máxima do totem | 128 blocos |
 | Alcance corpo a corpo | 1,5 bloco |
 | Regeneração | 1 por segundo |
 
 É imune a efeitos de poção, queda, cactos e às próprias habilidades.
 
-**A luta segue sempre esta ordem** (refeita na 0.96.0, veja a seção dela):
-1. **Três golpes:** direita, esquerda e as duas mãos.
-2. **Raio da Absorção:** 1 s juntando a energia, depois 2 s de um feixe preto e roxo que gira devagar.
-   - São 9 pulsos de 2, ignorando a invulnerabilidade; ele se cura com metade do que drena.
-   - É um feixe de energia: a armadura reduz o dano, um escudo o para, e Electronite, Monochromatic e Nexus Drake o
-     absorvem.
-3. **Necromancia:** sem nenhum morto de pé, ergue 4. Um golpe durante a invocação a interrompe.
-   - Primeiro vêm os que **morreram perto dele** (até 32 blocos, nos últimos 3 minutos); o resto é sempre zumbi,
-     esqueleto, zumbi do deserto e aranha.
-   - Têm metade da vida e são 20% mais lentos. Até animais como vacas e ovelhas atacam.
-   - Aparecem **translúcidos e em preto e branco**, desenhados por um shader próprio.
-   - Seguem o alvo dele, não se ferem entre si e somem depois de **10 s sem alvo**. Se ele morrer, definham.
-4. **Descanso:** 3 s curvado, sem atacar.
-
-**Fora da ordem:**
-- **Portal de Sombra:** quando o alvo está a mais de 20 blocos ou escondido, ele afunda num portal no chão e surge de
-  outro **atrás do alvo**, que se abre 1 s antes.
+**A luta é um sorteio** (de novo desde a 0.102.0), sem descanso e sem nada que o interrompa:
+- **Golpes:** direita, esquerda e as duas mãos.
+- **Raio da Absorção:** 0,7 s juntando a energia, depois 3 s de um feixe preto e roxo que gira devagar.
+  - Causa 3 por tick, ignorando a invulnerabilidade, e o cura por tudo o que drena.
+  - É um feixe de energia: a armadura reduz o dano, paredes e escudos o param, e Electronite, Monochromatic e Nexus Drake o absorvem.
+- **Necromancia:** ergue de 4 a 8 monstros ou animais vanilla (nunca chefes).
+  - Primeiro vêm os que **morreram perto dele** (até 32 blocos, nos últimos 3 minutos); o resto são tipos aleatórios.
+  - Têm metade da vida, causam 50% mais dano e são 20% mais lentos. Até animais como vacas e ovelhas atacam.
+  - Aparecem **translúcidos e em preto e branco**, desenhados por um shader próprio.
+  - Seguem o alvo dele, não se ferem entre si e somem depois de **10 s sem alvo**. Se ele morrer, definham.
+- **Pulso Negativo, Mãos da Cova, Muralha de Ossos, Oferenda e Orbe Negativo:** ver as seções das versões 0.97.0 e 0.102.0.
+- **Portal de Sombra:** quando o alvo está a mais de 14 blocos ou escondido, ele afunda num portal no chão e surge de outro
+  **atrás do alvo**.
 - **Doppelganger:** todo jogador que ele mata é lembrado com a armadura e os itens nas mãos que tinha ao morrer.
-  - No começo da luta seguinte, a **sombra** de um deles volta ao lado dele, com a skin do jogador, translúcida e em
-    preto e branco, e cópias desse equipamento, que nunca caem. O golpe dela causa no máximo 10.
+  - Na luta seguinte, a **sombra** de um deles volta ao lado dele, com a skin do jogador, translúcida e em
+    preto e branco, e cópias desse equipamento, que nunca caem.
   - Volta a sombra do jogador que ele está enfrentando ou, na falta dela, a do último que não está por perto.
   - Luta como o jogador: corpo a corpo, ou com o arco se era o que ele segurava.
 
@@ -5209,7 +5274,7 @@ Uma liga de califórnio, carbono, netherita e diamante.
   - Só pode ser construída com a **Planta** (consumida na receita), junto com califórnio, blocos de califórnio, o
     Combinador Nuclear, um lingote de netherita e blocos de diamante.
 
-> Números da época. Os atuais estão na seção da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
 
 **Equipamento:** é feito na bancada **por cima do equipamento de califórnio**, mantendo encantamentos, nome e
 desgaste.
@@ -5900,7 +5965,7 @@ Os **itens de califórnio** são feitos **por cima dos de tungstênio** na mesa 
 lingotes de califórnio na mesma quantidade que a própria peça leva), **mantendo os encantamentos**, o nome, o
 acabamento e o desgaste:
 
-> Números da época. Os atuais estão na seção da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
 
 | | Califórnio |
 | --- | --- |
@@ -5965,7 +6030,7 @@ Um metal do **Nether**, azul-profundo: o minério fica na **netherrack**, de y 3
 detritos ancestrais** da netherita, e só sai com picareta de **adamantita ou melhor**. Dá cobalto bruto (Fortuna e
 Toque Suave funcionam), que vira lingote na fornalha; o triturador também o transforma em pó. Os itens de cobalto têm
 **os mesmos números dos de platina** (8000 usos, eficiência 40; dano 20 / 18,5 / 18 / 22 / 1; armadura 9 / 15 / 13 / 9,
-resistência 8 e 0,2 de resistência a repulsão por peça; números da época, os atuais estão na seção da versão 0.97.0), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
+resistência 8 e 0,2 de resistência a repulsão por peça; números da época; a armadura atual está na seção da versão 0.97.0), com a vantagem de **não queimarem no fogo nem na lava**. Tudo
 é feito na mesa de trabalho com **varas de fibra de carbono**.
 
 ### Tungstênio
@@ -5983,7 +6048,7 @@ Não é minerado: é **fabricado** no **Compressor de Tungstênio**, uma prensa 
   lingotes de tungstênio quantos a própria peça leva (espada 2, pá 1, picareta 3, machado 3, enxada 2, capacete 5,
   peitoral 8, calças 7, botas 4). A peça **mantém os encantamentos**, o nome, o acabamento da armadura e o desgaste.
 
-> Números da época. Os atuais estão na seção da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
 
 | | Tungstênio |
 | --- | --- |
@@ -6054,7 +6119,7 @@ das da **netherita**, recoloridas pelo brilho de cada pixel (sem os detalhes da 
 a platina em **verde-água** e o titânio em **rosa-choque**, inclusive o lingote. O script é
 `Recursos/update2/gerar_texturas.py`.
 
-> Números da época. Os atuais estão na seção da versão 0.97.0.
+> As armas, ferramentas e arcos voltaram a estes números na 0.102.0. As armaduras seguem a tabela da versão 0.97.0.
 
 | | Platina | Titânio |
 | --- | --- | --- |
@@ -6507,7 +6572,7 @@ grave (com uma oitava abaixo).
 ### Passivas
 
 - **Regeneração Contínua:** 10 de vida por segundo, um pouco a cada tick — mais rápida que a de qualquer Demônio do
-  Pentágono (Scathrax regenerava 6 e, desde a 0.100.0, regenera 3).
+  Pentágono (Scathrax, o mais rápido deles, regenera 6).
 - **Imune às próprias habilidades:** nem as habilidades nem o demônio que invoca o ferem.
 - **Supremacia Demoníaca:** nenhum Demônio do Pentágono (Kakareko, Penasyd, Scathrax, Dryoskel, Vankyu) nem
   Demônio Primordial (Zasworder) o escolhe como alvo, o provoca ou o fere, em nenhuma hipótese: nem com golpes, nem
@@ -6593,7 +6658,7 @@ lento e grave (com uma oitava abaixo).
 ### Passivas
 
 - **Regeneração Contínua:** 10 de vida por segundo, um pouco a cada tick — mais rápida que a de qualquer Demônio do
-  Pentágono (Scathrax regenerava 6 e, desde a 0.100.0, regenera 3).
+  Pentágono (Scathrax, o mais rápido deles, regenera 6).
 - **Imune às próprias habilidades:** nem as habilidades, nem os filhos, nem os soldados o ferem.
 - **Supremacia Monstruosa Avançada:** nenhum monstro, a não ser chefes, o escolhe como alvo, o provoca ou o fere, em
   nenhuma circunstância — nem os de "cérebro" (piglins e afins), nem os de outros mods, nem guardando o golpe na
@@ -6745,7 +6810,7 @@ nova **UCDM — Materiais**.
   - É mais raro que o megânio: 3 veios bem pequenos por chunk.
   - Precisa de picareta de netherita, de megânio ou de adamantita.
   - Dropa **Adamantita Bruta**, que vira **Lingote de Adamantita** na fornalha ou no alto-forno.
-- Números da época (os atuais estão na seção da versão 0.97.0): ferramentas com 5000 de durabilidade e eficiência 25. Armadura com resistência 5 e 0,15 de resistência a repulsão.
+- Ferramentas com 5000 de durabilidade e eficiência 25. Armadura com resistência 5 e 0,15 de resistência a repulsão.
   Os itens não queimam na lava.
 
   | Item | Dano | | Peça | Armadura |

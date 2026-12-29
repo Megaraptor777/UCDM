@@ -76,14 +76,14 @@ public class OreUpdateFiveGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "update5_gear")
     public static void californiumGearHasItsNumbersAndIsCraftedOnTungsten(GameTestHelper helper) {
-        double[] damage = {20, 18.5, 18, 22, 1};
+        double[] damage = {50, 48.5, 48, 52, 1};
         String[] tools = {"sword", "shovel", "pickaxe", "axe", "hoe"};
         for (int i = 0; i < 5; i++) {
             Item tool = item("californium_" + tools[i]);
-            helper.assertTrue(Math.abs(damage(tool) - damage[i]) < 1e-4 && new ItemStack(tool).getMaxDamage() == 4500 && new ItemStack(tool).has(DataComponents.FIRE_RESISTANT),
-                    tool + " deals " + damage[i] + " with 4500 uses, got " + damage(tool));
+            helper.assertTrue(Math.abs(damage(tool) - damage[i]) < 1e-4 && new ItemStack(tool).getMaxDamage() == 35000 && new ItemStack(tool).has(DataComponents.FIRE_RESISTANT),
+                    tool + " deals " + damage[i] + " with 35000 uses, got " + damage(tool));
         }
-        helper.assertTrue(new ItemStack(Materials.CALIFORNIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 24, "Efficiency 24");
+        helper.assertTrue(new ItemStack(Materials.CALIFORNIUM_PICKAXE.get()).getDestroySpeed(Blocks.STONE.defaultBlockState()) == 250, "Efficiency 250");
         int[] defense = {5, 11, 10, 5};
         String[] armor = {"helmet", "chestplate", "leggings", "boots"};
         for (int i = 0; i < 4; i++) {

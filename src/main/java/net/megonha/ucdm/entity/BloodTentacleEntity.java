@@ -23,16 +23,16 @@ import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * A tentacle of black blood rising from a pool on a floor, wall or ceiling (its root faces {@code normal}). It lashes out
- * to its victim, seizes it and holds it in place for two seconds, then lets go and melts away. It can be cut:
+ * to its victim, seizes it and holds it in place for three seconds, then lets go and melts away. It can be cut:
  * its victim, or anyone else, may strike it anywhere along its length to set the victim free.
  */
 public class BloodTentacleEntity extends Entity implements Owned {
     @Override public UUID bossId() { return owner; }
     private static final EntityDataAccessor<Integer> NORMAL = SynchedEntityData.defineId(BloodTentacleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(BloodTentacleEntity.class, EntityDataSerializers.INT);
-    public static final int WAKE = 14, LATCH = WAKE + 8, HOLD = 40;
+    public static final int WAKE = 14, LATCH = WAKE + 8, HOLD = 60;
     /** Whoever gets this far from its root before it lashes out is not caught. */
-    public static final double REACH = 5.5;
+    public static final double REACH = 10;
     /** Where along it each of its hitboxes is, from the root (0) to the tip (1). */
     private static final float[] JOINTS = {0.12F, 0.3F, 0.48F, 0.66F, 0.82F, 0.95F};
     private final BloodJoint[] joints = new BloodJoint[JOINTS.length];

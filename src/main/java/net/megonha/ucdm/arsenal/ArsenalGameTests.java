@@ -60,7 +60,7 @@ public class ArsenalGameTests {
             helper.assertTrue((arrow.getPierceLevel() >= 3) == (kind == MetalBowItem.Kind.ULTRACARBON), kind + ": only ultracarbon pierces three");
             arrow.discard();
         }
-        helper.assertTrue(MetalBowItem.Kind.NIOBIUM.damage == 18 && MetalBowItem.Kind.TITANIUM.damage == 11, "70% of the niobium (26) and titanium (16) swords");
+        helper.assertTrue(MetalBowItem.Kind.NIOBIUM.damage == 56 && MetalBowItem.Kind.TITANIUM.damage == 21, "70% of the niobium (80) and titanium (30) swords");
         player.discard();
         helper.succeed();
     }

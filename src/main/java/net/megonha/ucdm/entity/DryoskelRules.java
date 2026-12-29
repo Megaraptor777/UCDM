@@ -3,6 +3,7 @@ package net.megonha.ucdm.entity;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.UUID;
 import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
@@ -43,7 +44,6 @@ public final class DryoskelRules {
     private static final ResourceLocation HEALTH = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "dryoskel_minion_health"),
             DAMAGE = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "dryoskel_minion_damage"),
             SPEED = ResourceLocation.fromNamespaceAndPath(UCDM.MODID, "dryoskel_minion_speed");
-    private static List<EntityType<?>> candidates;
 
     /** Whether this creature is one of the monsters fighting for this Dryoskel. */
     public static boolean serves(LivingEntity entity, Entity master) {
@@ -83,41 +83,18 @@ public final class DryoskelRules {
     }
 
     // --- Fight For Me ---
-    /**
-     * Every registered monster (any mod) that may answer the call: a summonable MONSTER-category mob of at most 100 base
-     * health that is not a boss, a Warden, a Wither, an Ender Dragon, an Elder Guardian, a Giant or a water-bound Guardian.
-     */
-    static List<EntityType<?>> candidates() {
-        if (candidates != null) return candidates;
-        List<EntityType<?>> list = new ArrayList<>();
-        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            if (type.getCategory() != MobCategory.MONSTER || !type.canSummon()) continue;
-            if (type == EntityType.WARDEN || type == EntityType.WITHER || type == EntityType.ENDER_DRAGON || type == EntityType.ELDER_GUARDIAN
-                    || type == EntityType.GIANT || type == EntityType.GUARDIAN || type == UCDM.DRYOSKEL.get()) continue;
-            @SuppressWarnings("unchecked") var living = (EntityType<? extends LivingEntity>) type;
-            if (!DefaultAttributes.hasSupplier(living)) continue;
-            var supplier = DefaultAttributes.getSupplier(living);
-            if (!supplier.hasAttribute(Attributes.MAX_HEALTH) || supplier.getBaseValue(Attributes.MAX_HEALTH) > SUPREMACY_HEALTH) continue;
-            list.add(type);
-        }
-        candidates = list;
-        return list;
-    }
-    /** Five to eight root pods around Dryoskel, each with a monster of a different kind inside, opening one after another: break them first. */
+    /** The monsters of the jungle that answer his call. */
+    static final List<Supplier<? extends EntityType<? extends Mob>>> JUNGLE = List.of(MonsterUpdate3.ARVORIS, MonsterUpdate4.KILLER_KAZUO, MonsterUpdate7.BERINKONG, MonsterUpdate8.SAURONYX);
+    /** Five to eight root pods around Dryoskel, each with a monster of the jungle inside, opening one after another: break them first. */
     static int pods(DryoskelEntity owner, ServerLevel server) {
-        List<EntityType<?>> pool = new ArrayList<>(candidates()); var random = owner.getRandom();
-        Collections.shuffle(pool, new java.util.Random(random.nextLong()));
-        int count = 5 + random.nextInt(4), planted = 0;
-        for (EntityType<?> type : pool) {
-            if (planted == count) break;
-            if (!(type.create(server) instanceof Mob mob)) continue;
-            boolean fit = BossCategory.of(mob) == null && controllable(mob); mob.discard();
-            if (!fit) continue;
-            double angle = planted * Math.PI * 2 / count + random.nextDouble() * 0.4, radius = 4.5 + random.nextDouble() * 3;
+        List<EntityType<?>> pool = new ArrayList<>(); JUNGLE.forEach(type -> pool.add(type.get())); var random = owner.getRandom();
+        Collections.shuffle(pool, new java.util.Random(random.nextLong())); double turn = random.nextDouble() * Math.PI * 2; int count = 5 + random.nextInt(4), planted = 0;
+        for (int i = 0; i < count; i++) {
+            double angle = turn + i * Math.PI * 2 / count + random.nextDouble() * 0.4, radius = 4.5 + random.nextDouble() * 3;
             Vec3 at = DryoskelGrowthEntity.ground(server, owner.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
             if (Math.abs(at.y - owner.getY()) > 5) at = owner.position();
             var pod = DryoskelGrowthEntity.plant(server, owner, DryoskelGrowthEntity.POD, at); if (pod == null) continue;
-            pod.carry(type, DryoskelGrowthEntity.HATCH + planted * 5); pod.dirt(server, 30); planted++;
+            pod.carry(pool.get(i % pool.size()), DryoskelGrowthEntity.HATCH + planted * 5); pod.dirt(server, 30); planted++;
         }
         owner.playSound(net.minecraft.sounds.SoundEvents.ROOTED_DIRT_BREAK, 4, 0.4F);
         return planted;

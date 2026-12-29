@@ -34,10 +34,10 @@ public final class BossLadder {
 
     /** In ladder order: step by step, and inside a step from the weakest to the strongest (the ones not in the mod last). */
     public static final List<Boss> ALL = List.of(
-            boss("rocket_tyrant", Step.COMMON, BossUpdate.ROCKET_TYRANT, 500, 14),
-            boss("kakareko", Step.PENTAGON, UCDM.KAKAREKO, 950, 22),
-            boss("penasyd", Step.PENTAGON, UCDM.PENASYD, 1000, 22),
-            boss("scathrax", Step.PENTAGON, UCDM.SCATHRAX, 1100, 22),
+            boss("rocket_tyrant", Step.COMMON, BossUpdate.ROCKET_TYRANT, 500, 25),
+            boss("kakareko", Step.PENTAGON, UCDM.KAKAREKO, 950, 75),
+            boss("penasyd", Step.PENTAGON, UCDM.PENASYD, 1000, 80),
+            boss("scathrax", Step.PENTAGON, UCDM.SCATHRAX, 1100, 85),
             boss("dryoskel", Step.PENTAGON, UCDM.DRYOSKEL, 1250, 90),
             boss("vankyu", Step.PENTAGON, UCDM.VANKYU, 1350, 95),
             boss("zasworder", Step.PRIMORDIAL, UCDM.ZASWORDER, 2000, 180),

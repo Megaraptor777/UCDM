@@ -2,6 +2,7 @@ package net.megonha.ucdm.entity;
 
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import net.megonha.ucdm.Config;
 import net.megonha.ucdm.UCDM;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -85,22 +86,32 @@ public class OnslaughtGameTests {
     public static void scathraxBothClawsFollowWhoeverBacksAway(GameTestHelper helper) { blow(helper, UCDM.SCATHRAX.get(), b -> b.startAttack(ScathraxEntity.CLAWS, b.getTarget()), BACK, 17, true, "Nor from both of them"); }
     @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "onslaught_scathrax_both_aside")
     public static void scathraxBothClawsMissWhoeverStepsAside(GameTestHelper helper) { blow(helper, UCDM.SCATHRAX.get(), b -> b.startAttack(ScathraxEntity.CLAWS, b.getTarget()), ASIDE, 17, false, "Going round him is, for both too"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "onslaught_dryoskel_back")
+    public static void dryoskelFollowsWhoeverBacksAway(GameTestHelper helper) { blow(helper, UCDM.DRYOSKEL.get(), b -> b.startAttack(DryoskelEntity.CLAW, b.getTarget()), BACK, 11, true, "Backing away from his claw is not enough"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "onslaught_dryoskel_aside")
+    public static void dryoskelMissesWhoeverStepsAside(GameTestHelper helper) { blow(helper, UCDM.DRYOSKEL.get(), b -> b.startAttack(DryoskelEntity.CLAW, b.getTarget()), ASIDE, 11, false, "Going round him is"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "onslaught_dryoskel_slam_back")
+    public static void dryoskelSlamsWhoeverBacksAway(GameTestHelper helper) { blow(helper, UCDM.DRYOSKEL.get(), b -> b.startAttack(DryoskelEntity.SLAM, b.getTarget()), BACK, 24, true, "Nor from both his hands"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 110, batch = "onslaught_dryoskel_slam_aside")
+    public static void dryoskelSlamMissesWhoeverStepsAside(GameTestHelper helper) { blow(helper, UCDM.DRYOSKEL.get(), b -> b.startAttack(DryoskelEntity.SLAM, b.getTarget()), ASIDE, 24, false, "Going round him is, for both too"); }
     @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "onslaught_rocket_back")
     public static void rocketFollowsWhoeverBacksAway(GameTestHelper helper) { blow(helper, BossUpdate.ROCKET_TYRANT.get(), b -> b.begin(RocketTyrantEntity.BLOWS), BACK, 46, true, "Backing away from his fists is not enough"); }
     @GameTest(template = "leap_arena", timeoutTicks = 140, batch = "onslaught_rocket_aside")
     public static void rocketMissesWhoeverStepsAside(GameTestHelper helper) { blow(helper, BossUpdate.ROCKET_TYRANT.get(), b -> b.begin(RocketTyrantEntity.BLOWS), ASIDE, 46, false, "Going round him is, for all three"); }
 
-    /** On Hard a blow of 16 is one of 24 for a player: whoever wears netherite with Protection IV takes 8.2 of it, not 3.4. */
+    /** Nothing goes through armour by itself; but if a quarter is asked for, on Hard a blow of 16 is one of 24 for a player: whoever wears netherite with Protection IV takes 8.2 of it, not 3.4. */
     @GameTest(template = "leap_arena", timeoutTicks = 40, batch = "onslaught_pierce")
-    public static void aQuarterGoesThroughAnyArmour(GameTestHelper helper) {
+    public static void asMuchAsIsAskedForGoesThroughAnyArmour(GameTestHelper helper) {
         floor(helper); var level = helper.getLevel(); var protection = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.PROTECTION);
         var knight = prey(helper, 32, 40); var bare = prey(helper, 36, 40); knight.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20); knight.setHealth(20);
         var worn = new ItemStack[]{new ItemStack(Items.NETHERITE_HELMET), new ItemStack(Items.NETHERITE_CHESTPLATE), new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_BOOTS)};
         var slots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         for (int i = 0; i < 4; i++) { worn[i].enchant(protection, 4); knight.setItemSlot(slots[i], worn[i]); }
-        var kakareko = live(helper, UCDM.KAKAREKO.get(), 20, 20); kakareko.setNoAi(true); var tyrant = live(helper, BossUpdate.ROCKET_TYRANT.get(), 28, 20); tyrant.setNoAi(true); var other = live(helper, UCDM.DRYOSKEL.get(), 40, 12); other.setNoAi(true);
+        var kakareko = live(helper, UCDM.KAKAREKO.get(), 20, 20); kakareko.setNoAi(true); var tyrant = live(helper, BossUpdate.ROCKET_TYRANT.get(), 28, 20); tyrant.setNoAi(true); var other = live(helper, UCDM.VANKYU.get(), 40, 12); other.setNoAi(true);
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(knight.getArmorValue() == 20, "Full netherite, not " + knight.getArmorValue());
+            helper.assertTrue(Math.abs(took(knight, kakareko, 24) - took(knight, other, 24)) < 0.01F, "By itself nothing goes through"); BossConfigGameTests.loadConfig(helper);
+            var his = Config.KAKAREKO.skills.get("armor_pierce"); var theirs = Config.ROCKET_TYRANT.skills.get("armor_pierce"); double was = his.get(), were = theirs.get(); his.set(25.0); theirs.set(20.0); try {
             float[][] promised = {{24, 8.2F}, {33, 11.8F}, {45, 17}};
             for (float[] blow : promised) {
                 float took = took(knight, kakareko, blow[0]);
@@ -109,6 +120,7 @@ public class OnslaughtGameTests {
             float through = took(knight, tyrant, 24), closed = took(knight, other, 24);
             helper.assertTrue(through > closed * 1.7F && through < took(knight, kakareko, 24), "A fifth of what Rocket Tyrant does goes through: " + through + " against " + closed);
             float all = took(bare, kakareko, 24); helper.assertTrue(Math.abs(all - 24) < 0.1F, "Without armour nothing changes: " + all);
+            } finally { his.set(was); theirs.set(were); }
             helper.succeed();
         });
     }
@@ -128,6 +140,9 @@ public class OnslaughtGameTests {
         lead.watch(prey, 40); helper.assertTrue(lead.in(prey, 10).equals(prey.position()), "After losing sight of it, it starts again"); helper.succeed();
     }
 
+    private static boolean casting(Mob boss) {
+        return switch (boss) { case KakarekoEntity one -> one.cast() != 0; case PenasydEntity one -> one.cast() != 0; case ScathraxEntity one -> one.cast() != 0; case DryoskelEntity one -> one.cast() != 0; default -> true; };
+    }
     /** How much one skill does to whoever runs in a straight line, across and then so; and to whoever turns round once it has aimed (never, for what follows its prey until it is shattered). */
     private static <T extends Mob> void runner(GameTestHelper helper, EntityType<T> type, Consumer<T> skill, int turnsAt, int lasts, String what) {
         floor(helper); var boss = live(helper, type, 32, 14); var prey = prey(helper, 20, 28); int[] t = {-1}; float[] lost = {0, 0};
@@ -135,6 +150,7 @@ public class OnslaughtGameTests {
             if (t[0] < 0) return; int now = t[0]++, round = now / (lasts + 10), at = now % (lasts + 10); if (round > 1) return;
             if (at == 0) { prey.setHealth(5000); prey.setPos(helper.absoluteVec(new Vec3(22, 2, 28))); boss.setPos(helper.absoluteVec(new Vec3(32, 2, 14))); boss.setDeltaMovement(Vec3.ZERO); boss.setTarget(prey); face(boss, prey); }
             Vec3 way = helper.absoluteVec(new Vec3(1, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO)).scale(round == 1 && turnsAt > 0 && at >= 6 + turnsAt ? -SPRINT : SPRINT); prey.setPos(prey.position().add(way)); prey.setDeltaMovement(Vec3.ZERO);
+            if (at == 0) boss.setNoAi(false); else if (at > 7 && !casting(boss)) boss.setNoAi(true);   // only this skill, and not what it would draw next
             if (at == 6) skill.accept(boss);
             if (at == lasts + 5) lost[round] = 5000 - prey.getHealth();
         });
@@ -158,42 +174,55 @@ public class OnslaughtGameTests {
     public static void slashesMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.SCATHRAX.get(), b -> b.begin(ScathraxEntity.SLASH, 0), 9, 44, "Scathrax: Slashes"); }
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "onslaught_run_glide")
     public static void glideMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.SCATHRAX.get(), b -> b.begin(ScathraxEntity.GLIDE, 0), 12, 42, "Scathrax: Glide"); }
-    /** Eating in its face: half a second of warning, and a blow that crosses the distance. While it rests, nothing. */
-    private static <T extends Mob> void meal(GameTestHelper helper, EntityType<T> type, Consumer<T> before, boolean struck) {
+    @GameTest(template = "leap_arena", timeoutTicks = 300, batch = "onslaught_run_noose")
+    public static void nooseMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.DRYOSKEL.get(), b -> b.begin(DryoskelEntity.NOOSE, 0), 16, 90, "Dryoskel: Noose"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 300, batch = "onslaught_run_maw")
+    public static void mouthMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.DRYOSKEL.get(), b -> b.begin(DryoskelEntity.MAW, 0), 12, 90, "Dryoskel: Mouth"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 300, batch = "onslaught_run_vines")
+    public static void vinesMeetWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.DRYOSKEL.get(), b -> b.begin(DryoskelEntity.VINES, 0), 0, 80, "Dryoskel: Vines"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 300, batch = "onslaught_run_roots")
+    public static void rootsMeetWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.DRYOSKEL.get(), b -> b.begin(DryoskelEntity.ROOTS, 0), 46, 90, "Dryoskel: Hungry Roots"); }
+    /** Eating in its face: half a second of warning, and a blow that crosses the distance. */
+    private static <T extends Mob> void meal(GameTestHelper helper, EntityType<T> type) {
         floor(helper); var boss = live(helper, type, 32, 24); var player = ElectroniteGameTests.player(helper, new BlockPos(32, 2, 30)); boolean[] eats = {false};
         helper.runAfterDelay(BEGINS, () -> {
             for (int i = 0; i < 70; i++) player.doTick();
-            player.setPos(boss.getX(), boss.getY(), boss.getZ() + 6.5); boss.setTarget(player); face(boss, player); before.accept(boss); player.setHealth(2000);
+            player.setPos(boss.getX(), boss.getY(), boss.getZ() + 6.5); boss.setTarget(player); face(boss, player); player.setHealth(2000);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE, 8)); player.startUsingItem(InteractionHand.MAIN_HAND); eats[0] = true; helper.assertTrue(player.isUsingItem(), "It must be eating");
         });
         helper.runAfterDelay(BEGINS + 9, () -> helper.assertTrue(player.getHealth() == 2000, "Half a second of warning first"));
         helper.runAfterDelay(BEGINS + 24, () -> {
-            helper.assertTrue(player.getHealth() < 2000 == struck, (struck ? "Whoever eats is struck" : "While it rests they eat in peace") + "; lost " + (2000 - player.getHealth()) + " at " + player.distanceTo(boss));
+            helper.assertTrue(player.getHealth() < 2000, "Whoever eats is struck; lost " + (2000 - player.getHealth()) + " at " + player.distanceTo(boss));
             player.discard(); boss.discard(); helper.succeed();
         });
     }
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_meal_kakareko")
-    public static void nobodyEatsBeforeKakareko(GameTestHelper helper) { meal(helper, UCDM.KAKAREKO.get(), b -> { }, true); }
+    public static void nobodyEatsBeforeKakareko(GameTestHelper helper) { meal(helper, UCDM.KAKAREKO.get()); }
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_meal_penasyd")
-    public static void nobodyEatsBeforePenasyd(GameTestHelper helper) { meal(helper, UCDM.PENASYD.get(), b -> { }, true); }
+    public static void nobodyEatsBeforePenasyd(GameTestHelper helper) { meal(helper, UCDM.PENASYD.get()); }
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_meal_scathrax")
-    public static void nobodyEatsBeforeScathrax(GameTestHelper helper) { meal(helper, UCDM.SCATHRAX.get(), b -> { }, true); }
+    public static void nobodyEatsBeforeScathrax(GameTestHelper helper) { meal(helper, UCDM.SCATHRAX.get()); }
+    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_meal_dryoskel")
+    public static void nobodyEatsBeforeDryoskel(GameTestHelper helper) { meal(helper, UCDM.DRYOSKEL.get()); }
     @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_meal_rocket")
-    public static void nobodyEatsBeforeRocketTyrant(GameTestHelper helper) { meal(helper, BossUpdate.ROCKET_TYRANT.get(), b -> { }, true); }
-    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_meal_rest")
-    public static void whileItRestsTheyEatInPeace(GameTestHelper helper) { meal(helper, UCDM.KAKAREKO.get(), b -> b.begin(KakarekoEntity.REST), false); }
-
-    /** Below 30% of its health its blows come a fifth sooner and it rests for two seconds, not three. */
-    @GameTest(template = "leap_arena", timeoutTicks = 120, batch = "onslaught_last_stand")
+    public static void nobodyEatsBeforeRocketTyrant(GameTestHelper helper) { meal(helper, BossUpdate.ROCKET_TYRANT.get()); }
+    /** Below 30% of its health its blows come a fifth sooner. */
+    @GameTest(template = "leap_arena", timeoutTicks = 70, batch = "onslaught_last_stand")
     public static void aboutToFallTheyHurry(GameTestHelper helper) {
         floor(helper); var calm = live(helper, UCDM.KAKAREKO.get(), 16, 24); var pressed = live(helper, UCDM.KAKAREKO.get(), 48, 24); calm.setNoAi(true); pressed.setNoAi(true);
-        pressed.setHealth(pressed.getMaxHealth() * 0.25F); int[] rested = {0, 0}, slam = {0, 0};
-        for (var boss : new KakarekoEntity[]{calm, pressed}) boss.begin(KakarekoEntity.REST);
-        helper.onEachTick(() -> { int i = 0; for (var boss : new KakarekoEntity[]{calm, pressed}) { if (boss.cast() == KakarekoEntity.REST) rested[i]++; if ("esmagar".equals(boss.animation())) slam[i]++; i++; } });
-        helper.runAfterDelay(64, () -> { calm.attack(KakarekoEntity.SLAM); pressed.attack(KakarekoEntity.SLAM); });
-        helper.runAfterDelay(110, () -> {
-            helper.assertTrue(Math.abs(rested[0] - 60) <= 1 && Math.abs(rested[1] - 40) <= 1, "Three seconds and two, not " + rested[0] + " and " + rested[1] + " ticks");
-            helper.assertTrue(Math.abs(slam[1] - slam[0] * 0.8) <= 1.5, "A fifth less, not " + slam[0] + " and " + slam[1]); helper.succeed();
-        });
+        pressed.setHealth(pressed.getMaxHealth() * 0.25F); int[] slam = {0, 0};
+        helper.onEachTick(() -> { int i = 0; for (var boss : new KakarekoEntity[]{calm, pressed}) { if ("esmagar".equals(boss.animation())) slam[i]++; i++; } });
+        helper.runAfterDelay(4, () -> { calm.attack(KakarekoEntity.SLAM); pressed.attack(KakarekoEntity.SLAM); });
+        helper.runAfterDelay(50, () -> { helper.assertTrue(slam[0] > 10 && Math.abs(slam[1] - slam[0] * 0.8) <= 1.5, "A fifth less, not " + slam[0] + " and " + slam[1]); helper.succeed(); });
+    }
+    /** What comes next: a few blows four times in ten, and never the same thing twice in a row. */
+    @GameTest(template = "leap_arena", timeoutTicks = 20, batch = "onslaught_whim")
+    public static void nobodyCanTellWhatComesNext(GameTestHelper helper) {
+        var random = net.minecraft.util.RandomSource.create(7); int last = Whim.BLOWS, blows = 0, turns = 10000; var follows = new java.util.HashSet<Integer>(); int[] skills = {1, 2, 3, 4, 5};
+        for (int i = 0; i < turns; i++) {
+            int next = Whim.next(random, last, skills); helper.assertTrue(next != last, "Never the same twice: " + next); if (next == Whim.BLOWS) blows++; follows.add(last * 100 + next); last = next;
+            int count = Whim.blows(random); helper.assertTrue(count >= 2 && count <= 5, "Two to five blows, not " + count);
+        }
+        helper.assertTrue(blows > turns * 0.25 && blows < turns * 0.33, "Two turns in seven are blows: " + blows); helper.assertTrue(follows.size() == 5 + 5 + 5 * 4, "Anything may follow anything else: " + follows.size()); helper.succeed();
     }
 }

@@ -48,8 +48,8 @@ import org.joml.Vector3f;
 public final class DryoskelRenderers {
     private DryoskelRenderers() { }
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "textures/entity/" + name + ".png"); }
-    private static ResourceLocation model(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/" + name + ".json"); }
-    private static final ResourceLocation TEXTURE = texture("dryoskel"), WORKS = texture("dryoskel_works");
+    static ResourceLocation model(String name) { return ResourceLocation.fromNamespaceAndPath("ucdm", "bbmodel/" + name + ".json"); }
+    private static final ResourceLocation TEXTURE = texture("dryoskel"); static final ResourceLocation WORKS = texture("dryoskel_works");
     private static final RenderType GLOW = RenderType.eyes(texture("dryoskel_glow")), HEART = RenderType.eyes(texture("dryoskel_heart"));
     private static int shade(float level) { int v = (int) (255 * Mth.clamp(level, 0, 1)); return 0xFF000000 | v << 16 | v << 8 | v; }
 
@@ -81,14 +81,22 @@ public final class DryoskelRenderers {
                 }
             });
         }
+        /** The tick each sweep of the Harvest ends at. */
+        private static int sweepOver(int sweep) { return 33 + 20 * sweep; }
         static void animate(DryoskelEntity entity, BbModel model, BbModel.Pose pose, float swing, float amount, float age, float headYaw, float headPitch) {
             float partial = age - entity.tickCount; String acting = entity.isDeadOrDying() ? "death" : entity.acting();
             if (!"skill_scythe".equals(acting)) { pose.scale(model.bone("foice"), 0, 0, 0); pose.scale(model.bone("foice_raiz"), 0, 0, 0); }
+            else {   // the blade that will cut stays whole and the other one draws in, from as soon as the last sweep is over
+                float t = entity.actingAge(partial); int sweep = entity.sweepAt((int) t); float shift = Mth.clamp(sweep == 0 ? (t - 6) / 4 : (t - sweepOver(sweep - 1)) / 4, 0, 1); boolean high = entity.highSweep(sweep), before = sweep > 0 && entity.highSweep(sweep - 1);
+                for (boolean upper : new boolean[]{true, false}) { float now = high == upper ? 1 : 0.04F, was = sweep == 0 ? 1 : before == upper ? 1 : 0.04F, size = Mth.lerp(shift, was, now); pose.scale(model.bone(upper ? "fio_a" : "fio_b"), size, size, size); }
+            }
             for (int i = 0; i < 4; i++) { float lid = entity.isDeadOrDying() ? BossDeath.progress(entity, partial) : entity.lid(i, partial); if (lid > 0) pose.scale(model.bone(DryoskelEntity.KNOTS[i]), 1, 1 - 0.92F * Math.min(1, lid), 1); }
             float leafy = entity.leafy(partial);
             if (leafy > 0) for (String side : new String[]{"_e", "_d"}) { float grown = 1 + leafy * (0.3F + 0.03F * Mth.sin(age * 0.15F)); pose.scale(model.bone("copa" + side), grown, grown, grown); pose.scale(model.bone("capa" + side), grown, 1 + leafy * 0.15F, grown); }
             if (entity.isDeadOrDying()) { model.apply(pose, "death", BossDeath.progress(entity, partial) * model.length("death"), 1); return; }
-            if (acting != null) model.apply(pose, acting, (entity.actingTicks() + partial) / 20F, 1);
+            float steps = entity.attack() != 0 && entity.dodgeKind() == 0 ? entity.pace(partial) * (1 - entity.falling(partial)) : 0;   // he walks into his blows: his legs go on under them
+            if (acting != null && steps <= 0) model.apply(pose, acting, entity.actingAge(partial) / 20F, 1);
+            else if (acting != null) model.apply(pose, acting, entity.actingAge(partial) / 20F, legs(model, 1, 1 - steps));
             float calm = 1 - entity.acting(partial), air = entity.falling(partial) * calm, move = entity.pace(partial);
             float landing = (age - entity.landStarted) / 20F + 0.1F, landed = landing < model.length("land") ? calm * (1 - air) * (1 - move * Mth.clamp((landing - 0.55F) / 0.35F, 0, 1)) : 0;
             if (air > 0) model.apply(pose, "fall", age / 20F, air);
@@ -107,9 +115,11 @@ public final class DryoskelRenderers {
                 float flinch = Mth.sin((entity.hurtTime - partial) / 10F * Mth.PI) * 0.07F;
                 pose.rotate(model.bone("peito"), -flinch, 0, 0); pose.rotate(model.bone("cabeca"), -flinch, flinch * 0.7F, 0);
             }
+            if (steps > 0) for (String step : new String[]{"walk", "run"}) model.apply(pose, step, stride * model.length(step), legs(model, 0, steps * entity.acting(partial) * ("run".equals(step) ? gait : 1 - gait)));
             float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * calm, pitch = Mth.clamp(headPitch, -35, 35) * Mth.DEG_TO_RAD * calm;
             pose.rotate(model.bone("pescoco"), pitch * 0.4F, yaw * 0.4F, 0); pose.rotate(model.bone("cabeca"), pitch * 0.5F, yaw * 0.5F, 0);
         }
+        private static float[] legs(BbModel model, float body, float legs) { float[] left = model.limb("coxa_e", legs, body), right = model.limb("coxa_d", legs, body); for (int i = 0; i < left.length; i++) if (right[i] == legs) left[i] = legs; return left; }
         @Override protected void scale(DryoskelEntity entity, PoseStack pose, float partial) { pose.scale(DryoskelEntity.SCALE, DryoskelEntity.SCALE, DryoskelEntity.SCALE); }
         @Override public ResourceLocation getTextureLocation(DryoskelEntity entity) { return TEXTURE; }
         @Override protected float getFlipDegrees(DryoskelEntity entity) { return 0; }
@@ -154,7 +164,7 @@ public final class DryoskelRenderers {
         }
         @Override public boolean shouldRender(DryoskelEntity entity, Frustum frustum, double x, double y, double z) { return frustum.isVisible(entity.getBoundingBox().inflate(7, 4, 7)) || super.shouldRender(entity, frustum, x, y, z); }
     }
-    private static float lit(int light) { return 0.35F + 0.65F * Math.max(LightTexture.block(light), LightTexture.sky(light)) / 15F; }
+    static float lit(int light) { return 0.35F + 0.65F * Math.max(LightTexture.block(light), LightTexture.sky(light)) / 15F; }
 
     // --- Torn tree ---
     /** The tree upright from the origin: its roots just under it, five logs and the crown. */
@@ -166,7 +176,7 @@ public final class DryoskelRenderers {
             block(stack, buffers, light, leaf, x, 4.0F + y, z, 1.02F);
         }
     }
-    private static void block(PoseStack stack, MultiBufferSource buffers, int light, BlockState state, float x, float y, float z, float size) {
+    static void block(PoseStack stack, MultiBufferSource buffers, int light, BlockState state, float x, float y, float z, float size) {
         stack.pushPose(); stack.translate(x, y, z); stack.scale(size, size, size); stack.translate(-0.5F, 0, -0.5F);
         Minecraft mc = Minecraft.getInstance(); int tint = mc.getBlockColors().getColor(state, mc.level, mc.gameRenderer.getMainCamera().getBlockPosition(), 0);   // as green as the woods around
         mc.getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffers.getBuffer(ItemBlockRenderTypes.getRenderType(state, false)), state, mc.getBlockRenderer().getBlockModel(state),
@@ -185,7 +195,7 @@ public final class DryoskelRenderers {
     }
 
     // --- What he plants ---
-    private static void draw(BbModel model, String bone, @Nullable BbModel.Pose posed, PoseStack stack, MultiBufferSource buffers, int light) {
+    static void draw(BbModel model, String bone, @Nullable BbModel.Pose posed, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.pushPose(); stack.scale(-1, -1, 1); stack.translate(0, -1.5F, 0);   // from blocks, y up, to the model's own axes
         model.render(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(WORKS)), posed == null ? model.newPose() : posed, model.bone(bone), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         stack.popPose();
@@ -279,7 +289,7 @@ public final class DryoskelRenderers {
         @Override public boolean shouldRender(DryoskelVineEntity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) { return true; }
     }
     /** A six-sided segment of tube between two points. */
-    private static void band(VertexConsumer vertices, Matrix4f matrix, Vec3 a, Vec3 b, double radius, int r, int g, int bl) {
+    static void band(VertexConsumer vertices, Matrix4f matrix, Vec3 a, Vec3 b, double radius, int r, int g, int bl) {
         Vec3 dir = b.subtract(a); if (dir.lengthSqr() < 1e-6) return; dir = dir.normalize();
         Vec3 x = Math.abs(dir.y) > 0.9 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize(), y = dir.cross(x).normalize();
         for (int i = 0; i < 6; i++) {

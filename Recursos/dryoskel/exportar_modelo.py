@@ -29,7 +29,7 @@ def ponta(n): c = CUBO[n]; return c["c"] + rot(*c["rot"]) @ (0, c["tam"][1] / 2,
 PALMA = PAL.p(2.4, -2, 0)
 # pontos: osso e lugar no modelo parado (y do Blockbench)
 PONTOS = {"palma_e": ("mao_e", PALMA), "palma_d": ("mao_d", PALMA * ESP), "garra_e": ("dedo2c_e", fim("dedo2c_e")), "garra_d": ("dedo2c_d", fim("dedo2c_d")), "boca": ("cabeca", pt(0, 234, 386)), "cabeca": ("cabeca", pt(0, 200, 410)), "galhada": ("cabeca", pt(0, 90, 430)), "coracao": ("coracao", pt(0, 314, 462)),
-          **{o: (o, PIVO[o]) for o in ("olho_pe", "olho_pd", "olho_oe", "olho_od")}, "oco": ("peito", pt(0, 330, 588)), "peito": ("peito", pt(0, 300, 520)), "foice_a": ("foice", ponta("lamina04")), "foice_b": ("foice", ponta("lamina14")), "pe_e": ("pe_e", pt(63, 688, 510)), "pe_d": ("pe_d", pt(-63, 688, 510))}
+          **{o: (o, PIVO[o]) for o in ("olho_pe", "olho_pd", "olho_oe", "olho_od")}, "oco": ("peito", pt(0, 330, 588)), "peito": ("peito", pt(0, 300, 520)), "foice_a": ("fio_a", ponta("lamina04")), "foice_b": ("fio_b", ponta("lamina14")), "pe_e": ("pe_e", pt(63, 688, 510)), "pe_d": ("pe_d", pt(-63, 688, 510))}
 
 
 def valor(ks, t): ts = [k[0] for k in ks]; return [float(np.interp(t, ts, [k[c] for k in ks])) for c in (1, 2, 3)]
@@ -60,7 +60,7 @@ def edita(bones, animations):
     with open(os.path.join(ASSETS, "bbmodel", "dryoskel_paths.json"), "w", encoding="utf-8", newline="\n") as f: json.dump(out, f, separators=(",", ":"))
     em = lambda n, k, t: out[n]["pontos"][k][3 * t:3 * t + 3]
     print({k: v["passada"] for k, v in out.items() if v["passada"]}, "idle:", {k: v[:3] for k, v in out["idle"]["pontos"].items()})
-    print("garra", em("attack_claw", "garra_d", 11), "mãos", em("attack_slam", "garra_d", 16), "costas", em("attack_back", "garra_d", 12), "cipó", em("skill_vines", "garra_d", 14), "jato", em("skill_jet", "palma_d", 30), "foice", [em("skill_scythe", k, t) for t in (21, 23, 25, 27, 28) for k in ("foice_a", "foice_b")], "sopro", em("skill_spores", "boca", 25), "árvore", em("tree", "olho_oe", 0), "abraço", em("tree_pull", "palma_d", 12), "ombro", em("tree_pull", "palma_d", 32), em("tree_pull", "palma_e", 32))
+    print("garra", em("attack_claw", "garra_d", 11), "mãos", em("attack_slam", "garra_d", 16), "costas", em("attack_back", "garra_d", 12), "cipó", em("skill_vines", "garra_d", 14), "jato", em("skill_jet", "palma_d", 30), "foice", [em("skill_scythe", k, t) for t in (26, 28, 29, 30, 31, 33, 46, 50, 53) for k in ("foice_a", "foice_b")], "sopro", em("skill_spores", "boca", 25), "árvore", em("tree", "olho_oe", 0), "abraço", em("tree_pull", "palma_d", 12), "ombro", em("tree_pull", "palma_d", 32), em("tree_pull", "palma_e", 32))
 
 
 def peles():

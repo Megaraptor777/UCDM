@@ -63,7 +63,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * iron, mined with a stone pickaxe or better. No gear: it fuels the nuclear generator (as do lightning, californium and
  * other mods' atomic metals) and goes into californium.</li>
  * <li><b>Californium</b>: made in the nuclear combiner from tungsten, a lightning ingot, glowstone dust and uranium.
- * Its gear (4500 uses, efficiency 24) is crafted on top of tungsten gear, keeping its enchantments.</li>
+ * Its gear (35000 uses, efficiency 250) is crafted on top of tungsten gear, keeping its enchantments.</li>
  * </ul>
  * Who mines what is written in block tags: {@code ucdm:needs_adamantite_tool} (platinum and titanium) is out of reach for
  * every vanilla tier and for meganium, {@code ucdm:needs_platinum_tool} (titanium) for adamantite too.
@@ -71,7 +71,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * <p>
  * Transcendental Ore Update VI (0.37.0): <b>niobium</b>, made in the Megalomania Reactor (an eight-block multiblock,
  * {@link net.megonha.ucdm.tech.ReactorBlockEntity}) from titanium, tungsten, californium, ultracarbon and a block of
- * meganium. Its gear (6000 uses, efficiency 30) is crafted on top of ultracarbon gear, keeping its enchantments.
+ * meganium. Its gear (80000 uses, efficiency 600) is crafted on top of ultracarbon gear, keeping its enchantments.
  * The crusher, the dusts and the carbon fibre live in {@link Crushing} and {@code TechContent}.
  */
 public final class Materials {
@@ -91,35 +91,35 @@ public final class Materials {
     /** What adamantite cannot mine (titanium); what platinum and titanium cannot mine (nothing). */
     public static final net.minecraft.tags.TagKey<Block> INCORRECT_FOR_ADAMANTITE = blockTag("incorrect_for_adamantite_tool"),
             INCORRECT_FOR_PLATINUM = blockTag("incorrect_for_platinum_tool");
-    public static final int MEGANIUM_USES = 2500, ADAMANTITE_USES = 2800;
-    public static final float MEGANIUM_SPEED = 15, ADAMANTITE_SPEED = 16;
+    public static final int MEGANIUM_USES = 2500, ADAMANTITE_USES = 5000;
+    public static final float MEGANIUM_SPEED = 15, ADAMANTITE_SPEED = 25;
     /** Neither tier has anything it cannot mine, so both break adamantite ore. */
     public static final Tier MEGANIUM_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, MEGANIUM_USES, MEGANIUM_SPEED, 4, 15,
             () -> Ingredient.of(Materials.MEGANIUM.get()));
-    public static final Tier ADAMANTITE_TIER = new SimpleTier(INCORRECT_FOR_ADAMANTITE, ADAMANTITE_USES, ADAMANTITE_SPEED, 5, 16,
+    public static final Tier ADAMANTITE_TIER = new SimpleTier(INCORRECT_FOR_ADAMANTITE, ADAMANTITE_USES, ADAMANTITE_SPEED, 5, 18,
             () -> Ingredient.of(Materials.ADAMANTITE_INGOT.get()));
-    public static final int PLATINUM_USES = 3200, TITANIUM_USES = 3600, COBALT_USES = 3200, TUNGSTEN_USES = 4000, CALIFORNIUM_USES = 4500;
-    public static final float PLATINUM_SPEED = 18, TITANIUM_SPEED = 20, COBALT_SPEED = 18, TUNGSTEN_SPEED = 22, CALIFORNIUM_SPEED = 24;
+    public static final int PLATINUM_USES = 8000, TITANIUM_USES = 12500, COBALT_USES = 8000, TUNGSTEN_USES = 20000, CALIFORNIUM_USES = 35000;
+    public static final float PLATINUM_SPEED = 40, TITANIUM_SPEED = 80, COBALT_SPEED = 40, TUNGSTEN_SPEED = 180, CALIFORNIUM_SPEED = 250;
     /** Platinum and titanium have nothing they cannot mine. */
-    public static final Tier PLATINUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, PLATINUM_USES, PLATINUM_SPEED, 6, 17,
+    public static final Tier PLATINUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, PLATINUM_USES, PLATINUM_SPEED, 6, 20,
             () -> Ingredient.of(Materials.PLATINUM_INGOT.get()));
-    public static final Tier TITANIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, TITANIUM_USES, TITANIUM_SPEED, 7, 18,
+    public static final Tier TITANIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, TITANIUM_USES, TITANIUM_SPEED, 7, 22,
             () -> Ingredient.of(Materials.TITANIUM_INGOT.get()));
-    public static final Tier COBALT_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, COBALT_USES, COBALT_SPEED, 6, 17,
+    public static final Tier COBALT_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, COBALT_USES, COBALT_SPEED, 6, 20,
             () -> Ingredient.of(Materials.COBALT_INGOT.get()));
-    public static final Tier TUNGSTEN_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, TUNGSTEN_USES, TUNGSTEN_SPEED, 8, 19,
+    public static final Tier TUNGSTEN_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, TUNGSTEN_USES, TUNGSTEN_SPEED, 8, 25,
             () -> Ingredient.of(Materials.TUNGSTEN_INGOT.get()));
-    public static final Tier CALIFORNIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, CALIFORNIUM_USES, CALIFORNIUM_SPEED, 9, 20,
+    public static final Tier CALIFORNIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, CALIFORNIUM_USES, CALIFORNIUM_SPEED, 9, 28,
             () -> Ingredient.of(Materials.CALIFORNIUM_INGOT.get()));
     /** Boss Update: ultracarbon, an alloy of californium, carbon, netherite and diamond made in the carbon transformer. */
-    public static final int ULTRACARBON_USES = 5000;
-    public static final float ULTRACARBON_SPEED = 27;
-    public static final Tier ULTRACARBON_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, ULTRACARBON_USES, ULTRACARBON_SPEED, 10, 21,
+    public static final int ULTRACARBON_USES = 50000;
+    public static final float ULTRACARBON_SPEED = 400;
+    public static final Tier ULTRACARBON_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, ULTRACARBON_USES, ULTRACARBON_SPEED, 10, 30,
             () -> Ingredient.of(Materials.ULTRACARBON_INGOT.get()));
     /** Ore Update VI: niobium, from the Megalomania Reactor. */
-    public static final int NIOBIUM_USES = 6000;
-    public static final float NIOBIUM_SPEED = 30;
-    public static final Tier NIOBIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, NIOBIUM_USES, NIOBIUM_SPEED, 11, 22,
+    public static final int NIOBIUM_USES = 80000;
+    public static final float NIOBIUM_SPEED = 600;
+    public static final Tier NIOBIUM_TIER = new SimpleTier(INCORRECT_FOR_PLATINUM, NIOBIUM_USES, NIOBIUM_SPEED, 11, 32,
             () -> Ingredient.of(Materials.NIOBIUM_INGOT.get()));
 
     // --- armour ---
@@ -272,86 +272,86 @@ public final class Materials {
     public static final DeferredItem<HoeItem> MEGANIUM_HOE = ITEMS.register("meganium_hoe",
             () -> new HoeItem(MEGANIUM_TIER, tool(false, HoeItem.createAttributes(MEGANIUM_TIER, bonus(MEGANIUM_TIER, 1), 0.0F))));
     public static final DeferredItem<SwordItem> ADAMANTITE_SWORD = ITEMS.register("adamantite_sword",
-            () -> new SwordItem(ADAMANTITE_TIER, tool(true, SwordItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 12), -2.4F))));
+            () -> new SwordItem(ADAMANTITE_TIER, tool(true, SwordItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 15), -2.4F))));
     public static final DeferredItem<ShovelItem> ADAMANTITE_SHOVEL = ITEMS.register("adamantite_shovel",
-            () -> new ShovelItem(ADAMANTITE_TIER, tool(true, ShovelItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 10.5F), -3.0F))));
+            () -> new ShovelItem(ADAMANTITE_TIER, tool(true, ShovelItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 13.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> ADAMANTITE_PICKAXE = ITEMS.register("adamantite_pickaxe",
-            () -> new PickaxeItem(ADAMANTITE_TIER, tool(true, PickaxeItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 10), -2.8F))));
+            () -> new PickaxeItem(ADAMANTITE_TIER, tool(true, PickaxeItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 13), -2.8F))));
     public static final DeferredItem<AxeItem> ADAMANTITE_AXE = ITEMS.register("adamantite_axe",
-            () -> new AxeItem(ADAMANTITE_TIER, tool(true, AxeItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 14), -3.0F))));
+            () -> new AxeItem(ADAMANTITE_TIER, tool(true, AxeItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 17), -3.0F))));
     public static final DeferredItem<HoeItem> ADAMANTITE_HOE = ITEMS.register("adamantite_hoe",
             () -> new HoeItem(ADAMANTITE_TIER, tool(true, HoeItem.createAttributes(ADAMANTITE_TIER, bonus(ADAMANTITE_TIER, 1), 0.0F))));
 
     public static final DeferredItem<SwordItem> PLATINUM_SWORD = ITEMS.register("platinum_sword",
-            () -> new SwordItem(PLATINUM_TIER, tool(false, SwordItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 14), -2.4F))));
+            () -> new SwordItem(PLATINUM_TIER, tool(false, SwordItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 20), -2.4F))));
     public static final DeferredItem<ShovelItem> PLATINUM_SHOVEL = ITEMS.register("platinum_shovel",
-            () -> new ShovelItem(PLATINUM_TIER, tool(false, ShovelItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 12.5F), -3.0F))));
+            () -> new ShovelItem(PLATINUM_TIER, tool(false, ShovelItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 18.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> PLATINUM_PICKAXE = ITEMS.register("platinum_pickaxe",
-            () -> new PickaxeItem(PLATINUM_TIER, tool(false, PickaxeItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 12), -2.8F))));
+            () -> new PickaxeItem(PLATINUM_TIER, tool(false, PickaxeItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 18), -2.8F))));
     public static final DeferredItem<AxeItem> PLATINUM_AXE = ITEMS.register("platinum_axe",
-            () -> new AxeItem(PLATINUM_TIER, tool(false, AxeItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 16), -3.0F))));
+            () -> new AxeItem(PLATINUM_TIER, tool(false, AxeItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 22), -3.0F))));
     public static final DeferredItem<HoeItem> PLATINUM_HOE = ITEMS.register("platinum_hoe",
             () -> new HoeItem(PLATINUM_TIER, tool(false, HoeItem.createAttributes(PLATINUM_TIER, bonus(PLATINUM_TIER, 1), 0.0F))));
     public static final DeferredItem<SwordItem> TITANIUM_SWORD = ITEMS.register("titanium_sword",
-            () -> new SwordItem(TITANIUM_TIER, tool(true, SwordItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 16), -2.4F))));
+            () -> new SwordItem(TITANIUM_TIER, tool(true, SwordItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 30), -2.4F))));
     public static final DeferredItem<ShovelItem> TITANIUM_SHOVEL = ITEMS.register("titanium_shovel",
-            () -> new ShovelItem(TITANIUM_TIER, tool(true, ShovelItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 13.5F), -3.0F))));
+            () -> new ShovelItem(TITANIUM_TIER, tool(true, ShovelItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 27.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> TITANIUM_PICKAXE = ITEMS.register("titanium_pickaxe",
-            () -> new PickaxeItem(TITANIUM_TIER, tool(true, PickaxeItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 13), -2.8F))));
+            () -> new PickaxeItem(TITANIUM_TIER, tool(true, PickaxeItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 27), -2.8F))));
     public static final DeferredItem<AxeItem> TITANIUM_AXE = ITEMS.register("titanium_axe",
-            () -> new AxeItem(TITANIUM_TIER, tool(true, AxeItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 18), -3.0F))));
+            () -> new AxeItem(TITANIUM_TIER, tool(true, AxeItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 32), -3.0F))));
     public static final DeferredItem<HoeItem> TITANIUM_HOE = ITEMS.register("titanium_hoe",
             () -> new HoeItem(TITANIUM_TIER, tool(true, HoeItem.createAttributes(TITANIUM_TIER, bonus(TITANIUM_TIER, 1), 0.0F))));
 
     public static final DeferredItem<SwordItem> COBALT_SWORD = ITEMS.register("cobalt_sword",
-            () -> new SwordItem(COBALT_TIER, tool(true, SwordItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 14), -2.4F))));
+            () -> new SwordItem(COBALT_TIER, tool(true, SwordItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 20), -2.4F))));
     public static final DeferredItem<ShovelItem> COBALT_SHOVEL = ITEMS.register("cobalt_shovel",
-            () -> new ShovelItem(COBALT_TIER, tool(true, ShovelItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 12.5F), -3.0F))));
+            () -> new ShovelItem(COBALT_TIER, tool(true, ShovelItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 18.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> COBALT_PICKAXE = ITEMS.register("cobalt_pickaxe",
-            () -> new PickaxeItem(COBALT_TIER, tool(true, PickaxeItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 12), -2.8F))));
+            () -> new PickaxeItem(COBALT_TIER, tool(true, PickaxeItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 18), -2.8F))));
     public static final DeferredItem<AxeItem> COBALT_AXE = ITEMS.register("cobalt_axe",
-            () -> new AxeItem(COBALT_TIER, tool(true, AxeItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 16), -3.0F))));
+            () -> new AxeItem(COBALT_TIER, tool(true, AxeItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 22), -3.0F))));
     public static final DeferredItem<HoeItem> COBALT_HOE = ITEMS.register("cobalt_hoe",
             () -> new HoeItem(COBALT_TIER, tool(true, HoeItem.createAttributes(COBALT_TIER, bonus(COBALT_TIER, 1), 0.0F))));
     public static final DeferredItem<SwordItem> TUNGSTEN_SWORD = ITEMS.register("tungsten_sword",
-            () -> new SwordItem(TUNGSTEN_TIER, tool(true, SwordItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 18), -2.4F))));
+            () -> new SwordItem(TUNGSTEN_TIER, tool(true, SwordItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 40), -2.4F))));
     public static final DeferredItem<ShovelItem> TUNGSTEN_SHOVEL = ITEMS.register("tungsten_shovel",
-            () -> new ShovelItem(TUNGSTEN_TIER, tool(true, ShovelItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 16.5F), -3.0F))));
+            () -> new ShovelItem(TUNGSTEN_TIER, tool(true, ShovelItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 38.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> TUNGSTEN_PICKAXE = ITEMS.register("tungsten_pickaxe",
-            () -> new PickaxeItem(TUNGSTEN_TIER, tool(true, PickaxeItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 16), -2.8F))));
+            () -> new PickaxeItem(TUNGSTEN_TIER, tool(true, PickaxeItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 38), -2.8F))));
     public static final DeferredItem<AxeItem> TUNGSTEN_AXE = ITEMS.register("tungsten_axe",
-            () -> new AxeItem(TUNGSTEN_TIER, tool(true, AxeItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 20), -3.0F))));
+            () -> new AxeItem(TUNGSTEN_TIER, tool(true, AxeItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 42), -3.0F))));
     public static final DeferredItem<HoeItem> TUNGSTEN_HOE = ITEMS.register("tungsten_hoe",
             () -> new HoeItem(TUNGSTEN_TIER, tool(true, HoeItem.createAttributes(TUNGSTEN_TIER, bonus(TUNGSTEN_TIER, 1), 0.0F))));
 
     public static final DeferredItem<SwordItem> CALIFORNIUM_SWORD = ITEMS.register("californium_sword",
-            () -> new SwordItem(CALIFORNIUM_TIER, tool(true, SwordItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 20), -2.4F))));
+            () -> new SwordItem(CALIFORNIUM_TIER, tool(true, SwordItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 50), -2.4F))));
     public static final DeferredItem<ShovelItem> CALIFORNIUM_SHOVEL = ITEMS.register("californium_shovel",
-            () -> new ShovelItem(CALIFORNIUM_TIER, tool(true, ShovelItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 18.5F), -3.0F))));
+            () -> new ShovelItem(CALIFORNIUM_TIER, tool(true, ShovelItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 48.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> CALIFORNIUM_PICKAXE = ITEMS.register("californium_pickaxe",
-            () -> new PickaxeItem(CALIFORNIUM_TIER, tool(true, PickaxeItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 18), -2.8F))));
+            () -> new PickaxeItem(CALIFORNIUM_TIER, tool(true, PickaxeItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 48), -2.8F))));
     public static final DeferredItem<AxeItem> CALIFORNIUM_AXE = ITEMS.register("californium_axe",
-            () -> new AxeItem(CALIFORNIUM_TIER, tool(true, AxeItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 22), -3.0F))));
+            () -> new AxeItem(CALIFORNIUM_TIER, tool(true, AxeItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 52), -3.0F))));
     public static final DeferredItem<HoeItem> CALIFORNIUM_HOE = ITEMS.register("californium_hoe",
             () -> new HoeItem(CALIFORNIUM_TIER, tool(true, HoeItem.createAttributes(CALIFORNIUM_TIER, bonus(CALIFORNIUM_TIER, 1), 0.0F))));
     public static final DeferredItem<SwordItem> ULTRACARBON_SWORD = ITEMS.register("ultracarbon_sword",
-            () -> new SwordItem(ULTRACARBON_TIER, epic(SwordItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 23), -2.4F))));
+            () -> new SwordItem(ULTRACARBON_TIER, epic(SwordItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 60), -2.4F))));
     public static final DeferredItem<ShovelItem> ULTRACARBON_SHOVEL = ITEMS.register("ultracarbon_shovel",
-            () -> new ShovelItem(ULTRACARBON_TIER, epic(ShovelItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 21.5F), -3.0F))));
+            () -> new ShovelItem(ULTRACARBON_TIER, epic(ShovelItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 58.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> ULTRACARBON_PICKAXE = ITEMS.register("ultracarbon_pickaxe",
-            () -> new PickaxeItem(ULTRACARBON_TIER, epic(PickaxeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 21), -2.8F))));
+            () -> new PickaxeItem(ULTRACARBON_TIER, epic(PickaxeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 58), -2.8F))));
     public static final DeferredItem<AxeItem> ULTRACARBON_AXE = ITEMS.register("ultracarbon_axe",
-            () -> new AxeItem(ULTRACARBON_TIER, epic(AxeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 25), -3.0F))));
+            () -> new AxeItem(ULTRACARBON_TIER, epic(AxeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 62), -3.0F))));
     public static final DeferredItem<HoeItem> ULTRACARBON_HOE = ITEMS.register("ultracarbon_hoe",
             () -> new HoeItem(ULTRACARBON_TIER, epic(HoeItem.createAttributes(ULTRACARBON_TIER, bonus(ULTRACARBON_TIER, 1), 0.0F))));
     public static final DeferredItem<SwordItem> NIOBIUM_SWORD = ITEMS.register("niobium_sword",
-            () -> new SwordItem(NIOBIUM_TIER, epic(SwordItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 26), -2.4F))));
+            () -> new SwordItem(NIOBIUM_TIER, epic(SwordItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 80), -2.4F))));
     public static final DeferredItem<ShovelItem> NIOBIUM_SHOVEL = ITEMS.register("niobium_shovel",
-            () -> new ShovelItem(NIOBIUM_TIER, epic(ShovelItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 24.5F), -3.0F))));
+            () -> new ShovelItem(NIOBIUM_TIER, epic(ShovelItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 78.5F), -3.0F))));
     public static final DeferredItem<PickaxeItem> NIOBIUM_PICKAXE = ITEMS.register("niobium_pickaxe",
-            () -> new PickaxeItem(NIOBIUM_TIER, epic(PickaxeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 24), -2.8F))));
+            () -> new PickaxeItem(NIOBIUM_TIER, epic(PickaxeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 78), -2.8F))));
     public static final DeferredItem<AxeItem> NIOBIUM_AXE = ITEMS.register("niobium_axe",
-            () -> new AxeItem(NIOBIUM_TIER, epic(AxeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 28), -3.0F))));
+            () -> new AxeItem(NIOBIUM_TIER, epic(AxeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 82), -3.0F))));
     public static final DeferredItem<HoeItem> NIOBIUM_HOE = ITEMS.register("niobium_hoe",
             () -> new HoeItem(NIOBIUM_TIER, epic(HoeItem.createAttributes(NIOBIUM_TIER, bonus(NIOBIUM_TIER, 1), 0.0F))));
     private static Item.Properties epic(net.minecraft.world.item.component.ItemAttributeModifiers attributes) { return tool(true, attributes).rarity(Rarity.EPIC); }

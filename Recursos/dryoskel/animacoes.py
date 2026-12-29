@@ -154,7 +154,7 @@ class Pose(dict):
     def ponta_baixa(self, nomes=None):
         """A menor altura dos cantos das caixas destes ossos."""
         y = 1e9
-        for o in nomes or [o for o in CANTOS if o not in FOICES]: A, V_ = self.mundo(o); y = min(y, V_[1] + (CANTOS[o] @ A[1]).min())
+        for o in nomes or [o for o in CANTOS if o not in FOICES and not o.startswith("fio_")]: A, V_ = self.mundo(o); y = min(y, V_[1] + (CANTOS[o] @ A[1]).min())
         return y
     def resolve(self):
         B, V_ = self.mundo("bacia"); C, VC = self.mundo("corpo")
@@ -315,13 +315,65 @@ def skill_jet(t):
     p.corpo(5 * a - 7 * m + .2 * tr, 0, .25 * tr, -4 * a - 8 * m, 4 * a - 2 * m); p.tronco(4 * a - 9 * m + 2.5 * i + .3 * tr); p.cabeca(-6 * a + 14 * m, 0, .7 * tr); p.boca(4 * a + 16 * m + .8 * tr); p.costelas(9 * a + 4 * m); p.coracao(.15 * a + .16 * m * max(0, onda(t * 2.6))); p.folhas(t * 2.5, 3 + 3 * m, 15 * m); p.range(9 * a + tr); p.base(2 * a + 5 * m, 8 * m)
     for l, d in zip(LADOS, (0, .7)): rec = .9 * onda(t * 5, d) * m + 4 * i; p.prende(l, caminho(t, (0, (25, 34, -5)), (.48, (9, 60, -25)), (.64, (9, 61, -22)), (.77, (14, 60, -46)), (3.2, (14, 60, -46)), (3.55, (22, 38, -12))) + (0, .3 * tr, rec), q); p.aponta(l, caminho(t, (0, (0, -1, -.2)), (.48, (-.1, .5, -.9)), (.77, (.35, 1, -.15)), (3.2, (.35, 1, -.15)), (3.55, (0, -1, -.4))), caminho(t, (0, (-1, 0, 0)), (.48, (-1, 0, 0)), (.77, (0, .1, -1)), (3.2, (0, .1, -1)), (3.55, (-1, 0, 0))), q); p.fecha(l, 14 * a - 6 * m, leque=8 * a + 14 * m)
     return p
-FOICE = (1.05, 1.4)      # quando a varrida começa e acaba
+CEIFADAS = (1.3, 2.3, 3.3); CEIFA = .35      # quando cada varrida da Colheita começa e quanto dura
 def skill_scythe(t):
-    """Foice de Duas Lâminas: a madeira irrompe do antebraço direito (0,1 a 0,65 s), ele a leva para trás da cintura e varre rente ao chão num arco de quase meia volta (1,05 a 1,4 s); depois ela murcha. 2,3 s."""
-    p = Pose(); s = K(t, (.1, 0), (.42, .85), (.65, 1.06), (.78, 1)) if t < .8 else linha(t, (1.75, 1), (2.15, 0)); h = max(.001, s); p.cresce("foice", h); p.cresce("foice_raiz", h); a = K(t, (.45, 0), (.95, 1), (1.05, 1), (1.24, 0)) if t < 1.24 else 0; m = K(t, (1.05, 0), (1.38, 1), (1.62, 1), (2.3, 0)) if t > 1.05 else 0; g = pico(t, 0, .4, .7, .98); tr = treme(t, 7) * g; w = linha(t, (.05, 0), (.4, 1), (1.72, 1), (2.25, 0))
-    p.prende("_d", caminho(t, (.05, (24, 38, -6)), (.42, (20, 58, -30)), (.6, (21, 58, -29)), (.95, (47, 24, 17)), (1.05, (48, 23, 17)), (1.14, (50, 22, -8)), (1.23, (34, 24, -39)), (1.32, (5, 25, -49)), (1.42, (-17, 27, -43)), (1.68, (-18, 29, -40)), (1.95, (12, 32, -30)), (2.3, PARADO)), w)
-    p.aponta("_d", caminho(t, (.05, (0, -1, 0)), (.42, (-.2, .4, -1)), (.6, (-.2, .4, -1)), (.95, (.75, -.08, .65)), (1.05, (.75, -.06, .65)), (1.14, (1, -.04, -.1)), (1.23, (.55, -.04, -.85)), (1.32, (-.25, -.04, -1)), (1.42, (-1, -.04, -.3)), (1.68, (-1, -.05, -.2))), caminho(t, (.05, (-1, 0, 0)), (.42, (-1, 0, .2)), (.6, (-1, 0, .2)), (.95, (0, -1, 0)), (1.68, (0, -1, 0))), w * linha(t, (1.62, 1), (2.02, 0))); p.fecha("_d", 30 * w)
-    p.corpo(-4 * a - 6 * m, -18 * a + 20 * m, 0, -2 * g - 12 * a - 13 * m, 2 * a - 3 * m); p.tronco(5 * g - 14 * a - 17 * m + .5 * tr, 6 * g - 24 * a + 25 * m, -3 * a + 4 * m); p.cabeca(-5 * g + 16 * a + 21 * m, -9 * g + 34 * a - 34 * m, .6 * tr); p.boca(12 * g + 6 * a + 20 * m); p.mao("_e", 5 * a + 6 * m, 10 * a + 9 * m, -8 * a + 6 * m, 6 * (a + m)); p.fecha("_e", 8, leque=10 * (a + m)); p.folhas(t * 2, 3 + 3 * m, 8 * a, 14 * a - 18 * m); p.range(10 * g + 5 * m + tr); u = min(1, a + m); p.base(6 * u, 5 * a - 7 * m); p.pe("_d", 0, 5 * morro(t, 1.08, 1.4), 0, 12 * morro(t, 1.08, 1.4)); return p
+    """Colheita: a madeira irrompe do antebraço direito (0,1 a 0,65 s) e ele ceifa três vezes rente ao chão, sempre da direita para a esquerda dele (1,3, 2,3 e 3,3 s, 0,35 s cada); entre uma e outra leva a foice de volta por cima. Depois ela murcha. 4,5 s."""
+    p = Pose(); s = K(t, (.1, 0), (.42, .85), (.65, 1.06), (.78, 1)) if t < .8 else linha(t, (3.95, 1), (4.3, 0)); h = max(.001, s); p.cresce("foice", h); p.cresce("foice_raiz", h)
+    q = 0.0
+    for c in CEIFADAS:
+        if t >= c: u = min(1, (t - c) / CEIFA); q = u * u * (3 - 2 * u) if t < c + CEIFA + .1 or c == CEIFADAS[-1] else 1 - suave((t - c - CEIFA - .1) / .4)
+    volta = max(morro(t, c + CEIFA + .1, c + CEIFA + .5) for c in CEIFADAS[:2]); w = linha(t, (.05, 0), (.4, 1), (3.95, 1), (4.45, 0)); arma = linha(t, (.55, 0), (1.05, 1)); fim = linha(t, (3.75, 1), (4.5, 0)); a = arma * (1 - q) * fim; m = arma * q * fim; g = pico(t, 0, .4, .7, .98); tr = treme(t, 7) * g; v = t - 1.3 if t < 1.3 else 0; recuo = .05 * morro(t % 1, .1, .3) * (1.05 < t < 3.3)
+    x = q * .37 - recuo; arco = ((-.05, (47, 14, 20)), (0, (48, 13, 18)), (.09, (50, 12, -8)), (.18, (34, 13, -39)), (.27, (5, 14, -49)), (.37, (-17, 16, -43)), (.6, (-18, 17, -40)))
+    onde = caminho(t, (.05, (24, 38, -6)), (.42, (20, 58, -30)), (.6, (21, 58, -29)), (1.0, (47, 14, 20))) if t < 1.0 else caminho(x, *arco); onde = lerp(PARADO, onde, linha(t, (3.7, 1), (4.35, 0))) if t > 3.7 else onde
+    p.prende("_d", onde + np.array((4, 34, -6)) * volta, w)
+    mira = ((-.05, (.75, -.08, .65)), (0, (.75, -.06, .65)), (.09, (1, -.04, -.1)), (.18, (.55, -.04, -.85)), (.27, (-.25, -.04, -1)), (.37, (-1, -.04, -.3)), (.6, (-1, -.05, -.2)))
+    p.aponta("_d", caminho(t, (.05, (0, -1, 0)), (.42, (-.2, .4, -1)), (.6, (-.2, .4, -1)), (1.0, (.75, -.08, .65))) if t < 1.0 else caminho(x, *mira), caminho(t, (.05, (-1, 0, 0)), (.42, (-1, 0, .2)), (.6, (-1, 0, .2)), (1.0, (0, -1, 0))) + (0, 0, .001), w * linha(t, (3.8, 1), (4.2, 0))); p.fecha("_d", 30 * w)
+    p.corpo(-4 * a - 6 * m, -18 * a + 20 * m, 0, -2 * g - 16 * a - 17 * m + 5 * volta, 2 * a - 3 * m); p.tronco(5 * g - 17 * a - 20 * m + 9 * volta + .5 * tr, 6 * g - 24 * a + 25 * m, -3 * a + 4 * m); p.cabeca(-5 * g + 18 * a + 24 * m - 5 * volta, -9 * g + 34 * a - 34 * m, .6 * tr); p.boca(12 * g + 6 * a + 20 * m); p.mao("_e", 5 * a + 6 * m, 14 * a + 13 * m, -8 * a + 6 * m, 6 * (a + m)); p.fecha("_e", 8, leque=10 * (a + m)); p.folhas(t * 2, 3 + 3 * m, 8 * a, 14 * a - 18 * m); p.range(10 * g + 5 * m + 6 * volta + tr); u = min(1, a + m); p.base(7 * u, 5 * a - 7 * m)
+    for c in CEIFADAS: k = morro(t, c + .02, c + CEIFA); p.pe("_d", 0, 5 * k, 0, 12 * k)
+    return p
+def rest(t):
+    """Descanso: larga o peso, apoia as mãos nos joelhos e arfa três vezes de coração à mostra; no fim se endireita. 3,0 s."""
+    p = Pose(); q = linha(t, (0, 0), (.45, 1), (2.6, 1), (3.0, 0)); f = (t - .45) / .72; ar = q * onda(f); ex = q * onda(f, .7); w = linha(t, (.1, 0), (.45, 1), (2.55, 1), (2.9, 0)); i = impacto(t, .42, .6)
+    p.corpo(-5 * q, 0, 1.2 * q * onda(t / 3), -11 * q + 1.3 * ar + i, 4 * q); p.tronco(-24 * q + 5 * ar + i, 0, 1.5 * q * onda(t / 3, .5)); p.cabeca(1 * q + 6 * ex, 5 * q * onda(t / 3, 1), -7 * q); p.boca(17 * q + 7 * ex); p.costelas(13 * q + 6 * ar); p.coracao(.16 * q + .14 * q * max(0, onda(t * 1.9))); p.folhas(t * 1.2, 3, -9 * q); p.range(-7 * q + 5 * ar); p.base(6 * q, 3 * q)
+    for l, d in zip(LADOS, (0, .3)): p.prende(l, (20, 33 + .7 * q * onda(f, d), -20), w); p.aponta(l, (-.1, -.9, -.6), (-.8, -.3, .4), w); p.fecha(l, 15 * w, leque=6 * w); p.mao(l, 0, 0, 0, 20 * q)
+    return p
+def skill_maw(t):
+    """Boca da Selva: junta os punhos, abre as duas mãos como mandíbulas à frente do peito (uma por cima, outra por baixo) enquanto a planta cresce sob a presa, e as fecha com ela aos 2,0 s. 2,6 s."""
+    p = Pose(); a = K(t, (0, 0), (.5, 1), (1.0, .55), (1.9, 1.05), (2.0, 0)) if t < 2.0 else 0; m = K(t, (1.88, 0), (2.0, 1), (2.25, .9), (2.6, 0)) if t > 1.88 else 0; i = impacto(t, 2.0, 1.0); tr = treme(t, 6) * linha(t, (.4, 0), (1.8, 1), (1.98, 1), (2.05, 0)); w = linha(t, (.05, 0), (.4, 1), (2.25, 1), (2.6, 0)); ab = linha(t, (.15, 0), (.6, .55), (1.85, 1)) * (t < 1.88) + (0 if t < 1.88 else linha(t, (1.88, 1), (2.0, 0)))
+    for l, s in (("_d", 1), ("_e", -1)):
+        p.prende(l, (3 + 3 * ab, 58 + s * (6 + 21 * ab) + .5 * tr, -37 - 4 * m), w, True); p.aponta(l, (-.35, s * .35 * ab, -1), (0, -s, -.15), w); p.fecha(l, 20 + 14 * m - 6 * ab, leque=12 * ab)
+    p.corpo(4 * a - 9 * m, 0, 0, -4 * a - 8 * m + 1.5 * i, 4 * a - 5 * m); p.tronco(5 * a - 17 * m + 2 * i + .3 * tr); p.cabeca(-5 * a + 21 * m, 0, .6 * tr); p.boca(24 * ab * w - 3 * m); p.costelas(8 * a); p.coracao(.12 * a); p.folhas(t * 2, 3 + 2 * m, -7 * a + 13 * i); p.range(9 * a + tr - 8 * i); p.base(5 * w, 4 * w); return p
+PISADAS = (.7, 1.5, 2.3)      # quando cada fileira de raízes sai
+def skill_roots(t):
+    """Raízes Famintas: bate um pé, o outro e o primeiro de novo (0,7, 1,5 e 2,3 s), e a cada pisada empurra o chão para a frente com a mão do mesmo lado: uma fileira de raízes sai dali. 3,1 s."""
+    p = Pose(); q = linha(t, (0, 0), (.4, 1), (2.6, 1), (3.1, 0)); p.corpo(-3 * q, 0, 0, -7 * q); p.tronco(-9 * q); p.cabeca(11 * q); p.boca(7 * q); p.base(5 * q, 0)
+    for n, c in enumerate(PISADAS):
+        l = LADOS[(n + 1) % 2]; s = -sinal(l); a = pico(t, c - .58, c - .16, c); m = K(t, (c - .1, 0), (c + .04, 1), (c + .25, .85), (c + .62, 0)) if t > c - .1 else 0; i = impacto(t, c, .9); w = linha(t, (c - .55, 0), (c - .3, 1), (c + .22, 1), (c + .6, 0))
+        p.pe(l, 1 * a, 14 * a, -7 * a - 6 * m, 24 * a, 9 * a); p.corpo(4 * a - 5 * m, s * (-6 * a + 7 * m), s * 4 * a, 2 * a - 4 * m + i, 2 * a - 3 * m); p.tronco(4 * a - 11 * m + i, s * (-9 * a + 12 * m), 0); p.cabeca(-3 * a + 12 * m, s * (9 * a - 12 * m)); p.boca(12 * m); p.folhas(t * 2, 2 * m, 12 * i); p.range(5 * a + 4 * i)
+        p.gesto(l, t, w, (c - .55, PARADO), (c - .3, (31, 47, -20)), (c - .12, (27, 53, -26)), (c + .02, (14, 47, -45)), (c + .22, (12, 48, -46)), (c + .58, PARADO)); p.pulso(l, -34 * m, 0); p.fecha(l, 6 * a - 2 * m, leque=13 * max(a, m))
+    return p
+def skill_noose(t):
+    """Laço: gira o cipó por cima da cabeça com a mão direita (até 0,6 s), lança-o no chão (0,7 s), espera abaixado e, quando o laço se fecha (2,2 s), puxa tudo para o alto. 3,0 s."""
+    p = Pose(); r = linha(t, (.05, 0), (.25, 1), (.5, 1), (.62, 0)); g = 2 * math.pi * 2.6 * t; m = K(t, (.52, 0), (.72, 1), (1.1, .8), (2.02, .85), (2.2, 0)) if .52 < t < 2.2 else 0; u = K(t, (2.05, 0), (2.28, 1), (2.6, .9), (3.0, 0)) if t > 2.05 else 0; i = impacto(t, 2.24, .8); w = linha(t, (.02, 0), (.2, 1), (2.6, 1), (3.0, 0)); tr = treme(t, 6) * linha(t, (1.4, 0), (2.0, 1), (2.15, 0))
+    onde = caminho(t, (0, PARADO), (.2, (20, 104, -10)), (.5, (20, 108, -12)), (.72, (8, 44, -47)), (1.0, (10, 34, -43)), (2.02, (11, 32, -40)), (2.28, (22, 100, -12)), (2.6, (23, 98, -10)), (3.0, PARADO)); p.prende("_d", onde + np.array((6 * math.cos(g), 0, 6 * math.sin(g))) * r, w, True); p.pulso("_d", -14 * r + 12 * m, 0); p.fecha("_d", 26 * linha(t, (0, 0), (.15, 1), (.62, 1), (.72, 0), (.95, .9), (2.6, 1), (3.0, 0)), leque=6 * m)
+    p.corpo(3 * r - 8 * m + 4 * u, -9 * r + 8 * m - 6 * u, 0, -3 * r - 9 * m + 2 * u + i, 3 * r - 4 * m + 3 * u); p.tronco(7 * r - 19 * m + 11 * u + .4 * tr, -10 * r + 12 * m - 9 * u, -3 * r); p.cabeca(-6 * r + 22 * m - 3 * u, 11 * r - 9 * m + 9 * u); p.boca(8 * r + 6 * m + 21 * u); p.mao("_e", 6 * r + 5 * m + 6 * u, 10 * r + 9 * m + 7 * u, -9 * r + 3 * m, 9); p.fecha("_e", 8, leque=8); p.folhas(t * 2.4, 3 + 2 * u, 6 * r - 13 * u, 6 * onda(2.6 * t) * r); p.range(6 * r + 9 * u + tr); k = morro(t, .45, .72); p.pe("_e", 3 * m, 6 * k, -8 * m, 14 * k); p.pe("_d", 3 * m, 0, 4 * m); return p
+BOTES = (3.5, 5.75, 8.0)      # quando a fera se arma para cada bote
+def skill_hunt(t):
+    """A Caçada: agacha-se, ergue as palmas e o mato sobe com elas (até 1,5 s); então espreita por cima dele, virando a cabeça de um lado para o outro, e solta a fera com um gesto a cada bote (3,5, 5,75 e 8,0 s). 9,5 s."""
+    p = Pose(); q = linha(t, (0, 0), (.6, 1), (8.9, 1), (9.5, 0)); e = K(t, (.5, 0), (1.5, 1), (2.0, .8), (2.6, 0)) if t > .5 else 0; o = lambda f, a=0.0: q * onda(t / f, a); n = linha(t, (1.8, 0), (2.6, 1), (8.8, 1), (9.4, 0)); w = linha(t, (.1, 0), (.6, 1), (8.9, 1), (9.4, 0)); tr = treme(t, 5) * e
+    p.corpo(-6 * q + 4 * e, 5 * o(3.8) * n, 1.5 * o(3.8, 1) * n, -13 * q + 7 * e + .8 * o(1.9), 2 * q, 2 * o(3.8) * n); p.tronco(-15 * q + 12 * e + 2 * o(1.9, .4), 9 * o(3.8, .3) * n, .4 * tr); p.cabeca(16 * q + 6 * e - 2 * o(1.9, .8), 24 * o(3.8, .7) * n, 5 * o(3.8, 1.2) * n); p.boca(6 * q + 14 * e + 3 * o(1.9, 1)); p.costelas(4 * q + 7 * e); p.coracao(.08 * q + .1 * e); p.folhas(t, 3, -7 * q + 9 * e); p.range(5 * q + 12 * e + tr); p.base(8 * q, 5 * q)
+    for l, d in zip(LADOS, (0, 1.1)):
+        p.prende(l, caminho(t, (.1, (25, 34, -5)), (.6, (31, 17, -20)), (1.5, (33, 66, -24)), (2.0, (34, 62, -24)), (2.8, (34, 32, -22))) + np.array((2 * onda(t / 2.4, d), 2 * onda(t / 1.9, d), 5 * onda(t / 2.4, 1.5 + d))) * n, w); p.aponta(l, caminho(t, (.1, (0, -1, -.2)), (.6, (.2, -.5, -1)), (1.5, (.4, .3, -1)), (2.8, (.35, -.2, -1))), caminho(t, (.1, (-1, 0, 0)), (.6, (0, 1, -.2)), (1.6, (0, 1, -.2)), (2.8, (0, -1, 0))), w * .9); p.fecha(l, 4 * w + 3 * onda(t / 2.4, d) * n, leque=13 * w)
+    for k, c in enumerate(BOTES):
+        l = LADOS[(k + 1) % 2]; s = -sinal(l); a = pico(t, c - .15, c + .45, c + .68); m = K(t, (c + .55, 0), (c + .74, 1), (c + 1.0, .8), (c + 1.4, 0)) if t > c + .55 else 0; v = linha(t, (c - .1, 0), (c + .25, 1), (c + 1.0, 1), (c + 1.4, 0))
+        p.prende(l, caminho(t, (c - .1, (34, 32, -22)), (c + .45, (30, 56, -6)), (c + .74, (12, 40, -52)), (c + 1.0, (13, 37, -50)), (c + 1.4, (34, 32, -22))), v); p.aponta(l, (0, -.1, -1), (-.4, -1, 0), v); p.fecha(l, 14 * a - 8 * m, leque=8 * m); p.tronco(5 * a - 12 * m, s * (-10 * a + 14 * m)); p.cabeca(-2 * a + 10 * m, s * (8 * a - 10 * m)); p.boca(5 * a + 20 * m); p.corpo(0, 0, 0, -2 * a - 3 * m, 2 * a - 4 * m)
+    return p
+def skill_maze(t):
+    """Labirinto de Espinhos: cruza os braços diante do peito, encolhido e tremendo, e os abre de uma vez de garras para fora (1,1 s): as paredes sobem. 2,2 s."""
+    p = Pose(); a = K(t, (0, 0), (.45, 1), (.95, 1.05), (1.1, 0)) if t < 1.1 else 0; m = K(t, (.96, 0), (1.14, 1), (1.55, .92), (2.2, 0)) if t > .96 else 0; i = impacto(t, 1.12, 1.0); tr = treme(t, 8) * linha(t, (.4, 0), (.95, 1), (1.05, .2), (1.6, 0)); w = linha(t, (.03, 0), (.3, 1), (1.6, 1), (2.2, 0))
+    for l, z in zip(LADOS, (0, 4)):
+        p.gesto(l, t, w, (0, PARADO), (.2, (20, 47, -30)), (.45, (-9, 61, -33 - z)), (.95, (-11, 63, -31 - z)), (1.04, (18, 62, -44)), (1.14, (47, 62, -20)), (1.55, (46, 58, -16)), (2.2, PARADO)); p.pulso(l, -20 * m + 12 * a, 0); p.fecha(l, 17 * a - 6 * m, leque=14 * m)
+    p.corpo(-3 * a + 6 * m, 0, 0, -10 * a - 5 * m + i, 3 * a); p.tronco(-15 * a + 11 * m + .5 * tr); p.cabeca(1 * a + 13 * m, 0, .7 * tr); p.boca(3 * a + 32 * m); p.costelas(12 * m); p.coracao(.1 * a + .25 * m); p.folhas(t * 2, 3 + 3 * m, 7 * a - 13 * m + 10 * i); p.range(-9 * a + 21 * m + tr); p.base(4 * a + 6 * m, 3 * m); return p
 def skill_spores(t):
     """Sopro de Esporos: enche o peito de cabeça para trás (até 0,9 s) e sopra de dentro do capuz varrendo da direita para a esquerda dele (0,95 a 2,0 s). 2,5 s."""
     p = Pose(); a = K(t, (0, 0), (.75, 1), (.88, 1.03), (.98, 0)) if t < .98 else 0; m = K(t, (.84, 0), (1.0, 1), (1.95, .92), (2.5, 0)) if t > .84 else 0; v = linha(t, (.95, -1), (1.95, 1)) * m; tr = treme(t, 8) * m
@@ -421,8 +473,8 @@ def death(t):
 
 LISTA = dict(idle=(idle, 10, "loop"), walk=(walk, 1.7, "loop"), run=(run, .8, "loop"), fall=(fall, 1.0, "loop"), land=(land, 1.0, "once"), hop_back=(hop_back, .7, "once"), step_left=(lambda t: side_step(t, 1), .6, "once"), step_right=(lambda t: side_step(t, -1), .6, "once"), flinch=(flinch, .6, "once"),
              attack_claw=(lambda t: claw(t, "_d"), 1.1, "once"), attack_claw_m=(lambda t: claw(t, "_e"), 1.1, "once"), attack_slam=(attack_slam, 1.6, "once"), attack_back=(attack_back, 1.3, "once"), clear=(lambda t: clear(t, "_d"), .5, "once"), clear_m=(lambda t: clear(t, "_e"), .5, "once"),
-             skill_vines=(skill_vines, 2.4, "once"), swing_throw=(swing_throw, .6, "hold"), swing=(swing, 1.6, "loop"), swing_kick=(swing_kick, .5, "hold"), skill_absorb=(skill_absorb, 5.0, "once"), skill_summon=(skill_summon, 2.2, "once"), skill_jet=(skill_jet, 3.6, "once"), skill_scythe=(skill_scythe, 2.3, "once"), skill_spores=(skill_spores, 2.5, "once"), skill_traps=(skill_traps, 1.7, "once"), skill_swarm=(skill_swarm, 2.0, "once"),
-             tree_pull=(tree_pull, 1.6, "hold"), tree_club=(tree_club, 1.4, "hold"), tree_throw=(tree_throw, 1.2, "once"), tree_in=(tree_in, 1.2, "hold"), tree=(tree, 6.0, "loop"), ambush=(ambush, 1.2, "once"), shake_fire=(shake_fire, 1.6, "once"), root_in=(root_in, 1.3, "hold"), rooted=(rooted, 4.0, "loop"), root_out=(root_out, 1.1, "once"), stagger=(stagger, 4.0, "once"), arrive=(arrive, 7.0, "once"), death=(death, 4.0, "hold"))
+             skill_vines=(skill_vines, 2.4, "once"), swing_throw=(swing_throw, .6, "hold"), swing=(swing, 1.6, "loop"), swing_kick=(swing_kick, .5, "hold"), skill_absorb=(skill_absorb, 5.0, "once"), skill_summon=(skill_summon, 2.2, "once"), skill_jet=(skill_jet, 3.6, "once"), skill_scythe=(skill_scythe, 4.5, "once"), skill_spores=(skill_spores, 2.5, "once"), skill_traps=(skill_traps, 1.7, "once"), skill_swarm=(skill_swarm, 2.0, "once"),
+             tree_pull=(tree_pull, 1.6, "hold"), tree_club=(tree_club, 1.4, "hold"), tree_throw=(tree_throw, 1.2, "once"), tree_in=(tree_in, 1.2, "hold"), tree=(tree, 6.0, "loop"), ambush=(ambush, 1.2, "once"), shake_fire=(shake_fire, 1.6, "once"), root_in=(root_in, 1.3, "hold"), rooted=(rooted, 4.0, "loop"), root_out=(root_out, 1.1, "once"), stagger=(stagger, 4.0, "once"), rest=(rest, 3.0, "once"), skill_maw=(skill_maw, 2.6, "once"), skill_roots=(skill_roots, 3.1, "once"), skill_noose=(skill_noose, 3.0, "once"), skill_hunt=(skill_hunt, 9.5, "once"), skill_maze=(skill_maze, 2.2, "once"), arrive=(arrive, 7.0, "once"), death=(death, 4.0, "hold"))
 
 
 def enxuga(ks, tol):

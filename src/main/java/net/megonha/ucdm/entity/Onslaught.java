@@ -19,9 +19,9 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import org.joml.Vector3f;
 
 /**
- * What the bosses with a planned fight (Rocket Tyrant, Kakareko, Penasyd and Scathrax) share to be a match for a well armoured player:
- * they walk into their blows and commit to them only at the last moment, warn for less time, hurry when they are about to fall, strike
- * whoever stops to eat in front of them, and part of what they do goes through any armour.
+ * What the five dark bosses (Rocket Tyrant, Kakareko, Penasyd, Scathrax and Dryoskel) share: they walk into their blows and commit to them
+ * only at the last moment, warn for little time, hurry when they are about to fall, strike whoever stops to eat in front of them and, if the
+ * configuration says so, part of what they do goes through any armour. They never rest and nothing stuns them.
  */
 public final class Onslaught {
     private Onslaught() { }
@@ -36,8 +36,6 @@ public final class Onslaught {
     private static final DustParticleOptions ALARM = new DustParticleOptions(new Vector3f(1, 0.12F, 0.06F), 1.6F);
 
     static boolean pressed(LivingEntity boss) { return boss.getHealth() <= boss.getMaxHealth() * LAST_STAND; }
-    /** How long it rests. */
-    static int rest(float seconds, boolean pressed) { return Math.max(1, Math.round(seconds * 20 * (pressed ? 2 / 3F : 1))); }
 
     // --- Blows on the move ---
     /** How far it still turns after its prey with that many ticks to go: freely, then hardly at all, and at the end not one degree. */
