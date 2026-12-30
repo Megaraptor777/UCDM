@@ -36,6 +36,8 @@ public class UCDMClient {
         bus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) -> event.register(net.megonha.ucdm.client.TattletoadRenderer.ROD));
         bus.addListener(this::golemLayer);
         bus.addListener(net.megonha.ucdm.client.KakarekoPlushRenderer::registerItem);
+        bus.addListener(net.megonha.ucdm.client.CageTrapRenderer::registerItem);
+        bus.addListener(net.megonha.ucdm.client.CageTrapRenderer::models);
         bus.addListener(net.megonha.ucdm.client.FlippersModel::registerItem);
         bus.addListener(net.megonha.ucdm.client.LurkerBootsModel::registerItem);
         bus.addListener(net.megonha.ucdm.client.LiquidsClient::register);
@@ -119,6 +121,7 @@ public class UCDMClient {
     }
 
     private void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(net.megonha.ucdm.trap.CageTraps.BLOCK_ENTITY.get(), net.megonha.ucdm.client.CageTrapRenderer::new);
         event.registerBlockEntityRenderer(net.megonha.ucdm.block.KakarekoPlush.BLOCK_ENTITY.get(), net.megonha.ucdm.client.KakarekoPlushRenderer::new);
         event.registerEntityRenderer(UCDM.SAURON.get(), SauronRenderer::new);
         event.registerEntityRenderer(UCDM.METEOR.get(), MeteorRenderer::new);

@@ -1011,6 +1011,7 @@ public class UCDM {
             ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(MODID, alias[0]), ResourceLocation.fromNamespaceAndPath(MODID, alias[1]));
         BLOCK_ENTITIES.register(bus);
         net.megonha.ucdm.block.KakarekoPlush.register(bus);
+        net.megonha.ucdm.trap.CageTraps.register(bus);
         net.megonha.ucdm.block.MoltenGold.register(bus);
         net.megonha.ucdm.ritual.BloodPentagram.register(bus);
         ENTITIES.register(bus);

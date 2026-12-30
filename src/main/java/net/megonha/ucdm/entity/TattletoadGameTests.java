@@ -136,6 +136,8 @@ public class TattletoadGameTests {
     @GameTest(template = "leap_arena", timeoutTicks = 700, batch = "tattletoad_home")
     public static void tattletoadKeepsItsHomeAndWalksBackToIt(GameTestHelper helper) {
         floor(helper);
+        // A fence all round: off the edge of the floor it would be stuck in the ditch.
+        for (int i = 1; i <= 62; i++) for (int y = 2; y <= 4; y++) for (BlockPos pos : new BlockPos[]{new BlockPos(i, y, 1), new BlockPos(i, y, 62), new BlockPos(1, y, i), new BlockPos(62, y, i)}) helper.setBlock(pos, Blocks.GLASS);
         TattletoadEntity toad = toad(helper, 58, 58, TattletoadEntity.PLAIN, Items.IRON_SWORD, true);
         BlockPos home = helper.absolutePos(new BlockPos(14, 1, 14));
         toad.settle(home, home.above()); CompoundTag saved = new CompoundTag(); toad.addAdditionalSaveData(saved);

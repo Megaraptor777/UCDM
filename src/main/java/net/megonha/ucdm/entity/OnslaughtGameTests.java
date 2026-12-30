@@ -144,18 +144,20 @@ public class OnslaughtGameTests {
         return switch (boss) { case KakarekoEntity one -> one.cast() != 0; case PenasydEntity one -> one.cast() != 0; case ScathraxEntity one -> one.cast() != 0; case DryoskelEntity one -> one.cast() != 0; default -> true; };
     }
     /** How much one skill does to whoever runs in a straight line, across and then so; and to whoever turns round once it has aimed (never, for what follows its prey until it is shattered). */
-    private static <T extends Mob> void runner(GameTestHelper helper, EntityType<T> type, Consumer<T> skill, int turnsAt, int lasts, String what) {
+    private static <T extends Mob> void runner(GameTestHelper helper, EntityType<T> type, Consumer<T> skill, int turnsAt, int lasts, String what) { runner(helper, type, skill, turnsAt, lasts, what, 1); }
+    /** So many times each, added up: for what scatters at random, of which one alone says little. */
+    private static <T extends Mob> void runner(GameTestHelper helper, EntityType<T> type, Consumer<T> skill, int turnsAt, int lasts, String what, int times) {
         floor(helper); var boss = live(helper, type, 32, 14); var prey = prey(helper, 20, 28); int[] t = {-1}; float[] lost = {0, 0};
         helper.onEachTick(() -> {
-            if (t[0] < 0) return; int now = t[0]++, round = now / (lasts + 10), at = now % (lasts + 10); if (round > 1) return;
+            if (t[0] < 0) return; int now = t[0]++, round = now / (lasts + 10), at = now % (lasts + 10); if (round >= 2 * times) return;
             if (at == 0) { prey.setHealth(5000); prey.setPos(helper.absoluteVec(new Vec3(22, 2, 28))); boss.setPos(helper.absoluteVec(new Vec3(32, 2, 14))); boss.setDeltaMovement(Vec3.ZERO); boss.setTarget(prey); face(boss, prey); }
-            Vec3 way = helper.absoluteVec(new Vec3(1, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO)).scale(round == 1 && turnsAt > 0 && at >= 6 + turnsAt ? -SPRINT : SPRINT); prey.setPos(prey.position().add(way)); prey.setDeltaMovement(Vec3.ZERO);
+            Vec3 way = helper.absoluteVec(new Vec3(1, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO)).scale(round % 2 == 1 && turnsAt > 0 && at >= 6 + turnsAt ? -SPRINT : SPRINT); prey.setPos(prey.position().add(way)); prey.setDeltaMovement(Vec3.ZERO);
             if (at == 0) boss.setNoAi(false); else if (at > 7 && !casting(boss)) boss.setNoAi(true);   // only this skill, and not what it would draw next
             if (at == 6) skill.accept(boss);
-            if (at == lasts + 5) lost[round] = 5000 - prey.getHealth();
+            if (at == lasts + 5) lost[round % 2] += 5000 - prey.getHealth();
         });
         helper.runAfterDelay(BEGINS, () -> t[0] = 0);
-        helper.runAfterDelay(BEGINS + 2 * (lasts + 10) + 2, () -> {
+        helper.runAfterDelay(BEGINS + 2 * times * (lasts + 10) + 2, () -> {
             com.mojang.logging.LogUtils.getLogger().info("[runner] {}: straight {}, turning {}", what, lost[0], lost[1]);
             helper.assertTrue(lost[0] > 0, what + " must reach whoever keeps running straight"); helper.assertTrue(turnsAt == 0 || lost[1] < lost[0], what + " must miss whoever turns: " + lost[1] + " of " + lost[0]); boss.discard(); prey.discard(); helper.succeed();
         });
@@ -166,8 +168,8 @@ public class OnslaughtGameTests {
     public static void chargeMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.KAKAREKO.get(), b -> b.begin(KakarekoEntity.CHARGE), 14, 40, "Kakareko: Charge"); }
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "onslaught_run_spears")
     public static void spearsMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.PENASYD.get(), b -> b.begin(PenasydEntity.SPEARS), 22, 58, "Penasyd: Spears"); }
-    @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "onslaught_run_bloodspears")
-    public static void bloodSpearsMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.SCATHRAX.get(), b -> b.begin(ScathraxEntity.SPEARS, 0), 26, 50, "Scathrax: BloodSpears"); }
+    @GameTest(template = "leap_arena", timeoutTicks = 800, batch = "onslaught_run_bloodspears")
+    public static void bloodSpearsMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.SCATHRAX.get(), b -> b.begin(ScathraxEntity.SPEARS, 0), 26, 50, "Scathrax: BloodSpears", 5); }
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "onslaught_run_greatspear")
     public static void greatSpearMeetsWhoeverRunsStraight(GameTestHelper helper) { runner(helper, UCDM.SCATHRAX.get(), b -> b.begin(ScathraxEntity.GREAT, 0), 0, 62, "Scathrax: GreatSpear"); }
     @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "onslaught_run_slashes")

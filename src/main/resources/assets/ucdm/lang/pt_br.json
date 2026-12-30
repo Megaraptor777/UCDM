@@ -2728,5 +2728,20 @@
   "item.ucdm.rusted_neon_bucket": "Balde de Neon Laranja",
   "item.ucdm.molten_glass_bucket": "Balde de Vidro Derretido",
   "item.ucdm.pepper_sauce_bucket": "Balde de Molho de Pimenta",
-  "item.ucdm.wine_bucket": "Balde de Vinho"
+  "item.ucdm.wine_bucket": "Balde de Vinho",
+  "block.ucdm.copper_cage_trap": "Jaula de Cobre",
+  "block.ucdm.iron_cage_trap": "Jaula de Ferro",
+  "block.ucdm.gold_cage_trap": "Jaula de Ouro",
+  "block.ucdm.diamond_cage_trap": "Jaula de Diamante",
+  "block.ucdm.titanium_cage_trap": "Jaula de Titânio",
+  "item.ucdm.cage_trap.holds.copper": "Prende criaturas pequenas, como uma galinha",
+  "item.ucdm.cage_trap.holds.iron": "Prende criaturas médias, como uma vaca",
+  "item.ucdm.cage_trap.holds.gold": "Prende criaturas grandes, como um Arkarnis",
+  "item.ucdm.cage_trap.holds.diamond": "Prende criaturas enormes, como um Anker",
+  "item.ucdm.cage_trap.holds.titanium": "Prende qualquer criatura que não seja um chefe",
+  "item.ucdm.cage_trap.with": "%s (%s)",
+  "item.ucdm.cage_trap.hint": "Coloque no chão. Uma isca dentro atrai quem gosta dela.",
+  "item.ucdm.cage_trap.health": "Vida: %s",
+  "item.ucdm.cage_trap.release": "Coloque e clique nela, ou use redstone, para soltar.",
+  "block.ucdm.cage_trap.no_room": "Não há espaço para soltar a criatura aqui"
 }

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,stage=open": {
+      "model": "ucdm:block/iron_cage_trap"
+    },
+    "facing=south,stage=shut": {
+      "model": "ucdm:block/iron_cage_trap"
+    },
+    "facing=south,stage=bent": {
+      "model": "ucdm:block/iron_cage_trap_bent"
+    },
+    "facing=west,stage=open": {
+      "model": "ucdm:block/iron_cage_trap",
+      "y": 90
+    },
+    "facing=west,stage=shut": {
+      "model": "ucdm:block/iron_cage_trap",
+      "y": 90
+    },
+    "facing=west,stage=bent": {
+      "model": "ucdm:block/iron_cage_trap_bent",
+      "y": 90
+    },
+    "facing=north,stage=open": {
+      "model": "ucdm:block/iron_cage_trap",
+      "y": 180
+    },
+    "facing=north,stage=shut": {
+      "model": "ucdm:block/iron_cage_trap",
+      "y": 180
+    },
+    "facing=north,stage=bent": {
+      "model": "ucdm:block/iron_cage_trap_bent",
+      "y": 180
+    },
+    "facing=east,stage=open": {
+      "model": "ucdm:block/iron_cage_trap",
+      "y": 270
+    },
+    "facing=east,stage=shut": {
+      "model": "ucdm:block/iron_cage_trap",
+      "y": 270
+    },
+    "facing=east,stage=bent": {
+      "model": "ucdm:block/iron_cage_trap_bent",
+      "y": 270
+    }
+  }
+}

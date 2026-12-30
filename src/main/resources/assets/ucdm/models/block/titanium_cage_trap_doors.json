@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/cage_trap_doors",
+  "textures": {
+    "m": "ucdm:block/titanium_cage_trap"
+  }
+}

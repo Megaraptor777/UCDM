@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "ucdm:copper_cage_trap",
+    "ucdm:iron_cage_trap",
+    "ucdm:gold_cage_trap",
+    "ucdm:diamond_cage_trap",
+    "ucdm:titanium_cage_trap",
     "ucdm:rusted_metal_block",
     "ucdm:cold_magma",
     "ucdm:mothok_bricks",

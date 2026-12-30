@@ -2728,5 +2728,20 @@
   "item.ucdm.rusted_neon_bucket": "Orange Neon Bucket",
   "item.ucdm.molten_glass_bucket": "Molten Glass Bucket",
   "item.ucdm.pepper_sauce_bucket": "Hot Sauce Bucket",
-  "item.ucdm.wine_bucket": "Wine Bucket"
+  "item.ucdm.wine_bucket": "Wine Bucket",
+  "block.ucdm.copper_cage_trap": "Copper Cage",
+  "block.ucdm.iron_cage_trap": "Iron Cage",
+  "block.ucdm.gold_cage_trap": "Gold Cage",
+  "block.ucdm.diamond_cage_trap": "Diamond Cage",
+  "block.ucdm.titanium_cage_trap": "Titanium Cage",
+  "item.ucdm.cage_trap.holds.copper": "Holds small creatures, like a chicken",
+  "item.ucdm.cage_trap.holds.iron": "Holds medium creatures, like a cow",
+  "item.ucdm.cage_trap.holds.gold": "Holds large creatures, like an Arkarnis",
+  "item.ucdm.cage_trap.holds.diamond": "Holds huge creatures, like an Anker",
+  "item.ucdm.cage_trap.holds.titanium": "Holds any creature that is not a boss",
+  "item.ucdm.cage_trap.with": "%s (%s)",
+  "item.ucdm.cage_trap.hint": "Set it on the ground. Bait inside draws whoever likes it.",
+  "item.ucdm.cage_trap.health": "Health: %s",
+  "item.ucdm.cage_trap.release": "Place it and click it, or use redstone, to let it out.",
+  "block.ucdm.cage_trap.no_room": "There is no room to let the creature out here"
 }

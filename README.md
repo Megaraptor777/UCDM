@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.104.1.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.105.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.104.1**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.104.2**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.105.0**) e uma atualização
+Versão atual: **0.105.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.105.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.106.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2209,6 +2209,34 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Jaulas — versão 0.105.0
+
+Cinco jaulas para capturar criaturas, levar no inventário e soltar onde quiser. Estão na aba **Ferramentas**.
+
+| Jaula | Prende | Exemplos |
+|---|---|---|
+| Cobre | Pequenas | Galinha, Arvoris, Mogger, Gigahorn, Lushzard |
+| Ferro | Médias, até 6 blocos cúbicos | Vaca, aldeão adulto, Speedon, Flighter, Megaloraptor, Turcrab |
+| Ouro | Grandes, até 30 | Arkarnis, Ice, Fire e Grim Lurker, Terrashark, Stonestake |
+| Diamante | Enormes, até 100 | Killer Kazuo, Berinkong, Anker, Stegas, Bananosaurus |
+| Titânio | Qualquer uma que não seja chefe | Giga Lurker, Sauronyx, Rusted, Shogalla, Ulliemurus |
+
+O tamanho é largura × largura × altura da criatura em pé (Cobre: até 1,05). Filhotes ocupam menos, então cabem em jaulas menores.
+
+- **Receita:** 7 do material (lingote ou diamante) em volta, um **gancho de armadilha** no centro e uma **placa de pressão de pedra** embaixo, no meio.
+- **Capturar:** no chão, a jaula fica armada. A criatura que entra ou pisa nela fica presa e as portas caem.
+- **Levar:** quebre a jaula. O item mostra quem está dentro, com o nome e a vida.
+- **Soltar:** coloque a jaula e clique nela, ou dê um sinal de redstone. A criatura volta igual (vida, nome, idade, dono e itens), não some mais
+  sozinha e sai onde houver espaço. Sem espaço, ela continua dentro.
+- **Rearmar:** clique na jaula vazia.
+- **Isca:** clique na jaula armada com uma comida. Quem gosta dela, a até 16 blocos, vai até lá e come ao ser preso. Animais seguem a comida deles;
+  monstros, carne e peixe; aldeões, esmeralda e pão; piglins, ouro; golens de ferro, lingote de ferro; Tattletoads, peixe; Bananosaurus, Berinkong e
+  Killer Kazuo, banana. Com a mão vazia, você tira a isca.
+- **Grande demais:** a criatura amassa a jaula e segue livre. Um clique desamassa e arma de novo; a jaula nunca se perde assim.
+- **Chefes:** nenhum pode ser preso, nem os do Minecraft e de outros mods. A jaula se despedaça e o chefe ataca quem a armou. É a única coisa que a gasta.
+- **Outros mods:** as criaturas deles também podem ser presas.
+- A criatura aparece em miniatura dentro da jaula, olhando em volta e sacudindo as grades, no chão, na mão e no inventário.
 
 ## A tela treme de verdade — versão 0.104.1
 

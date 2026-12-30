@@ -1,0 +1,6 @@
+{
+  "parent": "ucdm:block/cage_trap_bent",
+  "textures": {
+    "m": "ucdm:block/gold_cage_trap"
+  }
+}

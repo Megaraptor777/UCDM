@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "ucdm:copper_cage_trap",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "ucdm:caged_mob"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "ucdm:blocks/copper_cage_trap"
+}

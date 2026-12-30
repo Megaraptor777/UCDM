@@ -29,7 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class JetsGameTests {
     private static void floor(GameTestHelper helper) { for (int x = 1; x < 62; x++) for (int z = 1; z < 40; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.OBSIDIAN); }
     private static <T extends Mob> T still(GameTestHelper helper, EntityType<T> type, double x, double z, float yaw) {
-        T mob = helper.spawnWithNoFreeWill(type, new BlockPos((int) x, 2, (int) z)); mob.setPos(helper.absoluteVec(new Vec3(x, 2, z))); turn(mob, yaw); return mob;
+        T mob = helper.spawnWithNoFreeWill(type, new BlockPos((int) x, 2, (int) z)); mob.setPos(helper.absoluteVec(new Vec3(x, 2, z))); mob.targetSelector.removeAllGoals(goal -> true); turn(mob, yaw); return mob;
     }
     private static void turn(Mob mob, float yaw) { mob.setYRot(yaw); mob.setYBodyRot(yaw); mob.setYHeadRot(yaw); mob.yRotO = mob.yBodyRotO = mob.yHeadRotO = yaw; }
     /** Hard to kill, and looking back at whoever is at a smaller z, behind a shield. */
@@ -83,7 +83,7 @@ public class JetsGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 160, batch = "jets_mobs")
+    @GameTest(template = "leap_arena", timeoutTicks = 600, batch = "jets_mobs")
     public static void aShieldStopsTheJetsOfCreatures(GameTestHelper helper) {
         floor(helper);
         FireLurkerEntity fire = still(helper, MonsterUpdate7.FIRE_LURKER.get(), 6.5, 8.5, 0); IceLurkerEntity ice = still(helper, MonsterUpdate7.ICE_LURKER.get(), 18.5, 8.5, 0);
@@ -93,16 +93,23 @@ public class JetsGameTests {
         for (int i = 0; i < 5; i++) { prey[i] = shielded(helper, 6.5 + i * 12, i == 2 ? 12.5 : i == 3 ? 18.5 : 14); at[i] = prey[i].position(); }
         Mob proof = shielded(helper, 6.5, 36.5); proof.stopUsingItem(); proof.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
         helper.onEachTick(() -> { for (int i = 0; i < 5; i++) if (beasts[i].getTarget() != prey[i]) beasts[i].setTarget(prey[i]); if (singes.getTarget() != proof) singes.setTarget(proof); });
-        helper.runAfterDelay(10, () -> {
+        // The clock of a test runs on while its chunks load, and then does all it missed at once: the creatures' own clocks do not.
+        Mob[] all = {fire, ice, spits, flames, singes, water, prey[0], prey[1], prey[2], prey[3], prey[4], proof}; int[] began = new int[12]; boolean[] ready = {false};
+        helper.onEachTick(() -> {
+            if (ready[0]) return;
+            for (Mob mob : all) if (mob.tickCount < 10 || !helper.getLevel().getEntitiesOfClass(Mob.class, mob.getBoundingBox()).contains(mob)) return;
+            ready[0] = true; for (int i = 0; i < 12; i++) began[i] = all[i].tickCount;
             fire.breathe(3); ice.act(IceLurkerEntity.BREATH); spits.act(BoongalongEntity.SPIT); flames.act(ShogallaEntity.FLAME); singes.act(ShogallaEntity.FLAME); water.startJet(prey[4]);
         });
         helper.onEachTick(() -> { for (int i = 0; i < 5; i++) helper.assertTrue(unharmed(prey[i]), "Nothing gets through the shield, number " + i + ": " + prey[i].getHealth() + ", on fire " + prey[i].isOnFire() + ", frozen " + prey[i].getTicksFrozen() + ", " + prey[i].getActiveEffects()); });
-        helper.runAfterDelay(110, () -> {
+        helper.onEachTick(() -> {
+            if (!ready[0]) return;
+            for (int i = 0; i < 12; i++) if (all[i].tickCount < began[i] + 100) return;
             for (int i = 0; i < 5; i++) rang[i] = prey[i].getOffhandItem().getDamageValue();
-            String all = java.util.Arrays.toString(rang);
+            String worn = java.util.Arrays.toString(rang);
             for (int i = 0; i < 5; i++) {
                 helper.assertTrue(prey[i].position().distanceTo(at[i]) < 0.05, "nor pushes it, number " + i);
-                helper.assertTrue(rang[i] >= 4 && rang[i] < 90, "but the shield wears, number " + i + ": " + all);
+                helper.assertTrue(rang[i] >= 4 && rang[i] < 90, "but the shield wears, number " + i + ": " + worn);
             }
             helper.assertTrue(proof.getHealth() == 1000 && !proof.isOnFire(), "Fire Resistance stops all of a flame: " + proof.getHealth()); helper.succeed();
         });

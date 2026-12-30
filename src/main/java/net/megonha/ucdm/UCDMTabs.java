@@ -98,6 +98,7 @@ public final class UCDMTabs {
         // One row per tool, one column per metal.
         for (String tool : List.of("pickaxe", "axe", "shovel", "hoe")) add(out, metals("%s_" + tool));
         add(out, "pancake_axe", "grappling_hook", "reinforced_grappling_hook", "jungle_king_bracelet", "storm_bottle", "alpha_whistle", "giga_lurker_trumpet", "violet_rocket");
+        add(out, "copper_cage_trap", "iron_cage_trap", "gold_cage_trap", "diamond_cage_trap", "titanium_cage_trap");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COMBAT_TAB = tab("combat", "tools", "meganium_sword", (parameters, out) -> {
