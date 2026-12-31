@@ -91,7 +91,7 @@ public final class Specimens {
                     "grim_lurker", "ice_lurker", "boongalong"),
             creature("ice_lurker", net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate7.ICE_LURKER_EGG, List.of(() -> Items.ICE, () -> Items.SNOWBALL, net.megonha.ucdm.entity.MonsterUpdate7.FROZEN_SCALE),
                     "grim_lurker", "fire_lurker", "mogger"),
-            creature("stegas", net.megonha.ucdm.entity.MonsterUpdate8.STEGAS, "neutral", 5, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, List.of(() -> Items.BEEF, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_PLATE_FRAGMENT),
+            creature("stegas", net.megonha.ucdm.entity.MonsterUpdate8.STEGAS, "neutral", 5, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_MEAT, () -> Items.BONE, net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_PLATE_FRAGMENT),
                     "anker", "ulliemurus", "stonestake"),
             creature("sauronyx", net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX, "hostile", 5, net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_EGG, List.of(net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_SCALE_ITEM, net.megonha.ucdm.entity.MonsterUpdate8.SAURONYX_TOOTH, () -> Items.BONE, () -> Items.BEEF),
                     "rusted", "megaloraptor", "made_in_sauron"),

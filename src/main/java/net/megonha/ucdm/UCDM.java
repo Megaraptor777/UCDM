@@ -360,6 +360,21 @@ public class UCDM {
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FALL = electroniteSound("ice_lurker_fall");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_FREEZE = electroniteSound("ice_lurker_freeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_LURKER_SHATTER = electroniteSound("ice_lurker_shatter");
+    // Stegas: its voice, its tail, its plates, its spikes and the stakes made of them
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_IDLE = electroniteSound("stegas_idle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_HURT = electroniteSound("stegas_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_DEATH = electroniteSound("stegas_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_STEP = electroniteSound("stegas_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_FALL = electroniteSound("stegas_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_WARN = electroniteSound("stegas_warn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_RATTLE = electroniteSound("stegas_rattle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_BRACE = electroniteSound("stegas_brace");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_WHIP = electroniteSound("stegas_whip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_WHOOSH = electroniteSound("stegas_whoosh");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_SMACK = electroniteSound("stegas_smack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_GLANCE = electroniteSound("stegas_glance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_SPIKE_HIT = electroniteSound("stegas_spike_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGAS_STAKES_PRICK = electroniteSound("stegas_stakes_prick");
     // Giga Lurker: its voice and its blows, the horn made of its own, and its venom
     public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_IDLE = electroniteSound("giga_lurker_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> GIGA_LURKER_HURT = electroniteSound("giga_lurker_hurt");

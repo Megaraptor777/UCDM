@@ -98,7 +98,7 @@ public final class UCDMTabs {
         // One row per tool, one column per metal.
         for (String tool : List.of("pickaxe", "axe", "shovel", "hoe")) add(out, metals("%s_" + tool));
         add(out, "pancake_axe", "grappling_hook", "reinforced_grappling_hook", "jungle_king_bracelet", "storm_bottle", "alpha_whistle", "giga_lurker_trumpet", "violet_rocket");
-        add(out, "copper_cage_trap", "iron_cage_trap", "gold_cage_trap", "diamond_cage_trap", "titanium_cage_trap");
+        add(out, "copper_cage_trap", "iron_cage_trap", "gold_cage_trap", "diamond_cage_trap", "titanium_cage_trap", "stegas_stakes");
     });
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COMBAT_TAB = tab("combat", "tools", "meganium_sword", (parameters, out) -> {
@@ -126,7 +126,7 @@ public final class UCDMTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FOOD_TAB = tab("food", "bosses", "pancake", (parameters, out) -> {
         // The crops and fruits (in the order of the creatures that drop them) and the drinks; then one row per kind of
         // potion: paralysis, thermojurassic venom and levitation, each as a potion, a splash potion and a lingering one.
-        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "orange", "chewing_gum", "pancake", "ulliemurus_meat", "cooked_ulliemurus_meat", "shogalla_steak", "turcrab_meat", "cooked_turcrab_meat", "stuffed_turcrab", "greens_broth", "orange_juice", "banana_shake", "aged_wine", "chemical_u");
+        add(out, "cabbage", "pineapple", "pepper", "strawberry", "banana", "orange", "chewing_gum", "pancake", "ulliemurus_meat", "cooked_ulliemurus_meat", "stegas_meat", "cooked_stegas_meat", "shogalla_steak", "turcrab_meat", "cooked_turcrab_meat", "stuffed_turcrab", "greens_broth", "orange_juice", "banana_shake", "aged_wine", "chemical_u");
         potions(out, UCDM.PARALYSIS_POTION, UCDM.LONG_PARALYSIS_POTION, UCDM.TOXIC_PARALYSIS_POTION);
         potions(out, MonsterUpdate8.VENOM_POTION, MonsterUpdate8.LONG_VENOM_POTION, MonsterUpdate8.STRONG_VENOM_POTION);
         potions(out, MonsterUpdate3.LEVITATION_POTION, MonsterUpdate3.LONG_LEVITATION_POTION);

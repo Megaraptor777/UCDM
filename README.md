@@ -5,13 +5,13 @@ Mod para **Minecraft 1.21.1**, **NeoForge 21.1.256** e **Java 21**.
 ## Instalação e uso
 
 Compile com `./gradlew build` (Windows: `.\gradlew.bat build`) e coloque
-`build/libs/ucdm-0.105.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
+`build/libs/ucdm-0.106.0.jar` na pasta `mods` do cliente e do servidor NeoForge.
 
 ### Versões
 
-Versão atual: **0.105.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
-pequena soma 1 no terceiro número (próxima pequena: **0.105.1**), cada atualização
-importante soma 1 no segundo (próxima importante: **0.106.0**) e uma atualização
+Versão atual: **0.106.0**. O mod usa `MAIOR.MENOR.CORREÇÃO`: cada atualização
+pequena soma 1 no terceiro número (próxima pequena: **0.106.1**), cada atualização
+importante soma 1 no segundo (próxima importante: **0.107.0**) e uma atualização
 enorme soma 1 no primeiro (**1.0.0**). O número muda em `gradle.properties`, no
 JAR, nos metadados e nesta documentação; compilar novamente a mesma atualização
 mantém o número de versão.
@@ -2209,6 +2209,33 @@ Os sons são do Minecraft em outros tons; a árvore nas mãos dele usa os blocos
   Blockbench ser salvo. Agora as animações refeitas estão no jogo, e montar o projeto já gera o arquivo do jogo em seguida.
 - **Abrir caminho:** ao encontrar uma parede, ele parava 1,6 s para dar a pancada com as duas mãos, a cada camada. Agora dá um
   **tapa de 0,5 s** (`clear`), um braço de cada vez, **sem parar de andar**.
+
+## Stegas refeito — versão 0.106.0
+
+O Stegas tem modelo, textura e animações novos, feitos pela imagem de referência: 5,4 blocos de altura e 12,6 de
+comprimento. Vida (150), armadura (16) e dano corpo a corpo (20) não mudaram.
+
+- **Aviso:** quando um jogador ou monstro chega a 8 blocos do corpo, ele fica de lado, ergue a cauda e as placas ficam
+  mais vivas.
+  - Ataca se a pessoa continuar a menos de 5 blocos, se encostar (2 blocos), ou se um jogador ficar 8 segundos por perto.
+  - Se a pessoa for embora, ele se acalma. Quem já lhe deu feno não é avisado nem atacado.
+- **Rabada:** o corpo inteiro gira e a cauda atinge todos em quem encosta, na hora em que encosta: 20 de dano e um
+  empurrão. Alcança cerca de 6 blocos em volta.
+- **Espinhos:** ele abaixa a frente, ergue a cauda por cima das costas e a estala.
+  - Os **4 espinhos** saem da ponta da cauda, com **11 de dano cada** (eram 3, de 25). Alcançam 22 blocos.
+  - Somem da cauda e crescem de novo em cerca de 2 segundos.
+- **Filhotes:** têm a cabeça maior e as placas e os espinhos pequenos.
+  - Os adultos ficam entre eles e o perigo, e em luta não os deixam para correr atrás do alvo.
+  - O filhote corre para trás do adulto mais próximo.
+- **Hitboxes:** a cabeça, o pescoço e a cauda também podem ser atingidos. A do corpo agora é 3,3 × 4,1.
+- **Sons próprios**, graves. São sons do Minecraft (assets da Mojang) em tom mais baixo: vaca, camelo e devastador.
+- **Carne de Stegas**, crua e assada, no lugar da carne de vaca. Assada, enche 5,5 coxas.
+- **Estacas de Stegas:** 1 fragmento de placa sobre 1 tábua fazem 4.
+  - Seguram e ferem quem pisa nelas (5 de dano), e ferem mais quem cai em cima (+2 por bloco de queda).
+  - Não ferem os Stegas.
+- **Ícones** novos do ovo gerador e do fragmento.
+
+O modelo é feito por `Recursos/stegas/construir_modelo.py`; o antigo continua em `Recursos/monster8`.
 
 ## Jaulas — versão 0.105.0
 
@@ -5185,7 +5212,7 @@ O teste do banco de dados agora conta 20 chefes.
   |---|---|---|---|
   | Sauronyx | 3,93 (era 4,1) | 8,7 blocos | 4,6 × 8,3 |
   | Shogalla | 3,27 (era 2,55) | 14,1 blocos | 5,7 × 12,7 (era 8,25 × 9,35) |
-  | Stegas | 2,12 (era 2,2) | 5,4 blocos | 3,78 × 4,4 |
+  | Stegas | refeito na 0.106.0 | 5,4 blocos | 3,3 × 4,1 (era 3,78 × 4,4) |
   | Ulliemurus | 3,33 (era 2,2) | 18,3 blocos | 4,6 × 16,6 (era 9,1 × 10,3) |
 
 - **Hitboxes:** as do Shogalla e do Ulliemurus ficaram do tamanho do corpo, e não mais um cubo muito maior que eles.
@@ -5253,17 +5280,20 @@ Quatro répteis gigantes, um veneno novo e a correção da reprodução das cria
 
 ### Stegas
 
-- **Neutro:** ataca jogadores e monstros que chegam a menos de 5 blocos do seu corpo.
+Refeito na 0.106.0: ver "Stegas refeito", acima.
+
+- **Neutro:** avisa jogadores e monstros que se aproximam e ataca quem insiste.
   - Quem o alimenta com **fardo de feno** passa a ser tolerado.
   - Defende o bando quando um membro é atacado.
-- **Espinhos:** levanta a cauda e arremessa 3 espinhos vermelhos no alvo, 25 de dano cada.
+- **Rabada:** 20 de dano em todos que a cauda toca.
+- **Espinhos:** lança os 4 espinhos da cauda, 11 de dano cada.
   - Nunca acertam outro Stegas.
   - Não podem ser recolhidos.
 - **Imune a projéteis** (flechas, tridentes, bolas de fogo de projétil).
 - Pasta grama.
 - Reproduz-se com fardo de feno e não pode ser domesticado.
 - **Drops:**
-  - carne crua e ossos;
+  - Carne de Stegas (2–5; era de vaca até a 0.105.0) e ossos;
   - **fragmento de placa de stegas** (35% de chance, aumentada por Saque).
 
 ### Ulliemurus
@@ -5308,18 +5338,18 @@ Refeito na 0.72.0; veja a seção dela para o comportamento e os drops atuais.
 - **Modelos:** os do Blockbench do autor, com animações próprias para cada criatura:
   - corrida e cabeçada do Sauronyx;
   - bocarra, cuspe e rugido do Shogalla;
-  - pastar e arremesso de cauda do Stegas;
+  - pastar e arremesso de cauda do Stegas (refeitos na 0.106.0);
   - pescoço nas copas e pisada do Ulliemurus.
 - **Brilho:** os olhos e a vela do Sauronyx brilham no escuro, assim como os olhos do Shogalla.
 - **Texturas:** as do autor, com sombreamento por face e padrões regulares (escamas, faixas), sem ruído. Geradas por
   `Recursos/monster8/melhorar_texturas.py`.
 - **Recolorações de assets da Mojang:**
-  - o espinho do Stegas é a textura da flecha vanilla em vermelho;
+  - o espinho do Stegas era a textura da flecha vanilla em vermelho (até a 0.105.0);
   - o ícone do veneno termojurássico é o ícone do veneno vanilla em laranja.
 - **Sons:** todos vanilla (assets da Mojang):
   - hoglin e ravager no Sauronyx (trocados na 0.91.0);
   - ravager, ghast e blaze no Shogalla (trocados na 0.79.0);
-  - farejador no Stegas;
+  - farejador no Stegas (trocado na 0.106.0);
   - farejador, ravager e camelo no Ulliemurus.
 - **Guia de Campo:** 36 criaturas.
 - **Banco de Dados:** 57 espécimes.

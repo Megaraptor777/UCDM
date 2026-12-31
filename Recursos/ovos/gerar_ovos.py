@@ -587,6 +587,23 @@ Hhnee..eenhH
 ..LlmLLmlL..
 ...mlLLlm...
 ............"""),
+    # verde, as placas vermelhas em pé no alto, o olho de lado e a barriga oliva
+    stegas=("6e9d40 567f32 3f5f24 1e2f12", dict(r="8c2420", R="c03a35", d="5c1613", o="7e8b4c", O="98a563", m="566a2f", e="0c0b0c", w="e4e6e2", N="263719"), """
+....RrRr....
+...RrddrR...
+.Rr.RrRr.rR.
+.rd.rddr.dr.
+..Rr.rr.rR..
+..rd....dr..
+............
+.ew......we.
+............
+...NNNNNN...
+mmmmmmmmmmmm
+.oOooOOooOo.
+.OooOooOooO.
+...oOooOo...
+............"""),
 )
 def cor(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 def ovo(nome):

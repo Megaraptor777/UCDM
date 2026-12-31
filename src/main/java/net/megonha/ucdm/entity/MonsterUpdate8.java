@@ -1,6 +1,7 @@
 package net.megonha.ucdm.entity;
 
 import net.megonha.ucdm.UCDM;
+import net.megonha.ucdm.block.StegasStakesBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -9,17 +10,23 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,14 +39,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class MonsterUpdate8 {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, UCDM.MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(UCDM.MODID);
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(UCDM.MODID);
     public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, UCDM.MODID);
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, UCDM.MODID);
 
     // Sizes of the creatures as drawn (not of their hitboxes), each against the creature it is measured by: the Sauronyx
-    // 10% bigger than the Bananossauro, the Shogalla 10% bigger than the Giga Lurker, the Stegas as big as the Anker; the
-    // Ulliemurus, 18.3 blocks tall, is the biggest. A model's size is that of its side view, the square root of its height
+    // 10% bigger than the Bananossauro, the Shogalla 10% bigger than the Giga Lurker, the Stegas as its image asks,
+    // 5.4 blocks tall and 12.5 long; the Ulliemurus, 18.3 blocks tall, is the biggest. A model's size is that of its side view, the square root of its height
     // times its length (so a long, low model and a tall, short one compare fairly).
-    public static final float SHOGALLA_SCALE = 3.0662F, STEGAS_SCALE = 2.12F, ULLIEMURUS_SCALE = 3.33F;
+    public static final float SHOGALLA_SCALE = 3.0662F, ULLIEMURUS_SCALE = 3.33F;
     /** Side view of a model drawn at a scale, in blocks: the square root of its height times its length (both in model pixels). */
     public static double drawnSize(double scale, double height, double length) { return scale * Math.sqrt(height * length) / 16; }
     public static final DeferredHolder<EntityType<?>, EntityType<SauronyxEntity>> SAURONYX = ENTITIES.register("sauronyx",
@@ -53,7 +61,7 @@ public final class MonsterUpdate8 {
     public static final DeferredHolder<EntityType<?>, EntityType<ShogallaEntity>> SHOGALLA = ENTITIES.register("shogalla",
             () -> EntityType.Builder.of(ShogallaEntity::new, MobCategory.MONSTER).sized(5.7F, 12.7F).eyeHeight(12.2F).fireImmune().clientTrackingRange(16).build("ucdm:shogalla"));
     public static final DeferredHolder<EntityType<?>, EntityType<StegasEntity>> STEGAS = ENTITIES.register("stegas",
-            () -> EntityType.Builder.of(StegasEntity::new, MobCategory.CREATURE).sized(3.78F, 4.4F).eyeHeight(2.6F).clientTrackingRange(16).build("ucdm:stegas"));
+            () -> EntityType.Builder.of(StegasEntity::new, MobCategory.CREATURE).sized(3.3F, 4.1F).eyeHeight(3).clientTrackingRange(16).build("ucdm:stegas"));
     public static final DeferredHolder<EntityType<?>, EntityType<UlliemurusEntity>> ULLIEMURUS = ENTITIES.register("ulliemurus",
             () -> EntityType.Builder.of(UlliemurusEntity::new, MobCategory.CREATURE).sized(4.6F, 10.2F).eyeHeight(15.8F).clientTrackingRange(16).build("ucdm:ulliemurus"));
     public static final DeferredHolder<EntityType<?>, EntityType<StegasSpikeEntity>> STEGAS_SPIKE = ENTITIES.register("stegas_spike",
@@ -87,6 +95,12 @@ public final class MonsterUpdate8 {
         };
     }
     public static final DeferredItem<Item> STEGAS_PLATE_FRAGMENT = ITEMS.register("stegas_plate_fragment", () -> new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> STEGAS_MEAT = ITEMS.register("stegas_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build())));
+    public static final DeferredItem<Item> COOKED_STEGAS_MEAT = ITEMS.register("cooked_stegas_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.8F).build())));
+    /** Splinters of its plates on a board: they hurt whoever steps on them. */
+    public static final DeferredBlock<StegasStakesBlock> STEGAS_STAKES = BLOCKS.register("stegas_stakes", () -> new StegasStakesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.5F, 4).sound(SoundType.WOOD)
+            .noCollission().noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<BlockItem> STEGAS_STAKES_ITEM = ITEMS.registerSimpleBlockItem(STEGAS_STAKES);
     public static final DeferredItem<Item> ULLIEMURUS_SCALE_ITEM = ITEMS.register("ulliemurus_scale", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> ULLIEMURUS_MEAT = ITEMS.register("ulliemurus_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build())));
     public static final DeferredItem<Item> COOKED_ULLIEMURUS_MEAT = ITEMS.register("cooked_ulliemurus_meat", () -> new Item(new Item.Properties().food(new FoodProperties.Builder().nutrition(14).saturationModifier(0.8F).build())));
@@ -102,7 +116,7 @@ public final class MonsterUpdate8 {
     private MonsterUpdate8() { }
 
     public static void register(IEventBus bus) {
-        ENTITIES.register(bus); ITEMS.register(bus); MOB_EFFECTS.register(bus); POTIONS.register(bus);
+        ENTITIES.register(bus); BLOCKS.register(bus); ITEMS.register(bus); MOB_EFFECTS.register(bus); POTIONS.register(bus);
         bus.addListener(MonsterUpdate8::attributes);
         bus.addListener(MonsterUpdate8::spawnPlacements);
         NeoForge.EVENT_BUS.addListener(MonsterUpdate8::brewing);

@@ -188,13 +188,13 @@ tasks.named('processResources').configure {
     // Monster Update VIII (Mesozoic): the improved textures, the spike, eggs, items and the venom's icon (Recursos/monster8/melhorar_texturas.py)
     from('Recursos/monster8') {
         include '*.png'
-        exclude 'shogalla.png', 'shogalla_glow.png', 'sauronyx*.png'   // the old ones, kept with their models: see Recursos/shogalla and Recursos/sauronyx
+        exclude 'shogalla.png', 'shogalla_glow.png', 'sauronyx*.png', 'stegas*.png'   // the old ones, kept with their models: see Recursos/shogalla, Recursos/sauronyx and Recursos/stegas
         into 'assets/ucdm/textures/entity'
     }
     from('Recursos/monster8/itens') {
         include '*.png'
         exclude 'shogalla_*.png', 'sauronyx_scale.png', 'ulliemurus_scale.png'   // the scales are drawn anew, each as big as its owner: see Recursos/shogalla
-        exclude 'ulliemurus_spawn_egg.png', 'sauronyx_spawn_egg.png'   // see Recursos/ovos
+        exclude 'ulliemurus_spawn_egg.png', 'sauronyx_spawn_egg.png', 'stegas_*.png'   // see Recursos/ovos and Recursos/stegas
         into 'assets/ucdm/textures/item'
     }
     from('Recursos/monster8/efeito') {
@@ -574,6 +574,10 @@ tasks.named('processResources').configure {
     from('Recursos/grim_lurker') { include 'grim_lurker.png', 'grim_lurker_glow.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/grim_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
     from('Recursos/grim_lurker/itens') { include 'lurker_boots.png'; into 'assets/ucdm/textures/models/armor'; rename { 'lurker_boots_layer_1.png' } }
+    // Stegas: its skin and its vivid plates (Recursos/stegas/construir_modelo.py), its spike, its fragment, its meat and the stakes (gerar_itens.py)
+    from('Recursos/stegas') { include 'stegas.png', 'stegas_vivid.png', 'stegas_spike.png'; into 'assets/ucdm/textures/entity' }
+    from('Recursos/stegas/itens') { include '*.png'; into 'assets/ucdm/textures/item' }
+    from('Recursos/stegas/blocos') { include '*.png'; into 'assets/ucdm/textures/block' }
     // Giga Lurker: its skin and its eyes (Recursos/giga_lurker/construir_modelo.py), its venom (gerar_veneno.py), its horn, its gland and what is made of them (gerar_itens.py)
     from('Recursos/giga_lurker') { include 'giga_lurker.png', 'giga_lurker_glow.png', 'venom_ball.png', 'venom_pool.png'; into 'assets/ucdm/textures/entity' }
     from('Recursos/giga_lurker/itens') { include '*.png'; into 'assets/ucdm/textures/item' }

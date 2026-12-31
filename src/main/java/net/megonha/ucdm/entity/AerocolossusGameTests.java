@@ -389,13 +389,13 @@ public class AerocolossusGameTests {
         });
     }
 
-    @GameTest(template = "leap_arena", timeoutTicks = 260, batch = "aerocolossus_hunt")
+    @GameTest(template = "leap_arena", timeoutTicks = 320, batch = "aerocolossus_hunt")
     public static void itWheelsStoopsStrikesAndLeavesThenTheStormClosesIn(GameTestHelper helper) {
         floor(helper);
         var boss = colossus(helper, new BlockPos(32, 20, 20)); boss.setNoAi(false);
         Pig pig = provoker(helper, boss, new BlockPos(32, 2, 32), 100000); Vec3 at = pig.position();
         double[] far = {0}; int[] blows = {0}; boolean[] roared = {false};
-        every(helper, 240, t -> {
+        every(helper, 300, t -> {   // a blow or a landing begun before tick 200 ends first
             pig.setPos(at); pig.setDeltaMovement(Vec3.ZERO); boss.holdSkills(t < 200); far[0] = Math.max(far[0], boss.distanceTo(pig)); if (boss.attack() != 0) blows[0]++;
             if (t == 200) { boss.flyNow(); boss.setHealth(2000); } if (boss.cast() == AerocolossusEntity.STORM) roared[0] = true;
         }, () -> {

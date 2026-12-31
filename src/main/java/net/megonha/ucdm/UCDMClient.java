@@ -264,9 +264,9 @@ public class UCDMClient {
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.NEON_SPIT.get(), net.megonha.ucdm.client.NeonRenderers.Spit::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.NEON_PUDDLE.get(), net.megonha.ucdm.client.NeonRenderers.Puddle::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.SHOGALLA.get(), net.megonha.ucdm.client.ShogallaRenderer::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS.get(), net.megonha.ucdm.client.Monster8Renderers.Stegas::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS.get(), net.megonha.ucdm.client.StegasRenderer::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.ULLIEMURUS.get(), net.megonha.ucdm.client.UlliemurusRenderer::new);
-        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_SPIKE.get(), net.megonha.ucdm.client.Monster8Renderers.Spike::new);
+        event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate8.STEGAS_SPIKE.get(), net.megonha.ucdm.client.StegasRenderer.Spike::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.GIGAHORN.get(), net.megonha.ucdm.client.Monster11Renderers.Gigahorn::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.LUSHZARD.get(), net.megonha.ucdm.client.Monster11Renderers.Lushzard::new);
         event.registerEntityRenderer(net.megonha.ucdm.entity.MonsterUpdate11.TATTLETOAD.get(), net.megonha.ucdm.client.TattletoadRenderer::new);
@@ -351,7 +351,6 @@ public class UCDMClient {
         event.registerLayerDefinition(net.megonha.ucdm.client.PipimentoxModel.LAYER_LOCATION, net.megonha.ucdm.client.PipimentoxModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.MorangoceratopsModel.LAYER_LOCATION, net.megonha.ucdm.client.MorangoceratopsModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.StonestakeModel.LAYER_LOCATION, net.megonha.ucdm.client.StonestakeModel::createBodyLayer);
-        event.registerLayerDefinition(net.megonha.ucdm.client.StegasModel.LAYER_LOCATION, net.megonha.ucdm.client.StegasModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.GigahornModel.LAYER_LOCATION, net.megonha.ucdm.client.GigahornModel::createBodyLayer);
         event.registerLayerDefinition(net.megonha.ucdm.client.LushzardModel.LAYER_LOCATION, net.megonha.ucdm.client.LushzardModel::createBodyLayer);
     }

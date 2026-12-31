@@ -7880,5 +7880,501 @@
         "pitch": 0.85
       }
     ]
+  },
+  "stegas_idle": {
+    "subtitle": "subtitles.ucdm.stegas_idle",
+    "sounds": [
+      {
+        "name": "minecraft:mob/cow/say1",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/cow/say2",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/cow/say3",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/cow/say4",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient1",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient2",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient3",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient4",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient5",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient6",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient7",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/ambient8",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "stegas_hurt": {
+    "subtitle": "subtitles.ucdm.stegas_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:mob/cow/hurt1",
+        "pitch": 0.52
+      },
+      {
+        "name": "minecraft:mob/cow/hurt2",
+        "pitch": 0.52
+      },
+      {
+        "name": "minecraft:mob/cow/hurt3",
+        "pitch": 0.52
+      },
+      {
+        "name": "minecraft:mob/camel/hurt1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/camel/hurt2",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/camel/hurt3",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:mob/camel/hurt4",
+        "pitch": 0.55
+      }
+    ]
+  },
+  "stegas_death": {
+    "subtitle": "subtitles.ucdm.stegas_death",
+    "sounds": [
+      {
+        "name": "minecraft:mob/camel/death1",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/camel/death2",
+        "pitch": 0.5,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/death1",
+        "pitch": 0.62,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/death2",
+        "pitch": 0.62,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/death3",
+        "pitch": 0.62,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "stegas_step": {
+    "subtitle": "subtitles.ucdm.stegas_step",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/step1",
+        "pitch": 0.68,
+        "volume": 0.8,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "minecraft:mob/ravager/step2",
+        "pitch": 0.68,
+        "volume": 0.8,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "minecraft:mob/ravager/step3",
+        "pitch": 0.68,
+        "volume": 0.8,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "minecraft:mob/ravager/step4",
+        "pitch": 0.68,
+        "volume": 0.8,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "minecraft:mob/ravager/step5",
+        "pitch": 0.68,
+        "volume": 0.8,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "stegas_fall": {
+    "subtitle": "subtitles.ucdm.stegas_fall",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground1",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground2",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground3",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:item/mace/smash_ground4",
+        "pitch": 0.55,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "stegas_warn": {
+    "subtitle": "subtitles.ucdm.stegas_warn",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/idle1",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle2",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle3",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle4",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle5",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle6",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle7",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/idle8",
+        "pitch": 0.62,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "stegas_rattle": {
+    "subtitle": "subtitles.ucdm.stegas_rattle",
+    "sounds": [
+      {
+        "name": "minecraft:block/bone_block/step1",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/bone_block/step2",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/bone_block/step3",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/bone_block/step4",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:block/bone_block/step5",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/armadillo/roll1",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/armadillo/roll2",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/armadillo/roll3",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:mob/armadillo/roll4",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "stegas_brace": {
+    "subtitle": "subtitles.ucdm.stegas_brace",
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/stun1",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/stun2",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/ravager/stun3",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "stegas_whip": {
+    "subtitle": "subtitles.ucdm.stegas_whip",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 0.6,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 0.6,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong1",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong2",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong3",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong4",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong5",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong6",
+        "pitch": 0.55,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "stegas_whoosh": {
+    "subtitle": "subtitles.ucdm.stegas_whoosh",
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_air1",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:item/mace/smash_air2",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:item/mace/smash_air3",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "pitch": 0.5,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "stegas_smack": {
+    "subtitle": "subtitles.ucdm.stegas_smack",
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/knockback1",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/knockback2",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/knockback3",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:entity/player/attack/knockback4",
+        "pitch": 0.55,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "stegas_glance": {
+    "subtitle": "subtitles.ucdm.stegas_glance",
+    "sounds": [
+      {
+        "name": "minecraft:item/shield/block1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/shield/block2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/shield/block3",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/shield/block4",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/shield/block5",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "stegas_spike_hit": {
+    "subtitle": "subtitles.ucdm.stegas_spike_hit",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/pierce1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/trident/pierce2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/trident/pierce3",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "stegas_stakes_prick": {
+    "subtitle": "subtitles.ucdm.stegas_stakes_prick",
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/pierce1",
+        "pitch": 1,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/trident/pierce2",
+        "pitch": 1,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:item/trident/pierce3",
+        "pitch": 1,
+        "volume": 0.6
+      }
+    ]
   }
 }
